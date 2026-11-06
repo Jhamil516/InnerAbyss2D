@@ -175,7 +175,7 @@ namespace InnerAbyss2D.Characters
         {
             if (visualRoot == null)
             {
-                var found = transform.Find("CharacterVisualRoot");
+                var found = transform.Find("VisualRoot") ?? transform.Find("CharacterVisualRoot");
                 if (found != null) visualRoot = found;
             }
             if (visualRoot != null) visualBaseScale = visualRoot.localScale;

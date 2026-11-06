@@ -21,4 +21,4 @@ Este documento prepara el encargo de arte; no crea ni sustituye sprites. Mantene
 
 ## Alcance de checklist
 
-F3-01 sigue Pendiente hasta fijar la guía de escala/importación e integrar ambos rigs comprobando colisionadores. F3-02 sigue Pendiente hasta que los clips mínimos funcionen por los parámetros del motor. F3-03 se mantiene para acciones de fases posteriores.
+F3-01 está En progreso: ya se prepararon la guía provisional, las carpetas y los VisualRoot; falta integrar ambos rigs y comprobar colisionadores. F3-02 sigue Pendiente hasta que los clips mínimos funcionen por los parámetros del motor. F3-03 se mantiene para acciones de fases posteriores.

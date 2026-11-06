@@ -241,7 +241,7 @@ GameObject:
   - component: {fileID: 872796750492843808}
   - component: {fileID: 3408053795600444415}
   m_Layer: 0
-  m_Name: CharacterVisualRoot
+  m_Name: VisualRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

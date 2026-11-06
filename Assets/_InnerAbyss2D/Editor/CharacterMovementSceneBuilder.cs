@@ -202,7 +202,7 @@ namespace InnerAbyss2D.Editor
             root.AddComponent<CompanionFollower2D>();
             root.AddComponent<CharacterActiveIndicator>();
 
-            var visual = new GameObject("CharacterVisualRoot");
+            var visual = new GameObject("VisualRoot");
             visual.transform.SetParent(root.transform, false);
             visual.transform.localPosition = new Vector3(0f, .72f, 0f);
             visual.transform.localScale = new Vector3(.9f, 1.15f, 1f);

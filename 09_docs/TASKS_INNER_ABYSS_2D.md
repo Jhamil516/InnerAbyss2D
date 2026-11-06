@@ -40,7 +40,7 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F3-01 | Definir escala, pivotes, importaci?n y rigs 2D de Cero y Kael. | P0 | F1-02 | Ambos rigs mantienen proporciones y colisionadores coherentes en una escena de prueba. | Pendiente |
+| F3-01 | Definir escala, pivotes, importaci?n y rigs 2D de Cero y Kael. | P0 | F1-02 | Ambos rigs mantienen proporciones y colisionadores coherentes en una escena de prueba. | En progreso |
 | F3-02 | Crear animaciones m?nimas de locomoci?n, salto, ca?da, da?o e idle para ambos. | P0 | F3-01 | Estados se reproducen por par?metros del controlador y transiciones no se quedan bloqueadas. | Pendiente |
 | F3-03 | A?adir ataques, dash, interacci?n y poses de cooperaci?n. | P1 | F3-02, F4-01, F5-01 | Cada acci?n implementada dispara su animaci?n correspondiente y vuelve a locomoci?n. | Pendiente |
 
@@ -105,4 +105,4 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 La fecha del **3 de diciembre de 2026** prevalece sobre duraci?n aspiracional y pulido. Revisar semanalmente el avance; recortar primero variaciones de enemigos, contenido opcional, animaciones secundarias y pulido P2. No eliminar actos, las tres decisiones, el duelo final ni los dos desenlaces sin revisar el GDD y acordar expl?citamente el cambio.
 
 
-**Preparación Fase 3:** Requisitos de sprites, rigs, Unity 2D Animation/Sprite Skin y flujo de integración registrados en PHASE3_ART_PREPARATION.md. F3-01 a F3-03 siguen Pendiente; no se sustituyeron los personajes temporales.
+**Preparación Fase 3:** Se prepararon VisualRoot, carpetas y guía de importación/rigging. En Play Mode el usuario confirmó VisualRoot en ambos prefabs, ausencia de Missing Scripts, proxies visibles, caminar/salto/dash, Tab, seguimiento del compañero, cámara y Console sin errores nuevos. F3-01 sigue En progreso porque faltan rigs con arte por capas y validar sus proporciones/colisionadores; F3-02 y F3-03 siguen Pendientes. Evidencia: `CHARACTER_ART_INTEGRATION_REPORT.md`.
