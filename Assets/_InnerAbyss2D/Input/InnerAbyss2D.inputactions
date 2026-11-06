@@ -98,48 +98,59 @@
       ],
       "bindings": [
         {
-          "name": "",
-          "id": "9b5bd4be-6390-4589-acd5-3eb355e2af23",
+          "name": "WASD",
+          "id": "d5153d63-bd4c-49c1-bd2f-0bc234cac570",
+          "path": "2DVector",
+          "interactions": "",
+          "processors": "",
+          "groups": "Gameplay",
+          "action": "Move",
+          "isComposite": true,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "Up",
+          "id": "d66689d8-1918-4257-a238-78b963cf52b8",
           "path": "<Keyboard>/w",
           "interactions": "",
           "processors": "",
           "groups": "Gameplay",
           "action": "Move",
           "isComposite": false,
-          "isPartOfComposite": false
+          "isPartOfComposite": true
         },
         {
-          "name": "",
-          "id": "9ee58ebe-3d2b-4bc3-96fa-2ea19a946fa2",
-          "path": "<Keyboard>/a",
-          "interactions": "",
-          "processors": "",
-          "groups": "Gameplay",
-          "action": "Move",
-          "isComposite": false,
-          "isPartOfComposite": false
-        },
-        {
-          "name": "",
-          "id": "2359f69a-cbec-4af1-9b11-373239fc1074",
+          "name": "Down",
+          "id": "f2944762-9f6b-4fc0-8b30-2b0181751e98",
           "path": "<Keyboard>/s",
           "interactions": "",
           "processors": "",
           "groups": "Gameplay",
           "action": "Move",
           "isComposite": false,
-          "isPartOfComposite": false
+          "isPartOfComposite": true
         },
         {
-          "name": "",
-          "id": "dff92740-ff65-4142-a3f0-d2f99438275e",
+          "name": "Left",
+          "id": "8325b229-bceb-4429-af70-cf482ead025c",
+          "path": "<Keyboard>/a",
+          "interactions": "",
+          "processors": "",
+          "groups": "Gameplay",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": true
+        },
+        {
+          "name": "Right",
+          "id": "e7680c47-a710-4cba-8e90-8e82ecd92699",
           "path": "<Keyboard>/d",
           "interactions": "",
           "processors": "",
           "groups": "Gameplay",
           "action": "Move",
           "isComposite": false,
-          "isPartOfComposite": false
+          "isPartOfComposite": true
         },
         {
           "name": "",

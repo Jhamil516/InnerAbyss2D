@@ -1,0 +1,334 @@
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace InnerAbyss2D.Characters
+{
+    public enum CharacterMovementState
+    {
+        Idle,
+        Run,
+        Jump,
+        Fall,
+        Dash
+    }
+
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(CharacterIdentity2D))]
+    public sealed class CharacterMotor2D : MonoBehaviour
+    {
+        [Header("Input System")]
+        [SerializeField] private InputActionAsset gameplayActions;
+        [Tooltip("Temporary test selector. Enable this on only one character while testing movement.")]
+        [SerializeField] private bool receivesInput;
+
+        [Header("Movement")]
+        [SerializeField, Min(0f)] private float maxSpeed = 6f;
+        [SerializeField, Min(0f)] private float acceleration = 45f;
+        [SerializeField, Min(0f)] private float deceleration = 60f;
+        [SerializeField, Min(0.1f)] private float gravityScale = 3.2f;
+        [SerializeField, Min(0f)] private float maxFallSpeed = 18f;
+        [SerializeField, Min(0f)] private float jumpHeight = 2.5f;
+
+        [Header("Dash")]
+        [SerializeField, Min(0f)] private float dashSpeed = 12f;
+        [SerializeField, Min(0.01f)] private float dashDuration = 0.16f;
+        [SerializeField, Min(0f)] private float dashCooldown = 0.65f;
+
+        [Header("Grounding")]
+        [SerializeField] private LayerMask groundLayers = ~0;
+        [SerializeField, Min(0.01f)] private float groundCheckDistance = 0.08f;
+        [SerializeField, Range(0f, 1f)] private float minimumGroundNormalY = 0.55f;
+
+        [Header("Visuals and animation")]
+        [SerializeField] private Transform visualRoot;
+        [SerializeField] private Animator animator;
+
+        private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
+        private Rigidbody2D body;
+        private Collider2D bodyCollider;
+        private InputActionMap gameplayMap;
+        private InputAction moveAction;
+        private InputAction jumpAction;
+        private InputAction dashAction;
+        private ContactFilter2D groundFilter;
+        private Vector2 moveInput;
+        private bool jumpQueued;
+        private bool dashQueued;
+        private bool isGrounded;
+        private bool inputBound;
+        private float dashRemaining;
+        private float dashCooldownRemaining;
+        private int facingDirection = 1;
+        private Vector3 visualBaseScale = Vector3.one;
+
+        public CharacterMovementState CurrentState { get; private set; }
+        public bool IsGrounded => isGrounded;
+        public bool ReceivesInput => receivesInput;
+
+        private void Awake()
+        {
+            CacheComponents();
+            ConfigureBody();
+            CacheVisuals();
+            ConfigureGroundFilter();
+            ResolveActions();
+        }
+
+        private void OnEnable()
+        {
+            if (body == null) CacheComponents();
+            ResolveActions();
+            RefreshInputOwnership();
+        }
+
+        private void OnDisable()
+        {
+            UnbindInput();
+        }
+
+        private void OnValidate()
+        {
+            maxSpeed = Mathf.Max(0f, maxSpeed);
+            acceleration = Mathf.Max(0f, acceleration);
+            deceleration = Mathf.Max(0f, deceleration);
+            gravityScale = Mathf.Max(0.1f, gravityScale);
+            maxFallSpeed = Mathf.Max(0f, maxFallSpeed);
+            jumpHeight = Mathf.Max(0f, jumpHeight);
+            dashSpeed = Mathf.Max(0f, dashSpeed);
+            dashDuration = Mathf.Max(0.01f, dashDuration);
+            dashCooldown = Mathf.Max(0f, dashCooldown);
+            groundCheckDistance = Mathf.Max(0.01f, groundCheckDistance);
+
+            if (Application.isPlaying && isActiveAndEnabled)
+                RefreshInputOwnership();
+        }
+
+        private void Update()
+        {
+            if (receivesInput && moveAction != null)
+            {
+                moveInput = moveAction.ReadValue<Vector2>();
+                moveInput.y = 0f;
+                moveInput.x = Mathf.Clamp(moveInput.x, -1f, 1f);
+            }
+
+            if (dashCooldownRemaining > 0f)
+                dashCooldownRemaining = Mathf.Max(0f, dashCooldownRemaining - Time.deltaTime);
+
+            UpdateFacing();
+            UpdateAnimator();
+        }
+
+        private void FixedUpdate()
+        {
+            UpdateGrounded();
+
+            if (jumpQueued)
+            {
+                jumpQueued = false;
+                if (isGrounded)
+                    PerformJump();
+            }
+
+            if (dashQueued)
+            {
+                dashQueued = false;
+                if (dashCooldownRemaining <= 0f && dashRemaining <= 0f)
+                    BeginDash();
+            }
+
+            if (dashRemaining > 0f)
+            {
+                dashRemaining = Mathf.Max(0f, dashRemaining - Time.fixedDeltaTime);
+                body.linearVelocity = new Vector2(facingDirection * dashSpeed, LimitFallSpeed(body.linearVelocity.y));
+                return;
+            }
+
+            var velocity = body.linearVelocity;
+            float targetSpeed = moveInput.x * maxSpeed;
+            float rate = Mathf.Abs(targetSpeed) > 0.001f ? acceleration : deceleration;
+            velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * Time.fixedDeltaTime);
+            velocity.y = LimitFallSpeed(velocity.y);
+            body.linearVelocity = velocity;
+        }
+
+        private void CacheComponents()
+        {
+            body = GetComponent<Rigidbody2D>();
+            bodyCollider = GetComponent<Collider2D>();
+        }
+
+        private void ConfigureBody()
+        {
+            if (body == null || bodyCollider == null) return;
+            body.gravityScale = gravityScale;
+            body.freezeRotation = true;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            body.sleepMode = RigidbodySleepMode2D.NeverSleep;
+        }
+
+        private void CacheVisuals()
+        {
+            if (visualRoot == null)
+            {
+                var found = transform.Find("CharacterVisualRoot");
+                if (found != null) visualRoot = found;
+            }
+            if (visualRoot != null) visualBaseScale = visualRoot.localScale;
+            if (animator == null && visualRoot != null) animator = visualRoot.GetComponent<Animator>();
+        }
+
+        private void ConfigureGroundFilter()
+        {
+            groundFilter = new ContactFilter2D();
+            groundFilter.useTriggers = false;
+            groundFilter.SetLayerMask(groundLayers);
+        }
+
+        private void ResolveActions()
+        {
+            if (gameplayActions == null) return;
+            gameplayMap = gameplayActions.FindActionMap("Gameplay", false);
+            if (gameplayMap == null) return;
+            moveAction = gameplayMap.FindAction("Move", false);
+            jumpAction = gameplayMap.FindAction("Jump", false);
+            dashAction = gameplayMap.FindAction("Dash", false);
+        }
+
+        private void RefreshInputOwnership()
+        {
+            if (gameplayMap == null) ResolveActions();
+            if (gameplayMap == null) return;
+
+            if (receivesInput && !inputBound)
+            {
+                if (moveAction == null || jumpAction == null || dashAction == null)
+                {
+                    Debug.LogError($"{name}: InputActionAsset must contain Gameplay/Move, Gameplay/Jump, and Gameplay/Dash.", this);
+                    return;
+                }
+                moveAction.Enable();
+                jumpAction.performed += OnJumpPerformed;
+                dashAction.performed += OnDashPerformed;
+                jumpAction.Enable();
+                dashAction.Enable();
+                inputBound = true;
+            }
+            else if (!receivesInput && inputBound)
+            {
+                UnbindInput();
+            }
+        }
+
+        private void UnbindInput()
+        {
+            if (!inputBound) return;
+            jumpAction.performed -= OnJumpPerformed;
+            dashAction.performed -= OnDashPerformed;
+            gameplayMap.Disable();
+            inputBound = false;
+            moveInput = Vector2.zero;
+            jumpQueued = false;
+            dashQueued = false;
+        }
+
+        private void OnJumpPerformed(InputAction.CallbackContext context)
+        {
+            if (receivesInput) jumpQueued = true;
+        }
+
+        private void OnDashPerformed(InputAction.CallbackContext context)
+        {
+            if (receivesInput) dashQueued = true;
+        }
+
+        private void UpdateGrounded()
+        {
+            if (bodyCollider == null) return;
+            int hitCount = bodyCollider.Cast(Vector2.down, groundFilter, groundHits, groundCheckDistance);
+            isGrounded = false;
+            for (int i = 0; i < hitCount; i++)
+            {
+                if (groundHits[i].normal.y >= minimumGroundNormalY)
+                {
+                    isGrounded = true;
+                    break;
+                }
+            }
+        }
+
+        private void PerformJump()
+        {
+            float gravity = Mathf.Abs(Physics2D.gravity.y) * gravityScale;
+            float jumpVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
+            body.linearVelocity = new Vector2(body.linearVelocity.x, jumpVelocity);
+            isGrounded = false;
+        }
+
+        private void BeginDash()
+        {
+            if (moveInput.x != 0f)
+                facingDirection = moveInput.x > 0f ? 1 : -1;
+            dashRemaining = dashDuration;
+            dashCooldownRemaining = dashCooldown;
+            body.linearVelocity = new Vector2(facingDirection * dashSpeed, body.linearVelocity.y);
+        }
+
+        private float LimitFallSpeed(float verticalSpeed)
+        {
+            return Mathf.Max(verticalSpeed, -maxFallSpeed);
+        }
+
+        private void UpdateFacing()
+        {
+            if (dashRemaining > 0f || Mathf.Abs(moveInput.x) < 0.01f || visualRoot == null) return;
+            facingDirection = moveInput.x > 0f ? 1 : -1;
+            visualRoot.localScale = new Vector3(Mathf.Abs(visualBaseScale.x) * facingDirection, visualBaseScale.y, visualBaseScale.z);
+        }
+
+        private void UpdateAnimator()
+        {
+            if (animator == null) return;
+            float horizontalSpeed = body != null ? Mathf.Abs(body.linearVelocity.x) : 0f;
+            float verticalSpeed = body != null ? body.linearVelocity.y : 0f;
+            bool dashing = dashRemaining > 0f;
+
+            animator.SetFloat("Speed", horizontalSpeed);
+            animator.SetFloat("VerticalSpeed", verticalSpeed);
+            animator.SetBool("IsGrounded", isGrounded);
+            animator.SetBool("IsDashing", dashing);
+
+            if (dashing) CurrentState = CharacterMovementState.Dash;
+            else if (!isGrounded) CurrentState = verticalSpeed > 0.05f ? CharacterMovementState.Jump : CharacterMovementState.Fall;
+            else if (horizontalSpeed > 0.05f) CurrentState = CharacterMovementState.Run;
+            else CurrentState = CharacterMovementState.Idle;
+        }
+
+        private void OnCollisionEnter2D(Collision2D collision) => CheckCollisionGround(collision);
+        private void OnCollisionStay2D(Collision2D collision) => CheckCollisionGround(collision);
+
+        private void CheckCollisionGround(Collision2D collision)
+        {
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                var contact = collision.GetContact(i);
+                if (contact.normal.y >= minimumGroundNormalY && ((1 << collision.gameObject.layer) & groundLayers.value) != 0)
+                {
+                    isGrounded = true;
+                    return;
+                }
+            }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            var capsule = GetComponent<Collider2D>();
+            if (capsule == null) return;
+            Gizmos.color = isGrounded ? Color.green : Color.yellow;
+            var bounds = capsule.bounds;
+            Gizmos.DrawLine(new Vector3(bounds.min.x, bounds.min.y, transform.position.z), new Vector3(bounds.min.x, bounds.min.y - groundCheckDistance, transform.position.z));
+            Gizmos.DrawLine(new Vector3(bounds.max.x, bounds.min.y, transform.position.z), new Vector3(bounds.max.x, bounds.min.y - groundCheckDistance, transform.position.z));
+        }
+    }
+}

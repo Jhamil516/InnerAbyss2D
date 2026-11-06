@@ -18,9 +18,11 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F1-01 | Implementar controlador base 2D compartido con Input System y Rigidbody2D. | P0 | PREP-03 | Movimiento horizontal estable, par?metros serializables y sin control por Transform directo; compilaci?n y prueba en escena. | Pendiente |
-| F1-02 | Configurar movimiento y salto de Cero y Kael, suelo y l?mites b?sicos. | P0 | F1-01 | Ambos personajes pueden moverse y saltar sobre plataformas; controles no se duplican ni se pierden al cambiar foco. | Pendiente |
-| F1-03 | A?adir dash/esquiva inicial configurable seg?n GDD. | P1 | F1-02 | Dash tiene direcci?n, duraci?n y recuperaci?n comprobables en ambos personajes. | Pendiente |
+| F1-01 | Implementar controlador base 2D compartido con Input System y Rigidbody2D. | P0 | PREP-03 | Movimiento horizontal estable, parametros configurables y sin control directo del Transform; compilacion y prueba en escena. | Completada |
+| F1-02 | Configurar movimiento y salto de Cero y Kael, suelo y limites basicos. | P0 | F1-01 | Ambos personajes se mueven y saltan sobre plataformas; el selector temporal del Inspector transfiere el control sin duplicarlo. | Completada |
+| F1-03 | Anadir dash/esquiva inicial configurable segun GDD. | P1 | F1-02 | Dash tiene direccion, duracion y recuperacion comprobables en ambos personajes. | Completada |
+
+**Cierre Fase 1:** F1-01 a F1-03 completadas. El usuario informa que el movimiento, salto (incluida la prevencion de salto en el aire), dash, aterrizaje y colisiones funcionan con Cero y Kael, y que Console esta limpia. La compilacion C# y las referencias de assets se verificaron; la evidencia se detalla en `CHARACTER_MOVEMENT_REPORT.md`. PREP-01 a PREP-03 mantienen su estado independiente: el recorrido Boot/menu no forma parte de esta verificacion.
 
 ## Fase 2 ? Cambio de personajes y compa?ero IA
 
