@@ -39,6 +39,7 @@ namespace InnerAbyss2D.Editor
             AddSceneToBuildSettings(ScenePath);
             if (SceneManager.GetActiveScene().path != ScenePath)
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            CharacterSwitchSceneBuilder.ConfigureScene(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("Character movement test assets and SC_CharacterMovement were built or repaired.");
@@ -198,6 +199,8 @@ namespace InnerAbyss2D.Editor
             capsule.offset = new Vector2(0f, .7f);
             var identity = root.AddComponent<CharacterIdentity2D>();
             var motor = root.AddComponent<CharacterMotor2D>();
+            root.AddComponent<CompanionFollower2D>();
+            root.AddComponent<CharacterActiveIndicator>();
 
             var visual = new GameObject("CharacterVisualRoot");
             visual.transform.SetParent(root.transform, false);

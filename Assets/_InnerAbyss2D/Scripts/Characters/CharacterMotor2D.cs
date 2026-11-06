@@ -58,12 +58,15 @@ namespace InnerAbyss2D.Characters
         private bool inputBound;
         private float dashRemaining;
         private float dashCooldownRemaining;
+        private float automatedSpeedMultiplier = 1f;
         private int facingDirection = 1;
         private Vector3 visualBaseScale = Vector3.one;
 
         public CharacterMovementState CurrentState { get; private set; }
         public bool IsGrounded => isGrounded;
         public bool ReceivesInput => receivesInput;
+        public int FacingDirection => facingDirection;
+        public Vector2 Velocity => body != null ? body.linearVelocity : Vector2.zero;
 
         private void Awake()
         {
@@ -145,7 +148,7 @@ namespace InnerAbyss2D.Characters
             }
 
             var velocity = body.linearVelocity;
-            float targetSpeed = moveInput.x * maxSpeed;
+            float targetSpeed = moveInput.x * maxSpeed * (receivesInput ? 1f : automatedSpeedMultiplier);
             float rate = Mathf.Abs(targetSpeed) > 0.001f ? acceleration : deceleration;
             velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * Time.fixedDeltaTime);
             velocity.y = LimitFallSpeed(velocity.y);
@@ -221,12 +224,54 @@ namespace InnerAbyss2D.Characters
             }
         }
 
+        public void SetPlayerInputEnabled(bool enabled)
+        {
+            if (receivesInput == enabled)
+            {
+                RefreshInputOwnership();
+                return;
+            }
+
+            receivesInput = enabled;
+            moveInput = Vector2.zero;
+            jumpQueued = false;
+            dashQueued = false;
+            automatedSpeedMultiplier = 1f;
+            RefreshInputOwnership();
+        }
+
+        public void SetAutomatedInput(float horizontal, bool requestJump = false, float speedMultiplier = 1f)
+        {
+            if (receivesInput) return;
+            moveInput = new Vector2(Mathf.Clamp(horizontal, -1f, 1f), 0f);
+            automatedSpeedMultiplier = Mathf.Max(1f, speedMultiplier);
+            if (requestJump && isGrounded) jumpQueued = true;
+        }
+
+        public bool TryWarpTo(Vector2 position)
+        {
+            if (body == null) CacheComponents();
+            if (body == null) return false;
+
+            body.position = position;
+            body.linearVelocity = Vector2.zero;
+            moveInput = Vector2.zero;
+            dashQueued = false;
+            jumpQueued = false;
+            dashRemaining = 0f;
+            Physics2D.SyncTransforms();
+            UpdateGrounded();
+            return true;
+        }
+
         private void UnbindInput()
         {
             if (!inputBound) return;
             jumpAction.performed -= OnJumpPerformed;
             dashAction.performed -= OnDashPerformed;
-            gameplayMap.Disable();
+            moveAction.Disable();
+            jumpAction.Disable();
+            dashAction.Disable();
             inputBound = false;
             moveInput = Vector2.zero;
             jumpQueued = false;

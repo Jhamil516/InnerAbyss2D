@@ -28,9 +28,13 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F2-01 | Alternar personaje activo conservando posiciones y estados. | P0 | F1-02 | Tab cambia control una vez por pulsaci?n; el personaje anterior queda en mundo y el nuevo responde. | Pendiente |
-| F2-02 | Seguidor IA del compa?ero con reagrupaci?n y obst?culos simples. | P0 | F2-01 | Inactivo sigue sin teletransportes visibles, no queda atascado en recorrido de prueba y se reagrupa a distancia l?mite. | Pendiente |
-| F2-03 | Restringir cambios durante muerte, cinem?tica y duelo final. | P1 | F2-01, F8-01 | Las restricciones activan/desactivan el cambio en los tres estados indicados. | Pendiente |
+| F2-01 | Alternar personaje activo conservando posiciones y estados. | P0 | F1-02 | Tab alterna una vez por pulsacion; no reinicia posicion/velocidad; tras diez cambios no duplica entrada; marcador y camara siguen al activo; selector de bloqueo impide cambios cuando se desactiva. | En progreso |
+| F2-02 | Seguidor IA del companero con reagrupacion y obstaculos simples. | P0 | F2-01 | Companero mantiene distancia sin vibrar/empujar, usa movimiento y salto Rigidbody2D, supera obstaculos/plataformas cercanas cuando es viable y solo se reagrupa de forma segura al quedar demasiado lejos/atascado. | En progreso |
+| F2-03 | Restringir cambios durante muerte, cinematica y duelo final. | P1 | F2-01, F8-01 | El propietario del estado bloquea el switcher durante los tres estados y lo habilita fuera de ellos. | En progreso |
+
+**Cierre parcial Fase 2:** El usuario confirmó en Play Mode que Tab alterna, ambos conservan movimiento/salto/dash, la cámara sigue al activo y el compañero sigue y salta entre las plataformas probadas. El usuario también confirmó correcciones de saltos aleatorios, detección de suelo y bloqueo del seguidor. F2-01 y F2-02 siguen En progreso: faltan ciclos de diez cambios, prueba explícita de bloqueo, estabilidad sin vibración/empuje, obstáculos inviables y recuperación segura. F2-03 sigue En progreso hasta integrar y probar los estados de muerte, cinemática y duelo final. No se marcan criterios no probados. Evidencia y pasos concretos: `CHARACTER_SWITCH_REPORT.md`.
+
+**Herramientas IA/navegación (preparación):** Se añadió y Unity resolvió `com.unity.behavior` 1.0.17; esto solo instala herramientas de grafos y no completa F2-02 ni cambia el comportamiento actual del compañero. NavMeshPlus se evaluó y se difiere porque el juego requiere rutas entre plataformas con saltos/caídas, no navegación top-down genérica. Arquitectura futura: decisiones Behavior separadas del navegador de plataformas, y `CharacterMotor2D` como único ejecutor de movimiento Rigidbody2D. Paquete, dependencias, límites y verificación en `AI_TOOLS_SETUP_REPORT.md`.
 
 ## Fase 3 ? Sprites, rigs y animaciones
 
@@ -99,3 +103,6 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 ## Control de alcance y fecha
 
 La fecha del **3 de diciembre de 2026** prevalece sobre duraci?n aspiracional y pulido. Revisar semanalmente el avance; recortar primero variaciones de enemigos, contenido opcional, animaciones secundarias y pulido P2. No eliminar actos, las tres decisiones, el duelo final ni los dos desenlaces sin revisar el GDD y acordar expl?citamente el cambio.
+
+
+**Preparación Fase 3:** Requisitos de sprites, rigs, Unity 2D Animation/Sprite Skin y flujo de integración registrados en PHASE3_ART_PREPARATION.md. F3-01 a F3-03 siguen Pendiente; no se sustituyeron los personajes temporales.
