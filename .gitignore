@@ -1,0 +1,46 @@
+﻿# Unity generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Builds and profiling output
+[Bb]uild/
+[Bb]uilds/
+[Dd]ist/
+*.apk
+*.aab
+*.app
+*.unitypackage
+*.buildreport
+
+# IDE and local tooling
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.svclog
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local caches
+.gradle/
+.nuget/
+
+# Keep Unity metadata and project configuration tracked
+!Assets/**/*.meta
