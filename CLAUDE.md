@@ -10,6 +10,7 @@
 - `SC_Act1_Prototype` is the current development version per user (2026-11-09); avoid calling the whole game a disposable prototype. Some specific assets and the Act I expansion remain unverified/provisional as stated in dated reports.
 - Cero and Kael are switchable solo protagonists; the inactive one is a simple companion. No multiplayer/networking.
 - Follow the phase/status in `TASKS_INNER_ABYSS_2D.md`. Phase 1 is complete; Phase 2 is in progress. Rig/animation work is blocked on clean layered art. Do not move into later phases unless the user explicitly authorizes it.
+- 2026-11-10: the user authorized autonomous implementation of the full master specification (`09_docs/MASTER_PLAN_INNER_ABYSS_2D.md`, GDD v3.0) on branch `Feature_MasterPlan2D`, including scripts, scenes, prefabs, Input Actions, UI, resources and Git commits of stable increments. Still ask before destructive/irreversible actions, deleting important content, narrative changes or paid tools.
 - GDD proposals are not proof of implementation. Keep balance, story details, and unverified behavior labelled proposed/pending.
 
 ## Protect the existing project

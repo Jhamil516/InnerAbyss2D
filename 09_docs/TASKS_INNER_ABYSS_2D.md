@@ -173,8 +173,27 @@ Prompt maestro del usuario (10 nov) prevalece sobre el GDD en los conflictos reg
 |---|---|---|---|---|---|
 | BASE-01 | El compañero IA nunca provoca Game Over: queda aturdido y se recupera; su caída lo reagrupa. | P0 | F2-02, A1-02 | Muerte/caída del compañero no muestra derrota; Tab bloqueado mientras está aturdido; revive a los 5 s; muerte/caída del activo sí produce derrota. | En progreso |
 | BASE-02 | Ataques individuales con anticipación, ventana activa, dirección arriba/abajo y rebote. | P0 | A1-02 | Daño coincide con el corte; un impacto por objetivo y golpe; W+J alcanza arriba; S+J en el aire golpea abajo y rebota; no hay daño entre protagonistas. | En progreso |
-| BASE-03 | Checkpoints en sitio sin recargar escena. | P0 | BASE-01 | Morir reaparece en el último checkpoint conservando estado del mundo; ambos protagonistas restaurados. | Pendiente |
-| BASE-04 | Defensa K/clic derecho: parry de Kael y evasión precisa de Cero. | P1 | BASE-02 | Ventanas comprobables y diferentes por personaje; input remapeado conservando GUID/ID. | Pendiente |
-| DOC-01 | Actualizar el GDD con las resoluciones C1–C13. | P1 | — | GDD sin contradicciones con el prompt maestro; propuestas marcadas como tales. | Pendiente |
+| BASE-03 | Checkpoints en sitio sin recargar escena. | P0 | BASE-01 | Morir reaparece en el último checkpoint conservando estado del mundo; ambos protagonistas restaurados. | En progreso |
+| BASE-04 | Defensa K/clic derecho: parry de Kael y evasión precisa de Cero. | P1 | BASE-02 | Ventanas comprobables y diferentes por personaje; input remapeado conservando GUID/ID. | En progreso |
+| DOC-01 | Actualizar el GDD con las resoluciones C1–C13. | P1 | — | GDD sin contradicciones con el prompt maestro; propuestas marcadas como tales. | Completada |
 
 BASE-01/02: código compilado con el Roslyn de Unity y los `.rsp` del proyecto (0 errores, 10 nov); falta importación en el Editor y Play Mode. Pasos en `MASTER_PLAN_INNER_ABYSS_2D.md` §4.6.
+
+## Plan maestro — Incremento 2: sistemas globales y Acto I (2026-11-10)
+
+Rama `Feature_MasterPlan2D`. Todo lo siguiente está **implementado y compilado** (Roslyn de Unity con los `.rsp` del proyecto, 0 errores). **Falta importación en el Editor y Play Mode**, por lo que nada pasa a Completada. Detalle y pasos de verificación: `MASTER_PLAN_INNER_ABYSS_2D.md` §5.
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| SYS-01 | Energía en esferas (3→13), ganancia por golpes/parry/evasión, coste de Q, nódulos. Vida 3→15 compartida, actual por personaje. | P0 | BASE-02 | HUD refleja vida/energía; Q sin energía se rechaza; topes respetados. | En progreso |
+| SYS-02 | Guardado: 3 ranuras, santuarios, Vínculo de Cero, IDs únicos, guardado de bifurcación protegido, «Revive la decisión». | P0 | SYS-01 | Guardar/cargar en cada ranura conserva recursos, recogidos, mapa, mejoras y posición; la bifurcación no se sobrescribe. | En progreso |
+| SYS-03 | HUD temático, pausa con opciones, diálogos, muerte y resultados. | P0 | SYS-01 | Coincide con la referencia; sin solapamientos a 1920×1080 y 16:10; navegación con teclado. | En progreso |
+| SYS-04 | Mapa automático, Fragmentos de Memoria, Núcleos, marcadores, zoom. | P1 | SYS-02 | Revela solo lo visitado; el núcleo muestra el contorno; marcadores persisten tras cargar. | En progreso |
+| SYS-05 | Mutágeno y árboles 2×3×2 (costes 2/4) con efectos pasivos. | P1 | SYS-02 | Compra solo en santuario; orden por rama; efectos medibles. | En progreso |
+| SYS-06 | Selector de poderes 1–3 y bloqueo por acto. | P1 | SYS-01 | Solo poderes desbloqueados equipables; selección persistente. | En progreso |
+| ACT1-06 | Contenido del Acto I por datos: áreas, santuarios, checkpoints, recolectables, NPC, diálogos clave. | P0 | SYS-02 | Recorrido completo con todos los elementos alcanzables. | En progreso |
+| ACT1-07 | Puzle cooperativo lineal de la Barrera Carmesí. | P0 | F2-02 | El compañero sostiene la placa; la membrana se abre; la válvula la estabiliza; respawn la reinicia si no está estabilizada. | En progreso |
+| ACT1-08 | Centinela Carmesí como jefe: arena, barra, fase II, reinicio justo, recompensa. | P0 | A1-03, BASE-03 | Checkpoint previo; barra visible solo en combate; fase II al 50 %; derrota persiste. | En progreso |
+| QA-01 | 13 pruebas EditMode de sistemas de núcleo y runner por marcador. | P1 | SYS-02 | `Logs/InnerAbyss_TestResults.txt` sin fallos. | En progreso |
+
+**Bloqueos reales:** el rig articulado (F3-01) sigue bloqueado por falta de capas limpias. Las hojas de partes del 10 nov aún tienen halos/etiquetas (Cero) o fondo opaco (Kael). Los clips Hurt/Death y los de ataques direccionales dependen de ello.

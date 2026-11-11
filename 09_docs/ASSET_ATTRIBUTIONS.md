@@ -30,3 +30,11 @@ Cinco ilustraciones originales provisionales generadas con ImageGen para la expa
 - `Art/VFX/Powers/Kael_ProtectiveWard_Test.png` — escudo orgánico marfil y carmesí.
 
 Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo ilustrado orgánico 2D, bordes limpios, no pixel art. Son pruebas, no sprites finales ni recursos externos. Ver `ACT1_EXPANSION_REPORT.md`.
+
+## Interfaz temática y objetos de mundo provisionales (10 de noviembre de 2026)
+
+- `Resources/UI/Abyss/*.png` y `Resources/World/*.png` — **generados por código** (Python/PIL, formas procedurales originales: esferas, marcos de espinas y hojas, iconos de poderes, paneles, barra de jefe, recolectables, santuario, núcleo, NPC celular, membrana, placa y válvula). No contienen recursos de terceros ni de otros videojuegos. **Provisionales**: sustituibles por arte final con el mismo nombre de archivo.
+- `portrait_cero.png` / `portrait_kael.png` — recortes circulares de las cabezas de perfil de `Art/Characters/{Cero,Kael}/Source/*_Parts_Reference.png` (arte de referencia del propio proyecto), con fondo enmascarado.
+- Tipografías bajo **SIL Open Font License 1.1** (licencia copiada junto a cada archivo):
+  - `Resources/Fonts/Cinzel.ttf` — Cinzel, © 2020 The Cinzel Project Authors. Fuente: github.com/google/fonts (ofl/cinzel). Licencia: `Cinzel_OFL.txt`.
+  - `Resources/Fonts/AlegreyaSans-Regular.ttf` — Alegreya Sans, © 2013 The Alegreya Sans Project Authors. Fuente: github.com/google/fonts (ofl/alegreyasans). Licencia: `AlegreyaSans_OFL.txt`.

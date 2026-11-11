@@ -145,7 +145,106 @@ Ninguno. Se mantiene la «derrota por caída» del personaje activo porque el us
 8. **Muerte del activo:** sigue mostrando derrota y los botones de reintento y menú.
 9. Revisa Console tras cada prueba e informa del resultado. Hasta entonces, BASE-01 y BASE-02 siguen En progreso.
 
-### 4.7 Próximo incremento propuesto (requiere tu autorización para tocar escena e input)
+### 4.7 Próximo incremento propuesto (autorizado por el usuario el 10 nov; ejecutado en el Incremento 2)
 
 - **BASE-03 Checkpoints en sitio:** `Checkpoint2D` (trigger) + respawn de ambos protagonistas en el último checkpoint **sin recargar la escena** (se conservan muestra, oleadas y enemigos derrotados). Necesita colocar 3–4 checkpoints en `SC_Act1_Prototype` (edición de escena).
 - **BASE-04 Defensa:** remapear `Gameplay/Defend` a K + clic derecho (conservando GUID/ID); parry temporizado de Kael y evasión precisa de Cero.
+
+---
+
+## 5. Incremento 2 — Base jugable completa y sistemas globales (10 nov 2026)
+
+**Autorización:** el usuario pidió continuar de forma autónoma con toda la especificación (scripts, escenas, prefabs, Input Actions, UI y recursos), consultando solo ante acciones destructivas o cambios narrativos.
+**Rama:** `Feature_MasterPlan2D` (creada desde `Feature_FirstPlayable2D`).
+**Commits:**
+- `9882fe9`: punto de recuperación con todo el trabajo previo.
+- `ffb3f99`: sistemas.
+- `f317506`: interfaz, contenido del Acto I, puzle y pruebas.
+- Documentación: commit siguiente.
+
+### 5.1 Decisión de arquitectura
+Para no reescribir escenas grandes sin Editor disponible, los sistemas nuevos se **inyectan en tiempo de ejecución**:
+- `GameplayDirector2D` se crea automáticamente en toda escena con `CharacterSwitcher2D` y añade a Cero/Kael defensa, selector de poderes y Vínculo.
+- El contenido del nivel se define en `Resources/Levels/<escena>.json` (`LevelLayout2D`).
+- La UI temática se construye por código (`AbyssUiRoot`).
+
+Las escenas y prefabs existentes **no se modificaron**. El HUD antiguo se oculta en tiempo de ejecución y sus mensajes se reenvían al nuevo.
+
+### 5.2 Funcionalidades implementadas (código compilado; sin Play Mode)
+| Área | Implementación |
+|---|---|
+| Checkpoints y reaparición | `Checkpoint2D` (instantánea temporal), reaparición de ambos **sin recargar la escena** (se conserva lo descubierto); el jefe se reinicia de forma justa. Caída del activo: vuelve al último suelo seguro con 1 de daño; caída del compañero: se reagrupa. |
+| Defensa (K / clic derecho) | Input remapeado conservando el ID del binding. Kael: bloqueo frontal y **parry** (0,18 s) que aturde al atacante (`IStaggerable2D`). Cero: **evasión** y **evasión precisa** (0,16 s) con energía y ralentización breve. |
+| Energía | Esferas compartidas (3 → máx. 13), +1/3 por golpe, +0,5 por parry/evasión precisa, Q cuesta 1, nódulos y santuarios restauran. Vida: 3 → máx. 15 compartido, actual por personaje. |
+| Poderes | Selector 1–3 por personaje (persistente). Acto I: Pulso infeccioso / Barrera de contención. Los demás indican el acto en que despiertan. |
+| Guardado | 3 ranuras JSON con escritura atómica y `.bak`, guardado de bifurcación protegido, «Revive la decisión», IDs únicos de recolectables, jefes y diálogos. Santuarios y Vínculo (mantener E con Cero, 1 energía) guardan. |
+| Mapa | Rasterizado de la geometría real, revelación automática por celdas, Núcleos de Memoria (contorno), entradas bloqueadas conocidas, marcadores, zoom y desplazamiento. |
+| Mutágeno | 11 unidades en el Acto I + 3 por el jefe; 12 mejoras pasivas con efecto real (dash, pulso, parry, evasión, daño, barrera, invulnerabilidad, nódulos). |
+| Interfaz | HUD según la referencia, pausa con opciones, mapa, árboles, diálogo con retrato, muerte, resultados y selector de ranuras. Atenuación en exploración. |
+| Acto I | 4 áreas con nombre, 2 santuarios, 4 checkpoints, NPC Luma/Daren/Sira/Orven, diálogos de la mano extendida y la espada hermana, **puzle cooperativo lineal** (placa + membrana + válvula) y **Centinela Carmesí** como jefe (18 PV, fase II al 50 %, barra) en arena propia antes de la salida. |
+| Movimiento | Un dash aéreo por salto (antes ilimitado). Infraestructura de doble/triple salto por banderas (bloqueada en el Acto I). |
+
+### 5.3 Pruebas realizadas
+- Compilación de `Assembly-CSharp` (85 archivos) y `Assembly-CSharp-Editor` (9) con el Roslyn de Unity 6000.5.5f1 y los `.rsp` del proyecto: **0 errores** y ninguna advertencia nueva (solo la CS0618 previa).
+- Validación del JSON del nivel: 30 entradas, sin IDs duplicados.
+- Vista previa de composición del HUD a 1920×1080 con las mismas coordenadas del código (no es una captura de Unity). Detectó dos problemas, ya corregidos: el solapamiento entre la barra del jefe y la ranura 3, y el orden de dibujo del relleno.
+- **13 pruebas EditMode** escritas en `Editor/Tests/InnerAbyssCoreTests.cs`: ranuras, bifurcación protegida, copia de seguridad ante corrupción, saneamiento, energía, topes 15/13, catálogo y compras, núcleos, mapa, layout y presencia de arte.
+- **Las pruebas no se han ejecutado todavía** porque el Editor estaba en Play Mode. Quedó el marcador `Library/InnerAbyss_RunTests.request`: al salir de Play Mode y recompilar, el Editor las ejecuta y escribe `Logs/InnerAbyss_TestResults.txt`. También se pueden lanzar con *Inner Abyss > Run Core Tests*.
+
+### 5.4 No verificado
+- Importación en Unity de los scripts y PNG nuevos.
+- Console y **Play Mode completo**.
+- Apariencia real de la UI en Game View.
+- Ajuste de tiempos y daños.
+- Rendimiento del rasterizado del mapa.
+- Navegación con mando.
+
+### 5.5 Problemas conocidos / riesgos
+- **Vida inicial:** 3 (según la especificación) con oleadas de hasta 3 enemigos puede resultar duro. Lo mitigan la vida independiente por personaje, los nódulos, el bloqueo, la evasión y los checkpoints. Se ajusta en `BalanceConfig`.
+- **Importación de PNG:** la UI depende de que Unity importe los PNG como Sprite. Las `.meta` se escribieron con esa configuración y hay respaldo `Texture2D → Sprite`.
+- **Permiso de cambio de personaje:** `CharacterSwitcher2D` y la recuperación del compañero en `Act1GameFlow2D` lo manipulan en paralelo a los bloqueos del director. Hay que probar los casos combinados (diálogo + compañero aturdido).
+- **Animaciones:** no hay clips específicos de golpe arriba/abajo, Hurt ni Death (bloqueados por el arte).
+
+### 5.6 Elementos provisionales
+- Todo el arte de interfaz y de objetos de mundo (generado por código).
+- Los retratos, recortados de las hojas de referencia.
+- Los textos de los NPC y las posiciones del layout.
+- Todos los valores de `BalanceConfig`.
+
+### 5.7 Cambios respecto a la especificación
+- **Centinela Carmesí:** se reubica en tiempo de ejecución desde x=38 a una arena propia (x≈82), porque en x=38 coincidía con la oleada 3. Es reversible editando `boss.relocate` en el JSON.
+- **Caída del personaje activo:** deja de ser una derrota inmediata y devuelve al último suelo seguro con daño (cumple «restauración de progreso al morir»).
+
+### 5.8 Próximas tareas
+1. Validar en Unity (pasos en 5.9) y corregir lo que aparezca.
+2. Sincronía (F) y su uso en el puzle y el combate; animaciones Hurt/Death con el arte actual.
+3. Parásito Flotante y Centinela Inmunológico con escudo frontal (enemigos 4–5).
+4. Acto II: escena, Madre de las Esporas, doble salto, Infiltración, Corte purificador y decisión D1.
+5. Música con motivo recurrente (síntesis local o recursos libres documentados).
+6. Actos III–IV, finales y build Windows.
+
+### 5.9 Cómo verificar en Unity
+1. **Compilación y pruebas:** sal de Play Mode y espera a que termine la compilación. Console no debe mostrar errores y `Logs/InnerAbyss_TestResults.txt` debe indicar 13 pruebas aprobadas.
+2. **Importación:** los PNG de `Resources/UI/Abyss` y `Resources/World` deben aparecer como *Sprite (2D and UI)*.
+3. **Inicio de partida:** Play en `SC_Boot` → menú → **Nueva partida** abre la selección de ranuras → ranura vacía → Acto I.
+4. **Diálogo inicial:** Tab queda bloqueado durante el diálogo; se avanza con E.
+5. **HUD:** retrato, 3 esferas de vida y 3 de energía, compañero a la derecha y selector 1–3 (2 y 3 bloqueados).
+6. **Energía:** golpea enemigos con J y la energía se llena (3 golpes = 1 esfera). Q consume 1.
+7. **Defensa:**
+   - Kael: mantén K frente a un ataque para bloquear. Pulsa K justo antes del golpe para hacer parry; el enemigo queda aturdido.
+   - Cero: K esquiva. Justo antes del golpe es una evasión precisa (anillo verde y cámara lenta breve).
+8. **Exploración:**
+   - Recoge Mutágeno (contador abajo a la derecha) y los 3 Fragmentos.
+   - Activa el Núcleo de la Aldea del Flujo, que cuesta 2 fragmentos.
+   - Abre el mapa con M: se ven las zonas visitadas y el contorno del sector, y se colocan marcadores con clic.
+9. **Santuario (E):** restaura, guarda y abre los árboles. Compra una mejora de coste 2.
+10. **Muerte y caída:**
+    - Al morir, la pantalla de muerte reaparece en el último checkpoint sin recargar la escena y conserva lo recogido.
+    - Al caer al abismo, vuelves al último suelo seguro con 1 de daño.
+11. **Barrera Carmesí y jefe:**
+    - En la placa, pide al compañero que la sostenga (E), cruza la membrana y usa la válvula.
+    - Centinela: aparece la barra inferior y entra en fase II al 50 %.
+12. **Final y guardado:**
+    - La salida muestra la pantalla de resultados.
+    - Al volver al menú, la ranura muestra Acto I, tiempo y Mutágeno.
+    - Continuar retoma en el último santuario.

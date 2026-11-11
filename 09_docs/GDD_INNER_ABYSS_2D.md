@@ -1,7 +1,7 @@
 # INNER ABYSS — Game Design Document 2D
-**Versión:** 2.0 — Reestructuración definitiva a 2D  
-**Fecha:** 5 de noviembre de 2026  
-**Estado:** base de diseño para iniciar producción; los valores de balance y detalles artísticos son propuestas ajustables.  
+**Versión:** 3.0 — Integración de la especificación maestra (10 nov 2026); base 2.0 del 5 nov 2026  
+**Fecha:** 10 de noviembre de 2026  
+**Estado:** documento de diseño vigente. Las decisiones de la especificación maestra prevalecen; conflictos y resoluciones en `MASTER_PLAN_INNER_ABYSS_2D.md` §2. Balance, arte y detalles de guion son propuestas ajustables. El diseño no prueba implementación: ver TASKS.  
 **Entrega académica:** 3 de diciembre de 2026
 
 > Este documento sustituye **el enfoque técnico, la cámara, las mecánicas y el alcance** de la versión 3D anterior. Conserva el núcleo narrativo de Cero y Kael, las espadas hermanas, la degradación del organismo y los dos desenlaces. No implica que estas funciones estén implementadas.
@@ -48,165 +48,120 @@ Célula defensiva humanoide; encuentra a Cero, lo protege y se vuelve su mejor a
 ### Mundo
 Los seres del cuerpo son sociedades y criaturas fantásticas, no una lección médica. Se mantienen las comunidades celulares, macrófagos y amenazas inmunes. Las regiones funcionan como paisajes grandes a escala microscópica.
 
-## 4. Cámara, navegación y estructura
+## 4. Cámara, mundo y estructura
 
-- Cámara 2D lateral con seguimiento suave, anticipación horizontal y límites por habitación.
-- Físicas 2D; desplazamiento principalmente horizontal con saltos y plataformas.
-- **Cuatro actos**, cada uno con pequeños subniveles/escenas conectados. Retorno limitado a zonas elegidas: no mundo abierto ni metroidvania completo.
-- Fondos por capas y parallax, occlusión ligera, iluminación 2D y partículas. Las colisiones se restringen a plataformas simples.
-- Una zona segura o punto de descanso por acto; checkpoints frecuentes antes de jefes y después de decisiones.
+> **v3.0 (10 nov 2026):** la especificación maestra sustituye el «retorno limitado» de la v2.0 por un **mundo conectado** al que se puede regresar hasta el punto sin retorno del Acto IV (conflicto C1 en `MASTER_PLAN_INNER_ABYSS_2D.md`).
+
+- Cámara 2D lateral con seguimiento suave (Cinemachine), anticipación horizontal y límites por sala.
+- Físicas 2D exclusivamente; desplazamiento lateral con saltos, plataformas semisólidas y caídas.
+- **Cuatro actos/regiones conectadas**, cada una con sectores, salas, ruta principal, caminos secundarios, atajos y secretos. Se puede volver a regiones anteriores antes de la bifurcación del Acto IV.
+- Fondos por capas con parallax, iluminación 2D, partículas optimizadas.
+- **Santuarios** (descanso y guardado) por sector; **checkpoints automáticos** frecuentes, siempre uno inmediatamente antes de cada jefe.
+
+### Mapa y exploración
+- El mapa se **descubre automáticamente** al recorrer las zonas; no hay minimapa permanente.
+- **Fragmentos de Memoria** se recogen explorando; gastados en un **Núcleo de Memoria** revelan el **contorno** de un sector mayor, nunca secretos ni soluciones de puzles.
+- El mapa muestra posición del jugador, zonas visitadas, entradas bloqueadas conocidas y **marcadores personalizados**; admite zoom y desplazamiento; la exploración persiste en el guardado.
 
 ### Bucle jugable
-**Explorar → observar barrera/peligro → alternar Cero/Kael → resolver puzle o enfrentamiento → descubrir información → tomar decisión → ver consecuencia → abrir siguiente tramo.**
+**Explorar → descubrir mapa y recursos → observar barrera/peligro → alternar Cero/Kael → resolver puzle o combate → descansar en santuario y evolucionar → historia → abrir siguiente tramo / regresar con nuevas habilidades.**
 
 ## 5. Controles y cambio de personaje
 
-**Esquema inicial en PC (configurable):**
-
-| Entrada | Acción |
+| Entrada (teclado / ratón) | Acción |
 |---|---|
-| A / D | Mover horizontalmente |
-| Espacio | Saltar |
-| Shift | Esquiva / dash corto |
-| Clic izquierdo o J | Ataque de espada |
-| Clic derecho o K | Defensa/parry (Kael) o acción reactiva contextual (Cero) |
-| Q | Habilidad propia |
-| Tab | Cambiar personaje activo |
-| E | Interactuar |
-| F | Sincronía / acción conjunta contextual |
+| A / D | Desplazamiento |
+| W / S + ataque | Ataque hacia arriba / golpe hacia abajo en el aire |
+| S + Espacio | Bajar de plataforma semisólida |
+| Espacio | Salto |
+| Shift | Dash (suelo y aire; un dash aéreo por salto) |
+| J o clic izquierdo | Ataque de espada |
+| K o clic derecho | Defensa contextual (Kael: bloqueo/parry · Cero: evasión) |
+| Q | Poder equipado |
+| 1–3 | Seleccionar poder |
+| E | Interactuar (mantener 1 s con Cero: Vínculo infeccioso) |
+| F | Sincronía |
+| Tab | Cambiar de personaje |
+| M | Mapa |
 | Esc | Pausa |
 
-- El cambio de personaje mantiene posiciones y estados. Se prohíbe durante muerte, cinemáticas no interactivas y duelo final.
-- El compañero inactivo sigue al activo, intenta superar obstáculos simples y se reagrupa si queda atascado. No se exige IA avanzada ni navegación libre compleja.
-- Para puzles: «mantener posición» en una placa/interruptor mediante interacción; mientras tanto el jugador controla al otro.
-- Los dos tienen caminar/correr, salto, ataque, daño y esquiva; habilidades propias distintas.
+- Los dos protagonistas son controlables durante los Actos I–III. El cambio conserva posiciones y estados y **se bloquea** durante cinemáticas/diálogos, muerte, compañero incapacitado y duelo final.
+- El compañero inactivo sigue al activo, esquiva bordes y saltos aleatorios, se reagrupa si queda atascado y puede **mantener posición** en placas de puzles.
+- **El compañero nunca provoca un Game Over:** si queda incapacitado se recupera tras unos segundos; si cae al vacío se reagrupa junto al activo.
 
 ## 6. Mecánicas por personaje
 
-| Mecánica | Cero | Kael |
-|---|---|---|
-| Ataque básico | Rápido, menor impacto, combo corto | Más lento, mayor impacto, combo corto |
-| Defensa principal | Esquiva precisa / contragolpe de energía | Bloqueo y parry temporizado |
-| Habilidad de exploración | Infiltrar membranas marcadas | Romper sellos/crear barrera temporal |
-| Habilidad especial de combate | Pulso mutagénico de corto alcance | Onda de protección / ruptura |
-| Rol en puzles | Alterar, activar, llegar a conductos | Sostener, contener, resistir pulsos |
+Ambos corren, saltan, usan dash (suelo y aire), combaten con espadas hermanas y reciben daño. **Doble salto** se desbloquea en el Acto II; **triple salto de Cero** en el Acto III.
 
-**Habilidades desbloqueadas por hitos, no por farmeo.** Base al inicio: movimiento, salto, espada y defensa. Acto II: infiltración/escudo. Acto III: pulso/ruptura. Acto IV: versiones narrativamente alteradas. No árbol extenso de estadísticas en la entrega.
+| | Cero | Kael |
+|---|---|---|
+| Estilo | Rápido y evasivo | Protector y resistente |
+| Defensa (K) | **Evasión precisa**: esquivar justo antes del golpe anula el daño y da energía | **Bloqueo** frontal y **parry** temporizado que aturde al atacante |
+| Poderes principales | Pulso infeccioso · Infiltración · Ruptura orgánica | Barrera de contención · Corte purificador · Impacto de contención |
+| Poder opcional | Resonancia viral | Respuesta adaptativa |
+| Rol en puzles | Alterar, infiltrar, activar | Sostener, contener, resistir |
+
+**Desbloqueo previsto de poderes:** Acto I — Pulso infeccioso y Barrera de contención (primeros poderes); Acto II — Infiltración y Corte purificador; Acto III — Ruptura orgánica e Impacto de contención. Q consume 1 esfera de energía.
 
 ### Sincronía
-Acción coordinada cuando ambos están cerca. En exploración activa mecanismos dobles; en combate sirve para una intervención poderosa con recarga clara. Se introduce cuando se afianza la amistad; deja de estar disponible en el duelo final. Sus animaciones cambian de amistosas a tensas antes de la ruptura.
+Acción coordinada (F) con ambos cerca: mecanismos dobles y una intervención de combate con recarga. Su última gran utilización ocurre al inicio del Acto IV; después deja de estar disponible.
 
-## 7. Sistema de combate
+## 7. Combate, recursos y progresión
 
-- Espadas hermanas; un ataque básico, una secuencia corta de combo y una especial por personaje.
-- Indicadores visuales previos de enemigo (telegraph), ventanas de impacto y recuperación. No daño sin aviso.
-- Kael: parry con ventana precisa y posibilidad de contraatacar; fallar castiga, sin exigir perfección en toda la campaña.
-- Cero: esquiva y contraataque de energía. En el duelo final se combate con Cero y se leen las técnicas conocidas de Kael.
-- Sincronía útil pero no necesaria contra todos los enemigos.
-- Interfaz mínima: salud activa, indicador de personaje, indicador de habilidad, objetivo breve; barras de jefe.
-- Daño de contacto, aturdimiento, invulnerabilidad posgolpe y reinicio en checkpoint como reglas básicas.
-- No fabricar armas, loot aleatorio, objetos consumibles complejos ni enemigos de múltiples árboles de comportamiento.
+- **Ataques individuales** rápidos y legibles (no combos largos): anticipación breve, ventana activa sincronizada con el corte y recuperación. Direccionales: frontal, arriba y **golpe hacia abajo** con rebote.
+- Los protagonistas no se dañan entre sí. Telegrafía obligatoria en enemigos; invulnerabilidad breve tras recibir daño.
 
-### Enemigos reutilizables
-1. **Fragmento Corrupto:** patrulla y golpe cuerpo a cuerpo.
-2. **Macrófago Rastreador:** persecución y embestida telegráfica.
-3. **Centinela inmunológico:** escudo frontal, necesita flanqueo o alternar habilidades.
-4. **Entidad de esporas:** proyectil/arco, fuerza movimiento y cobertura.
+### Vida, energía y Mutágeno
+- Valores iniciales previstos: **3 esferas de vida y 3 de energía**; máximos **15 y 13**. Los máximos son compartidos; la **salud actual es independiente** por protagonista. Fragmentos de capacidad aumentan los máximos.
+- La vida se recupera en **nódulos ambientales y santuarios** (no hay hechizo de curación). La energía, en nódulos, santuarios y con una pequeña ganancia al acertar golpes, parries y evasiones precisas.
+- **Mutágeno**: recurso compartido obtenido explorando. Dos **árboles pequeños** (3 ramas × 2 mejoras pasivas por protagonista, costes 2 y 4). Ninguna mejora es obligatoria.
+  - Cero: Evolución · Movilidad · Supervivencia. Kael: Defensa · Combate · Resistencia.
 
-Variaciones visuales y de ritmo reutilizan controladores para contener trabajo.
+### Enemigos
+1. **Fragmento Adaptativo** (antes «Fragmento Corrupto»): patrulla y golpe cuerpo a cuerpo.
+2. **Macrófago Rastreador**: persecución y embestida telegrafiada.
+3. **Centinela Inmunológico**: escudo frontal; exige flanqueo o alternar habilidades.
+4. **Entidad de Esporas**: proyectiles; fuerza movimiento y cobertura.
+5. **Parásito Flotante**: permanece dentro de su zona asignada.
 
-### Encuentros clave
-- Acto I: **Centinela Carmesí** como guardián introductorio.
-- Acto II: **Madre de las Esporas**, encuentro de amenaza ambiental y una mecánica cooperativa.
-- Acto III: **Guardián del Umbral**, posible élite reutilizando sistema de Centinela, no jefe con arquitectura nueva.
-- Acto IV: **Kael transformado**, jefe principal con dos fases: técnicas conocidas y variantes de contención.
+Estados de IA comprensibles: patrulla, detección, anticipación, ataque, recuperación y regreso.
+
+### Jefes
+1. **Centinela Carmesí** (Acto I). 2. **Madre de las Esporas** (Acto II): parcialmente fija, tres puntos vulnerables, esporas, raíces y plataformas respiratorias. 3. **Guardián del Umbral** (Acto III): defensor ágil de los registros científicos. 4. **Cero o Kael** según la ruta del Acto IV (el otro como jefe IA). Todos con anticipaciones claras, ataques evitables, barra de vida y checkpoint inmediatamente anterior.
 
 ## 8. Estructura de campaña — cuatro actos
 
-**Nota de alcance:** Los cinco territorios previos se condensan en cuatro episodios; *Santuario del Pulso* y *Núcleo del Origen* se integran en el último. Las duraciones son objetivos aspiracionales, no contenido ya producido.
+### ACTO I — MAR CARMESÍ: «El despertar»
+**Sectores:** Cavidades del Despertar · Aldea del Flujo · Conductos Profundos · Barrera Carmesí.
+- Cero despierta solo, aprende a moverse y conoce a Kael, que lo ayuda a levantarse **extendiéndole la mano**. Kael le entrega una de las **espadas hermanas**.
+- La comunidad (Luma, Daren, Sira, Orven) muestra el organismo como hogar.
+- Se introducen movimiento, cambio, espada, defensa, interacción, primeros poderes y cooperación. La Barrera Carmesí es un **puzle cooperativo lineal** (sin bifurcación).
+- Jefe: **Centinela Carmesí**. Al final aparece una pequeña **anomalía verde** que anticipa la infección.
 
-### ACTO I — MAR CARMESÍ: «El despertar» (~40–50 min aspiracionales)
-**Paleta:** azul cian, coral claro y rojo vital.  
-**Emoción:** asombro, curiosidad, protección.
+### ACTO II — BOSQUE RESPIRANTE: «La infección»
+**Sectores:** Raíces del Aliento · Copas Alveolares · Membranas Marchitas · Corazón de Esporas (pulmones, alvéolos, corrientes de aire).
+- Doble salto, Infiltración y nuevas habilidades de Kael. Jefe: **Madre de las Esporas**.
+- **Decisión D1:** tratamiento con Cero o contención con Kael. Afecta diálogos y recuerdos posteriores; **no determina por sí sola el final**.
 
-- Cero despierta sin comprender qué es. Kael lo encuentra y enseña movimiento básico.
-- Caminan juntos hacia una pequeña comunidad; se muestra el organismo como hogar.
-- Kael entrega una de las espadas hermanas a Cero.
-- Tutorial diegético: salto, espada, alternancia y ayuda mutua.
-- Primera misión: reparar un conducto bloqueado y defender la comunidad del Centinela Carmesí.
-- La barrera del conducto es un puzle cooperativo lineal: Cero y Kael colaboran para repararla. No crea una bifurcación narrativa ni una variable de decisión.
-- Final del acto: una pequeña anomalía aparece junto a Cero y nadie puede explicarla.
+### ACTO III — CIUDAD DE CARNE: «La verdad»
+**Sectores:** Puertas de la Ciudad · Distritos Orgánicos · Laboratorios Sepultados · Umbral de los Registros · Distrito del Silencio.
+- La ciudad desconfía de Cero. Triple salto de Cero, Ruptura orgánica e Impacto de contención.
+- Jefe: **Guardián del Umbral**. Después, ambos descubren que Cero es un **virus artificial**. Cero intenta salvar a una comunidad enferma; al principio parece funcionar, pero provoca una infección irreversible. Kael intenta detenerlo. La relación se deteriora, **pero siguen juntos**.
 
-**Puzles:** puerta de doble activación, membrana permeable para Cero, zona pulsante resistente con barrera de Kael.  
-**Contenido mínimo:** una comunidad, dos salas mecánicas, un jefe sencillo, una escena de amistad.
+### ACTO IV — SANTUARIO DEL PULSO: «La ruptura»
+- Última sección cooperativa y último gran uso de **Sincronía**. **Guardado especial** previo a la elección.
+- **Elección irreversible (D2):** Ruta de Cero (supervivencia, infección, movilidad avanzada, colapso biológico) o Ruta de Kael (defensa, contención, intervención científica e **inyección** que aumenta su poder y deteriora su voluntad). La inyección ocurre en ambas versiones, vista desde perspectivas distintas.
+- Cada ruta tiene su **persecución de plataformas**; ambas convergen en el **Núcleo del Origen**: duelo de dos fases contra el otro protagonista (IA), patrones legibles, barra de salud y checkpoint inmediato.
 
-### ACTO II — BOSQUE RESPIRANTE: «La infección» (~45–55 min)
-**Paleta:** verdes vivos, turquesa y violetas que viran hacia tonos secos.  
-**Emoción:** esperanza, inquietud, primera sospecha.
+## 9. Decisiones y finales
 
-- Un bosque de estructuras pulmonares respira y modifica la altura de plataformas.
-- La comunidad prepara una celebración o ritual de recuperación; algo comienza a enfermar.
-- Cero descubre que su paso altera tejidos y despierta voces de alarma.
-- Se desbloquean infiltración de Cero y protección de Kael.
-- Encounter: Madre de las Esporas con ataques asociados al pulso respiratorio.
-- **Decisión principal D1 — Gesto sutil:** al final del Acto II, el jugador elige entre dos alternativas pequeñas y sutiles. No cambia la ruta principal ni el canon. El contenido exacto y su consecuencia persistente (un gesto, una línea o un detalle ambiental) quedan por definir.
-- Final del acto: Kael ve evidencia de que Cero podría ser el origen del daño y no se atreve a decirlo.
+- **D1 (Acto II):** tratamiento (Cero) / contención (Kael) — consecuencias en diálogos y recuerdos.
+- **D2 (inicio del Acto IV):** elegir a Cero o Kael; fija el protagonista y la ruta final.
+- **Final de Cero — «La creación»:** Cero derrota a Kael, pierde a su amigo, escapa del organismo y la infección se propaga al mundo humano.
+- **Final de Kael — «El ciclo continúa»:** Kael derrota a Cero, se sacrifica para detener la infección y salvar al paciente; los científicos siguen creando nuevos experimentos.
+- Se conservan el simbolismo de las espadas hermanas y de la mano extendida. Perder un combate nunca elige el final: se reintenta desde el checkpoint.
+- **Guardado y rejugabilidad:** tres ranuras, santuarios, Vínculos infecciosos de Cero (coste inicial 1 esfera de energía), checkpoints automáticos, restauración al morir sin perder lo descubierto, guardado de bifurcación protegido, registro de ambos finales y **«Revive la decisión»** tras completar una ruta.
 
-**Puzles:** plataformas que se elevan con la respiración, interruptores separados, área que exige barrera y posteriormente infiltración.  
-**Contenido mínimo:** una subzona pulsante, un mini-jefe, un diálogo importante y la decisión sutil D1.
-
-### ACTO III — CIUDAD DE CARNE: «La verdad» (~50–60 min)
-**Paleta:** magentas, rojos más oscuros, gris y luces artificiales externas.  
-**Emoción:** sospecha, culpa, quiebre de confianza.
-
-- Una ciudad celular experimenta deterioro y vigilancia inmunitaria.
-- Kael investiga al «intruso» y el jugador puede controlarlo para interpretar pistas desde su perspectiva.
-- Recuerdos, señales de laboratorio y voces filtradas revelan que Cero es una creación viral artificial, no el antídoto que creía ser.
-- La mutación de Cero se vuelve visible; sus acciones empiezan a desbordarse.
-- La revelación de la verdad sobre Cero ocurre como parte obligatoria de la historia; no ofrece una elección de compartir u ocultar ni registra una decisión principal.
-- Un Guardián del Umbral cierra la ruta de escape; se resuelve un encuentro y se abre la vía al Santuario.
-- La amistad sigue existiendo, pero ambos actúan con creciente tensión. La Sincronía empieza a fallar.
-
-**Puzles:** caminos asimétricos, puertas de acceso inmunológico, recopilación de tres indicios (máximo).  
-**Contenido mínimo:** una ciudad compacta, dos escenas de investigación, revelación y encuentro con el guardián.
-
-### ACTO IV — SANTUARIO DEL PULSO / NÚCLEO DEL ORIGEN: «La ruptura» (~45–60 min)
-**Paleta:** rojo oscuro, ceniza, luces blancas frías y pulsos verde enfermizo.  
-**Emoción:** desesperación, afecto, responsabilidad, tragedia.
-
-- Cero y Kael intentan encontrar una solución que preserve a ambos y salve al organismo.
-- El organismo ya está críticamente deteriorado. Científicos del exterior activan una intervención ficticia de contención.
-- Kael resulta transformado por esta intervención; su deber como guardián se intensifica.
-- En la introducción del Acto IV, los protagonistas completan el último tramo cooperativo hasta el punto de separación; allí se presenta D2 y el jugador elige a quién seguirá controlando.
-- **Decisión principal D2 — Protagonista del Acto IV:** al comienzo del acto, el jugador elige a Cero o Kael como único personaje controlable hasta el cierre. Desde esa elección no puede cambiar de protagonista; el otro puede aparecer según la escena, pero no se alterna ni se controla. La distancia y la pérdida de Sincronía expresan cómo se rompe la relación.
-- **Confrontación final:** respeta al protagonista elegido para el Acto IV y conserva dos fases basadas en técnicas conocidas. La puesta en escena y el control del duelo para cada elección (Cero o Kael) quedan por diseñar; debe preservarse la posibilidad de llegar a ambos epílogos.
-- La relación entre las dos decisiones principales y la elegibilidad de los finales queda pendiente de especificación. Una derrota jugable nunca decide por sí sola el epílogo; permite reintentar desde el checkpoint.
-- Dos epílogos, créditos, opción de volver al checkpoint anterior al jefe.
-
-**Contenido mínimo:** un tramo de retorno por un espacio visualmente degradado, una cámara final, jefe de dos fases, dos escenas de epílogo.
-
-## 9. Decisiones principales y finales
-
-La campaña tendrá **exactamente dos decisiones principales**. No habrá barra de moralidad ni conteo acumulativo de decisiones.
-
-### D1 — Gesto sutil al final del Acto II
-
-Al cierre del Acto II, el jugador elige entre dos alternativas de alcance pequeño y sutil. No cambia la ruta principal ni altera el canon. Las alternativas y su efecto (por ejemplo, un gesto, una línea breve o un detalle ambiental que reaparece después) están pendientes de diseño. El efecto debe sentirse emocionalmente, sin ramificaciones grandes ni nuevo contenido extenso.
-
-### D2 — Elegir protagonista para el Acto IV
-
-Al comienzo del Acto IV, el jugador elige a Cero o Kael. Ese personaje será el único protagonista controlable hasta el final; se desactiva el cambio y no puede revertirse durante el acto. El otro personaje podrá aparecer en la historia, pero no será controlable. La decisión expresa la ruptura gradual entre ambos y debe notarse en la distancia, las pausas, las animaciones y la pérdida de Sincronía.
-
-La forma de adaptar el enfrentamiento final a cada protagonista elegido, así como la relación de D1 y D2 con la elegibilidad de cada epílogo, queda pendiente de especificación. No asumir un conteo de «contención/alteración» ni derivar la ruta final automáticamente de una puntuación.
-
-### Finales
-
-Se conservan los dos desenlaces trágicos previstos; no se añade una ruta de salvación perfecta:
-
-- **«La creación».** Cero sobrevive sin poder frenar su naturaleza; el organismo colapsa y el virus se propaga al mundo humano.
-- **«El ciclo continúa».** La contención detiene la propagación a costa de ambas vidas; un laboratorio prepara nuevas creaciones similares a Cero.
-
-La condición narrativa exacta de cada final debe diseñarse con las dos decisiones y la elección de protagonista, y probarse para ambas selecciones. Perder el combate final nunca elige un desenlace: permite reintentar desde el checkpoint.
 ## 10. Arte y producción de sprites
 
 **Dirección visual:** cuento biológico ilustrado, no imitación literal de Ori. Siluetas originales y expresivas; personajes no humanos con extremidades claras, ojos simples y formas orgánicas. Fondos suaves, sujetos nítidos y contrastes suficientes para legibilidad.
@@ -239,13 +194,13 @@ La condición narrativa exacta de cada final debe diseñarse con las dos decisio
 
 ## 12. Interfaz y accesibilidad
 
-- Menú principal: Nueva partida, Continuar, Opciones, Salir.
-- HUD en partida: salud, nombre/ícono del personaje, habilidad disponible, objetivo y señales de interacción; barra de jefe solo cuando corresponda.
-- Menú de pausa: continuar, opciones, volver a menú.
-- Diálogos con avance manual y subtítulos.
-- Mando opcional después de estabilizar teclado; priorizar teclado/ratón para entrega.
-- Ajustes mínimos: volumen, pantalla/resolución, sensibilidad si procede, texto legible.
-- Checkpoints por acto y antes de jefe. Guardado local serializable de acto/escena/checkpoint, personaje activo, habilidades, las dos decisiones principales y estado básico del mundo.
+**La interfaz no puede ser genérica.** Sistema visual propio inspirado en la anatomía del mundo: marcos finos orgánicos (hueso/marfil), esferas de vida cálidas, esferas de energía azul claro, retratos de Cero y Kael, acentos verdes (Cero) y carmesíes (Kael), iconografía propia de poderes, animaciones breves (DOTween), fondos semitransparentes, tipografía consistente (títulos Cinzel, cuerpo Alegreya Sans, ambas SIL OFL) y diseño adaptable a 1920×1080.
+
+**HUD en juego:** arriba-izquierda retrato activo + vida + energía; arriba-derecha retrato del compañero + estado del cambio (Tab); abajo-izquierda poder equipado, tecla Q y selector 1–3; abajo-derecha Mutágeno (temporal al cambiar); abajo-centro barra de jefe solo durante el enfrentamiento. Se atenúa en exploración tranquila. Sin minimapa permanente, barras de experiencia, contadores de combo ni inventario.
+
+**Menús:** principal, selección de partida (3 ranuras), pausa, mapa, árboles de Mutágeno, opciones, diálogos, pantalla de muerte, resultados/finales y «Revive la decisión».
+
+Los recursos visuales actuales de interfaz son **provisionales** (generados por código, originales) y deben sustituirse por arte final manteniendo nombres y proporciones. No se usan recursos de Ori, Hollow Knight ni otros juegos.
 
 ## 13. Arquitectura prevista en Unity
 
@@ -310,14 +265,15 @@ Docs/
 - Puzles cooperativos que utilicen sus diferencias.
 - Movimiento, espada, esquiva, defensa/parry, 1 habilidad distintiva por personaje.
 - Cuatro actos jugables, aunque compactos.
-- Dos decisiones principales persistentes: la elección sutil del Acto II y el personaje elegido para el Acto IV.
-- Batalla final contra Kael y dos epílogos.
-- HUD, diálogos, guardado/checkpoints, sonido básico y build Windows.
+- Dos decisiones principales persistentes: D1 (tratamiento/contención, Acto II) y D2 (protagonista y ruta del Acto IV).
+- Duelo final de dos fases contra el otro protagonista según la ruta, y dos epílogos.
+- Mundo conectado con mapa automático, Fragmentos de Memoria, Mutágeno con árboles pequeños, vida/energía en esferas.
+- HUD temático, diálogos, tres ranuras de guardado, santuarios, checkpoints, sonido y build Windows.
 
 **Recortable o posterior:**
-- Árboles grandes de habilidades.
+- Árboles grandes de habilidades (solo se aceptan los dos árboles pequeños de Mutágeno).
 - Más de cuatro enemigos-base y jefes con múltiples sistemas exclusivos.
-- Misiones secundarias extensas, ciudades con NPC simulados, mapa abierto.
+- Misiones secundarias extensas y ciudades con NPC simulados.
 - Cinemáticas largas, doblaje, inventario, equipamiento y fabricación.
 - Multijugador, Steam publicado, logros y soporte a muchas plataformas.
 
@@ -332,7 +288,7 @@ Docs/
 5. Implementar espadas, salud, daño, esquiva y parry.
 6. Construir Acto I completo con su primer combate, decisión y checkpoint.
 7. Reutilizar sistemas para Actos II y III, agregando mutación, nuevos fondos y trama.
-8. Construir Acto IV, duelo contra Kael, selección narrativa de final y epílogos.
+8. Construir Acto IV, bifurcación con guardado protegido, persecuciones, duelo según ruta y epílogos.
 9. Integrar audio/UI, corregir errores, comprobar guardado y preparar build Windows.
 
 Este orden **no es una prueba para decidir si el 2D gusta**: es la secuencia de desarrollo de la versión definitiva. Las pruebas durante implementación son para detectar errores, como en cualquier software.
@@ -343,7 +299,7 @@ Estos detalles no impiden crear el proyecto, pero deben resolverse antes de prog
 - Escala y diseño exacto de sprites (altura, proporciones y desglose por capas).
 - Velocidades, altura de salto, ventana de parry, daño y recargas; usar valores editables.
 - Diseño sala por sala y escritura de diálogos de cada acto.
-- Alternativas concretas y consecuencia sutil de D1 (Acto II); escenas, control del duelo y consecuencias de D2 (Acto IV); cómo se relacionan ambas elecciones con los dos finales.
+- Escenas y líneas concretas de D1 (tratamiento/contención) y de sus recuerdos posteriores; patrones de los jefes IA Cero y Kael del duelo final.
 - Selección/producción de recursos de audio con licencias apropiadas.
 - Cantidad definitiva de escenas por acto según tiempo real de desarrollo.
 
