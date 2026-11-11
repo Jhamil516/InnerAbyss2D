@@ -35,7 +35,13 @@ namespace InnerAbyss2D.UI
             PopulateResolutions();
             Show(mainPanel, true);
         }
-        public void NewGame() => SceneManager.LoadScene("SC_Act1_Prototype");
+        /// <summary>Opens the themed three-slot selector (new game / continue / revive the decision).</summary>
+        public void NewGame()
+        {
+            if (FindAnyObjectByType<AbyssSlotMenu>() != null) return;
+            if (activePanel) activePanel.interactable = false;
+            AbyssSlotMenu.Open(() => { if (activePanel) activePanel.interactable = true; });
+        }
         public void ShowOptions() => Show(optionsPanel);
         public void ShowCredits() => Show(creditsPanel);
         public void ShowMain() => Show(mainPanel);

@@ -1,0 +1,117 @@
+{
+  "scene": "SC_Act1_Prototype",
+  "act": 1,
+  "regionName": "Mar Carmesí",
+  "areas": [
+    { "id": "act1.area.awakening", "name": "Cavidades del Despertar", "minX": -10, "maxX": 10 },
+    { "id": "act1.area.conduits", "name": "Conductos Profundos", "minX": 10, "maxX": 48 },
+    { "id": "act1.area.village", "name": "Aldea del Flujo", "minX": 48, "maxX": 60 },
+    { "id": "act1.area.barrier", "name": "Barrera Carmesí", "minX": 60, "maxX": 95 }
+  ],
+  "sectors": [
+    { "id": "act1.sector.crimson", "name": "Mar Carmesí", "coreId": "act1.core.crimson", "x": -4.5, "y": -6.5, "w": 95, "h": 14 }
+  ],
+  "entries": [
+    { "type": "sanctuary", "id": "act1.sanctuary.awakening", "label": "Santuario del Despertar", "x": -1.8, "y": -3.15 },
+    { "type": "sanctuary", "id": "act1.sanctuary.village", "label": "Santuario del Flujo", "x": 50.4, "y": -3.15 },
+
+    { "type": "checkpoint", "id": "act1.cp.summit", "x": 21.3, "y": 4.23 },
+    { "type": "checkpoint", "id": "act1.cp.descent", "x": 31.2, "y": -3.15 },
+    { "type": "checkpoint", "id": "act1.cp.barrier", "x": 62.0, "y": -3.15 },
+    { "type": "checkpoint", "id": "act1.cp.preboss", "x": 75.4, "y": -3.15 },
+
+    { "type": "mutagen", "id": "act1.mutagen.rise", "x": 4.5, "y": -0.95, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.step2", "x": 8.7, "y": 0.55, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.step3", "x": 12.9, "y": 2.0, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.descentA", "x": 25.3, "y": 3.2, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.conduit", "x": 36.0, "y": -2.5, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.cover", "x": 47.0, "y": -2.05, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.rising1", "x": 53.5, "y": 0.9, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.descending2", "x": 72.5, "y": 2.3, "amount": 1 },
+    { "type": "mutagen", "id": "act1.mutagen.secret_crossing", "x": 63.4, "y": 5.25, "amount": 3 },
+
+    { "type": "memory", "id": "act1.memory.descentB", "x": 29.2, "y": 1.45 },
+    { "type": "memory", "id": "act1.memory.ledge", "x": 41.5, "y": -0.8 },
+    { "type": "memory", "id": "act1.memory.descending1", "x": 68.7, "y": 3.85 },
+    { "type": "memory_core", "id": "act1.core.crimson", "label": "Mar Carmesí", "x": 58.9, "y": -3.15, "amount": 2 },
+
+    { "type": "capacity_energy", "id": "act1.capacity.energy1", "x": 17.1, "y": 3.5 },
+    { "type": "capacity_health", "id": "act1.capacity.health1", "x": 66.3, "y": 5.25 },
+
+    { "type": "node_health", "x": 33.6, "y": -3.15 },
+    { "type": "node_energy", "x": 34.8, "y": -3.15 },
+    { "type": "node_health", "x": 73.4, "y": -3.15 },
+    { "type": "node_energy", "x": 74.3, "y": -3.15 },
+
+    { "type": "npc", "id": "act1.npc.luma", "label": "Luma", "x": 52.0, "y": -3.15, "color": "#FFC4D2",
+      "lines": [
+        { "speaker": "Luma", "text": "¡Kael, trajiste a alguien nuevo! Tiene un brillo verde… nunca había visto uno así." },
+        { "speaker": "Cero", "text": "Me llamo Cero. Kael me encontró entre los pliegues." },
+        { "speaker": "Luma", "text": "Entonces eres de los nuestros. El Flujo nos lleva a todos." }
+      ],
+      "repeat": "Que el Flujo te lleve lejos, Cero." },
+    { "type": "npc", "id": "act1.npc.orven", "label": "Orven", "x": 53.6, "y": -3.15, "color": "#E7D2B8",
+      "lines": [
+        { "speaker": "Orven", "text": "Hace mucho que el pulso no latía tan rápido. Algo nuevo llegó al Mar Carmesí." },
+        { "speaker": "Kael", "text": "Solo es Cero, anciano. Está aprendiendo a caminar." },
+        { "speaker": "Orven", "text": "Lo sé. Por eso lo digo con cariño." }
+      ],
+      "repeat": "Escucha el pulso, pequeño. Siempre dice la verdad." },
+    { "type": "npc", "id": "act1.npc.sira", "label": "Sira", "x": 55.2, "y": -3.15, "color": "#C4EEFF",
+      "lines": [
+        { "speaker": "Sira", "text": "Los Núcleos de Memoria guardan el contorno de cada sector. Con dos Fragmentos, el de la aldea despertará." },
+        { "speaker": "Sira", "text": "El mapa (M) recuerda por dónde pasas. Lo que no hayas visto, seguirá en sombra." }
+      ],
+      "repeat": "Si pierdes el rumbo, abre el mapa con M." },
+    { "type": "npc", "id": "act1.npc.daren", "label": "Daren", "x": 56.8, "y": -3.15, "color": "#FFD39E",
+      "lines": [
+        { "speaker": "Daren", "text": "La Barrera Carmesí se selló con la alarma. Sin la muestra del conducto alto, nadie pasa." },
+        { "speaker": "Daren", "text": "Y el Centinela no deja acercarse a nadie. Kael, bloquea sus golpes; tú, Cero, apártate a tiempo." }
+      ],
+      "repeat": "Recupera la muestra y derrota al Centinela. Entonces la barrera cederá." },
+
+    { "type": "blocked", "id": "act1.complete", "label": "Abertura sellada", "x": 82.0, "y": -2.2 }
+  ],
+  "dialogues": [
+    { "id": "act1.dialogue.awakening", "x": 0.6, "y": -1.5, "w": 3.0, "h": 5.0,
+      "lines": [
+        { "speaker": "Cero", "text": "…¿Dónde estoy? Todo late a mi alrededor." },
+        { "speaker": "Kael", "text": "Tranquilo. Despertaste entre los pliegues del Mar Carmesí. Toma mi mano." },
+        { "speaker": "Cero", "text": "Gracias… Creo que me llamo Cero." },
+        { "speaker": "Kael", "text": "Yo soy Kael. Protejo este lugar. Quédate cerca: te enseñaré a moverte. (A/D, Espacio, Shift)" }
+      ] },
+    { "id": "act1.dialogue.sister_sword", "x": 7.4, "y": -1.5, "w": 2.0, "h": 5.0,
+      "lines": [
+        { "speaker": "Kael", "text": "Toma. Es la hermana de mi espada: juntas responden mejor." },
+        { "speaker": "Cero", "text": "¿Una espada… para mí?" },
+        { "speaker": "Kael", "text": "Golpea con J o clic. Mantén arriba o abajo para cambiar el ángulo. Con K, yo bloqueo; tú esquivas." },
+        { "speaker": "Kael", "text": "Si me necesitas, cambia con Tab. Y Q despierta lo que llevas dentro." }
+      ] },
+    { "id": "act1.dialogue.village", "x": 48.8, "y": -1.5, "w": 2.0, "h": 5.0,
+      "lines": [
+        { "speaker": "Kael", "text": "Esta es la Aldea del Flujo. En el santuario podrás descansar y guardar el viaje (E)." },
+        { "speaker": "Cero", "text": "Hay tanta vida aquí… ¿Siempre ha sido así?" },
+        { "speaker": "Kael", "text": "Siempre. Por eso la protejo." }
+      ] },
+    { "id": "act1.dialogue.sentinel", "x": 76.6, "y": -1.5, "w": 1.6, "h": 5.0,
+      "lines": [
+        { "speaker": "Kael", "text": "El Centinela Carmesí custodia la barrera. Antes de golpear se tensa: obsérvalo." },
+        { "speaker": "Cero", "text": "Juntos, entonces." }
+      ] }
+  ],
+  "coopPuzzles": [
+    { "id": "act1.barrier.stabilized", "plateX": 71.0, "plateY": -3.15, "gateX": 76.95, "gateY": -3.15, "gateHeight": 10.5, "valveX": 78.3, "valveY": -3.15 }
+  ],
+  "boss": {
+    "objectName": "Sentinel - Crimson Guard",
+    "id": "act1.boss.crimson_sentinel",
+    "name": "Centinela Carmesí",
+    "maxHealth": 18,
+    "arenaMinX": 77.2,
+    "arenaMaxX": 89.0,
+    "reward": 3,
+    "relocate": true,
+    "x": 82.6,
+    "y": -3.15
+  }
+}

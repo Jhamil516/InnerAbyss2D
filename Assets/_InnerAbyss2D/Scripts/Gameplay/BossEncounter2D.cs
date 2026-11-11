@@ -43,7 +43,11 @@ namespace InnerAbyss2D.Gameplay
             boss.Health = target.GetComponent<CombatHealth2D>();
             boss.sentinel = target.GetComponent<SentinelEnemy2D>();
             if (boss.Health != null && maxHealth > 0) boss.Health.SetMaximumHealth(maxHealth, true);
-            if (boss.sentinel != null) boss.sentinel.ConfigureAsBoss(arenaMaxX - arenaMinX, 1);
+            if (boss.sentinel != null)
+            {
+                boss.sentinel.SetOrigin(target.transform.position);
+                boss.sentinel.ConfigureAsBoss(arenaMaxX - arenaMinX, 1);
+            }
             boss.director = GameplayDirector2D.Instance;
             if (boss.Health != null)
             {

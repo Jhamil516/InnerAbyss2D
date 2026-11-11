@@ -86,6 +86,17 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        /// <summary>Moves the patrol/reset origin (used when the layout relocates the boss).</summary>
+        public void SetOrigin(Vector2 position)
+        {
+            origin = position;
+            if (body != null)
+            {
+                body.position = position;
+                body.linearVelocity = Vector2.zero;
+            }
+        }
+
         public void Stagger(float seconds)
         {
             if (state == SentinelState2D.Dead) return;

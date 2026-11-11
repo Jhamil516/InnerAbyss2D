@@ -120,7 +120,9 @@ namespace InnerAbyss2D.Gameplay
             var data = GameSession.Data;
             data.sceneName = SceneName;
             if (Layout != null) data.act = Mathf.Max(data.act, Layout.act);
-            sceneStart = Active != null ? (Vector2)Active.transform.position : Vector2.zero;
+            // The switcher initializes in its own Start (after ours), so fall back to Cero's spawn.
+            var startMotor = Active != null ? Active : Cero;
+            sceneStart = startMotor != null ? (Vector2)startMotor.transform.position : Vector2.zero;
 
             PrepareProtagonist(Cero, data.ceroHealth);
             PrepareProtagonist(Kael, data.kaelHealth);

@@ -65,6 +65,15 @@ namespace InnerAbyss2D.Gameplay
         public float y;
     }
 
+    [Serializable]
+    public sealed class LayoutCoopPuzzle2D
+    {
+        public string id;
+        public float plateX, plateY;
+        public float gateX, gateY, gateHeight = 10f;
+        public float valveX, valveY;
+    }
+
     /// <summary>
     /// Data-driven level content loaded from Resources/Levels/&lt;scene&gt;.json and instantiated at
     /// runtime, so content can be iterated without rewriting large scene files. Coordinates are
@@ -81,6 +90,7 @@ namespace InnerAbyss2D.Gameplay
         public LayoutEntry2D[] entries;
         public LayoutDialogue2D[] dialogues;
         public LayoutBoss2D boss;
+        public LayoutCoopPuzzle2D[] coopPuzzles;
 
         public static LevelLayout2D Load(string sceneName)
         {
@@ -121,6 +131,10 @@ namespace InnerAbyss2D.Gameplay
                         dialogue.lines, dialogue.unlockPower);
                     if (trigger != null) trigger.transform.SetParent(root, true);
                 }
+            if (coopPuzzles != null)
+                foreach (var c in coopPuzzles)
+                    CoopBarrierPuzzle2D.Create(c.id, new Vector2(c.plateX, c.plateY), new Vector2(c.gateX, c.gateY), c.gateHeight,
+                        new Vector2(c.valveX, c.valveY)).transform.SetParent(root, true);
             if (boss != null && !string.IsNullOrEmpty(boss.objectName))
             {
                 var target = GameObject.Find(boss.objectName);

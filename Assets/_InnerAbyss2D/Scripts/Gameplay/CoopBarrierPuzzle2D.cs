@@ -1,0 +1,152 @@
+using InnerAbyss2D.Characters;
+using InnerAbyss2D.Core;
+using UnityEngine;
+
+namespace InnerAbyss2D.Gameplay
+{
+    /// <summary>
+    /// Linear cooperative puzzle (Act I «Barrera Carmesí»): the active protagonist asks the
+    /// companion to hold a plate (E); while held, a living membrane opens. On the far side a valve
+    /// (E) stabilizes the barrier permanently and releases the companion. Not a narrative branch.
+    /// Switching to the holder or dying releases the plate (unless already stabilized).
+    /// </summary>
+    public sealed class CoopBarrierPuzzle2D : MonoBehaviour
+    {
+        public string FlagId { get; private set; }
+        public bool Stabilized => GameSession.HasFlag(FlagId);
+        public CharacterMotor2D Holder { get; private set; }
+
+        private Transform plate, gate, valve;
+        private Collider2D gateCollider;
+        private SpriteRenderer gateVisual;
+        private GameplayDirector2D director;
+
+        public static CoopBarrierPuzzle2D Create(string flagId, Vector2 platePosition, Vector2 gateBase, float gateHeight, Vector2 valvePosition)
+        {
+            var go = new GameObject($"Coop barrier puzzle [{flagId}]");
+            var puzzle = go.AddComponent<CoopBarrierPuzzle2D>();
+            puzzle.FlagId = flagId;
+            puzzle.director = GameplayDirector2D.Instance;
+
+            puzzle.plate = new GameObject("Holding plate").transform;
+            puzzle.plate.SetParent(go.transform);
+            puzzle.plate.position = platePosition;
+            WorldArt2D.CreateSprite("pressure_plate", puzzle.plate, new Vector3(0f, .12f, .1f), .32f, Color.white, 3);
+            var plateTrigger = puzzle.plate.gameObject.AddComponent<BoxCollider2D>();
+            plateTrigger.isTrigger = true;
+            plateTrigger.size = new Vector2(1.6f, 1.6f);
+            plateTrigger.offset = new Vector2(0f, .6f);
+            puzzle.plate.gameObject.AddComponent<CoopPlateInteractable2D>().Puzzle = puzzle;
+
+            puzzle.gate = new GameObject("Living membrane gate").transform;
+            puzzle.gate.SetParent(go.transform);
+            puzzle.gate.position = gateBase + Vector2.up * gateHeight / 2f;
+            puzzle.gateVisual = WorldArt2D.CreateSprite("membrane_gate", puzzle.gate, Vector3.zero, gateHeight, Color.white, 2);
+            var box = puzzle.gate.gameObject.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(.7f, gateHeight);
+            puzzle.gateCollider = box;
+            WorldPickup2D.AddGlow(puzzle.gate.gameObject, new Color(1f, .3f, .35f), 2.6f, .6f);
+
+            puzzle.valve = new GameObject("Stabilizing valve").transform;
+            puzzle.valve.SetParent(go.transform);
+            puzzle.valve.position = valvePosition;
+            WorldArt2D.CreateSprite("valve", puzzle.valve, new Vector3(0f, .55f, .1f), 1.1f, Color.white, 3);
+            var valveTrigger = puzzle.valve.gameObject.AddComponent<BoxCollider2D>();
+            valveTrigger.isTrigger = true;
+            valveTrigger.size = new Vector2(1.4f, 1.8f);
+            valveTrigger.offset = new Vector2(0f, .7f);
+            puzzle.valve.gameObject.AddComponent<CoopValveInteractable2D>().Puzzle = puzzle;
+
+            if (puzzle.director != null)
+            {
+                puzzle.director.PlayerRespawned += puzzle.Release;
+                if (puzzle.director.Switcher != null) puzzle.director.Switcher.ActiveCharacterChanged += puzzle.OnActiveChanged;
+            }
+            puzzle.Refresh();
+            return puzzle;
+        }
+
+        private void OnDestroy()
+        {
+            if (director == null) return;
+            director.PlayerRespawned -= Release;
+            if (director.Switcher != null) director.Switcher.ActiveCharacterChanged -= OnActiveChanged;
+        }
+
+        public bool CanAskHold => !Stabilized && Holder == null && director != null && director.Companion != null
+                                  && !(director.HealthOf(director.Companion)?.IsDead ?? true);
+
+        public void AskCompanionToHold()
+        {
+            if (!CanAskHold) return;
+            Holder = director.Companion;
+            if (Holder.TryGetComponent(out CompanionFollower2D follower)) follower.enabled = false;
+            Holder.SetAutomatedInput(0f);
+            Holder.TryWarpTo((Vector2)plate.position + Vector2.up * .1f);
+            WorldArt2D.Flash("ring_cyan", plate.position + Vector3.up * .4f, Color.white, 1.8f, .35f);
+            string name = Holder == director.Kael ? "Kael" : "Cero";
+            director.ShowMessage($"{name} sostiene la placa. La membrana cede mientras resista.", 3f);
+            Refresh();
+        }
+
+        public void Stabilize()
+        {
+            if (Stabilized || director == null) return;
+            if (Holder == null)
+            {
+                director.ShowMessage("La válvula no responde: la membrana debe estar abierta.", 2.5f);
+                return;
+            }
+            GameSession.SetFlag(FlagId);
+            WorldArt2D.Flash("ring_green", valve.position + Vector3.up * .5f, Color.white, 3f, .5f);
+            director.PlayDialogue(new[]
+            {
+                new DialogueLine2D { speaker = Holder == director.Kael ? "Kael" : "Cero", text = "¡Lo lograste! Ya puedo soltarla." },
+                new DialogueLine2D { speaker = Holder == director.Kael ? "Cero" : "Kael", text = "Ven. El resto lo haremos juntos." }
+            });
+            Release();
+        }
+
+        private void OnActiveChanged(CharacterMotor2D active)
+        {
+            if (Holder != null && active == Holder) Release();
+        }
+
+        public void Release()
+        {
+            if (Holder != null && director != null && Holder == director.Companion && Holder.TryGetComponent(out CompanionFollower2D follower))
+            {
+                var health = director.HealthOf(Holder);
+                follower.enabled = health == null || !health.IsDead;
+            }
+            Holder = null;
+            Refresh();
+        }
+
+        private void Update()
+        {
+            if (Holder != null && director != null)
+            {
+                // Keep the holder anchored even if pushed.
+                if (Vector2.Distance(Holder.transform.position, plate.position) > 1.2f) Holder.TryWarpTo((Vector2)plate.position + Vector2.up * .1f);
+                Holder.SetAutomatedInput(0f);
+            }
+            if (gateVisual != null)
+            {
+                float target = IsOpen ? .12f : 1f;
+                var c = gateVisual.color;
+                c.a = Mathf.MoveTowards(c.a, target, Time.deltaTime * 2.5f);
+                gateVisual.color = c;
+            }
+        }
+
+        public bool IsOpen => Stabilized || Holder != null;
+
+        private void Refresh()
+        {
+            if (gateCollider != null) gateCollider.enabled = !IsOpen;
+        }
+    }
+
+
+}
