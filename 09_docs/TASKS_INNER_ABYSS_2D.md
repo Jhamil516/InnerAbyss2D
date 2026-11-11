@@ -229,3 +229,15 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 - jefe que se activa en su arena y entra en fase II al 50 %.
 
 **No cubierto:** entrada real por teclado, aspecto visual en Game View (volteo, deformaciones, espada en la mano vista en pantalla), audio y rendimiento. Las tareas con criterios visuales o manuales siguen En progreso.
+
+
+## Incremento 4 (2026-11-11): enemigos, mundo y menús
+
+| ID | Descripción | Prioridad | Criterio de aceptación | Estado |
+|---|---|---|---|---|
+| ENM-01 | Enemigos animados por deformación de malla (5 tipos) y estados de IA legibles. | P0 | Cada estado reproduce su clip; los ataques coinciden con la telegrafía; los voladores no salen de su zona. | En progreso |
+| ENM-02 | Centinela Inmunológico (escudo frontal) y Parásito Flotante. | P1 | El escudo bloquea de frente y cede por la espalda, desde arriba, con poderes o tras un parry. | En progreso |
+| BOSS-01 | Centinela Carmesí: 2 fases, golpe, embestida con aturdimiento, salto, orbes y charcos, explosión defensiva. | P0 | Patrones legibles; checkpoint previo; vencible con ambos personajes. | En progreso |
+| WRL-01 | Mar Carmesí ampliado: 11 habitaciones, rutas alternativas, atajo, secretos, Aldea con plaza alta. | P0 | Recorrible de la Cápsula a la salida; atajo persistente; secretos alcanzables. | En progreso |
+| WRL-02 | Mapa con habitaciones, conexiones, colores por región. | P1 | Solo lo visitado; conexiones al visitar ambos extremos. | En progreso |
+| UI-10 | Menú principal, opciones, pausa, árboles y créditos temáticos. | P0 | Navegables con teclado y ratón; Continuar carga la última partida; los ajustes persisten. | En progreso |

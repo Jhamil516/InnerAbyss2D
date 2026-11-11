@@ -43,3 +43,16 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
 ## Piezas de rig de Cero y Kael (10 de noviembre de 2026)
 
 `Resources/Characters/{Cero,Kael}/*.png` se extrajeron por código (Python/SciPy) de `Art/Characters/{Cero,Kael}/Source/*_Parts_Reference.png`, el arte de referencia del propio proyecto, y de las espadas `Art/Weapons/Act1/*_SisterSword.png`. No se añadió arte externo. El proceso consistió en recortar, eliminar etiquetas y fondo, des-premultiplicar el mate y reescalar. La autoría y la licencia son las de esas fuentes.
+
+
+## Incremento 4 (11 de noviembre de 2026)
+
+- **Enemigos:**
+  - Ilustraciones existentes, animadas por deformación de malla.
+  - `Resources/Enemies/immune_sentinel.png`: recoloreado por código del Centinela Carmesí del proyecto.
+  - `immune_shield.png`, `floating_parasite.png`, `boss_projectile.png`, `acid_puddle.png`, `shockwave.png` y `alert.png`: dibujados por código (PIL), originales y provisionales.
+- **Mundo:** `Resources/World/tile_*.png`, `deco_*.png` y `fx_*.png`, generados por código (ruido periódico y formas), originales y provisionales.
+- **Menú:**
+  - `menu_bg.png` y `menu_far.png`: copias reescaladas del arte del Acto I del proyecto.
+  - `menu_heroes.png`: renderizado desde los rigs de Cero y Kael.
+  - `menu_logo.png`: Cinzel (OFL) con ornamentos dibujados por código.

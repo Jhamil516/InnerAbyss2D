@@ -320,3 +320,75 @@ Las escenas y prefabs existentes **no se modificaron**. El HUD antiguo se oculta
 - jefe que se activa en su arena y entra en fase II al 50 %.
 
 **No cubierto:** entrada real por teclado, aspecto visual en Game View (volteo, deformaciones, espada en la mano vista en pantalla), audio y rendimiento. Las tareas con criterios visuales o manuales siguen En progreso.
+
+
+---
+
+## 7. Incremento 4 — Enemigos animados, Mar Carmesí ampliado y menús temáticos (10–11 nov 2026)
+
+**Commits:**
+- `8130275`: enemigos y jefe.
+- `c721bd3`: mundo.
+- `b622f1a`: menús y pruebas.
+
+### 7.1 Enemigos
+- **Técnica:** `WarpSprite2D` (deformación de malla por regiones: doblar, ondular, inflar, desplazar) junto con `EnemyAnimator2D`, que elige clips de datos según el estado de la IA. Se usan las ilustraciones existentes, así que no hay sustituciones de arte.
+- **Estados con clip:** idle, patrol, detect (marca de alerta), chase, windup (brillo de telegrafía), attack, recover, hurt, stunned y dead (desvanecimiento).
+- **Tipos:**
+  - Fragmento Adaptativo: patas que pisan y mandíbula.
+  - Macrófago Rastreador: tentáculos ondulantes; embestida con daño por contacto solo durante el impulso.
+  - Entidad de Esporas: el bulbo se carga y dispara.
+  - Centinela Inmunológico (nuevo): escudo de membrana frontal. Se vence por la espalda, desde arriba, con poderes o tras un parry.
+  - Parásito Flotante (nuevo): picado telegrafiado dentro de su zona.
+  - Los voladores tienen una correa de zona y regresan a ella.
+- **Centinela Carmesí:** `CrimsonSentinelBoss2D`, de unas 3 u de altura.
+  - Movimientos: marcha, golpe al suelo, embestida (aturdido y vulnerable ×1,5 si choca con un muro o recibe un parry), salto con onda al aterrizar, explosión defensiva al acosarlo, y orbes con charcos ácidos temporales en fase II.
+  - Fase II: rugido invulnerable.
+  - Muerte: deja la anomalía verde.
+- **Revisión visual previa:** las regiones se comprobaron con una vista previa en Python. Las flexiones grandes del Centinela arrastraban bloques de píxeles, así que los brazos se limitaron a ±24° y los grandes gestos pasan al cuerpo entero.
+
+### 7.2 Mundo
+- **Geometría por datos (`LevelGeometry2D`):** bloques de tejido en la capa de suelo, plataformas de membrana, puente atajo con válvula, decorado animado (sacos, conductos, zarcillos, chozas, farolillos, motas, goteo, luces 2D) y telón de fondo profundo tintado por región. Los límites antiguos se desactivan por nombre; la escena no se modifica.
+- **Habitaciones nuevas:**
+  - Cámara de la Cápsula: Cero despierta solo y Kael espera hasta el encuentro de la mano extendida.
+  - Pozo de Ascenso, vertical.
+  - Cámara Alta, secreta, con fragmento de vida y 3 de Mutágeno.
+  - Galería Alta, ruta alternativa.
+  - Cueva Inferior, con un atajo desbloqueable.
+  - Conducto Alto, ruta opcional con Centinela Inmunológico, parásito, esporas y un nicho secreto.
+  - Plaza alta de la Aldea, con chozas y farolillos.
+  - Arena de la Barrera, con decorado vivo.
+- **Contenido:** 11 habitaciones con 12 conexiones; 8 enemigos colocados más las oleadas; 22 de Mutágeno; 4 Fragmentos de Memoria; 7 checkpoints.
+- **Mapa:** colores por región, contornos y nombres de las habitaciones visitadas, conexiones descubiertas como venas, fondo de tejido y progreso de exploración.
+
+### 7.3 Menús
+- **Menú principal:**
+  - Fondo de dos capas con parallax, motas y latido de luz.
+  - Cero y Kael renderizados desde sus rigs tendiéndose la mano, y el logotipo.
+  - Botones orgánicos con una hoja como indicador de selección.
+  - Continuar (la partida más reciente), Nueva partida y Cargar partida (modos de ranura con confirmación de sobrescritura), Opciones, Créditos y Salir, con fundidos.
+- **Opciones compartidas:** volúmenes, resolución, pantalla completa, tamaño del texto, reducir destellos (desactiva la cámara lenta) y opacidad del HUD. Se guardan y se aplican.
+- **Pausa:** velo translúcido y Reanudar, Mapa, Mejoras, Opciones y Menú principal.
+- **Árboles de mejora:** placas verde y carmesí, venas que se iluminan y nodos asequibles que laten.
+- **Créditos:** con desplazamiento automático.
+- **Sin cambios en este incremento:** diálogo, muerte y resultados conservan el estilo anterior.
+
+### 7.4 Pruebas
+- Compilación de ambos ensamblados con el Roslyn de Unity: 0 errores.
+- La suite de Unity amplía la prueba de humo (inicio en solitario y encuentro) y añade `Act1_EnemiesWorldAndMenus`. Resultado: ver §7.6.
+
+### 7.5 Pendiente / riesgos
+- **Sin verificar en Game View:**
+  - legibilidad de la deformación y de las alturas de plataformas;
+  - saltos de los nuevos tramos (diseñados para un salto de 2,5 u sin doble salto);
+  - orden de dibujo del decorado;
+  - rendimiento de las motas.
+- **Arte:** el Parásito y los iconos son arte provisional generado; el Centinela Inmunológico es un recoloreado del Centinela.
+- **Fuera de alcance de este incremento:** música con motivo, Sincronía, poderes de los Actos II–III y Actos II–IV.
+
+### 7.6 Resultado de la suite en Unity (11 nov 2026)
+Unity 6000.5.5f1 en **modo batch** (`-runTests`, importación y compilación reales, con Play Mode dentro de las pruebas): **15/15 aprobadas**, sin errores de compilación.
+- Primera ejecución: 13/15. Los dos fallos eran de las propias pruebas:
+  - la prueba esperaba 4 checkpoints y ahora hay 7;
+  - la prueba del escudo leía el `Transform` antes del paso de física.
+- Aviso de DOTween por un fundido sobre un `CanvasGroup` destruido al descargar la escena: corregido con `SetLink`.

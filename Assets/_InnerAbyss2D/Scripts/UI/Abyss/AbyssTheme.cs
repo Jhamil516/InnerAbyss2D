@@ -235,7 +235,7 @@ namespace InnerAbyss2D.UI
             group.DOKill();
             group.gameObject.SetActive(true);
             group.alpha = 0f;
-            group.DOFade(1f, seconds).SetUpdate(true);
+            group.DOFade(1f, seconds).SetUpdate(true).SetLink(group.gameObject);
             group.interactable = group.blocksRaycasts = true;
         }
 
@@ -243,7 +243,7 @@ namespace InnerAbyss2D.UI
         {
             group.DOKill();
             group.interactable = group.blocksRaycasts = false;
-            group.DOFade(0f, seconds).SetUpdate(true).OnComplete(() => group.gameObject.SetActive(false));
+            group.DOFade(0f, seconds).SetUpdate(true).SetLink(group.gameObject).OnComplete(() => { if (group != null) group.gameObject.SetActive(false); });
         }
 
         public static void Select(GameObject target)

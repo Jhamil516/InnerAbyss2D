@@ -66,7 +66,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(director.Layout, "Act I layout loaded");
             Assert.AreEqual(BalanceConfig.StartingMaxHealth, director.HealthOf(director.Cero).MaximumHealth);
             Assert.AreEqual(2, Object.FindObjectsByType<Sanctuary2D>().Length, "sanctuaries");
-            Assert.AreEqual(4, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints");
+            Assert.AreEqual(7, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints");
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
             Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");
@@ -246,8 +246,10 @@ namespace InnerAbyss2D.EditorTests
             var melee = director.Cero.GetComponent<MeleeAttack2D>();
             Vector2 ip = immune.transform.position;
             director.Cero.TryWarpTo(ip + new Vector2(immune.Facing * 1.0f, 0f));
+            director.Cero.transform.position = ip + new Vector2(immune.Facing * 1.0f, 0f); // transform syncs on the next physics step
             int front = immune.ModifyIncomingDamage(2, new DamageContext2D(CombatTeam2D.Protagonists, Vector2.zero, melee));
             director.Cero.TryWarpTo(ip + new Vector2(-immune.Facing * 1.0f, 0f));
+            director.Cero.transform.position = ip + new Vector2(-immune.Facing * 1.0f, 0f);
             int back = immune.ModifyIncomingDamage(2, new DamageContext2D(CombatTeam2D.Protagonists, Vector2.zero, melee));
             Assert.AreEqual(0, front, "membrane shield blocks frontal sword hits");
             Assert.AreEqual(2, back, "flanking from behind works");
