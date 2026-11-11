@@ -55,6 +55,13 @@ namespace InnerAbyss2D.Gameplay
                 invulnerabilityRemaining = Mathf.Max(0f, invulnerabilityRemaining - Time.deltaTime);
         }
 
+        /// <summary>Configures a combatant created from code.</summary>
+        public void Configure(CombatTeam2D combatTeam, int maximum)
+        {
+            team = combatTeam;
+            SetMaximumHealth(maximum, true);
+        }
+
         /// <summary>Re-collects child renderers (call after building a new visual rig).</summary>
         public void RefreshRenderers()
         {

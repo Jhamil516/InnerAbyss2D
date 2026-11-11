@@ -66,6 +66,15 @@ namespace InnerAbyss2D.Gameplay
     }
 
     [Serializable]
+    public sealed class LayoutEnemy2D
+    {
+        public string kind;     // fragment | macrophage | spore | immune | parasite
+        public float x, y;
+        public float zone = 6f; // flying enemies stay inside this radius around their home
+        public int health = 5;
+    }
+
+    [Serializable]
     public sealed class LayoutCoopPuzzle2D
     {
         public string id;
@@ -91,6 +100,7 @@ namespace InnerAbyss2D.Gameplay
         public LayoutDialogue2D[] dialogues;
         public LayoutBoss2D boss;
         public LayoutCoopPuzzle2D[] coopPuzzles;
+        public LayoutEnemy2D[] enemies;
 
         public static LevelLayout2D Load(string sceneName)
         {
@@ -130,6 +140,12 @@ namespace InnerAbyss2D.Gameplay
                     var trigger = DialogueTrigger2D.Create(dialogue.id, new Rect(dialogue.x - dialogue.w / 2f, dialogue.y - dialogue.h / 2f, dialogue.w, dialogue.h),
                         dialogue.lines, dialogue.unlockPower);
                     if (trigger != null) trigger.transform.SetParent(root, true);
+                }
+            if (enemies != null)
+                foreach (var e in enemies)
+                {
+                    if (!EnemyFactory2D.TryParse(e.kind, out var kind)) { Debug.LogWarning($"[LevelLayout2D] Unknown enemy kind '{e.kind}'."); continue; }
+                    EnemyFactory2D.Spawn(kind, new Vector2(e.x, e.y), e.zone, e.health).transform.SetParent(root, true);
                 }
             if (coopPuzzles != null)
                 foreach (var c in coopPuzzles)

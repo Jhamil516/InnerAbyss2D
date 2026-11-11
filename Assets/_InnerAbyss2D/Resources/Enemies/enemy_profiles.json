@@ -1,0 +1,60 @@
+{
+  "notes": "Mesh-deformation profiles (WarpSprite2D). uv origin bottom-left. sprite: Resources/Enemies name, or empty to reuse the prefab's sprite. worldHeight: visual height in units when the sprite comes from Resources.",
+  "profiles": {
+    "fragment": {
+      "sprite": "", "cols": 20, "rows": 12,
+      "deformers": [
+        { "type": "bend", "channel": "jaw", "u0": 0.12, "u1": 0.32, "v0": 0.18, "v1": 0.42, "feather": 0.05, "pu": 0.3, "pv": 0.4 },
+        { "type": "bend", "channel": "head", "u0": 0.04, "u1": 0.38, "v0": 0.18, "v1": 0.66, "feather": 0.08, "pu": 0.37, "pv": 0.45 },
+        { "type": "bend", "channel": "legA", "u0": 0.18, "u1": 0.5, "v0": 0.06, "v1": 0.34, "feather": 0.06, "pu": 0.36, "pv": 0.34 },
+        { "type": "bend", "channel": "legB", "u0": 0.5, "u1": 0.9, "v0": 0.06, "v1": 0.34, "feather": 0.06, "pu": 0.68, "pv": 0.34 },
+        { "type": "wave", "channel": "spikes", "u0": 0.3, "u1": 0.9, "v0": 0.58, "v1": 1.0, "feather": 0.08, "freq": 1.2, "speed": 5, "tipRamp": false },
+        { "type": "inflate", "channel": "core", "pu": 0.52, "pv": 0.47, "radius": 0.12 },
+        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.45, "radius": 0.5 }
+      ] },
+    "macrophage": {
+      "sprite": "", "cols": 22, "rows": 12,
+      "deformers": [
+        { "type": "wave", "channel": "tent", "u0": 0.42, "u1": 1.0, "v0": 0.0, "v1": 1.0, "feather": 0.1, "freq": 1.6, "speed": 4.5, "tipRamp": true },
+        { "type": "bend", "channel": "maw", "u0": 0.0, "u1": 0.22, "v0": 0.28, "v1": 0.76, "feather": 0.06, "pu": 0.22, "pv": 0.52 },
+        { "type": "inflate", "channel": "breathe", "pu": 0.32, "pv": 0.5, "radius": 0.3 },
+        { "type": "inflate", "channel": "core", "pu": 0.45, "pv": 0.52, "radius": 0.1 }
+      ] },
+    "spore": {
+      "sprite": "", "cols": 18, "rows": 14,
+      "deformers": [
+        { "type": "wave", "channel": "membrane", "u0": 0.16, "u1": 0.64, "v0": 0.56, "v1": 1.0, "feather": 0.08, "freq": 1.0, "speed": 3, "tipRamp": false },
+        { "type": "wave", "channel": "tendril", "u0": 0.48, "u1": 0.9, "v0": 0.12, "v1": 0.6, "feather": 0.06, "freq": 1.5, "speed": 4, "tipRamp": true },
+        { "type": "inflate", "channel": "bulb", "pu": 0.37, "pv": 0.31, "radius": 0.09 },
+        { "type": "inflate", "channel": "breathe", "pu": 0.4, "pv": 0.62, "radius": 0.3 }
+      ] },
+    "boss": {
+      "sprite": "", "cols": 14, "rows": 20,
+      "deformers": [
+        { "type": "bend", "channel": "head", "u0": 0.28, "u1": 0.68, "v0": 0.7, "v1": 1.0, "feather": 0.05, "pu": 0.47, "pv": 0.72 },
+        { "type": "bend", "channel": "armL", "u0": 0.1, "u1": 0.4, "v0": 0.26, "v1": 0.7, "feather": 0.05, "pu": 0.36, "pv": 0.64 },
+        { "type": "bend", "channel": "armR", "u0": 0.56, "u1": 0.84, "v0": 0.26, "v1": 0.7, "feather": 0.05, "pu": 0.6, "pv": 0.64 },
+        { "type": "bend", "channel": "legL", "u0": 0.18, "u1": 0.48, "v0": 0.0, "v1": 0.33, "feather": 0.05, "pu": 0.42, "pv": 0.31 },
+        { "type": "bend", "channel": "legR", "u0": 0.48, "u1": 0.7, "v0": 0.0, "v1": 0.33, "feather": 0.05, "pu": 0.55, "pv": 0.31 },
+        { "type": "inflate", "channel": "breathe", "pu": 0.48, "pv": 0.52, "radius": 0.25 },
+        { "type": "inflate", "channel": "core", "pu": 0.47, "pv": 0.56, "radius": 0.08 }
+      ] },
+    "immune": {
+      "sprite": "immune_sentinel", "worldHeight": 1.55, "cols": 14, "rows": 20,
+      "deformers": [
+        { "type": "bend", "channel": "head", "u0": 0.28, "u1": 0.68, "v0": 0.7, "v1": 1.0, "feather": 0.05, "pu": 0.47, "pv": 0.72 },
+        { "type": "bend", "channel": "armL", "u0": 0.1, "u1": 0.4, "v0": 0.26, "v1": 0.7, "feather": 0.05, "pu": 0.36, "pv": 0.64 },
+        { "type": "bend", "channel": "armR", "u0": 0.56, "u1": 0.84, "v0": 0.26, "v1": 0.7, "feather": 0.05, "pu": 0.6, "pv": 0.64 },
+        { "type": "bend", "channel": "legL", "u0": 0.18, "u1": 0.48, "v0": 0.0, "v1": 0.33, "feather": 0.05, "pu": 0.42, "pv": 0.31 },
+        { "type": "bend", "channel": "legR", "u0": 0.48, "u1": 0.7, "v0": 0.0, "v1": 0.33, "feather": 0.05, "pu": 0.55, "pv": 0.31 },
+        { "type": "inflate", "channel": "breathe", "pu": 0.48, "pv": 0.52, "radius": 0.25 }
+      ] },
+    "parasite": {
+      "sprite": "floating_parasite", "worldHeight": 1.25, "cols": 14, "rows": 16,
+      "deformers": [
+        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.68, "radius": 0.32 },
+        { "type": "wave", "channel": "tendril", "u0": 0.22, "u1": 0.78, "v0": 0.0, "v1": 0.56, "feather": 0.06, "freq": 1.2, "speed": 5, "vertical": true, "tipRamp": true },
+        { "type": "shift", "channel": "hooks", "u0": 0.3, "u1": 0.7, "v0": 0.42, "v1": 0.56, "feather": 0.04, "sx": 0.0, "sy": -0.05 }
+      ] }
+  }
+}

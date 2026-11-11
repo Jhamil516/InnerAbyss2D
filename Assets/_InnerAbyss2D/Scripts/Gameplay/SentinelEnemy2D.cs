@@ -97,6 +97,19 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        /// <summary>Hands control to <see cref="CrimsonSentinelBoss2D"/>: stops this AI and its death handling.</summary>
+        public void DetachForBoss()
+        {
+            if (health == null) health = GetComponent<CombatHealth2D>();
+            if (health != null)
+            {
+                health.Died -= OnDied;
+                health.HealthChanged -= OnHealthChanged;
+            }
+            CancelTelegraph();
+            enabled = false;
+        }
+
         public void Stagger(float seconds)
         {
             if (state == SentinelState2D.Dead) return;

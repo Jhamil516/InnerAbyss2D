@@ -18,7 +18,8 @@ namespace InnerAbyss2D.Gameplay
         public bool PhaseTwo => sentinel != null && sentinel.IsPhaseTwo;
         public event Action<BossEncounter2D> StateChanged;
 
-        private SentinelEnemy2D sentinel;
+        private IBossPhases2D sentinel;
+        private CrimsonSentinelBoss2D bossAi;
         private float arenaMinX, arenaMaxX;
         private int reward;
         private GameplayDirector2D director;
@@ -41,12 +42,12 @@ namespace InnerAbyss2D.Gameplay
             boss.arenaMaxX = arenaMaxX;
             boss.reward = reward;
             boss.Health = target.GetComponent<CombatHealth2D>();
-            boss.sentinel = target.GetComponent<SentinelEnemy2D>();
             if (boss.Health != null && maxHealth > 0) boss.Health.SetMaximumHealth(maxHealth, true);
-            if (boss.sentinel != null)
+            if (target.GetComponent<SentinelEnemy2D>() != null)
             {
+                boss.bossAi = CrimsonSentinelBoss2D.Install(target);
+                boss.sentinel = boss.bossAi;
                 boss.sentinel.SetOrigin(target.transform.position);
-                boss.sentinel.ConfigureAsBoss(arenaMaxX - arenaMinX, 1);
             }
             boss.director = GameplayDirector2D.Instance;
             if (boss.Health != null)
@@ -78,6 +79,7 @@ namespace InnerAbyss2D.Gameplay
             var active = director.Active;
             bool inside = active != null && active.transform.position.x >= arenaMinX && active.transform.position.x <= arenaMaxX
                           && !director.IsDeathSequence;
+            if (bossAi != null) bossAi.Engaged = inside;
             if (inside == Engaged) return;
             Engaged = inside;
             director.ActiveBoss = Engaged ? this : (director.ActiveBoss == this ? null : director.ActiveBoss);

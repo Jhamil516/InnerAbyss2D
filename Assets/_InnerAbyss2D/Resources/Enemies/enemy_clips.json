@@ -1,0 +1,1979 @@
+{
+ "notes": "Enemy clips for EnemyAnimator2D. Channels drive WarpSprite2D deformers; _x/_y (units, +x = backward for left-facing art), _rot (deg, negative rears the front up), _sx/_sy (added to scale 1), _fade (0..1 fade-out).",
+ "clips": [
+  {
+   "name": "fragment.idle",
+   "loop": true,
+   "length": 1.6,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "core": 0.02,
+      "spikes": 0.01
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "breathe": 0.035,
+      "core": 0.08,
+      "spikes": 0.02,
+      "_y": 0.015
+     }
+    },
+    {
+     "t": 1.6,
+     "p": {
+      "breathe": 0,
+      "core": 0.02,
+      "spikes": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.patrol",
+   "loop": true,
+   "length": 0.6,
+   "base": {
+    "breathe": 0.02,
+    "spikes": 0.015
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legA": 14,
+      "legB": -14,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "legA": 0,
+      "legB": 0,
+      "_y": 0.025,
+      "head": 2
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "legA": -14,
+      "legB": 14,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "legA": 0,
+      "legB": 0,
+      "_y": 0.025,
+      "head": -2
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "legA": 14,
+      "legB": -14,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.chase",
+   "loop": true,
+   "length": 0.36,
+   "base": {
+    "head": -4,
+    "_rot": 3,
+    "spikes": 0.03,
+    "jaw": 6
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legA": 24,
+      "legB": -24,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.09,
+     "p": {
+      "legA": 0,
+      "legB": 0,
+      "_y": 0.04
+     }
+    },
+    {
+     "t": 0.18,
+     "p": {
+      "legA": -24,
+      "legB": 24,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.27,
+     "p": {
+      "legA": 0,
+      "legB": 0,
+      "_y": 0.04
+     }
+    },
+    {
+     "t": 0.36,
+     "p": {
+      "legA": 24,
+      "legB": -24,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.detect",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 0,
+      "jaw": 0
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "head": -14,
+      "jaw": 18,
+      "_rot": -7,
+      "_sy": 0.06,
+      "spikes": 0.06,
+      "core": 0.15
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "head": -6,
+      "jaw": 6,
+      "_rot": -2,
+      "spikes": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.windup",
+   "loop": false,
+   "length": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 0,
+      "jaw": 4
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "head": -18,
+      "jaw": 26,
+      "_x": 0.12,
+      "_rot": -9,
+      "legA": -10,
+      "legB": 12,
+      "core": 0.25,
+      "spikes": 0.08,
+      "_sy": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.attack",
+   "loop": false,
+   "length": 0.16,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": -18,
+      "jaw": 26,
+      "_x": 0.12,
+      "_rot": -9
+     }
+    },
+    {
+     "t": 0.06,
+     "p": {
+      "head": 12,
+      "jaw": 32,
+      "_x": -0.28,
+      "_rot": 5,
+      "legA": 20,
+      "legB": -20,
+      "_sx": 0.08,
+      "_sy": -0.05
+     }
+    },
+    {
+     "t": 0.16,
+     "p": {
+      "head": 8,
+      "jaw": 0,
+      "_x": -0.22,
+      "_rot": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.recover",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 8,
+      "jaw": 0,
+      "_x": -0.22,
+      "_rot": 3,
+      "breathe": -0.03
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "head": 0,
+      "jaw": 4,
+      "_x": 0,
+      "_rot": 0,
+      "breathe": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "_x": 0.14,
+      "_rot": 7,
+      "head": 10,
+      "breathe": -0.06,
+      "jaw": 12
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "_x": 0.04,
+      "_rot": 2,
+      "head": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.stunned",
+   "loop": true,
+   "length": 0.5,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 16,
+      "jaw": 14,
+      "_rot": 7,
+      "legA": 10,
+      "legB": -6
+     }
+    },
+    {
+     "t": 0.25,
+     "p": {
+      "head": 10,
+      "jaw": 20,
+      "_rot": 4,
+      "legA": 4,
+      "legB": -2
+     }
+    },
+    {
+     "t": 0.5,
+     "p": {
+      "head": 16,
+      "jaw": 14,
+      "_rot": 7,
+      "legA": 10,
+      "legB": -6
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.dead",
+   "loop": false,
+   "length": 0.85,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 10,
+      "jaw": 20
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "head": 24,
+      "jaw": 30,
+      "_rot": 14,
+      "legA": 30,
+      "legB": -30,
+      "_sy": -0.2,
+      "_y": -0.1,
+      "_fade": 0.2
+     }
+    },
+    {
+     "t": 0.85,
+     "p": {
+      "head": 30,
+      "jaw": 34,
+      "_rot": 22,
+      "legA": 40,
+      "legB": -40,
+      "_sy": -0.45,
+      "_y": -0.22,
+      "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.idle",
+   "loop": true,
+   "length": 2.2,
+   "base": {
+    "tent": 0.05
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "core": 0.02
+     }
+    },
+    {
+     "t": 1.1,
+     "p": {
+      "breathe": 0.04,
+      "core": 0.08,
+      "_y": 0.04
+     }
+    },
+    {
+     "t": 2.2,
+     "p": {
+      "breathe": 0,
+      "core": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.patrol",
+   "loop": true,
+   "length": 1.6,
+   "base": {
+    "tent": 0.07
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.01,
+      "_rot": 2
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "breathe": 0.04,
+      "_rot": -2,
+      "maw": 4
+     }
+    },
+    {
+     "t": 1.6,
+     "p": {
+      "breathe": 0.01,
+      "_rot": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.chase",
+   "loop": true,
+   "length": 0.8,
+   "base": {
+    "tent": 0.1,
+    "_rot": -5,
+    "_sx": 0.04,
+    "_sy": -0.03
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.02,
+      "maw": 6
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "breathe": 0.05,
+      "maw": 12
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "breathe": 0.02,
+      "maw": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.detect",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.05
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "tent": 0.14,
+      "maw": 16,
+      "breathe": 0.1,
+      "core": 0.2,
+      "_sx": -0.05,
+      "_sy": 0.06
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "tent": 0.08,
+      "maw": 6,
+      "breathe": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.windup",
+   "loop": false,
+   "length": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.08,
+      "maw": 6
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "tent": 0.16,
+      "maw": -18,
+      "breathe": 0.12,
+      "_x": 0.16,
+      "_sx": -0.08,
+      "_sy": 0.08,
+      "core": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.attack",
+   "loop": false,
+   "length": 0.24,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.16,
+      "maw": -18,
+      "breathe": 0.12,
+      "_x": 0.16
+     }
+    },
+    {
+     "t": 0.08,
+     "p": {
+      "tent": 0.03,
+      "maw": 22,
+      "breathe": -0.04,
+      "_x": -0.12,
+      "_sx": 0.14,
+      "_sy": -0.1
+     }
+    },
+    {
+     "t": 0.24,
+     "p": {
+      "tent": 0.06,
+      "maw": 10,
+      "_x": -0.05,
+      "_sx": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.recover",
+   "loop": false,
+   "length": 0.4,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.06,
+      "maw": 10,
+      "_x": -0.05
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "tent": 0.07,
+      "maw": 2,
+      "breathe": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.15,
+      "breathe": -0.08,
+      "maw": 14,
+      "_x": 0.14,
+      "_rot": 8
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "tent": 0.08,
+      "breathe": 0,
+      "maw": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.dead",
+   "loop": false,
+   "length": 0.85,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.12,
+      "breathe": -0.05
+     }
+    },
+    {
+     "t": 0.85,
+     "p": {
+      "tent": 0.02,
+      "breathe": -0.3,
+      "maw": 25,
+      "_rot": 30,
+      "_y": -0.35,
+      "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.idle",
+   "loop": true,
+   "length": 2.4,
+   "base": {
+    "membrane": 0.015,
+    "tendril": 0.04
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "bulb": 0
+     }
+    },
+    {
+     "t": 1.2,
+     "p": {
+      "breathe": 0.04,
+      "bulb": 0.06,
+      "_y": 0.05
+     }
+    },
+    {
+     "t": 2.4,
+     "p": {
+      "breathe": 0,
+      "bulb": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.chase",
+   "loop": true,
+   "length": 1.2,
+   "base": {
+    "membrane": 0.025,
+    "tendril": 0.06
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.02,
+      "_rot": -3
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "breathe": 0.05,
+      "_rot": 3
+     }
+    },
+    {
+     "t": 1.2,
+     "p": {
+      "breathe": 0.02,
+      "_rot": -3
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.detect",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "membrane": 0.02
+     }
+    },
+    {
+     "t": 0.18,
+     "p": {
+      "membrane": 0.05,
+      "breathe": 0.12,
+      "bulb": 0.12,
+      "_sy": 0.06
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "membrane": 0.025,
+      "breathe": 0.03
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.windup",
+   "loop": false,
+   "length": 0.4,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "bulb": 0,
+      "breathe": 0.02,
+      "membrane": 0.02
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "bulb": 0.45,
+      "breathe": 0.1,
+      "membrane": 0.05,
+      "_y": 0.06,
+      "tendril": 0.09
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.attack",
+   "loop": false,
+   "length": 0.22,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "bulb": 0.45,
+      "breathe": 0.1
+     }
+    },
+    {
+     "t": 0.06,
+     "p": {
+      "bulb": -0.35,
+      "breathe": -0.06,
+      "_x": 0.1,
+      "_sx": -0.06
+     }
+    },
+    {
+     "t": 0.22,
+     "p": {
+      "bulb": -0.1,
+      "breathe": 0,
+      "_x": 0.04
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.recover",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "bulb": -0.1,
+      "_x": 0.04
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "bulb": 0,
+      "breathe": 0.02,
+      "membrane": 0.015
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.1,
+      "membrane": 0.06,
+      "_x": 0.12,
+      "_rot": 10
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "breathe": 0,
+      "membrane": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "name": "spore.dead",
+   "loop": false,
+   "length": 0.85,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.1,
+      "bulb": 0.2
+     }
+    },
+    {
+     "t": 0.25,
+     "p": {
+      "breathe": 0.25,
+      "bulb": 0.4,
+      "membrane": 0.08,
+      "_fade": 0.3
+     }
+    },
+    {
+     "t": 0.85,
+     "p": {
+      "breathe": -0.4,
+      "bulb": -0.5,
+      "membrane": 0.1,
+      "_y": -0.4,
+      "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.idle",
+   "loop": true,
+   "length": 1.4,
+   "base": {
+    "tendril": 0.05
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.04,
+      "hooks": 0,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.5,
+     "p": {
+      "breathe": 0.08,
+      "hooks": 0.4,
+      "_y": 0.08
+     }
+    },
+    {
+     "t": 1.4,
+     "p": {
+      "breathe": -0.04,
+      "hooks": 0,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.chase",
+   "loop": true,
+   "length": 0.8,
+   "base": {
+    "tendril": 0.08,
+    "_rot": 6
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.05,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "breathe": 0.1,
+      "_y": 0.06
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "breathe": -0.05,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.detect",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "breathe": 0.16,
+      "hooks": 1,
+      "tendril": 0.12,
+      "_sy": 0.08
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "breathe": 0.04,
+      "hooks": 0.5,
+      "tendril": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.windup",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "hooks": 0.3
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "breathe": 0.22,
+      "hooks": 1.2,
+      "tendril": 0.12,
+      "_y": 0.15,
+      "_rot": -12,
+      "_sy": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.attack",
+   "loop": false,
+   "length": 0.38,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.15,
+      "hooks": 1.4,
+      "tendril": 0.02,
+      "_sx": -0.12,
+      "_sy": 0.18,
+      "_rot": 20
+     }
+    },
+    {
+     "t": 0.38,
+     "p": {
+      "breathe": -0.08,
+      "hooks": 1,
+      "tendril": 0.04,
+      "_sy": 0.1,
+      "_rot": 12
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.recover",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.08,
+      "hooks": 1,
+      "_rot": 12
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "breathe": 0.04,
+      "hooks": 0.3,
+      "_rot": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.15,
+      "tendril": 0.14,
+      "_x": 0.12,
+      "_rot": -14
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "breathe": 0,
+      "tendril": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "parasite.dead",
+   "loop": false,
+   "length": 0.85,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.1,
+      "tendril": 0.12
+     }
+    },
+    {
+     "t": 0.85,
+     "p": {
+      "breathe": -0.45,
+      "tendril": 0.02,
+      "hooks": 1.5,
+      "_rot": 40,
+      "_y": -0.5,
+      "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.idle",
+   "loop": true,
+   "length": 1.8,
+   "base": {
+    "shield": 0
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "head": 0
+     }
+    },
+    {
+     "t": 0.9,
+     "p": {
+      "breathe": 0.03,
+      "head": 2,
+      "_y": 0.01
+     }
+    },
+    {
+     "t": 1.8,
+     "p": {
+      "breathe": 0,
+      "head": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.patrol",
+   "loop": true,
+   "length": 0.8,
+   "base": {
+    "shield": 0.2
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legL": 12,
+      "legR": -12,
+      "armR": 4,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.03
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "legL": -12,
+      "legR": 12,
+      "armR": -4,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.03
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "legL": 12,
+      "legR": -12,
+      "armR": 4,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.chase",
+   "loop": true,
+   "length": 0.6,
+   "base": {
+    "shield": 0.6,
+    "_rot": 4,
+    "head": -4
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legL": 18,
+      "legR": -18,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.04
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "legL": -18,
+      "legR": 18,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.04
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "legL": 18,
+      "legR": -18,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.detect",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 0.2
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "shield": 1,
+      "head": -10,
+      "breathe": 0.06,
+      "_sy": 0.04
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "shield": 0.8,
+      "head": -4
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.windup",
+   "loop": false,
+   "length": 0.42,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 0.8,
+      "armL": 0
+     }
+    },
+    {
+     "t": 0.42,
+     "p": {
+      "shield": 1,
+      "armL": -14.0,
+      "head": -8,
+      "_x": 0.1,
+      "_rot": -10,
+      "legL": -8,
+      "legR": 10,
+      "breathe": 0.05,
+      "_sy": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.attack",
+   "loop": false,
+   "length": 0.18,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 1,
+      "armL": -14.0,
+      "_x": 0.1,
+      "_rot": -6
+     }
+    },
+    {
+     "t": 0.07,
+     "p": {
+      "shield": 0.4,
+      "armL": 12.0,
+      "head": 6,
+      "_x": -0.22,
+      "_rot": 12,
+      "legL": 16,
+      "legR": -10,
+      "_sx": 0.08
+     }
+    },
+    {
+     "t": 0.18,
+     "p": {
+      "shield": 0.3,
+      "armL": 10.0,
+      "_x": -0.18,
+      "_rot": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.recover",
+   "loop": false,
+   "length": 0.55,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 0.3,
+      "armL": 10.0,
+      "_x": -0.18,
+      "_rot": 6
+     }
+    },
+    {
+     "t": 0.55,
+     "p": {
+      "shield": 0.8,
+      "armL": 0,
+      "_x": 0,
+      "_rot": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 12,
+      "_x": 0.12,
+      "_rot": 6,
+      "shield": 0.5
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "head": 2,
+      "_x": 0.02,
+      "shield": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.stunned",
+   "loop": true,
+   "length": 0.6,
+   "base": {
+    "shield": -0.3
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 18,
+      "armL": 24,
+      "armR": -20,
+      "_rot": 8
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "head": 10,
+      "armL": 20,
+      "armR": -14,
+      "_rot": 4
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "head": 18,
+      "armL": 24,
+      "armR": -20,
+      "_rot": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.dead",
+   "loop": false,
+   "length": 0.85,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 10,
+      "shield": 0
+     }
+    },
+    {
+     "t": 0.85,
+     "p": {
+      "head": 30,
+      "armL": 24,
+      "armR": -24,
+      "legL": 20,
+      "legR": -20,
+      "_rot": 70,
+      "_y": -0.3,
+      "shield": -1,
+      "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.idle",
+   "loop": true,
+   "length": 2.0,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0,
+      "core": 0.04,
+      "armL": 2,
+      "armR": -2
+     }
+    },
+    {
+     "t": 1.0,
+     "p": {
+      "breathe": 0.035,
+      "core": 0.12,
+      "armL": 5,
+      "armR": -5,
+      "head": 3,
+      "_y": 0.02
+     }
+    },
+    {
+     "t": 2.0,
+     "p": {
+      "breathe": 0,
+      "core": 0.04,
+      "armL": 2,
+      "armR": -2
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.chase",
+   "loop": true,
+   "length": 0.9,
+   "base": {
+    "head": -3,
+    "core": 0.08
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legL": 14,
+      "legR": -14,
+      "armL": -10,
+      "armR": 10,
+      "_y": 0,
+      "_rot": 2
+     }
+    },
+    {
+     "t": 0.225,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.06,
+      "_rot": 0
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "legL": -14,
+      "legR": 14,
+      "armL": 10,
+      "armR": -10,
+      "_y": 0,
+      "_rot": -2
+     }
+    },
+    {
+     "t": 0.675,
+     "p": {
+      "legL": 0,
+      "legR": 0,
+      "_y": 0.06,
+      "_rot": 0
+     }
+    },
+    {
+     "t": 0.9,
+     "p": {
+      "legL": 14,
+      "legR": -14,
+      "armL": -10,
+      "armR": 10,
+      "_y": 0,
+      "_rot": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.windup",
+   "loop": false,
+   "length": 0.55,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "armL": 0,
+      "armR": 0
+     }
+    },
+    {
+     "t": 0.55,
+     "p": {
+      "armL": -24,
+      "armR": 24,
+      "head": 10,
+      "breathe": 0.08,
+      "core": 0.3,
+      "_y": 0.2,
+      "_sy": 0.12,
+      "legL": -6,
+      "legR": 6,
+      "_rot": -6
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.slam",
+   "loop": false,
+   "length": 0.4,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "armL": -24,
+      "armR": 24,
+      "head": 10,
+      "_y": 0.12
+     }
+    },
+    {
+     "t": 0.08,
+     "p": {
+      "armL": 24,
+      "armR": -24,
+      "head": -14,
+      "_y": -0.18,
+      "_sy": -0.2,
+      "_sx": 0.16,
+      "legL": 16,
+      "legR": -16,
+      "breathe": -0.05
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "armL": 20,
+      "armR": -20,
+      "head": -8,
+      "_y": -0.08,
+      "_sy": -0.05
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.charge_windup",
+   "loop": false,
+   "length": 0.6,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 0
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "head": -16,
+      "armL": 24,
+      "armR": 24,
+      "_rot": 16,
+      "_x": -0.15,
+      "legL": 18,
+      "legR": -10,
+      "core": 0.35,
+      "breathe": 0.06,
+      "_sy": 0.06,
+      "_sx": -0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.charge",
+   "loop": true,
+   "length": 0.3,
+   "base": {
+    "head": -20,
+    "armL": 12.0,
+    "armR": 12.0,
+    "_rot": -18,
+    "core": 0.25,
+    "_sx": 0.1,
+    "_sy": -0.06
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "legL": 22,
+      "legR": -22,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "legL": -22,
+      "legR": 22,
+      "_y": 0.05
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "legL": 22,
+      "legR": -22,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.stunned",
+   "loop": true,
+   "length": 0.8,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 24,
+      "armL": 24,
+      "armR": -24,
+      "_rot": 10,
+      "_y": -0.1,
+      "core": 0.0
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "head": 14,
+      "armL": 22,
+      "armR": -22,
+      "_rot": 6,
+      "_y": -0.08,
+      "core": 0.1
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "head": 24,
+      "armL": 24,
+      "armR": -24,
+      "_rot": 10,
+      "_y": -0.1,
+      "core": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.jump",
+   "loop": false,
+   "length": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "_sy": -0.07999999999999999,
+      "legL": 20,
+      "legR": -20,
+      "armL": 20,
+      "armR": -20
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "_sy": 0.12,
+      "legL": -10,
+      "legR": 10,
+      "armL": -24,
+      "armR": 24,
+      "head": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.fall",
+   "loop": true,
+   "length": 0.4,
+   "base": {
+    "armL": -24,
+    "armR": 24,
+    "legL": 14,
+    "legR": -14,
+    "head": -6,
+    "_sy": 0.04
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "core": 0.2
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "core": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.shoot_windup",
+   "loop": false,
+   "length": 0.5,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "core": 0.1
+     }
+    },
+    {
+     "t": 0.5,
+     "p": {
+      "core": 0.6,
+      "breathe": 0.12,
+      "head": 12,
+      "armL": -24,
+      "armR": 24,
+      "_sy": 0.09
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.shoot",
+   "loop": false,
+   "length": 0.3,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "core": -0.2,
+      "breathe": -0.06,
+      "head": -10,
+      "armL": 24,
+      "armR": -24,
+      "_x": 0.08
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "core": 0.05,
+      "breathe": 0,
+      "head": -2
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.burst_windup",
+   "loop": false,
+   "length": 0.45,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0
+     }
+    },
+    {
+     "t": 0.45,
+     "p": {
+      "breathe": 0.16,
+      "core": 0.7,
+      "armL": -12.0,
+      "armR": 12.0,
+      "head": -12,
+      "_sx": -0.06,
+      "_sy": -0.019999999999999997
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.burst",
+   "loop": false,
+   "length": 0.4,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": -0.08,
+      "core": -0.3,
+      "armL": 18.0,
+      "armR": -18.0,
+      "head": 14,
+      "_sx": 0.14,
+      "_sy": 0.1
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "breathe": 0,
+      "core": 0.05,
+      "armL": 10,
+      "armR": -10,
+      "head": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.hurt",
+   "loop": false,
+   "length": 0.2,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 12,
+      "_rot": 5,
+      "breathe": -0.04,
+      "_x": 0.06
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "head": 2,
+      "_rot": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.phase",
+   "loop": false,
+   "length": 0.9,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "head": -25,
+      "armL": -24,
+      "armR": 24,
+      "breathe": 0.12,
+      "core": 0.8,
+      "_sy": 0.12,
+      "_y": 0.1
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "head": -28,
+      "armL": -24,
+      "armR": 24,
+      "breathe": 0.15,
+      "core": 0.9,
+      "_sy": 0.14,
+      "_y": 0.12
+     }
+    },
+    {
+     "t": 0.9,
+     "p": {
+      "head": 0,
+      "armL": 0,
+      "armR": 0,
+      "breathe": 0.02,
+      "core": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "name": "boss.dead",
+   "loop": false,
+   "length": 1.6,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 10,
+      "core": 0.5
+     }
+    },
+    {
+     "t": 0.5,
+     "p": {
+      "head": 30,
+      "armL": 10.0,
+      "armR": -10.0,
+      "legL": 20,
+      "legR": -20,
+      "_y": -0.3,
+      "_sy": -0.15,
+      "core": 0.9,
+      "breathe": 0.1
+     }
+    },
+    {
+     "t": 1.6,
+     "p": {
+      "head": 40,
+      "armL": 14.0,
+      "armR": -14.0,
+      "legL": 30,
+      "legR": -30,
+      "_y": -0.7,
+      "_sy": -0.4,
+      "_rot": 12,
+      "core": -0.4,
+      "_fade": 1
+     }
+    }
+   ]
+  }
+ ]
+}

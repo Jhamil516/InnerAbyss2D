@@ -76,13 +76,21 @@ namespace InnerAbyss2D.Characters
         {
             if (clips != null) return;
             clips = new Dictionary<string, CutoutClip2D>();
-            var asset = Resources.Load<TextAsset>("Characters/abyss_clips");
-            if (asset == null)
+            foreach (var path in new[] { "Characters/abyss_clips", "Enemies/enemy_clips" })
             {
-                Debug.LogError("[CutoutClipLibrary2D] Resources/Characters/abyss_clips.json missing.");
-                return;
+                var asset = Resources.Load<TextAsset>(path);
+                if (asset == null)
+                {
+                    Debug.LogError($"[CutoutClipLibrary2D] Resources/{path}.json missing.");
+                    continue;
+                }
+                LoadFile(asset.text);
             }
-            var root = MiniJson.Parse(asset.text) as Dictionary<string, object>;
+        }
+
+        private static void LoadFile(string text)
+        {
+            var root = MiniJson.Parse(text) as Dictionary<string, object>;
             if (root == null || !(root.TryGetValue("clips", out var list) && list is List<object> items)) return;
             foreach (var item in items)
             {
