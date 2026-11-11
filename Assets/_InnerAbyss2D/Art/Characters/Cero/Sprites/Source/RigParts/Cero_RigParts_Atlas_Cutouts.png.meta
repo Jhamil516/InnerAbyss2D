@@ -1,0 +1,1313 @@
+fileFormatVersion: 2
+guid: e53d928f07c304647b4f01dc9f468a18
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7684271960199685125
+    second: Cero_RigParts_Atlas_Cutouts_0
+  - first:
+      213: -8370232759588586932
+    second: Cero_RigParts_Atlas_Cutouts_1
+  - first:
+      213: -7167090947899278895
+    second: Cero_RigParts_Atlas_Cutouts_2
+  - first:
+      213: -2813506816801198356
+    second: Cero_RigParts_Atlas_Cutouts_3
+  - first:
+      213: -7974078360294134625
+    second: Cero_RigParts_Atlas_Cutouts_4
+  - first:
+      213: -8663565439756546362
+    second: Cero_RigParts_Atlas_Cutouts_5
+  - first:
+      213: -4513063580465492957
+    second: Cero_RigParts_Atlas_Cutouts_6
+  - first:
+      213: -2473329569129466321
+    second: Cero_RigParts_Atlas_Cutouts_7
+  - first:
+      213: -8811660826052314802
+    second: Cero_RigParts_Atlas_Cutouts_8
+  - first:
+      213: -2726212843213405932
+    second: Cero_RigParts_Atlas_Cutouts_9
+  - first:
+      213: -9071959416355917058
+    second: Cero_RigParts_Atlas_Cutouts_10
+  - first:
+      213: 7298959677317932508
+    second: Cero_RigParts_Atlas_Cutouts_11
+  - first:
+      213: -1957634396751610106
+    second: Cero_RigParts_Atlas_Cutouts_12
+  - first:
+      213: 7867649211049859710
+    second: Cero_RigParts_Atlas_Cutouts_13
+  - first:
+      213: -3045114357579410906
+    second: Cero_RigParts_Atlas_Cutouts_14
+  - first:
+      213: 3544482979767962451
+    second: Cero_RigParts_Atlas_Cutouts_15
+  - first:
+      213: 5894612269775711249
+    second: Cero_RigParts_Atlas_Cutouts_16
+  - first:
+      213: -4393318508338047074
+    second: Cero_RigParts_Atlas_Cutouts_17
+  - first:
+      213: -557270378199955399
+    second: Cero_RigParts_Atlas_Cutouts_18
+  - first:
+      213: -4679991096589889193
+    second: Cero_RigParts_Atlas_Cutouts_19
+  - first:
+      213: -8366681895666821379
+    second: Cero_RigParts_Atlas_Cutouts_20
+  - first:
+      213: 9124439611959969488
+    second: Cero_RigParts_Atlas_Cutouts_21
+  - first:
+      213: 5994076431732514277
+    second: Cero_RigParts_Atlas_Cutouts_22
+  - first:
+      213: -1449117740271788043
+    second: Cero_RigParts_Atlas_Cutouts_23
+  - first:
+      213: 4397608678249663861
+    second: Cero_RigParts_Atlas_Cutouts_24
+  - first:
+      213: 4931991375766414152
+    second: Cero_RigParts_Atlas_Cutouts_25
+  - first:
+      213: 4367976998144049657
+    second: Cero_RigParts_Atlas_Cutouts_26
+  - first:
+      213: 1190056202093732700
+    second: Cero_RigParts_Atlas_Cutouts_27
+  - first:
+      213: -5326638515280682509
+    second: Cero_RigParts_Atlas_Cutouts_28
+  - first:
+      213: 8865943529050245517
+    second: Cero_RigParts_Atlas_Cutouts_29
+  - first:
+      213: 313996731175086666
+    second: Cero_RigParts_Atlas_Cutouts_30
+  - first:
+      213: 6087287189139920199
+    second: Cero_RigParts_Atlas_Cutouts_31
+  - first:
+      213: 4432550751170593325
+    second: Cero_RigParts_Atlas_Cutouts_32
+  - first:
+      213: 2389141279042464678
+    second: Cero_RigParts_Atlas_Cutouts_33
+  - first:
+      213: 4849592699280218702
+    second: Cero_RigParts_Atlas_Cutouts_34
+  - first:
+      213: -4341581745849844164
+    second: Cero_RigParts_Atlas_Cutouts_35
+  - first:
+      213: 6005013729020346190
+    second: Cero_RigParts_Atlas_Cutouts_36
+  - first:
+      213: -4533249437548926097
+    second: Cero_RigParts_Atlas_Cutouts_37
+  - first:
+      213: 2852201182885907503
+    second: Cero_RigParts_Atlas_Cutouts_38
+  - first:
+      213: 4065566121111066803
+    second: Cero_RigParts_Atlas_Cutouts_39
+  - first:
+      213: 3010928483710133768
+    second: Cero_RigParts_Atlas_Cutouts_40
+  - first:
+      213: -3145746018969514338
+    second: Cero_RigParts_Atlas_Cutouts_41
+  - first:
+      213: 7404635937844331304
+    second: Cero_RigParts_Atlas_Cutouts_42
+  - first:
+      213: -2838051156432761966
+    second: Cero_RigParts_Atlas_Cutouts_43
+  - first:
+      213: 1590959446082654426
+    second: Cero_RigParts_Atlas_Cutouts_44
+  - first:
+      213: 2274106552480493755
+    second: Cero_RigParts_Atlas_Cutouts_45
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_0
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 1005
+        width: 184
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 504623182a404aa60800000000000000
+      internalID: 7684271960199685125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_1
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 785
+        width: 221
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4a726d07a5f6db80800000000000000
+      internalID: -8370232759588586932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_2
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 824
+        width: 194
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d9bb8971c0698c90800000000000000
+      internalID: -7167090947899278895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_3
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 970
+        width: 47
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceeac6be47a64f8d0800000000000000
+      internalID: -2813506816801198356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_4
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 795
+        width: 147
+        height: 199
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9ce983daf1665190800000000000000
+      internalID: -7974078360294134625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_5
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 827
+        width: 202
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cec5f25225d4c780800000000000000
+      internalID: -8663565439756546362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_6
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 909
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32c0a95b5906e51c0800000000000000
+      internalID: -4513063580465492957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_7
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 822
+        width: 152
+        height: 143
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2671937cd7fcadd0800000000000000
+      internalID: -2473329569129466321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_8
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 741
+        width: 81
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e493de53a21b6b580800000000000000
+      internalID: -8811660826052314802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_9
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 537
+        width: 128
+        height: 212
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 411482afcdb8a2ad0800000000000000
+      internalID: -2726212843213405932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_10
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 562
+        width: 100
+        height: 186
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef27853e9fce91280800000000000000
+      internalID: -9071959416355917058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_11
+      rect:
+        serializedVersion: 2
+        x: 1103
+        y: 562
+        width: 82
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd56f6ca72d1b4560800000000000000
+      internalID: 7298959677317932508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_12
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 542
+        width: 34
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60fb88d53e515d4e0800000000000000
+      internalID: -1957634396751610106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_13
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 541
+        width: 38
+        height: 193
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7a520ad5418f2d60800000000000000
+      internalID: 7867649211049859710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_14
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 658
+        width: 108
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 622990020a49db5d0800000000000000
+      internalID: -3045114357579410906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_15
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 723
+        width: 190
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35bcc799d78803130800000000000000
+      internalID: 3544482979767962451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_16
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 607
+        width: 102
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11ce3acd0aeddc150800000000000000
+      internalID: 5894612269775711249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_17
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 523
+        width: 34
+        height: 147
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e979c5de71cc703c0800000000000000
+      internalID: -4393318508338047074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_18
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 566
+        width: 64
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9384b872b8d2448f0800000000000000
+      internalID: -557270378199955399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_19
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 553
+        width: 65
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 751d4cfa4e45d0fb0800000000000000
+      internalID: -4679991096589889193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_20
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 566
+        width: 59
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df6561cf42393eb80800000000000000
+      internalID: -8366681895666821379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_21
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 559
+        width: 10
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d68065db7580ae70800000000000000
+      internalID: 9124439611959969488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_22
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 539
+        width: 87
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ed15f5b1cc3f2350800000000000000
+      internalID: 5994076431732514277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_23
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 533
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ff126dc713b3ebe0800000000000000
+      internalID: -1449117740271788043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_24
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 533
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57d0f381bc1770d30800000000000000
+      internalID: 4397608678249663861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_25
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 310
+        width: 82
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843e8d38604f17440800000000000000
+      internalID: 4931991375766414152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_26
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 307
+        width: 96
+        height: 184
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f10471ffeb2e9c30800000000000000
+      internalID: 4367976998144049657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_27
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 306
+        width: 78
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c532c848fcde38010800000000000000
+      internalID: 1190056202093732700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_28
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 325
+        width: 15
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1e7c9fd7af316b0800000000000000
+      internalID: -5326638515280682509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_29
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 310
+        width: 77
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8986b77aa82a0b70800000000000000
+      internalID: 8865943529050245517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_30
+      rect:
+        serializedVersion: 2
+        x: 1113
+        y: 304
+        width: 100
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4a23560d5a8b5400800000000000000
+      internalID: 313996731175086666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_31
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 279
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 745987a52736a7450800000000000000
+      internalID: 6087287189139920199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_32
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 276
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d220a6c6c65938d30800000000000000
+      internalID: 4432550751170593325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_33
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 277
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ab6c87c55fe72120800000000000000
+      internalID: 2389141279042464678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_34
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 279
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4adce1add63d4340800000000000000
+      internalID: 4849592699280218702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_35
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 277
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3ebc43a76a9fb3c0800000000000000
+      internalID: -4341581745849844164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_36
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 46
+        width: 76
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4ff99dab28165350800000000000000
+      internalID: 6005013729020346190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_37
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 79
+        width: 165
+        height: 139
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b28ac97a9a611c0800000000000000
+      internalID: -4533249437548926097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_38
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 48
+        width: 127
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c0ddd3ddd059720800000000000000
+      internalID: 2852201182885907503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_39
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 50
+        width: 75
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b810bbc8dacb6830800000000000000
+      internalID: 4065566121111066803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_40
+      rect:
+        serializedVersion: 2
+        x: 1053
+        y: 79
+        width: 172
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 806e5abd087f8c920800000000000000
+      internalID: 3010928483710133768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_41
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 21
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9e09b1a9a01854d0800000000000000
+      internalID: -3145746018969514338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_42
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 24
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8238d4e672d82c660800000000000000
+      internalID: 7404635937844331304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_43
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 21
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29b407682873d98d0800000000000000
+      internalID: -2838051156432761966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_44
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 21
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad01fcbdf29341610800000000000000
+      internalID: 1590959446082654426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_Cutouts_45
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 23
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0fcf95cdf3f8f10800000000000000
+      internalID: 2274106552480493755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cero_RigParts_Atlas_Cutouts_0: 7684271960199685125
+      Cero_RigParts_Atlas_Cutouts_1: -8370232759588586932
+      Cero_RigParts_Atlas_Cutouts_10: -9071959416355917058
+      Cero_RigParts_Atlas_Cutouts_11: 7298959677317932508
+      Cero_RigParts_Atlas_Cutouts_12: -1957634396751610106
+      Cero_RigParts_Atlas_Cutouts_13: 7867649211049859710
+      Cero_RigParts_Atlas_Cutouts_14: -3045114357579410906
+      Cero_RigParts_Atlas_Cutouts_15: 3544482979767962451
+      Cero_RigParts_Atlas_Cutouts_16: 5894612269775711249
+      Cero_RigParts_Atlas_Cutouts_17: -4393318508338047074
+      Cero_RigParts_Atlas_Cutouts_18: -557270378199955399
+      Cero_RigParts_Atlas_Cutouts_19: -4679991096589889193
+      Cero_RigParts_Atlas_Cutouts_2: -7167090947899278895
+      Cero_RigParts_Atlas_Cutouts_20: -8366681895666821379
+      Cero_RigParts_Atlas_Cutouts_21: 9124439611959969488
+      Cero_RigParts_Atlas_Cutouts_22: 5994076431732514277
+      Cero_RigParts_Atlas_Cutouts_23: -1449117740271788043
+      Cero_RigParts_Atlas_Cutouts_24: 4397608678249663861
+      Cero_RigParts_Atlas_Cutouts_25: 4931991375766414152
+      Cero_RigParts_Atlas_Cutouts_26: 4367976998144049657
+      Cero_RigParts_Atlas_Cutouts_27: 1190056202093732700
+      Cero_RigParts_Atlas_Cutouts_28: -5326638515280682509
+      Cero_RigParts_Atlas_Cutouts_29: 8865943529050245517
+      Cero_RigParts_Atlas_Cutouts_3: -2813506816801198356
+      Cero_RigParts_Atlas_Cutouts_30: 313996731175086666
+      Cero_RigParts_Atlas_Cutouts_31: 6087287189139920199
+      Cero_RigParts_Atlas_Cutouts_32: 4432550751170593325
+      Cero_RigParts_Atlas_Cutouts_33: 2389141279042464678
+      Cero_RigParts_Atlas_Cutouts_34: 4849592699280218702
+      Cero_RigParts_Atlas_Cutouts_35: -4341581745849844164
+      Cero_RigParts_Atlas_Cutouts_36: 6005013729020346190
+      Cero_RigParts_Atlas_Cutouts_37: -4533249437548926097
+      Cero_RigParts_Atlas_Cutouts_38: 2852201182885907503
+      Cero_RigParts_Atlas_Cutouts_39: 4065566121111066803
+      Cero_RigParts_Atlas_Cutouts_4: -7974078360294134625
+      Cero_RigParts_Atlas_Cutouts_40: 3010928483710133768
+      Cero_RigParts_Atlas_Cutouts_41: -3145746018969514338
+      Cero_RigParts_Atlas_Cutouts_42: 7404635937844331304
+      Cero_RigParts_Atlas_Cutouts_43: -2838051156432761966
+      Cero_RigParts_Atlas_Cutouts_44: 1590959446082654426
+      Cero_RigParts_Atlas_Cutouts_45: 2274106552480493755
+      Cero_RigParts_Atlas_Cutouts_5: -8663565439756546362
+      Cero_RigParts_Atlas_Cutouts_6: -4513063580465492957
+      Cero_RigParts_Atlas_Cutouts_7: -2473329569129466321
+      Cero_RigParts_Atlas_Cutouts_8: -8811660826052314802
+      Cero_RigParts_Atlas_Cutouts_9: -2726212843213405932
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

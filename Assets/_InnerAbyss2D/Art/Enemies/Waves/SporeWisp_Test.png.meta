@@ -1,0 +1,793 @@
+fileFormatVersion: 2
+guid: c857a45ec77f484459d90bfcc18d2255
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7246948520485722764
+    second: SporeWisp_Test_0
+  - first:
+      213: -6215759482559092875
+    second: SporeWisp_Test_1
+  - first:
+      213: -8447053734898314077
+    second: SporeWisp_Test_2
+  - first:
+      213: -4504268517626147224
+    second: SporeWisp_Test_3
+  - first:
+      213: -4386143668474239950
+    second: SporeWisp_Test_4
+  - first:
+      213: -1831237586072794033
+    second: SporeWisp_Test_5
+  - first:
+      213: 7375078829244961300
+    second: SporeWisp_Test_6
+  - first:
+      213: 5805597002703962881
+    second: SporeWisp_Test_7
+  - first:
+      213: 6892032892646524470
+    second: SporeWisp_Test_8
+  - first:
+      213: -2364420174337080218
+    second: SporeWisp_Test_9
+  - first:
+      213: -3577551249040358577
+    second: SporeWisp_Test_10
+  - first:
+      213: 121755067450463046
+    second: SporeWisp_Test_11
+  - first:
+      213: 5944013287916767315
+    second: SporeWisp_Test_12
+  - first:
+      213: -7228156716589171190
+    second: SporeWisp_Test_13
+  - first:
+      213: 3814814199906713615
+    second: SporeWisp_Test_14
+  - first:
+      213: 2568562440597400332
+    second: SporeWisp_Test_15
+  - first:
+      213: -4220102262484517809
+    second: SporeWisp_Test_16
+  - first:
+      213: 3730059072129195527
+    second: SporeWisp_Test_17
+  - first:
+      213: -975784153837613868
+    second: SporeWisp_Test_18
+  - first:
+      213: 2542100405794931845
+    second: SporeWisp_Test_19
+  - first:
+      213: 3220091476487212440
+    second: SporeWisp_Test_20
+  - first:
+      213: -4006278944827804068
+    second: SporeWisp_Test_21
+  - first:
+      213: 8725397355329266336
+    second: SporeWisp_Test_22
+  - first:
+      213: 6651480980453903752
+    second: SporeWisp_Test_23
+  - first:
+      213: -4440592634256534678
+    second: SporeWisp_Test_24
+  - first:
+      213: -1718836178870340157
+    second: SporeWisp_Test_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SporeWisp_Test_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 1483
+        height: 994
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 475e7e277baad6b90800000000000000
+      internalID: -7246948520485722764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_1
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 941
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 577acc0eeaf2db9a0800000000000000
+      internalID: -6215759482559092875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_2
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 941
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a4dfbce16906ca80800000000000000
+      internalID: -8447053734898314077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_3
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 947
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86e0be9d5af9d71c0800000000000000
+      internalID: -4504268517626147224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_4
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 959
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 234a3c282994123c0800000000000000
+      internalID: -4386143668474239950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_5
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 724
+        width: 67
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4c89c62e132696e0800000000000000
+      internalID: -1831237586072794033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_6
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 671
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41256afce1b895660800000000000000
+      internalID: 7375078829244961300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_7
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 661
+        width: 6
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1030e3fe6bf919050800000000000000
+      internalID: 5805597002703962881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_8
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 657
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 636018a766b65af50800000000000000
+      internalID: 6892032892646524470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_9
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 639
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6640fd0f064ef2fd0800000000000000
+      internalID: -2364420174337080218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_10
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 641
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f43c13bf71cf95ec0800000000000000
+      internalID: -3577551249040358577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_11
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 655
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6431df8b69f80b100800000000000000
+      internalID: 121755067450463046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_12
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 653
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3580b76b7906d7250800000000000000
+      internalID: 5944013287916767315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_13
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 603
+        width: 45
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0e39de33cd60bb90800000000000000
+      internalID: -7228156716589171190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_14
+      rect:
+        serializedVersion: 2
+        x: 1322
+        y: 617
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f004e859d41f0f430800000000000000
+      internalID: 3814814199906713615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_15
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 579
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0be73f4eed55a320800000000000000
+      internalID: 2568562440597400332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_16
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 591
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4cb9c0f95f2f65c0800000000000000
+      internalID: -4220102262484517809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_17
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 591
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70edb71a6f4d3c330800000000000000
+      internalID: 3730059072129195527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_18
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 577
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dccd056b715572f0800000000000000
+      internalID: -975784153837613868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_19
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 479
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58488c6b9da574320800000000000000
+      internalID: 2542100405794931845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_20
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 143
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89d8848132010bc20800000000000000
+      internalID: 3220091476487212440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_21
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 129
+        width: 17
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c56796e9686d668c0800000000000000
+      internalID: -4006278944827804068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_22
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 85
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a2a8806aa6d61970800000000000000
+      internalID: 8725397355329266336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_23
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 97
+        width: 31
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88dc83ee5bece4c50800000000000000
+      internalID: 6651480980453903752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_24
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 83
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a635ce2c688df52c0800000000000000
+      internalID: -4440592634256534678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SporeWisp_Test_25
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 63
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c5f7532a977528e0800000000000000
+      internalID: -1718836178870340157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SporeWisp_Test_0: -7246948520485722764
+      SporeWisp_Test_1: -6215759482559092875
+      SporeWisp_Test_10: -3577551249040358577
+      SporeWisp_Test_11: 121755067450463046
+      SporeWisp_Test_12: 5944013287916767315
+      SporeWisp_Test_13: -7228156716589171190
+      SporeWisp_Test_14: 3814814199906713615
+      SporeWisp_Test_15: 2568562440597400332
+      SporeWisp_Test_16: -4220102262484517809
+      SporeWisp_Test_17: 3730059072129195527
+      SporeWisp_Test_18: -975784153837613868
+      SporeWisp_Test_19: 2542100405794931845
+      SporeWisp_Test_2: -8447053734898314077
+      SporeWisp_Test_20: 3220091476487212440
+      SporeWisp_Test_21: -4006278944827804068
+      SporeWisp_Test_22: 8725397355329266336
+      SporeWisp_Test_23: 6651480980453903752
+      SporeWisp_Test_24: -4440592634256534678
+      SporeWisp_Test_25: -1718836178870340157
+      SporeWisp_Test_3: -4504268517626147224
+      SporeWisp_Test_4: -4386143668474239950
+      SporeWisp_Test_5: -1831237586072794033
+      SporeWisp_Test_6: 7375078829244961300
+      SporeWisp_Test_7: 5805597002703962881
+      SporeWisp_Test_8: 6892032892646524470
+      SporeWisp_Test_9: -2364420174337080218
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,715 @@
+fileFormatVersion: 2
+guid: 18449578921db364d9eaaad19ed4fa8f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4169807617499969638
+    second: Act1_TissuePlatform_0
+  - first:
+      213: -5883995384411799407
+    second: Act1_TissuePlatform_1
+  - first:
+      213: 2755321943217469963
+    second: Act1_TissuePlatform_2
+  - first:
+      213: 4303826222752415296
+    second: Act1_TissuePlatform_3
+  - first:
+      213: 4265914868604832440
+    second: Act1_TissuePlatform_4
+  - first:
+      213: -3289293185038527578
+    second: Act1_TissuePlatform_5
+  - first:
+      213: -3988193923796090137
+    second: Act1_TissuePlatform_6
+  - first:
+      213: -8206497097931549604
+    second: Act1_TissuePlatform_7
+  - first:
+      213: 1715158674934442745
+    second: Act1_TissuePlatform_8
+  - first:
+      213: -7518113215694640444
+    second: Act1_TissuePlatform_9
+  - first:
+      213: -6849259032507472987
+    second: Act1_TissuePlatform_10
+  - first:
+      213: 8917801704791096596
+    second: Act1_TissuePlatform_11
+  - first:
+      213: -6339777704851116818
+    second: Act1_TissuePlatform_12
+  - first:
+      213: -7044388513610148626
+    second: Act1_TissuePlatform_13
+  - first:
+      213: 7277948404817246228
+    second: Act1_TissuePlatform_14
+  - first:
+      213: -4702378026669490502
+    second: Act1_TissuePlatform_15
+  - first:
+      213: -8663250012362636126
+    second: Act1_TissuePlatform_16
+  - first:
+      213: -8478713274615489704
+    second: Act1_TissuePlatform_17
+  - first:
+      213: -3180942307987583712
+    second: Act1_TissuePlatform_18
+  - first:
+      213: -5144825134768269416
+    second: Act1_TissuePlatform_19
+  - first:
+      213: 5165246571307878641
+    second: Act1_TissuePlatform_20
+  - first:
+      213: 8136016068100045114
+    second: Act1_TissuePlatform_21
+  - first:
+      213: 378011842390392583
+    second: Act1_TissuePlatform_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 23
+        width: 2163
+        height: 701
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a974231801ed126c0800000000000000
+      internalID: -4169807617499969638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_1
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 644
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 190c8146f59d75ea0800000000000000
+      internalID: -5883995384411799407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_2
+      rect:
+        serializedVersion: 2
+        x: 2087
+        y: 622
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0af05385bedc3620800000000000000
+      internalID: 2755321943217469963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_3
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 612
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04e3b2e95234abb30800000000000000
+      internalID: 4303826222752415296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_4
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 601
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ba8f31a8f2933b30800000000000000
+      internalID: 4265914868604832440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_5
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 596
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a35aaf86451a52d0800000000000000
+      internalID: -3289293185038527578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_6
+      rect:
+        serializedVersion: 2
+        x: 1912
+        y: 601
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e243c4b1c617a8c0800000000000000
+      internalID: -3988193923796090137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_7
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 594
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c54148b8e5aac1e80800000000000000
+      internalID: -8206497097931549604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_8
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 594
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9faa5e04ab77dc710800000000000000
+      internalID: 1715158674934442745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_9
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 581
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cae95decdb4aa790800000000000000
+      internalID: -7518113215694640444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_10
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 602
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a3a1c8e23b82f0a0800000000000000
+      internalID: -6849259032507472987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_11
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 582
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41d3277e66562cb70800000000000000
+      internalID: 8917801704791096596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_12
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 586
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec686b54c59408a0800000000000000
+      internalID: -6339777704851116818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_13
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 580
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee4dc6a38fd4d3e90800000000000000
+      internalID: -7044388513610148626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_14
+      rect:
+        serializedVersion: 2
+        x: 1615
+        y: 580
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418b0c29387700560800000000000000
+      internalID: 7277948404817246228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_15
+      rect:
+        serializedVersion: 2
+        x: 1770
+        y: 584
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abe33c8591ccdbeb0800000000000000
+      internalID: -4702378026669490502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_16
+      rect:
+        serializedVersion: 2
+        x: 1776
+        y: 584
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a40abc7304f5c780800000000000000
+      internalID: -8663250012362636126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_17
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 571
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85b972ae23f855a80800000000000000
+      internalID: -8478713274615489704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_18
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 554
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02d836103d50bd3d0800000000000000
+      internalID: -3180942307987583712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_19
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 552
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897d2a26cc8e998b0800000000000000
+      internalID: -5144825134768269416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_20
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 82
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f84c14d364aea740800000000000000
+      internalID: 5165246571307878641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_21
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 63
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3939f9e18fe8e070800000000000000
+      internalID: 8136016068100045114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Act1_TissuePlatform_22
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 49
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70ff19294c7fe3500800000000000000
+      internalID: 378011842390392583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Act1_TissuePlatform_0: -4169807617499969638
+      Act1_TissuePlatform_1: -5883995384411799407
+      Act1_TissuePlatform_10: -6849259032507472987
+      Act1_TissuePlatform_11: 8917801704791096596
+      Act1_TissuePlatform_12: -6339777704851116818
+      Act1_TissuePlatform_13: -7044388513610148626
+      Act1_TissuePlatform_14: 7277948404817246228
+      Act1_TissuePlatform_15: -4702378026669490502
+      Act1_TissuePlatform_16: -8663250012362636126
+      Act1_TissuePlatform_17: -8478713274615489704
+      Act1_TissuePlatform_18: -3180942307987583712
+      Act1_TissuePlatform_19: -5144825134768269416
+      Act1_TissuePlatform_2: 2755321943217469963
+      Act1_TissuePlatform_20: 5165246571307878641
+      Act1_TissuePlatform_21: 8136016068100045114
+      Act1_TissuePlatform_22: 378011842390392583
+      Act1_TissuePlatform_3: 4303826222752415296
+      Act1_TissuePlatform_4: 4265914868604832440
+      Act1_TissuePlatform_5: -3289293185038527578
+      Act1_TissuePlatform_6: -3988193923796090137
+      Act1_TissuePlatform_7: -8206497097931549604
+      Act1_TissuePlatform_8: 1715158674934442745
+      Act1_TissuePlatform_9: -7518113215694640444
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

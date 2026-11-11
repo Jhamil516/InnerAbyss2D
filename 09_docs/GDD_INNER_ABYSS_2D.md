@@ -134,7 +134,7 @@ Variaciones visuales y de ritmo reutilizan controladores para contener trabajo.
 - Kael entrega una de las espadas hermanas a Cero.
 - Tutorial diegético: salto, espada, alternancia y ayuda mutua.
 - Primera misión: reparar un conducto bloqueado y defender la comunidad del Centinela Carmesí.
-- **Decisión D1 — Barrera:** restaurarla usando trabajo combinado (**contención**) o forzar su apertura mediante alteración de Cero (**alteración**). Ambos caminos permiten continuar; cambia el aspecto del lugar.
+- La barrera del conducto es un puzle cooperativo lineal: Cero y Kael colaboran para repararla. No crea una bifurcación narrativa ni una variable de decisión.
 - Final del acto: una pequeña anomalía aparece junto a Cero y nadie puede explicarla.
 
 **Puzles:** puerta de doble activación, membrana permeable para Cero, zona pulsante resistente con barrera de Kael.  
@@ -149,11 +149,11 @@ Variaciones visuales y de ritmo reutilizan controladores para contener trabajo.
 - Cero descubre que su paso altera tejidos y despierta voces de alarma.
 - Se desbloquean infiltración de Cero y protección de Kael.
 - Encounter: Madre de las Esporas con ataques asociados al pulso respiratorio.
-- **Decisión D2 — Esporas:** contener la propagación mediante un circuito más largo (**contención**) o liberar una mutación que despeja el trayecto y daña tejidos (**alteración**).
+- **Decisión principal D1 — Gesto sutil:** al final del Acto II, el jugador elige entre dos alternativas pequeñas y sutiles. No cambia la ruta principal ni el canon. El contenido exacto y su consecuencia persistente (un gesto, una línea o un detalle ambiental) quedan por definir.
 - Final del acto: Kael ve evidencia de que Cero podría ser el origen del daño y no se atreve a decirlo.
 
 **Puzles:** plataformas que se elevan con la respiración, interruptores separados, área que exige barrera y posteriormente infiltración.  
-**Contenido mínimo:** una subzona pulsante, un mini-jefe, un diálogo importante, una decisión persistente.
+**Contenido mínimo:** una subzona pulsante, un mini-jefe, un diálogo importante y la decisión sutil D1.
 
 ### ACTO III — CIUDAD DE CARNE: «La verdad» (~50–60 min)
 **Paleta:** magentas, rojos más oscuros, gris y luces artificiales externas.  
@@ -163,12 +163,12 @@ Variaciones visuales y de ritmo reutilizan controladores para contener trabajo.
 - Kael investiga al «intruso» y el jugador puede controlarlo para interpretar pistas desde su perspectiva.
 - Recuerdos, señales de laboratorio y voces filtradas revelan que Cero es una creación viral artificial, no el antídoto que creía ser.
 - La mutación de Cero se vuelve visible; sus acciones empiezan a desbordarse.
-- **Decisión D3 — Verdad:** compartir la evidencia y colaborar en un plan de contención (**contención**) u ocultarla para proteger a Cero y buscar una salida autónoma (**alteración**).
+- La revelación de la verdad sobre Cero ocurre como parte obligatoria de la historia; no ofrece una elección de compartir u ocultar ni registra una decisión principal.
 - Un Guardián del Umbral cierra la ruta de escape; se resuelve un encuentro y se abre la vía al Santuario.
 - La amistad sigue existiendo, pero ambos actúan con creciente tensión. La Sincronía empieza a fallar.
 
 **Puzles:** caminos asimétricos, puertas de acceso inmunológico, recopilación de tres indicios (máximo).  
-**Contenido mínimo:** una ciudad compacta, dos escenas de investigación, encuentro de guardián, decisión.
+**Contenido mínimo:** una ciudad compacta, dos escenas de investigación, revelación y encuentro con el guardián.
 
 ### ACTO IV — SANTUARIO DEL PULSO / NÚCLEO DEL ORIGEN: «La ruptura» (~45–60 min)
 **Paleta:** rojo oscuro, ceniza, luces blancas frías y pulsos verde enfermizo.  
@@ -177,29 +177,36 @@ Variaciones visuales y de ritmo reutilizan controladores para contener trabajo.
 - Cero y Kael intentan encontrar una solución que preserve a ambos y salve al organismo.
 - El organismo ya está críticamente deteriorado. Científicos del exterior activan una intervención ficticia de contención.
 - Kael resulta transformado por esta intervención; su deber como guardián se intensifica.
-- El jugador usa por última vez las mecánicas cooperativas para alcanzar la cámara central.
-- Separación de los protagonistas. **Se desactiva el cambio de personaje y Sincronía.**
-- **Jefe final:** se controla a Cero contra Kael. Fase 1: técnicas familiares de espada, parry y defensa. Fase 2: transformaciones/ondas de contención, pero aún reconocibles.
-- El resultado narrativo se determina mediante las decisiones previas y el mecanismo de contención configurado durante la campaña, no únicamente por perder/ganar el combate; perder la pelea jugable permite reintentar el checkpoint.
+- En la introducción del Acto IV, los protagonistas completan el último tramo cooperativo hasta el punto de separación; allí se presenta D2 y el jugador elige a quién seguirá controlando.
+- **Decisión principal D2 — Protagonista del Acto IV:** al comienzo del acto, el jugador elige a Cero o Kael como único personaje controlable hasta el cierre. Desde esa elección no puede cambiar de protagonista; el otro puede aparecer según la escena, pero no se alterna ni se controla. La distancia y la pérdida de Sincronía expresan cómo se rompe la relación.
+- **Confrontación final:** respeta al protagonista elegido para el Acto IV y conserva dos fases basadas en técnicas conocidas. La puesta en escena y el control del duelo para cada elección (Cero o Kael) quedan por diseñar; debe preservarse la posibilidad de llegar a ambos epílogos.
+- La relación entre las dos decisiones principales y la elegibilidad de los finales queda pendiente de especificación. Una derrota jugable nunca decide por sí sola el epílogo; permite reintentar desde el checkpoint.
 - Dos epílogos, créditos, opción de volver al checkpoint anterior al jefe.
 
 **Contenido mínimo:** un tramo de retorno por un espacio visualmente degradado, una cámara final, jefe de dos fases, dos escenas de epílogo.
 
-## 9. Decisiones, consecuencias y finales
+## 9. Decisiones principales y finales
 
-Para evitar un sistema narrativo excesivamente grande, se registran **tres decisiones principales**: D1 (barrera), D2 (esporas), D3 (verdad). No se muestra una barra de moralidad.
+La campaña tendrá **exactamente dos decisiones principales**. No habrá barra de moralidad ni conteo acumulativo de decisiones.
 
-Cada decisión elige entre dos enfoques:
-- **Contención:** prioriza limitar la propagación y prepara un mecanismo de sacrificio/control; no equivale a «ser bueno» sin consecuencias.
-- **Alteración:** prioriza supervivencia inmediata de Cero o rutas rápidas, aumentando la infección; no equivale a «ser malo» por intención.
+### D1 — Gesto sutil al final del Acto II
 
-**Regla propuesta de diseño:** con 2 o 3 decisiones de *contención*, se habilita el desenlace **«El ciclo continúa»**. Con 0 o 1, se activa **«La creación»**. La partida explica con consecuencias visuales y diálogos cómo las decisiones prepararon el resultado. Las condiciones exactas podrán afinarse al escribir el guion, conservando ambos finales accesibles.
+Al cierre del Acto II, el jugador elige entre dos alternativas de alcance pequeño y sutil. No cambia la ruta principal ni altera el canon. Las alternativas y su efecto (por ejemplo, un gesto, una línea breve o un detalle ambiental que reaparece después) están pendientes de diseño. El efecto debe sentirse emocionalmente, sin ramificaciones grandes ni nuevo contenido extenso.
 
-- **Final 1: «La creación».** Cero derrota a Kael e impide la contención definitiva; sobrevive sin poder frenar su naturaleza. El organismo colapsa. Epílogo: propagación del virus y destrucción en el mundo humano.
-- **Final 2: «El ciclo continúa».** Cero supera la fase jugable de confrontación, pero la contención previamente preparada permite a Kael, ya transformado, detener la propagación a costa de ambas vidas. Epílogo: un laboratorio prepara nuevas creaciones similares a Cero.
+### D2 — Elegir protagonista para el Acto IV
 
-En ambas rutas existe una tragedia; no se añade tercer final ni salvación perfecta. El desenlace nunca se decide por una derrota jugable accidental. Las decisiones cambian además diálogos, apariencia de lugares y gestos de Kael, con pocas variantes administrables.
+Al comienzo del Acto IV, el jugador elige a Cero o Kael. Ese personaje será el único protagonista controlable hasta el final; se desactiva el cambio y no puede revertirse durante el acto. El otro personaje podrá aparecer en la historia, pero no será controlable. La decisión expresa la ruptura gradual entre ambos y debe notarse en la distancia, las pausas, las animaciones y la pérdida de Sincronía.
 
+La forma de adaptar el enfrentamiento final a cada protagonista elegido, así como la relación de D1 y D2 con la elegibilidad de cada epílogo, queda pendiente de especificación. No asumir un conteo de «contención/alteración» ni derivar la ruta final automáticamente de una puntuación.
+
+### Finales
+
+Se conservan los dos desenlaces trágicos previstos; no se añade una ruta de salvación perfecta:
+
+- **«La creación».** Cero sobrevive sin poder frenar su naturaleza; el organismo colapsa y el virus se propaga al mundo humano.
+- **«El ciclo continúa».** La contención detiene la propagación a costa de ambas vidas; un laboratorio prepara nuevas creaciones similares a Cero.
+
+La condición narrativa exacta de cada final debe diseñarse con las dos decisiones y la elección de protagonista, y probarse para ambas selecciones. Perder el combate final nunca elige un desenlace: permite reintentar desde el checkpoint.
 ## 10. Arte y producción de sprites
 
 **Dirección visual:** cuento biológico ilustrado, no imitación literal de Ori. Siluetas originales y expresivas; personajes no humanos con extremidades claras, ojos simples y formas orgánicas. Fondos suaves, sujetos nítidos y contrastes suficientes para legibilidad.
@@ -238,7 +245,7 @@ En ambas rutas existe una tragedia; no se añade tercer final ni salvación perf
 - Diálogos con avance manual y subtítulos.
 - Mando opcional después de estabilizar teclado; priorizar teclado/ratón para entrega.
 - Ajustes mínimos: volumen, pantalla/resolución, sensibilidad si procede, texto legible.
-- Checkpoints por acto y antes de jefe. Guardado local serializable de acto/escena/checkpoint, personaje activo, habilidades, tres decisiones y estado básico del mundo.
+- Checkpoints por acto y antes de jefe. Guardado local serializable de acto/escena/checkpoint, personaje activo, habilidades, las dos decisiones principales y estado básico del mundo.
 
 ## 13. Arquitectura prevista en Unity
 
@@ -303,7 +310,7 @@ Docs/
 - Puzles cooperativos que utilicen sus diferencias.
 - Movimiento, espada, esquiva, defensa/parry, 1 habilidad distintiva por personaje.
 - Cuatro actos jugables, aunque compactos.
-- Tres decisiones persistentes.
+- Dos decisiones principales persistentes: la elección sutil del Acto II y el personaje elegido para el Acto IV.
 - Batalla final contra Kael y dos epílogos.
 - HUD, diálogos, guardado/checkpoints, sonido básico y build Windows.
 
@@ -336,7 +343,7 @@ Estos detalles no impiden crear el proyecto, pero deben resolverse antes de prog
 - Escala y diseño exacto de sprites (altura, proporciones y desglose por capas).
 - Velocidades, altura de salto, ventana de parry, daño y recargas; usar valores editables.
 - Diseño sala por sala y escritura de diálogos de cada acto.
-- Condiciones finales exactas, diálogos de cada desenlace y variaciones del mundo.
+- Alternativas concretas y consecuencia sutil de D1 (Acto II); escenas, control del duelo y consecuencias de D2 (Acto IV); cómo se relacionan ambas elecciones con los dos finales.
 - Selección/producción de recursos de audio con licencias apropiadas.
 - Cantidad definitiva de escenas por acto según tiempo real de desarrollo.
 

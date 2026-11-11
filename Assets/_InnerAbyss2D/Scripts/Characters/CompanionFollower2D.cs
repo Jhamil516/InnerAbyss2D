@@ -139,6 +139,16 @@ namespace InnerAbyss2D.Characters
                 && distanceX <= maximumJumpHorizontalDistance;
             bool targetHigher = targetPlatformReachable && verticalDelta > 0.35f;
             bool gapToTarget = targetPlatformReachable && !safeLanding && verticalDelta >= -0.35f;
+
+            if (grounded && verticalDelta < -0.8f && distanceX <= maximumJumpHorizontalDistance * 1.5f
+                && motor.TryDropThrough())
+            {
+                SetState(CompanionFollowState.Follow);
+                motor.SetAutomatedInput(direction, false, catchUpSpeedMultiplier);
+                TrackProgress(true, separation, dt);
+                return;
+            }
+
             bool dangerousLedge = direction != 0f && grounded
                 && !HasGroundAhead(direction, ledgeProbeDistance) && !targetPlatformReachable;
             bool canJump = grounded && jumpCooldownRemaining <= 0f && jumpDecisionRemaining <= 0f
@@ -266,9 +276,20 @@ namespace InnerAbyss2D.Characters
 
         [SerializeField, Min(0.5f)] private float minimumStuckDistance = 3f;
 
-        private void TrySafeRejoin()
+        /// <summary>
+        /// Warps the companion beside its follow target even when visible. Used by hazards so a
+        /// companion AI mistake never ends the run. Returns false if no clear ground was found.
+        /// </summary>
+        public bool ForceSafeRejoin()
         {
-            if (onlyRejoinWhenOffscreen && IsVisibleToCamera()) return;
+            if (followTarget == null || targetMotor == null || motor == null || bodyCollider == null)
+                return false;
+            return TrySafeRejoin(ignoreVisibility: true);
+        }
+
+        private bool TrySafeRejoin(bool ignoreVisibility = false)
+        {
+            if (!ignoreVisibility && onlyRejoinWhenOffscreen && IsVisibleToCamera()) return false;
             recoveryCooldownRemaining = recoveryCooldown;
             float behind = targetMotor.FacingDirection == 0 ? -1f : -targetMotor.FacingDirection;
             for (int i = 0; i < 2; i++)
@@ -286,9 +307,10 @@ namespace InnerAbyss2D.Characters
                     stuckTimer = 0f;
                     lastProgressPosition = candidate;
                     SetState(CompanionFollowState.Wait);
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
 
         private bool IsVisibleToCamera()

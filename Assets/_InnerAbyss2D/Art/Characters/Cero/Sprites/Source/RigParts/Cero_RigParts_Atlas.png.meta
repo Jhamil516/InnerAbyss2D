@@ -1,0 +1,7709 @@
+fileFormatVersion: 2
+guid: b4efb380f9065444895cf01ca0c3b19b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4063874349717101198
+    second: Cero_RigParts_Atlas_0
+  - first:
+      213: -3171006732033697824
+    second: Cero_RigParts_Atlas_1
+  - first:
+      213: -996924067359385277
+    second: Cero_RigParts_Atlas_2
+  - first:
+      213: -588607628174427309
+    second: Cero_RigParts_Atlas_3
+  - first:
+      213: 3578560493075568419
+    second: Cero_RigParts_Atlas_4
+  - first:
+      213: -4067782840104583744
+    second: Cero_RigParts_Atlas_5
+  - first:
+      213: 7223482864743889080
+    second: Cero_RigParts_Atlas_6
+  - first:
+      213: 5296887132141327454
+    second: Cero_RigParts_Atlas_7
+  - first:
+      213: 3113884041723215757
+    second: Cero_RigParts_Atlas_8
+  - first:
+      213: 5279554860735838648
+    second: Cero_RigParts_Atlas_9
+  - first:
+      213: -2504831985093137644
+    second: Cero_RigParts_Atlas_10
+  - first:
+      213: -4388165847025299683
+    second: Cero_RigParts_Atlas_11
+  - first:
+      213: -2609541910092067556
+    second: Cero_RigParts_Atlas_12
+  - first:
+      213: -7830549574187808177
+    second: Cero_RigParts_Atlas_13
+  - first:
+      213: -6745520497905886078
+    second: Cero_RigParts_Atlas_14
+  - first:
+      213: 6892333309599608123
+    second: Cero_RigParts_Atlas_15
+  - first:
+      213: 4375771799050084455
+    second: Cero_RigParts_Atlas_16
+  - first:
+      213: -2059316143763307019
+    second: Cero_RigParts_Atlas_17
+  - first:
+      213: -6762846341309661615
+    second: Cero_RigParts_Atlas_18
+  - first:
+      213: -6678542373774014823
+    second: Cero_RigParts_Atlas_19
+  - first:
+      213: -3880400209136887030
+    second: Cero_RigParts_Atlas_20
+  - first:
+      213: -2905822739893498516
+    second: Cero_RigParts_Atlas_21
+  - first:
+      213: -5934941992328547308
+    second: Cero_RigParts_Atlas_22
+  - first:
+      213: -6217756412328498501
+    second: Cero_RigParts_Atlas_23
+  - first:
+      213: 3046665951081718259
+    second: Cero_RigParts_Atlas_24
+  - first:
+      213: -4857456162243958637
+    second: Cero_RigParts_Atlas_25
+  - first:
+      213: -1544563115035818795
+    second: Cero_RigParts_Atlas_26
+  - first:
+      213: 5705112653361958707
+    second: Cero_RigParts_Atlas_27
+  - first:
+      213: 8167566490959687206
+    second: Cero_RigParts_Atlas_28
+  - first:
+      213: -1298828738124641931
+    second: Cero_RigParts_Atlas_29
+  - first:
+      213: -8275640263494934463
+    second: Cero_RigParts_Atlas_30
+  - first:
+      213: 2463999183992209801
+    second: Cero_RigParts_Atlas_31
+  - first:
+      213: 392601353443257079
+    second: Cero_RigParts_Atlas_32
+  - first:
+      213: -844872709776495817
+    second: Cero_RigParts_Atlas_33
+  - first:
+      213: -5363300336134463444
+    second: Cero_RigParts_Atlas_34
+  - first:
+      213: -3355886153093614907
+    second: Cero_RigParts_Atlas_35
+  - first:
+      213: 4598327026833779665
+    second: Cero_RigParts_Atlas_36
+  - first:
+      213: -1280143477964669207
+    second: Cero_RigParts_Atlas_37
+  - first:
+      213: 1316176565399576621
+    second: Cero_RigParts_Atlas_38
+  - first:
+      213: 88872717279020829
+    second: Cero_RigParts_Atlas_39
+  - first:
+      213: -7961072134111051233
+    second: Cero_RigParts_Atlas_40
+  - first:
+      213: -4215442215598213381
+    second: Cero_RigParts_Atlas_41
+  - first:
+      213: -6993825901319324501
+    second: Cero_RigParts_Atlas_42
+  - first:
+      213: -6256569513236466406
+    second: Cero_RigParts_Atlas_43
+  - first:
+      213: 6179906596565568536
+    second: Cero_RigParts_Atlas_44
+  - first:
+      213: -1464375956752087678
+    second: Cero_RigParts_Atlas_45
+  - first:
+      213: 2984571186709219083
+    second: Cero_RigParts_Atlas_46
+  - first:
+      213: 5926541718346923795
+    second: Cero_RigParts_Atlas_47
+  - first:
+      213: 3412114824879901711
+    second: Cero_RigParts_Atlas_48
+  - first:
+      213: 5595154925545185081
+    second: Cero_RigParts_Atlas_49
+  - first:
+      213: 5761942844774640874
+    second: Cero_RigParts_Atlas_50
+  - first:
+      213: -7463079425349737901
+    second: Cero_RigParts_Atlas_51
+  - first:
+      213: 4413054660610313005
+    second: Cero_RigParts_Atlas_52
+  - first:
+      213: -6573320395495675597
+    second: Cero_RigParts_Atlas_53
+  - first:
+      213: 4677034463956792393
+    second: Cero_RigParts_Atlas_54
+  - first:
+      213: 6588689077950444014
+    second: Cero_RigParts_Atlas_55
+  - first:
+      213: -3923761306504500016
+    second: Cero_RigParts_Atlas_56
+  - first:
+      213: 3674302899809339228
+    second: Cero_RigParts_Atlas_57
+  - first:
+      213: 4603008181829418082
+    second: Cero_RigParts_Atlas_58
+  - first:
+      213: 4180536682586527475
+    second: Cero_RigParts_Atlas_59
+  - first:
+      213: 8435422836980984314
+    second: Cero_RigParts_Atlas_60
+  - first:
+      213: 6763667673346713072
+    second: Cero_RigParts_Atlas_61
+  - first:
+      213: -5843485732773990938
+    second: Cero_RigParts_Atlas_62
+  - first:
+      213: -4345816908257917809
+    second: Cero_RigParts_Atlas_63
+  - first:
+      213: 5876894969917161816
+    second: Cero_RigParts_Atlas_64
+  - first:
+      213: 3940740758326979866
+    second: Cero_RigParts_Atlas_65
+  - first:
+      213: -6599190718408723859
+    second: Cero_RigParts_Atlas_66
+  - first:
+      213: 9071344175129964758
+    second: Cero_RigParts_Atlas_67
+  - first:
+      213: -1101663393475397519
+    second: Cero_RigParts_Atlas_68
+  - first:
+      213: -7653952425881373996
+    second: Cero_RigParts_Atlas_69
+  - first:
+      213: 2993630503042802135
+    second: Cero_RigParts_Atlas_70
+  - first:
+      213: 1391951687885915542
+    second: Cero_RigParts_Atlas_71
+  - first:
+      213: -8461124650132687927
+    second: Cero_RigParts_Atlas_72
+  - first:
+      213: 9012720853274084945
+    second: Cero_RigParts_Atlas_73
+  - first:
+      213: 502699990409582308
+    second: Cero_RigParts_Atlas_74
+  - first:
+      213: -5378456246981390146
+    second: Cero_RigParts_Atlas_75
+  - first:
+      213: -4106408535921150462
+    second: Cero_RigParts_Atlas_76
+  - first:
+      213: 1454905330708257793
+    second: Cero_RigParts_Atlas_77
+  - first:
+      213: -522183126474792344
+    second: Cero_RigParts_Atlas_78
+  - first:
+      213: -2300189573181469489
+    second: Cero_RigParts_Atlas_79
+  - first:
+      213: 1292804680696880297
+    second: Cero_RigParts_Atlas_80
+  - first:
+      213: -7046877019758180893
+    second: Cero_RigParts_Atlas_81
+  - first:
+      213: -1814474648984116496
+    second: Cero_RigParts_Atlas_82
+  - first:
+      213: -6412949355490941935
+    second: Cero_RigParts_Atlas_83
+  - first:
+      213: 7757495203692902396
+    second: Cero_RigParts_Atlas_84
+  - first:
+      213: -2269943854364188900
+    second: Cero_RigParts_Atlas_85
+  - first:
+      213: 1289800131874509821
+    second: Cero_RigParts_Atlas_86
+  - first:
+      213: -3126216642177292645
+    second: Cero_RigParts_Atlas_87
+  - first:
+      213: -7680819551347454639
+    second: Cero_RigParts_Atlas_88
+  - first:
+      213: 2134428616178642232
+    second: Cero_RigParts_Atlas_89
+  - first:
+      213: 6425554434626978699
+    second: Cero_RigParts_Atlas_90
+  - first:
+      213: -6357674873544914268
+    second: Cero_RigParts_Atlas_91
+  - first:
+      213: -4971455700584320982
+    second: Cero_RigParts_Atlas_92
+  - first:
+      213: 4514949063358460708
+    second: Cero_RigParts_Atlas_93
+  - first:
+      213: -5745165184371552906
+    second: Cero_RigParts_Atlas_94
+  - first:
+      213: 7369022144022269010
+    second: Cero_RigParts_Atlas_95
+  - first:
+      213: -2421256994478358877
+    second: Cero_RigParts_Atlas_96
+  - first:
+      213: 1422702543713469144
+    second: Cero_RigParts_Atlas_97
+  - first:
+      213: -2960578768704564258
+    second: Cero_RigParts_Atlas_98
+  - first:
+      213: 6246234757718039058
+    second: Cero_RigParts_Atlas_99
+  - first:
+      213: -2950589083896780889
+    second: Cero_RigParts_Atlas_100
+  - first:
+      213: -544807503511690803
+    second: Cero_RigParts_Atlas_101
+  - first:
+      213: 5442009598913587533
+    second: Cero_RigParts_Atlas_102
+  - first:
+      213: -1279423495076979110
+    second: Cero_RigParts_Atlas_103
+  - first:
+      213: 4910794011161183943
+    second: Cero_RigParts_Atlas_104
+  - first:
+      213: 8800746608501944749
+    second: Cero_RigParts_Atlas_105
+  - first:
+      213: 7610695619978567443
+    second: Cero_RigParts_Atlas_106
+  - first:
+      213: 2662920152120166911
+    second: Cero_RigParts_Atlas_107
+  - first:
+      213: 411436033727368895
+    second: Cero_RigParts_Atlas_108
+  - first:
+      213: 4117859396405002162
+    second: Cero_RigParts_Atlas_109
+  - first:
+      213: -7579658456295634684
+    second: Cero_RigParts_Atlas_110
+  - first:
+      213: -4315716248438804468
+    second: Cero_RigParts_Atlas_111
+  - first:
+      213: 150869139919611932
+    second: Cero_RigParts_Atlas_112
+  - first:
+      213: -1034417671014693328
+    second: Cero_RigParts_Atlas_113
+  - first:
+      213: -2681267466060280361
+    second: Cero_RigParts_Atlas_114
+  - first:
+      213: -4342149008694081587
+    second: Cero_RigParts_Atlas_115
+  - first:
+      213: 8673035998788074978
+    second: Cero_RigParts_Atlas_116
+  - first:
+      213: 3208532298333161432
+    second: Cero_RigParts_Atlas_117
+  - first:
+      213: -8403905155985544669
+    second: Cero_RigParts_Atlas_118
+  - first:
+      213: 2881318123217852527
+    second: Cero_RigParts_Atlas_119
+  - first:
+      213: 3735257237276509453
+    second: Cero_RigParts_Atlas_120
+  - first:
+      213: -7400218896188585825
+    second: Cero_RigParts_Atlas_121
+  - first:
+      213: -2816266835535180259
+    second: Cero_RigParts_Atlas_122
+  - first:
+      213: 6641352640064298919
+    second: Cero_RigParts_Atlas_123
+  - first:
+      213: -1822538156544953565
+    second: Cero_RigParts_Atlas_124
+  - first:
+      213: 4662309809986327113
+    second: Cero_RigParts_Atlas_125
+  - first:
+      213: 3064553494154782219
+    second: Cero_RigParts_Atlas_126
+  - first:
+      213: -1343842039720639195
+    second: Cero_RigParts_Atlas_127
+  - first:
+      213: 4725060124131591640
+    second: Cero_RigParts_Atlas_128
+  - first:
+      213: 405140247334263443
+    second: Cero_RigParts_Atlas_129
+  - first:
+      213: -6936855383638679093
+    second: Cero_RigParts_Atlas_130
+  - first:
+      213: -3053459079027848057
+    second: Cero_RigParts_Atlas_131
+  - first:
+      213: 6995095118150954885
+    second: Cero_RigParts_Atlas_132
+  - first:
+      213: 1514600445365392
+    second: Cero_RigParts_Atlas_133
+  - first:
+      213: -2208404388307060631
+    second: Cero_RigParts_Atlas_134
+  - first:
+      213: -5728350929856334509
+    second: Cero_RigParts_Atlas_135
+  - first:
+      213: 6538110875353229708
+    second: Cero_RigParts_Atlas_136
+  - first:
+      213: -3012900511058474852
+    second: Cero_RigParts_Atlas_137
+  - first:
+      213: 6142880062123002679
+    second: Cero_RigParts_Atlas_138
+  - first:
+      213: -5865640339311185271
+    second: Cero_RigParts_Atlas_139
+  - first:
+      213: 1160982414798536722
+    second: Cero_RigParts_Atlas_140
+  - first:
+      213: -6128504858780932662
+    second: Cero_RigParts_Atlas_141
+  - first:
+      213: 7846730078953097631
+    second: Cero_RigParts_Atlas_142
+  - first:
+      213: -1104912481609730583
+    second: Cero_RigParts_Atlas_143
+  - first:
+      213: 3626509172482793554
+    second: Cero_RigParts_Atlas_144
+  - first:
+      213: 8376323337864022949
+    second: Cero_RigParts_Atlas_145
+  - first:
+      213: -849894888514953125
+    second: Cero_RigParts_Atlas_146
+  - first:
+      213: 8855425327430066597
+    second: Cero_RigParts_Atlas_147
+  - first:
+      213: -873368901680995816
+    second: Cero_RigParts_Atlas_148
+  - first:
+      213: 1985936975897633687
+    second: Cero_RigParts_Atlas_149
+  - first:
+      213: 6059055621298772536
+    second: Cero_RigParts_Atlas_150
+  - first:
+      213: -5914240613788602932
+    second: Cero_RigParts_Atlas_151
+  - first:
+      213: -350745335279602055
+    second: Cero_RigParts_Atlas_152
+  - first:
+      213: 2500531288527222591
+    second: Cero_RigParts_Atlas_153
+  - first:
+      213: -8988687765341129019
+    second: Cero_RigParts_Atlas_154
+  - first:
+      213: -2603020092223093474
+    second: Cero_RigParts_Atlas_155
+  - first:
+      213: 2216226035908876557
+    second: Cero_RigParts_Atlas_156
+  - first:
+      213: -6239872692484451604
+    second: Cero_RigParts_Atlas_157
+  - first:
+      213: -8756928560839288896
+    second: Cero_RigParts_Atlas_158
+  - first:
+      213: -2844448992403717647
+    second: Cero_RigParts_Atlas_159
+  - first:
+      213: 4130975406614219030
+    second: Cero_RigParts_Atlas_160
+  - first:
+      213: -6433199308460089662
+    second: Cero_RigParts_Atlas_161
+  - first:
+      213: -6100630896823064387
+    second: Cero_RigParts_Atlas_162
+  - first:
+      213: -1555472887447656628
+    second: Cero_RigParts_Atlas_163
+  - first:
+      213: 7650151920922498813
+    second: Cero_RigParts_Atlas_164
+  - first:
+      213: 3029613898721503741
+    second: Cero_RigParts_Atlas_165
+  - first:
+      213: -3996086442072237680
+    second: Cero_RigParts_Atlas_166
+  - first:
+      213: -5755462785190631897
+    second: Cero_RigParts_Atlas_167
+  - first:
+      213: 7992911520272313520
+    second: Cero_RigParts_Atlas_168
+  - first:
+      213: -7359626865373547353
+    second: Cero_RigParts_Atlas_169
+  - first:
+      213: -3517436733426999472
+    second: Cero_RigParts_Atlas_170
+  - first:
+      213: 6844308243927238473
+    second: Cero_RigParts_Atlas_171
+  - first:
+      213: -1289639228082797406
+    second: Cero_RigParts_Atlas_172
+  - first:
+      213: -2522727248878625651
+    second: Cero_RigParts_Atlas_173
+  - first:
+      213: -4502218794243578596
+    second: Cero_RigParts_Atlas_174
+  - first:
+      213: -1194177491451967614
+    second: Cero_RigParts_Atlas_175
+  - first:
+      213: 3957137336355155070
+    second: Cero_RigParts_Atlas_176
+  - first:
+      213: -903948087938111375
+    second: Cero_RigParts_Atlas_177
+  - first:
+      213: 4380003968314134645
+    second: Cero_RigParts_Atlas_178
+  - first:
+      213: 6337953548152783154
+    second: Cero_RigParts_Atlas_179
+  - first:
+      213: -4146069610391117412
+    second: Cero_RigParts_Atlas_180
+  - first:
+      213: -4821752939937947223
+    second: Cero_RigParts_Atlas_181
+  - first:
+      213: -6468933540703454139
+    second: Cero_RigParts_Atlas_182
+  - first:
+      213: 7212532564264657918
+    second: Cero_RigParts_Atlas_183
+  - first:
+      213: -8764057980582615436
+    second: Cero_RigParts_Atlas_184
+  - first:
+      213: -8003228343681112340
+    second: Cero_RigParts_Atlas_185
+  - first:
+      213: 8890525769911481014
+    second: Cero_RigParts_Atlas_186
+  - first:
+      213: 2598771772397234283
+    second: Cero_RigParts_Atlas_187
+  - first:
+      213: 2489656105405062417
+    second: Cero_RigParts_Atlas_188
+  - first:
+      213: -655556133180782740
+    second: Cero_RigParts_Atlas_189
+  - first:
+      213: -4405491313960797915
+    second: Cero_RigParts_Atlas_190
+  - first:
+      213: 2535505874926365399
+    second: Cero_RigParts_Atlas_191
+  - first:
+      213: 2684040935823402917
+    second: Cero_RigParts_Atlas_192
+  - first:
+      213: 2765832036610472741
+    second: Cero_RigParts_Atlas_193
+  - first:
+      213: -2960887109764914983
+    second: Cero_RigParts_Atlas_194
+  - first:
+      213: -6501140106850475207
+    second: Cero_RigParts_Atlas_195
+  - first:
+      213: 7185498330493305301
+    second: Cero_RigParts_Atlas_196
+  - first:
+      213: -8657243006155309205
+    second: Cero_RigParts_Atlas_197
+  - first:
+      213: -3612143257851693647
+    second: Cero_RigParts_Atlas_198
+  - first:
+      213: 2367257540958780034
+    second: Cero_RigParts_Atlas_199
+  - first:
+      213: -3253448763157781903
+    second: Cero_RigParts_Atlas_200
+  - first:
+      213: -2742710173726662045
+    second: Cero_RigParts_Atlas_201
+  - first:
+      213: 8587824627087243808
+    second: Cero_RigParts_Atlas_202
+  - first:
+      213: -1368064298809415569
+    second: Cero_RigParts_Atlas_203
+  - first:
+      213: -3043743544862423264
+    second: Cero_RigParts_Atlas_204
+  - first:
+      213: -7021786822713177904
+    second: Cero_RigParts_Atlas_205
+  - first:
+      213: 4307248153418306643
+    second: Cero_RigParts_Atlas_206
+  - first:
+      213: 2180644166613365369
+    second: Cero_RigParts_Atlas_207
+  - first:
+      213: 6108692612925854365
+    second: Cero_RigParts_Atlas_208
+  - first:
+      213: 1688482552501419772
+    second: Cero_RigParts_Atlas_209
+  - first:
+      213: -6127110963166392471
+    second: Cero_RigParts_Atlas_210
+  - first:
+      213: -2574793778435123609
+    second: Cero_RigParts_Atlas_211
+  - first:
+      213: 3483606438006328458
+    second: Cero_RigParts_Atlas_212
+  - first:
+      213: 8208446042437717313
+    second: Cero_RigParts_Atlas_213
+  - first:
+      213: 2797197282498891044
+    second: Cero_RigParts_Atlas_214
+  - first:
+      213: -1964620300795941325
+    second: Cero_RigParts_Atlas_215
+  - first:
+      213: -4345036955380354362
+    second: Cero_RigParts_Atlas_216
+  - first:
+      213: 9120660325556859878
+    second: Cero_RigParts_Atlas_217
+  - first:
+      213: 8460671567836248042
+    second: Cero_RigParts_Atlas_218
+  - first:
+      213: -7567993349802704029
+    second: Cero_RigParts_Atlas_219
+  - first:
+      213: -8510897702473561959
+    second: Cero_RigParts_Atlas_220
+  - first:
+      213: -3130434976917024294
+    second: Cero_RigParts_Atlas_221
+  - first:
+      213: -3910643286465064669
+    second: Cero_RigParts_Atlas_222
+  - first:
+      213: 1541857887875171099
+    second: Cero_RigParts_Atlas_223
+  - first:
+      213: -3783124350001775622
+    second: Cero_RigParts_Atlas_224
+  - first:
+      213: 1849175248775993815
+    second: Cero_RigParts_Atlas_225
+  - first:
+      213: 1308935812940565063
+    second: Cero_RigParts_Atlas_226
+  - first:
+      213: 3289251698037414067
+    second: Cero_RigParts_Atlas_227
+  - first:
+      213: 524557199314900719
+    second: Cero_RigParts_Atlas_228
+  - first:
+      213: 2099324540114058269
+    second: Cero_RigParts_Atlas_229
+  - first:
+      213: 7297175460487242546
+    second: Cero_RigParts_Atlas_230
+  - first:
+      213: 276336063108925920
+    second: Cero_RigParts_Atlas_231
+  - first:
+      213: 5124233486525200255
+    second: Cero_RigParts_Atlas_232
+  - first:
+      213: 1372855030830084215
+    second: Cero_RigParts_Atlas_233
+  - first:
+      213: 1938230883912175017
+    second: Cero_RigParts_Atlas_234
+  - first:
+      213: 1536417464941730817
+    second: Cero_RigParts_Atlas_235
+  - first:
+      213: -4204513878094094518
+    second: Cero_RigParts_Atlas_236
+  - first:
+      213: 2875666609516734075
+    second: Cero_RigParts_Atlas_237
+  - first:
+      213: -8690466022939165519
+    second: Cero_RigParts_Atlas_238
+  - first:
+      213: 6839272320393605281
+    second: Cero_RigParts_Atlas_239
+  - first:
+      213: 4371551484978933503
+    second: Cero_RigParts_Atlas_240
+  - first:
+      213: 4757327719679139688
+    second: Cero_RigParts_Atlas_241
+  - first:
+      213: 1911890920010699681
+    second: Cero_RigParts_Atlas_242
+  - first:
+      213: -948238801516838408
+    second: Cero_RigParts_Atlas_243
+  - first:
+      213: 7694995588039544719
+    second: Cero_RigParts_Atlas_244
+  - first:
+      213: -3956954358748950825
+    second: Cero_RigParts_Atlas_245
+  - first:
+      213: 6728584471121496062
+    second: Cero_RigParts_Atlas_246
+  - first:
+      213: -695166326437824617
+    second: Cero_RigParts_Atlas_247
+  - first:
+      213: 5793028416391768916
+    second: Cero_RigParts_Atlas_248
+  - first:
+      213: 3052630646125433565
+    second: Cero_RigParts_Atlas_249
+  - first:
+      213: -2738160719269819085
+    second: Cero_RigParts_Atlas_250
+  - first:
+      213: -3429366915595085570
+    second: Cero_RigParts_Atlas_251
+  - first:
+      213: -7974903222101616346
+    second: Cero_RigParts_Atlas_252
+  - first:
+      213: 1952766659597153992
+    second: Cero_RigParts_Atlas_253
+  - first:
+      213: 5407023189003988368
+    second: Cero_RigParts_Atlas_254
+  - first:
+      213: -4728543318064249615
+    second: Cero_RigParts_Atlas_255
+  - first:
+      213: -8323954473634871901
+    second: Cero_RigParts_Atlas_256
+  - first:
+      213: -2959791330357868739
+    second: Cero_RigParts_Atlas_257
+  - first:
+      213: 4673807177542719127
+    second: Cero_RigParts_Atlas_258
+  - first:
+      213: -4657914631911936584
+    second: Cero_RigParts_Atlas_259
+  - first:
+      213: 647325498818830360
+    second: Cero_RigParts_Atlas_260
+  - first:
+      213: -1269360219052346441
+    second: Cero_RigParts_Atlas_261
+  - first:
+      213: 535071265077878304
+    second: Cero_RigParts_Atlas_262
+  - first:
+      213: 5277558874265058033
+    second: Cero_RigParts_Atlas_263
+  - first:
+      213: -5208386081093924753
+    second: Cero_RigParts_Atlas_264
+  - first:
+      213: -9142965043273968057
+    second: Cero_RigParts_Atlas_265
+  - first:
+      213: -7201016475479089019
+    second: Cero_RigParts_Atlas_266
+  - first:
+      213: 4361002035761339101
+    second: Cero_RigParts_Atlas_267
+  - first:
+      213: 7073988803931409007
+    second: Cero_RigParts_Atlas_268
+  - first:
+      213: 651716656447910907
+    second: Cero_RigParts_Atlas_269
+  - first:
+      213: -7151651802778787812
+    second: Cero_RigParts_Atlas_270
+  - first:
+      213: -3249213738275792357
+    second: Cero_RigParts_Atlas_271
+  - first:
+      213: 7104783644962341715
+    second: Cero_RigParts_Atlas_272
+  - first:
+      213: -6490855385648659955
+    second: Cero_RigParts_Atlas_273
+  - first:
+      213: -4262414717672756933
+    second: Cero_RigParts_Atlas_274
+  - first:
+      213: -7343577053366057647
+    second: Cero_RigParts_Atlas_275
+  - first:
+      213: 353150529983940561
+    second: Cero_RigParts_Atlas_276
+  - first:
+      213: 4038938567194913821
+    second: Cero_RigParts_Atlas_277
+  - first:
+      213: -4584792698328776886
+    second: Cero_RigParts_Atlas_278
+  - first:
+      213: 8429704646576262906
+    second: Cero_RigParts_Atlas_279
+  - first:
+      213: 3325507415855932539
+    second: Cero_RigParts_Atlas_280
+  - first:
+      213: -6042005149842099262
+    second: Cero_RigParts_Atlas_281
+  - first:
+      213: -960298591503057656
+    second: Cero_RigParts_Atlas_282
+  - first:
+      213: 1369934758192123597
+    second: Cero_RigParts_Atlas_283
+  - first:
+      213: -5303053185604041591
+    second: Cero_RigParts_Atlas_284
+  - first:
+      213: -6795005447901623479
+    second: Cero_RigParts_Atlas_285
+  - first:
+      213: -4705438797955057728
+    second: Cero_RigParts_Atlas_286
+  - first:
+      213: -2976867300053033422
+    second: Cero_RigParts_Atlas_287
+  - first:
+      213: -1000554262798634165
+    second: Cero_RigParts_Atlas_288
+  - first:
+      213: 5065782282940680292
+    second: Cero_RigParts_Atlas_289
+  - first:
+      213: 6114306099090782452
+    second: Cero_RigParts_Atlas_290
+  - first:
+      213: 6997038735697340153
+    second: Cero_RigParts_Atlas_291
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_0
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 835
+        width: 290
+        height: 271
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8a95b29038c56830800000000000000
+      internalID: 4063874349717101198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_1
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 1081
+        width: 45
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e752cc8d225ef3d0800000000000000
+      internalID: -3171006732033697824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_2
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 913
+        width: 136
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3499109b7d63a22f0800000000000000
+      internalID: -996924067359385277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_3
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 991
+        width: 144
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35bf3921b78d4d7f0800000000000000
+      internalID: -588607628174427309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_4
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 1055
+        width: 39
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3271405fec999a130800000000000000
+      internalID: 3578560493075568419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_5
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 1079
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cdf2281f055c87c0800000000000000
+      internalID: -4067782840104583744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_6
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 823
+        width: 217
+        height: 270
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b83e22d467fe3460800000000000000
+      internalID: 7223482864743889080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_7
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 1025
+        width: 67
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e541f9658c2528940800000000000000
+      internalID: 5296887132141327454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_8
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 804
+        width: 301
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8f7ba2b90db63b20800000000000000
+      internalID: 3113884041723215757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_9
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 830
+        width: 249
+        height: 276
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b9b85e6c2fb44940800000000000000
+      internalID: 5279554860735838648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_10
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 1052
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41bac7aa49c0d3dd0800000000000000
+      internalID: -2504831985093137644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_11
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1057
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1f4e80696a1a13c0800000000000000
+      internalID: -4388165847025299683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_12
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 1037
+        width: 11
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1dc77e657b09cbd0800000000000000
+      internalID: -2609541910092067556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_13
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 1049
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4a037a76ac445390800000000000000
+      internalID: -7830549574187808177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_14
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 1013
+        width: 21
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28c1431b8d81362a0800000000000000
+      internalID: -6745520497905886078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_15
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 893
+        width: 139
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3de640c0ac76af50800000000000000
+      internalID: 6892333309599608123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_16
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 1013
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7606d84744dd9bc30800000000000000
+      internalID: 4375771799050084455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_17
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 1007
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5c2c2c0e6db63e0800000000000000
+      internalID: -2059316143763307019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_18
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 985
+        width: 13
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15effab651b8522a0800000000000000
+      internalID: -6762846341309661615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_19
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 985
+        width: 21
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9964ec1781d0153a0800000000000000
+      internalID: -6678542373774014823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_20
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 975
+        width: 28
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0b5b0ca19c062ac0800000000000000
+      internalID: -3880400209136887030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_21
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 1000
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6d45602d917ca7d0800000000000000
+      internalID: -2905822739893498516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_22
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 895
+        width: 19
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41435b0e3b9d2ada0800000000000000
+      internalID: -5934941992328547308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_23
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 890
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbaa04f6c7716b9a0800000000000000
+      internalID: -6217756412328498501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_24
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 913
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1e0836a8ee74a20800000000000000
+      internalID: 3046665951081718259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_25
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 818
+        width: 118
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 398aa693b59d69cb0800000000000000
+      internalID: -4857456162243958637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_26
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 846
+        width: 33
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d48e13c70c909ae0800000000000000
+      internalID: -1544563115035818795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_27
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 870
+        width: 14
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33fc9333bb1ac2f40800000000000000
+      internalID: 5705112653361958707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_28
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 888
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62e290d2376095170800000000000000
+      internalID: 8167566490959687206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_29
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 899
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5790308e422a9fde0800000000000000
+      internalID: -1298828738124641931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_30
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 838
+        width: 22
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140e67dc605072d80800000000000000
+      internalID: -8275640263494934463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_31
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 880
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98145b8f332e13220800000000000000
+      internalID: 2463999183992209801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_32
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 869
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7faa252d9dcc27500800000000000000
+      internalID: 392601353443257079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_33
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 860
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73ba95d2fb86644f0800000000000000
+      internalID: -844872709776495817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_34
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 845
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c20e8f0a2cab195b0800000000000000
+      internalID: -5363300336134463444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_35
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 848
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c2f332f25f7d61d0800000000000000
+      internalID: -3355886153093614907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_36
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 816
+        width: 50
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1db6183611a80df30800000000000000
+      internalID: 4598327026833779665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_37
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 857
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9eef16e0a440c3ee0800000000000000
+      internalID: -1280143477964669207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_38
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 848
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d20e552ec9ff34210800000000000000
+      internalID: 1316176565399576621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_39
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 848
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17c3a7f34dbb3100800000000000000
+      internalID: 88872717279020829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_40
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 831
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12cc07d217948190800000000000000
+      internalID: -7961072134111051233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_41
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 838
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf63518a3adbf75c0800000000000000
+      internalID: -4215442215598213381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_42
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 830
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bac7feac560f0fe90800000000000000
+      internalID: -6993825901319324501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_43
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 812
+        width: 35
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a15700b2d233c29a0800000000000000
+      internalID: -6256569513236466406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_44
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 558
+        width: 285
+        height: 294
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81c42699e4073c550800000000000000
+      internalID: 6179906596565568536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_45
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 838
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2854b2073dd7dabe0800000000000000
+      internalID: -1464375956752087678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_46
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 830
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b074bae6ea35b6920800000000000000
+      internalID: 2984571186709219083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_47
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 832
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31ff99cea4e4f3250800000000000000
+      internalID: 5926541718346923795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_48
+      rect:
+        serializedVersion: 2
+        x: 1039
+        y: 835
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0c8fc5ea544a5f20800000000000000
+      internalID: 3412114824879901711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_49
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 836
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93fd568a2cbf5ad40800000000000000
+      internalID: 5595154925545185081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_50
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 830
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aec65ee3d7886ff40800000000000000
+      internalID: 5761942844774640874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_51
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 835
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 352a081cdc0dd6890800000000000000
+      internalID: -7463079425349737901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_52
+      rect:
+        serializedVersion: 2
+        x: 1335
+        y: 816
+        width: 18
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2b4f0c15d15e3d30800000000000000
+      internalID: 4413054660610313005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_53
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 822
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33966af5defd6c4a0800000000000000
+      internalID: -6573320395495675597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_54
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 514
+        width: 275
+        height: 322
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9447762a01a28e040800000000000000
+      internalID: 4677034463956792393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_55
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 824
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee17bbadec9bf6b50800000000000000
+      internalID: 6588689077950444014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_56
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 814
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dc606671effb89c0800000000000000
+      internalID: -3923761306504500016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_57
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 794
+        width: 13
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c57c254250fbdf230800000000000000
+      internalID: 3674302899809339228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_58
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 794
+        width: 29
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26cb828bd8b21ef30800000000000000
+      internalID: 4603008181829418082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_59
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 494
+        width: 305
+        height: 328
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f65f00a6ff340a30800000000000000
+      internalID: 4180536682586527475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_60
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 498
+        width: 241
+        height: 324
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af92870a064a01570800000000000000
+      internalID: 8435422836980984314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_61
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 774
+        width: 29
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f5af98d9ef5ddd50800000000000000
+      internalID: 6763667673346713072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_62
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 554
+        width: 207
+        height: 268
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ed61f7afa4c7eea0800000000000000
+      internalID: -5843485732773990938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_63
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 800
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f84866c0c8e80b3c0800000000000000
+      internalID: -4345816908257917809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_64
+      rect:
+        serializedVersion: 2
+        x: 1343
+        y: 768
+        width: 34
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851413886dcee8150800000000000000
+      internalID: 5876894969917161816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_65
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 776
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1dabfb37d250b630800000000000000
+      internalID: 3940740758326979866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_66
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 743
+        width: 44
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6271307107fa64a0800000000000000
+      internalID: -6599190718408723859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_67
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 783
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d03ee91773e3ed70800000000000000
+      internalID: 9071344175129964758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_68
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 749
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 178f8d10bfa16b0f0800000000000000
+      internalID: -1101663393475397519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_69
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 736
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d2f99f22d2b7c590800000000000000
+      internalID: -7653952425881373996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_70
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 752
+        width: 23
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d1e3a2e4138b8920800000000000000
+      internalID: 2993630503042802135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_71
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 683
+        width: 47
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69502fc6fa4315310800000000000000
+      internalID: 1391951687885915542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_72
+      rect:
+        serializedVersion: 2
+        x: 1335
+        y: 754
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c33a8ca5fb049a80800000000000000
+      internalID: -8461124650132687927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_73
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 700
+        width: 39
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15648275ddd931d70800000000000000
+      internalID: 9012720853274084945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_74
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 672
+        width: 40
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e694f45af2f9f600800000000000000
+      internalID: 502699990409582308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_75
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 744
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb091b62a82eb55b0800000000000000
+      internalID: -5378456246981390146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_76
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 718
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 206b9c9713b1307c0800000000000000
+      internalID: -4106408535921150462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_77
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 702
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10c10ba90bcd03410800000000000000
+      internalID: 1454905330708257793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_78
+      rect:
+        serializedVersion: 2
+        x: 1305
+        y: 706
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86264ce8635d0c8f0800000000000000
+      internalID: -522183126474792344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_79
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 722
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcc067625c51410e0800000000000000
+      internalID: -2300189573181469489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_80
+      rect:
+        serializedVersion: 2
+        x: 1313
+        y: 712
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ac56ece107f0f110800000000000000
+      internalID: 1292804680696880297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_81
+      rect:
+        serializedVersion: 2
+        x: 1315
+        y: 706
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e5437dbfa6743e90800000000000000
+      internalID: -7046877019758180893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_82
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 663
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f2a9559be0b1d6e0800000000000000
+      internalID: -1814474648984116496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_83
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 647
+        width: 35
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1146467d980a007a0800000000000000
+      internalID: -6412949355490941935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_84
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 680
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf779ea69c828ab60800000000000000
+      internalID: 7757495203692902396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_85
+      rect:
+        serializedVersion: 2
+        x: 1329
+        y: 648
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1f9a84571a8f70e0800000000000000
+      internalID: -2269943854364188900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_86
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 615
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df3d1a3e26a46e110800000000000000
+      internalID: 1289800131874509821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_87
+      rect:
+        serializedVersion: 2
+        x: 1094
+        y: 620
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b96ab1007827d94d0800000000000000
+      internalID: -3126216642177292645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_88
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 617
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15d4f02105f386590800000000000000
+      internalID: -7680819551347454639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_89
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 554
+        width: 24
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83da1c984830f9d10800000000000000
+      internalID: 2134428616178642232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_90
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 557
+        width: 56
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8380e8d6b72c2950800000000000000
+      internalID: 6425554434626978699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_91
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 592
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aacdec036005c7a0800000000000000
+      internalID: -6357674873544914268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_92
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 484
+        width: 80
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a20b4165167d10bb0800000000000000
+      internalID: -4971455700584320982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_93
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 587
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 423b67c704258ae30800000000000000
+      internalID: 4514949063358460708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_94
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 562
+        width: 48
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67d879934b21540b0800000000000000
+      internalID: -5745165184371552906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_95
+      rect:
+        serializedVersion: 2
+        x: 1301
+        y: 536
+        width: 42
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c4f64e896044660800000000000000
+      internalID: 7369022144022269010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_96
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 558
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aeff268797f56ed0800000000000000
+      internalID: -2421256994478358877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_97
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 552
+        width: 26
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d2061bfc647eb310800000000000000
+      internalID: 1422702543713469144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_98
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 570
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed31dc1bb49e9e6d0800000000000000
+      internalID: -2960578768704564258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_99
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 568
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21a5b7d0b651fa650800000000000000
+      internalID: 6246234757718039058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_100
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 552
+        width: 20
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a7ef207cd66d07d0800000000000000
+      internalID: -2950589083896780889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_101
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 568
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc1e73a46747078f0800000000000000
+      internalID: -544807503511690803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_102
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 562
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d49a28fa5e6e58b40800000000000000
+      internalID: 5442009598913587533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_103
+      rect:
+        serializedVersion: 2
+        x: 1287
+        y: 556
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5ed5a22c139e3ee0800000000000000
+      internalID: -1279423495076979110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_104
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 464
+        width: 49
+        height: 123
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6c0687225a62440800000000000000
+      internalID: 4910794011161183943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_105
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 542
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da17bfd7968822a70800000000000000
+      internalID: 8800746608501944749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_106
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 554
+        width: 15
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31f917ad75f9e9960800000000000000
+      internalID: 7610695619978567443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_107
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 436
+        width: 70
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff90a5405c794f420800000000000000
+      internalID: 2662920152120166911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_108
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 544
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbe8d1e84e6b5b500800000000000000
+      internalID: 411436033727368895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_109
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 69
+        width: 255
+        height: 496
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bf79bdbd43952930800000000000000
+      internalID: 4117859396405002162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_110
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 528
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40986b1fac4afc690800000000000000
+      internalID: -7579658456295634684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_111
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 536
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c007c6c00fe7b14c0800000000000000
+      internalID: -4315716248438804468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_112
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 530
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c182a74feaef71200800000000000000
+      internalID: 150869139919611932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_113
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 530
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03648c9db9205a1f0800000000000000
+      internalID: -1034417671014693328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_114
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 530
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dd4aa112793acad0800000000000000
+      internalID: -2681267466060280361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_115
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 291
+        width: 207
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc789f67b769db3c0800000000000000
+      internalID: -4342149008694081587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_116
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 498
+        width: 42
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ed30f70a40dc5870800000000000000
+      internalID: 8673035998788074978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_117
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 303
+        width: 147
+        height: 246
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d70484302ff68c20800000000000000
+      internalID: 3208532298333161432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_118
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 528
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32a686359c45f5b80800000000000000
+      internalID: -8403905155985544669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_119
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 526
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f689b43319f7cf720800000000000000
+      internalID: 2881318123217852527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_120
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 440
+        width: 64
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d05c294caac46d330800000000000000
+      internalID: 3735257237276509453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_121
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 301
+        width: 97
+        height: 231
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f98cb883f142d4990800000000000000
+      internalID: -7400218896188585825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_122
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 512
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1e463bfb3c9ae8d0800000000000000
+      internalID: -2816266835535180259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_123
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 463
+        width: 31
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7af922be903da2c50800000000000000
+      internalID: 6641352640064298919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_124
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 434
+        width: 45
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323fa8de33b05b6e0800000000000000
+      internalID: -1822538156544953565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_125
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 290
+        width: 150
+        height: 244
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 942dd09f11ad3b040800000000000000
+      internalID: 4662309809986327113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_126
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 428
+        width: 78
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b06274e8a2b778a20800000000000000
+      internalID: 3064553494154782219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_127
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 478
+        width: 49
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 525073ce8c6b95de0800000000000000
+      internalID: -1343842039720639195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_128
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 466
+        width: 19
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d50a310629c29140800000000000000
+      internalID: 4725060124131591640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_129
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 485
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39a929e88e85f9500800000000000000
+      internalID: 405140247334263443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_130
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 494
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc1e5f718c65bbf90800000000000000
+      internalID: -6936855383638679093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_131
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 400
+        width: 57
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78c8a52452fef95d0800000000000000
+      internalID: -3053459079027848057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_132
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 438
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58fe477c2f1931160800000000000000
+      internalID: 6995095118150954885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_133
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 434
+        width: 52
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09cc5856581650000800000000000000
+      internalID: 1514600445365392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_134
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 389
+        width: 33
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9683b82d8eb2a51e0800000000000000
+      internalID: -2208404388307060631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_135
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 464
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 355722ded2fc080b0800000000000000
+      internalID: -5728350929856334509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_136
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 454
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c892c8363390cba50800000000000000
+      internalID: 6538110875353229708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_137
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 468
+        width: 7
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9844ceb2f60036d0800000000000000
+      internalID: -3012900511058474852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_138
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 471
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73bcba0ced4ef3550800000000000000
+      internalID: 6142880062123002679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_139
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 470
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 982b72b503f099ea0800000000000000
+      internalID: -5865640339311185271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_140
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 448
+        width: 23
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 210ca88ea53ac1010800000000000000
+      internalID: 1160982414798536722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_141
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 466
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac56b181d4d23faa0800000000000000
+      internalID: -6128504858780932662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_142
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 436
+        width: 35
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f994f5cde6f25ec60800000000000000
+      internalID: 7846730078953097631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_143
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 440
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e5b1c9b3ff8aa0f0800000000000000
+      internalID: -1104912481609730583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_144
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 444
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2506888d0e2f35230800000000000000
+      internalID: 3626509172482793554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_145
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 432
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ab033532bdae3470800000000000000
+      internalID: 8376323337864022949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_146
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 440
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5065a11a119434f0800000000000000
+      internalID: -849894888514953125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_147
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 444
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a16770da6ac4ea70800000000000000
+      internalID: 8855425327430066597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_148
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 408
+        width: 59
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8126e697c9b21e3f0800000000000000
+      internalID: -873368901680995816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_149
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 438
+        width: 26
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79321ba58277f8b10800000000000000
+      internalID: 1985936975897633687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_150
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 444
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ad8dd3cf6161450800000000000000
+      internalID: 6059055621298772536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_151
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 432
+        width: 28
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccd21fa2f756ceda0800000000000000
+      internalID: -5914240613788602932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_152
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 344
+        width: 76
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 976b804d9f6e12bf0800000000000000
+      internalID: -350745335279602055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_153
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 434
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f373a6265fba3b220800000000000000
+      internalID: 2500531288527222591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_154
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 305
+        width: 78
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c631fdf914c14380800000000000000
+      internalID: -8988687765341129019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_155
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 388
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1586db740730ebd0800000000000000
+      internalID: -2603020092223093474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_156
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 363
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09125c66dd91ce10800000000000000
+      internalID: 2216226035908876557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_157
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 354
+        width: 49
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce2ddc0b8d48769a0800000000000000
+      internalID: -6239872692484451604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_158
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 398
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c793bfbed3297680800000000000000
+      internalID: -8756928560839288896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_159
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 348
+        width: 25
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f10f0246bc7688d0800000000000000
+      internalID: -2844448992403717647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_160
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 399
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6198d17de3c245930800000000000000
+      internalID: 4130975406614219030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_161
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 416
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ce92f1405fa8b6a0800000000000000
+      internalID: -6433199308460089662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_162
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 410
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db8a6199584365ba0800000000000000
+      internalID: -6100630896823064387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_163
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 255
+        width: 138
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c476eed66a9d96ae0800000000000000
+      internalID: -1555472887447656628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_164
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 392
+        width: 33
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df69b5cc3acca2a60800000000000000
+      internalID: 7650151920922498813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_165
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 376
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df9a1ef0ac95b0a20800000000000000
+      internalID: 3029613898721503741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_166
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 352
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09997889d8c0b88c0800000000000000
+      internalID: -3996086442072237680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_167
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 358
+        width: 43
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7266bb2371d7020b0800000000000000
+      internalID: -5755462785190631897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_168
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 340
+        width: 27
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bc65feeda68cee60800000000000000
+      internalID: 7992911520272313520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_169
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 325
+        width: 48
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a4fcf1eb5a5dd990800000000000000
+      internalID: -7359626865373547353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_170
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 402
+        width: 33
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05f5c285ded8f2fc0800000000000000
+      internalID: -3517436733426999472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_171
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 321
+        width: 43
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9478f8cc51edbfe50800000000000000
+      internalID: 6844308243927238473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_172
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 374
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a447b174f74a1ee0800000000000000
+      internalID: -1289639228082797406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_173
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 354
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8c1461eee87dfcd0800000000000000
+      internalID: -2522727248878625651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_174
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 404
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1526044cd7e481c0800000000000000
+      internalID: -4502218794243578596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_175
+      rect:
+        serializedVersion: 2
+        x: 1337
+        y: 398
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2870d3706ed6d6fe0800000000000000
+      internalID: -1194177491451967614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_176
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 334
+        width: 39
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7c62ec01739ae630800000000000000
+      internalID: 3957137336355155070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_177
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 301
+        width: 14
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1782e0bd0088473f0800000000000000
+      internalID: -903948087938111375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_178
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 197
+        width: 112
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5705a262766e8cc30800000000000000
+      internalID: 4380003968314134645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_179
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 334
+        width: 27
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 231c2901c2fe4f750800000000000000
+      internalID: 6337953548152783154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_180
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 263
+        width: 41
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c91689af7a33676c0800000000000000
+      internalID: -4146069610391117412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_181
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 303
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a1ad447f31b51db0800000000000000
+      internalID: -4821752939937947223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_182
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 287
+        width: 9
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54cb2c6f73bb936a0800000000000000
+      internalID: -6468933540703454139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_183
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 285
+        width: 14
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3aeef4720181460800000000000000
+      internalID: 7212532564264657918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_184
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 300
+        width: 41
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476227c53bfcf5680800000000000000
+      internalID: -8764057980582615436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_185
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 326
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce6ac8e6932dee090800000000000000
+      internalID: -8003228343681112340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_186
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 319
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b2b70e651e716b70800000000000000
+      internalID: 8890525769911481014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_187
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 275
+        width: 50
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b68ac0a7821b01420800000000000000
+      internalID: 2598771772397234283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_188
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 310
+        width: 33
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11d1d8f79090d8220800000000000000
+      internalID: 2489656105405062417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_189
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 293
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c674e6f8b2ff6e6f0800000000000000
+      internalID: -655556133180782740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_190
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 302
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5293c42cdfc8cd2c0800000000000000
+      internalID: -4405491313960797915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_191
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 305
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dae6e8d82def2320800000000000000
+      internalID: 2535505874926365399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_192
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 313
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a76c5ea201af3520800000000000000
+      internalID: 2684040935823402917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_193
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 297
+        width: 21
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52bff825595326620800000000000000
+      internalID: 2765832036610472741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_194
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 307
+        width: 57
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d0ed627cd0d8e6d0800000000000000
+      internalID: -2960887109764914983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_195
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 283
+        width: 42
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 933e120748f47c5a0800000000000000
+      internalID: -6501140106850475207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_196
+      rect:
+        serializedVersion: 2
+        x: 1303
+        y: 273
+        width: 54
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d1473349a408b360800000000000000
+      internalID: 7185498330493305301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_197
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 310
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6fb0eb9a5b4bd780800000000000000
+      internalID: -8657243006155309205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_198
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 212
+        height: 301
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b57ded48d61fddc0800000000000000
+      internalID: -3612143257851693647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_199
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 235
+        width: 54
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a76b4f0303ad020800000000000000
+      internalID: 2367257540958780034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_200
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 287
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 172eb01669d69d2d0800000000000000
+      internalID: -3253448763157781903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_201
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 285
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3622c25e0afefe9d0800000000000000
+      internalID: -2742710173726662045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_202
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 283
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02af2e28ff41e2770800000000000000
+      internalID: 8587824627087243808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_203
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 287
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68229fb4c8a30de0800000000000000
+      internalID: -1368064298809415569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_204
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 267
+        width: 15
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02746155f5372c5d0800000000000000
+      internalID: -3043743544862423264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_205
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 273
+        width: 18
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d889a7761a9d8e90800000000000000
+      internalID: -7021786822713177904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_206
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 289
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35494ffef5b66cb30800000000000000
+      internalID: 4307248153418306643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_207
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 251
+        width: 61
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9727484e054334e10800000000000000
+      internalID: 2180644166613365369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_208
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 275
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d929f73f09f66c450800000000000000
+      internalID: 6108692612925854365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_209
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 11
+        width: 183
+        height: 286
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfeba4f7fe1be6710800000000000000
+      internalID: 1688482552501419772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_210
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 293
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96fc015ba0128faa0800000000000000
+      internalID: -6127110963166392471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_211
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 251
+        width: 32
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7661d7a43be744cd0800000000000000
+      internalID: -2574793778435123609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_212
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 279
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8c81a23991485030800000000000000
+      internalID: 3483606438006328458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_213
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 291
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14d06757f224ae170800000000000000
+      internalID: 8208446042437717313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_214
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 215
+        width: 52
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42dc806bb14a1d620800000000000000
+      internalID: 2797197282498891044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_215
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 269
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33e6984de344cb4e0800000000000000
+      internalID: -1964620300795941325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_216
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 279
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c2fb9af8e353b3c0800000000000000
+      internalID: -4345036955380354362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_217
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 215
+        width: 74
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e3b0d52e38139e70800000000000000
+      internalID: 9120660325556859878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_218
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 279
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae77022e6f75a6570800000000000000
+      internalID: 8460671567836248042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_219
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 0
+        width: 195
+        height: 291
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 363cd72352619f690800000000000000
+      internalID: -7567993349802704029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_220
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 271
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 998006cd1a733e980800000000000000
+      internalID: -8510897702473561959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_221
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 267
+        width: 27
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad1176869f57e84d0800000000000000
+      internalID: -3130434976917024294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_222
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 269
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 321dbf286aa9ab9c0800000000000000
+      internalID: -3910643286465064669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_223
+      rect:
+        serializedVersion: 2
+        x: 1249
+        y: 279
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b130fe47497c56510800000000000000
+      internalID: 1541857887875171099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_224
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 245
+        width: 28
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afb73019274af7bc0800000000000000
+      internalID: -3783124350001775622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_225
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 261
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d9dcb6671799a910800000000000000
+      internalID: 1849175248775993815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_226
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 256
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74a0c14df264a2210800000000000000
+      internalID: 1308935812940565063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_227
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 267
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b8de5efdf4c5ad20800000000000000
+      internalID: 3289251698037414067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_228
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 267
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe6d9895ef9974700800000000000000
+      internalID: 524557199314900719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_229
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 259
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c32c9eb8c422d10800000000000000
+      internalID: 2099324540114058269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_230
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 241
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2332a025b66c44560800000000000000
+      internalID: 7297175460487242546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_231
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 0
+        width: 237
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e9cc307f2eb5d300800000000000000
+      internalID: 276336063108925920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_232
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 236
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77fe76e43fec1740800000000000000
+      internalID: 5124233486525200255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_233
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 99
+        width: 89
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7703cb8706c5d0310800000000000000
+      internalID: 1372855030830084215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_234
+      rect:
+        serializedVersion: 2
+        x: 1321
+        y: 247
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9adc64048baf5ea10800000000000000
+      internalID: 1938230883912175017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_235
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 171
+        width: 66
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10cde884b83725510800000000000000
+      internalID: 1536417464941730817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_236
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 229
+        width: 24
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4f500387e096a5c0800000000000000
+      internalID: -4204513878094094518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_237
+      rect:
+        serializedVersion: 2
+        x: 1303
+        y: 173
+        width: 36
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7662b0ab8b68e720800000000000000
+      internalID: 2875666609516734075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_238
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 213
+        width: 42
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bcfb1a3233456780800000000000000
+      internalID: -8690466022939165519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_239
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 191
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a0f83b70f9f9ee50800000000000000
+      internalID: 6839272320393605281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_240
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 159
+        width: 25
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe20830aeedaac30800000000000000
+      internalID: 4371551484978933503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_241
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 165
+        width: 29
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86f189b0b5c650240800000000000000
+      internalID: 4757327719679139688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_242
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 157
+        width: 40
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3588089a6688a10800000000000000
+      internalID: 1911890920010699681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_243
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 11
+        width: 201
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f1c85185dd27d2f0800000000000000
+      internalID: -948238801516838408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_244
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 183
+        width: 19
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8f8b4da7bd1aca60800000000000000
+      internalID: 7694995588039544719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_245
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 163
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dec55eb9f21619c0800000000000000
+      internalID: -3956954358748950825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_246
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 165
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef7086a4debb06d50800000000000000
+      internalID: 6728584471121496062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_247
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 19
+        width: 78
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7973cd4c8e54a56f0800000000000000
+      internalID: -695166326437824617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_248
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 111
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45b66c4e6a8f46050800000000000000
+      internalID: 5793028416391768916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_249
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 115
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd217cc266f1d5a20800000000000000
+      internalID: 3052630646125433565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_250
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 27
+        width: 64
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33d8efd4559100ad0800000000000000
+      internalID: -2738160719269819085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_251
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 111
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef85a77b5f07860d0800000000000000
+      internalID: -3429366915595085570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_252
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 109
+        width: 35
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629d388b5c3735190800000000000000
+      internalID: -7974903222101616346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_253
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 95
+        width: 61
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6b3824eee991b10800000000000000
+      internalID: 1952766659597153992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_254
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 111
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09de1e851fa990b40800000000000000
+      internalID: 5407023189003988368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_255
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 99
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f4cbb5b7e6d06eb0800000000000000
+      internalID: -4728543318064249615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_256
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 95
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a54878228f5b7c80800000000000000
+      internalID: -8323954473634871901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_257
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 99
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d370db87775bce6d0800000000000000
+      internalID: -2959791330357868739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_258
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 81
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 796da167dd2bcd040800000000000000
+      internalID: 4673807177542719127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_259
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 85
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bd6bca2253cb5fb0800000000000000
+      internalID: -4657914631911936584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_260
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 0
+        width: 164
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 810262b8c13cbf800800000000000000
+      internalID: 647325498818830360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_261
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 74
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b37f5b2b93526ee0800000000000000
+      internalID: -1269360219052346441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_262
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 31
+        width: 54
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02e5c7c0b74fc6700800000000000000
+      internalID: 535071265077878304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_263
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 15
+        width: 41
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fa77cd95d7ad3940800000000000000
+      internalID: 5277558874265058033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_264
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 39
+        width: 25
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68ce47547818b7b0800000000000000
+      internalID: -5208386081093924753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_265
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 0
+        width: 64
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74657d11cb9ad1180800000000000000
+      internalID: -9142965043273968057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_266
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 0
+        width: 90
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 580655d0ba9d01c90800000000000000
+      internalID: -7201016475479089019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_267
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 31
+        width: 46
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dda5f46fe34658c30800000000000000
+      internalID: 4361002035761339101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_268
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 23
+        width: 27
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6a0c6b665bdb2260800000000000000
+      internalID: 7073988803931409007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_269
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 39
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf378c998dc5b0900800000000000000
+      internalID: 651716656447910907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_270
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 62
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c10a612939a30cc90800000000000000
+      internalID: -7151651802778787812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_271
+      rect:
+        serializedVersion: 2
+        x: 1319
+        y: 61
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a90c2f15978e2d0800000000000000
+      internalID: -3249213738275792357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_272
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 33
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3534cf31513499260800000000000000
+      internalID: 7104783644962341715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_273
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 29
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d020bf1ba69dbe5a0800000000000000
+      internalID: -6490855385648659955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_274
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 38
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b39e7b3c56cd8d4c0800000000000000
+      internalID: -4262414717672756933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_275
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 47
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1550861f39f561a90800000000000000
+      internalID: -7343577053366057647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_276
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 21
+        width: 11
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d70fe33984a6e400800000000000000
+      internalID: 353150529983940561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_277
+      rect:
+        serializedVersion: 2
+        x: 1041
+        y: 27
+        width: 18
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c27474a313d0830800000000000000
+      internalID: 4038938567194913821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_278
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 0
+        width: 64
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4ffe47055b8f50c0800000000000000
+      internalID: -4584792698328776886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_279
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 33
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afe43aca6b35cf470800000000000000
+      internalID: 8429704646576262906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_280
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 15
+        width: 24
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b74250c1063962e20800000000000000
+      internalID: 3325507415855932539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_281
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 15
+        width: 7
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c3b490045c762ca0800000000000000
+      internalID: -6042005149842099262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_282
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 31
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80df627d4855ca2f0800000000000000
+      internalID: -960298591503057656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_283
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 0
+        width: 102
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dce8083876cf20310800000000000000
+      internalID: 1369934758192123597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_284
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 31
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98441177935c766b0800000000000000
+      internalID: -5303053185604041591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_285
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 34
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94bcafeeb8a43b1a0800000000000000
+      internalID: -6795005447901623479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_286
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 19
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c73c8ff75ce2beb0800000000000000
+      internalID: -4705438797955057728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_287
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 27
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23edcd476fa00b6d0800000000000000
+      internalID: -2976867300053033422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_288
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 19
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b43726bf2315d12f0800000000000000
+      internalID: -1000554262798634165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_289
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 25
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 468852c85264d4640800000000000000
+      internalID: 5065782282940680292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_290
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 20
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f87f4c80016ad450800000000000000
+      internalID: 6114306099090782452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cero_RigParts_Atlas_291
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 7
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f663e088a97a1160800000000000000
+      internalID: 6997038735697340153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cero_RigParts_Atlas_0: 4063874349717101198
+      Cero_RigParts_Atlas_1: -3171006732033697824
+      Cero_RigParts_Atlas_10: -2504831985093137644
+      Cero_RigParts_Atlas_100: -2950589083896780889
+      Cero_RigParts_Atlas_101: -544807503511690803
+      Cero_RigParts_Atlas_102: 5442009598913587533
+      Cero_RigParts_Atlas_103: -1279423495076979110
+      Cero_RigParts_Atlas_104: 4910794011161183943
+      Cero_RigParts_Atlas_105: 8800746608501944749
+      Cero_RigParts_Atlas_106: 7610695619978567443
+      Cero_RigParts_Atlas_107: 2662920152120166911
+      Cero_RigParts_Atlas_108: 411436033727368895
+      Cero_RigParts_Atlas_109: 4117859396405002162
+      Cero_RigParts_Atlas_11: -4388165847025299683
+      Cero_RigParts_Atlas_110: -7579658456295634684
+      Cero_RigParts_Atlas_111: -4315716248438804468
+      Cero_RigParts_Atlas_112: 150869139919611932
+      Cero_RigParts_Atlas_113: -1034417671014693328
+      Cero_RigParts_Atlas_114: -2681267466060280361
+      Cero_RigParts_Atlas_115: -4342149008694081587
+      Cero_RigParts_Atlas_116: 8673035998788074978
+      Cero_RigParts_Atlas_117: 3208532298333161432
+      Cero_RigParts_Atlas_118: -8403905155985544669
+      Cero_RigParts_Atlas_119: 2881318123217852527
+      Cero_RigParts_Atlas_12: -2609541910092067556
+      Cero_RigParts_Atlas_120: 3735257237276509453
+      Cero_RigParts_Atlas_121: -7400218896188585825
+      Cero_RigParts_Atlas_122: -2816266835535180259
+      Cero_RigParts_Atlas_123: 6641352640064298919
+      Cero_RigParts_Atlas_124: -1822538156544953565
+      Cero_RigParts_Atlas_125: 4662309809986327113
+      Cero_RigParts_Atlas_126: 3064553494154782219
+      Cero_RigParts_Atlas_127: -1343842039720639195
+      Cero_RigParts_Atlas_128: 4725060124131591640
+      Cero_RigParts_Atlas_129: 405140247334263443
+      Cero_RigParts_Atlas_13: -7830549574187808177
+      Cero_RigParts_Atlas_130: -6936855383638679093
+      Cero_RigParts_Atlas_131: -3053459079027848057
+      Cero_RigParts_Atlas_132: 6995095118150954885
+      Cero_RigParts_Atlas_133: 1514600445365392
+      Cero_RigParts_Atlas_134: -2208404388307060631
+      Cero_RigParts_Atlas_135: -5728350929856334509
+      Cero_RigParts_Atlas_136: 6538110875353229708
+      Cero_RigParts_Atlas_137: -3012900511058474852
+      Cero_RigParts_Atlas_138: 6142880062123002679
+      Cero_RigParts_Atlas_139: -5865640339311185271
+      Cero_RigParts_Atlas_14: -6745520497905886078
+      Cero_RigParts_Atlas_140: 1160982414798536722
+      Cero_RigParts_Atlas_141: -6128504858780932662
+      Cero_RigParts_Atlas_142: 7846730078953097631
+      Cero_RigParts_Atlas_143: -1104912481609730583
+      Cero_RigParts_Atlas_144: 3626509172482793554
+      Cero_RigParts_Atlas_145: 8376323337864022949
+      Cero_RigParts_Atlas_146: -849894888514953125
+      Cero_RigParts_Atlas_147: 8855425327430066597
+      Cero_RigParts_Atlas_148: -873368901680995816
+      Cero_RigParts_Atlas_149: 1985936975897633687
+      Cero_RigParts_Atlas_15: 6892333309599608123
+      Cero_RigParts_Atlas_150: 6059055621298772536
+      Cero_RigParts_Atlas_151: -5914240613788602932
+      Cero_RigParts_Atlas_152: -350745335279602055
+      Cero_RigParts_Atlas_153: 2500531288527222591
+      Cero_RigParts_Atlas_154: -8988687765341129019
+      Cero_RigParts_Atlas_155: -2603020092223093474
+      Cero_RigParts_Atlas_156: 2216226035908876557
+      Cero_RigParts_Atlas_157: -6239872692484451604
+      Cero_RigParts_Atlas_158: -8756928560839288896
+      Cero_RigParts_Atlas_159: -2844448992403717647
+      Cero_RigParts_Atlas_16: 4375771799050084455
+      Cero_RigParts_Atlas_160: 4130975406614219030
+      Cero_RigParts_Atlas_161: -6433199308460089662
+      Cero_RigParts_Atlas_162: -6100630896823064387
+      Cero_RigParts_Atlas_163: -1555472887447656628
+      Cero_RigParts_Atlas_164: 7650151920922498813
+      Cero_RigParts_Atlas_165: 3029613898721503741
+      Cero_RigParts_Atlas_166: -3996086442072237680
+      Cero_RigParts_Atlas_167: -5755462785190631897
+      Cero_RigParts_Atlas_168: 7992911520272313520
+      Cero_RigParts_Atlas_169: -7359626865373547353
+      Cero_RigParts_Atlas_17: -2059316143763307019
+      Cero_RigParts_Atlas_170: -3517436733426999472
+      Cero_RigParts_Atlas_171: 6844308243927238473
+      Cero_RigParts_Atlas_172: -1289639228082797406
+      Cero_RigParts_Atlas_173: -2522727248878625651
+      Cero_RigParts_Atlas_174: -4502218794243578596
+      Cero_RigParts_Atlas_175: -1194177491451967614
+      Cero_RigParts_Atlas_176: 3957137336355155070
+      Cero_RigParts_Atlas_177: -903948087938111375
+      Cero_RigParts_Atlas_178: 4380003968314134645
+      Cero_RigParts_Atlas_179: 6337953548152783154
+      Cero_RigParts_Atlas_18: -6762846341309661615
+      Cero_RigParts_Atlas_180: -4146069610391117412
+      Cero_RigParts_Atlas_181: -4821752939937947223
+      Cero_RigParts_Atlas_182: -6468933540703454139
+      Cero_RigParts_Atlas_183: 7212532564264657918
+      Cero_RigParts_Atlas_184: -8764057980582615436
+      Cero_RigParts_Atlas_185: -8003228343681112340
+      Cero_RigParts_Atlas_186: 8890525769911481014
+      Cero_RigParts_Atlas_187: 2598771772397234283
+      Cero_RigParts_Atlas_188: 2489656105405062417
+      Cero_RigParts_Atlas_189: -655556133180782740
+      Cero_RigParts_Atlas_19: -6678542373774014823
+      Cero_RigParts_Atlas_190: -4405491313960797915
+      Cero_RigParts_Atlas_191: 2535505874926365399
+      Cero_RigParts_Atlas_192: 2684040935823402917
+      Cero_RigParts_Atlas_193: 2765832036610472741
+      Cero_RigParts_Atlas_194: -2960887109764914983
+      Cero_RigParts_Atlas_195: -6501140106850475207
+      Cero_RigParts_Atlas_196: 7185498330493305301
+      Cero_RigParts_Atlas_197: -8657243006155309205
+      Cero_RigParts_Atlas_198: -3612143257851693647
+      Cero_RigParts_Atlas_199: 2367257540958780034
+      Cero_RigParts_Atlas_2: -996924067359385277
+      Cero_RigParts_Atlas_20: -3880400209136887030
+      Cero_RigParts_Atlas_200: -3253448763157781903
+      Cero_RigParts_Atlas_201: -2742710173726662045
+      Cero_RigParts_Atlas_202: 8587824627087243808
+      Cero_RigParts_Atlas_203: -1368064298809415569
+      Cero_RigParts_Atlas_204: -3043743544862423264
+      Cero_RigParts_Atlas_205: -7021786822713177904
+      Cero_RigParts_Atlas_206: 4307248153418306643
+      Cero_RigParts_Atlas_207: 2180644166613365369
+      Cero_RigParts_Atlas_208: 6108692612925854365
+      Cero_RigParts_Atlas_209: 1688482552501419772
+      Cero_RigParts_Atlas_21: -2905822739893498516
+      Cero_RigParts_Atlas_210: -6127110963166392471
+      Cero_RigParts_Atlas_211: -2574793778435123609
+      Cero_RigParts_Atlas_212: 3483606438006328458
+      Cero_RigParts_Atlas_213: 8208446042437717313
+      Cero_RigParts_Atlas_214: 2797197282498891044
+      Cero_RigParts_Atlas_215: -1964620300795941325
+      Cero_RigParts_Atlas_216: -4345036955380354362
+      Cero_RigParts_Atlas_217: 9120660325556859878
+      Cero_RigParts_Atlas_218: 8460671567836248042
+      Cero_RigParts_Atlas_219: -7567993349802704029
+      Cero_RigParts_Atlas_22: -5934941992328547308
+      Cero_RigParts_Atlas_220: -8510897702473561959
+      Cero_RigParts_Atlas_221: -3130434976917024294
+      Cero_RigParts_Atlas_222: -3910643286465064669
+      Cero_RigParts_Atlas_223: 1541857887875171099
+      Cero_RigParts_Atlas_224: -3783124350001775622
+      Cero_RigParts_Atlas_225: 1849175248775993815
+      Cero_RigParts_Atlas_226: 1308935812940565063
+      Cero_RigParts_Atlas_227: 3289251698037414067
+      Cero_RigParts_Atlas_228: 524557199314900719
+      Cero_RigParts_Atlas_229: 2099324540114058269
+      Cero_RigParts_Atlas_23: -6217756412328498501
+      Cero_RigParts_Atlas_230: 7297175460487242546
+      Cero_RigParts_Atlas_231: 276336063108925920
+      Cero_RigParts_Atlas_232: 5124233486525200255
+      Cero_RigParts_Atlas_233: 1372855030830084215
+      Cero_RigParts_Atlas_234: 1938230883912175017
+      Cero_RigParts_Atlas_235: 1536417464941730817
+      Cero_RigParts_Atlas_236: -4204513878094094518
+      Cero_RigParts_Atlas_237: 2875666609516734075
+      Cero_RigParts_Atlas_238: -8690466022939165519
+      Cero_RigParts_Atlas_239: 6839272320393605281
+      Cero_RigParts_Atlas_24: 3046665951081718259
+      Cero_RigParts_Atlas_240: 4371551484978933503
+      Cero_RigParts_Atlas_241: 4757327719679139688
+      Cero_RigParts_Atlas_242: 1911890920010699681
+      Cero_RigParts_Atlas_243: -948238801516838408
+      Cero_RigParts_Atlas_244: 7694995588039544719
+      Cero_RigParts_Atlas_245: -3956954358748950825
+      Cero_RigParts_Atlas_246: 6728584471121496062
+      Cero_RigParts_Atlas_247: -695166326437824617
+      Cero_RigParts_Atlas_248: 5793028416391768916
+      Cero_RigParts_Atlas_249: 3052630646125433565
+      Cero_RigParts_Atlas_25: -4857456162243958637
+      Cero_RigParts_Atlas_250: -2738160719269819085
+      Cero_RigParts_Atlas_251: -3429366915595085570
+      Cero_RigParts_Atlas_252: -7974903222101616346
+      Cero_RigParts_Atlas_253: 1952766659597153992
+      Cero_RigParts_Atlas_254: 5407023189003988368
+      Cero_RigParts_Atlas_255: -4728543318064249615
+      Cero_RigParts_Atlas_256: -8323954473634871901
+      Cero_RigParts_Atlas_257: -2959791330357868739
+      Cero_RigParts_Atlas_258: 4673807177542719127
+      Cero_RigParts_Atlas_259: -4657914631911936584
+      Cero_RigParts_Atlas_26: -1544563115035818795
+      Cero_RigParts_Atlas_260: 647325498818830360
+      Cero_RigParts_Atlas_261: -1269360219052346441
+      Cero_RigParts_Atlas_262: 535071265077878304
+      Cero_RigParts_Atlas_263: 5277558874265058033
+      Cero_RigParts_Atlas_264: -5208386081093924753
+      Cero_RigParts_Atlas_265: -9142965043273968057
+      Cero_RigParts_Atlas_266: -7201016475479089019
+      Cero_RigParts_Atlas_267: 4361002035761339101
+      Cero_RigParts_Atlas_268: 7073988803931409007
+      Cero_RigParts_Atlas_269: 651716656447910907
+      Cero_RigParts_Atlas_27: 5705112653361958707
+      Cero_RigParts_Atlas_270: -7151651802778787812
+      Cero_RigParts_Atlas_271: -3249213738275792357
+      Cero_RigParts_Atlas_272: 7104783644962341715
+      Cero_RigParts_Atlas_273: -6490855385648659955
+      Cero_RigParts_Atlas_274: -4262414717672756933
+      Cero_RigParts_Atlas_275: -7343577053366057647
+      Cero_RigParts_Atlas_276: 353150529983940561
+      Cero_RigParts_Atlas_277: 4038938567194913821
+      Cero_RigParts_Atlas_278: -4584792698328776886
+      Cero_RigParts_Atlas_279: 8429704646576262906
+      Cero_RigParts_Atlas_28: 8167566490959687206
+      Cero_RigParts_Atlas_280: 3325507415855932539
+      Cero_RigParts_Atlas_281: -6042005149842099262
+      Cero_RigParts_Atlas_282: -960298591503057656
+      Cero_RigParts_Atlas_283: 1369934758192123597
+      Cero_RigParts_Atlas_284: -5303053185604041591
+      Cero_RigParts_Atlas_285: -6795005447901623479
+      Cero_RigParts_Atlas_286: -4705438797955057728
+      Cero_RigParts_Atlas_287: -2976867300053033422
+      Cero_RigParts_Atlas_288: -1000554262798634165
+      Cero_RigParts_Atlas_289: 5065782282940680292
+      Cero_RigParts_Atlas_29: -1298828738124641931
+      Cero_RigParts_Atlas_290: 6114306099090782452
+      Cero_RigParts_Atlas_291: 6997038735697340153
+      Cero_RigParts_Atlas_3: -588607628174427309
+      Cero_RigParts_Atlas_30: -8275640263494934463
+      Cero_RigParts_Atlas_31: 2463999183992209801
+      Cero_RigParts_Atlas_32: 392601353443257079
+      Cero_RigParts_Atlas_33: -844872709776495817
+      Cero_RigParts_Atlas_34: -5363300336134463444
+      Cero_RigParts_Atlas_35: -3355886153093614907
+      Cero_RigParts_Atlas_36: 4598327026833779665
+      Cero_RigParts_Atlas_37: -1280143477964669207
+      Cero_RigParts_Atlas_38: 1316176565399576621
+      Cero_RigParts_Atlas_39: 88872717279020829
+      Cero_RigParts_Atlas_4: 3578560493075568419
+      Cero_RigParts_Atlas_40: -7961072134111051233
+      Cero_RigParts_Atlas_41: -4215442215598213381
+      Cero_RigParts_Atlas_42: -6993825901319324501
+      Cero_RigParts_Atlas_43: -6256569513236466406
+      Cero_RigParts_Atlas_44: 6179906596565568536
+      Cero_RigParts_Atlas_45: -1464375956752087678
+      Cero_RigParts_Atlas_46: 2984571186709219083
+      Cero_RigParts_Atlas_47: 5926541718346923795
+      Cero_RigParts_Atlas_48: 3412114824879901711
+      Cero_RigParts_Atlas_49: 5595154925545185081
+      Cero_RigParts_Atlas_5: -4067782840104583744
+      Cero_RigParts_Atlas_50: 5761942844774640874
+      Cero_RigParts_Atlas_51: -7463079425349737901
+      Cero_RigParts_Atlas_52: 4413054660610313005
+      Cero_RigParts_Atlas_53: -6573320395495675597
+      Cero_RigParts_Atlas_54: 4677034463956792393
+      Cero_RigParts_Atlas_55: 6588689077950444014
+      Cero_RigParts_Atlas_56: -3923761306504500016
+      Cero_RigParts_Atlas_57: 3674302899809339228
+      Cero_RigParts_Atlas_58: 4603008181829418082
+      Cero_RigParts_Atlas_59: 4180536682586527475
+      Cero_RigParts_Atlas_6: 7223482864743889080
+      Cero_RigParts_Atlas_60: 8435422836980984314
+      Cero_RigParts_Atlas_61: 6763667673346713072
+      Cero_RigParts_Atlas_62: -5843485732773990938
+      Cero_RigParts_Atlas_63: -4345816908257917809
+      Cero_RigParts_Atlas_64: 5876894969917161816
+      Cero_RigParts_Atlas_65: 3940740758326979866
+      Cero_RigParts_Atlas_66: -6599190718408723859
+      Cero_RigParts_Atlas_67: 9071344175129964758
+      Cero_RigParts_Atlas_68: -1101663393475397519
+      Cero_RigParts_Atlas_69: -7653952425881373996
+      Cero_RigParts_Atlas_7: 5296887132141327454
+      Cero_RigParts_Atlas_70: 2993630503042802135
+      Cero_RigParts_Atlas_71: 1391951687885915542
+      Cero_RigParts_Atlas_72: -8461124650132687927
+      Cero_RigParts_Atlas_73: 9012720853274084945
+      Cero_RigParts_Atlas_74: 502699990409582308
+      Cero_RigParts_Atlas_75: -5378456246981390146
+      Cero_RigParts_Atlas_76: -4106408535921150462
+      Cero_RigParts_Atlas_77: 1454905330708257793
+      Cero_RigParts_Atlas_78: -522183126474792344
+      Cero_RigParts_Atlas_79: -2300189573181469489
+      Cero_RigParts_Atlas_8: 3113884041723215757
+      Cero_RigParts_Atlas_80: 1292804680696880297
+      Cero_RigParts_Atlas_81: -7046877019758180893
+      Cero_RigParts_Atlas_82: -1814474648984116496
+      Cero_RigParts_Atlas_83: -6412949355490941935
+      Cero_RigParts_Atlas_84: 7757495203692902396
+      Cero_RigParts_Atlas_85: -2269943854364188900
+      Cero_RigParts_Atlas_86: 1289800131874509821
+      Cero_RigParts_Atlas_87: -3126216642177292645
+      Cero_RigParts_Atlas_88: -7680819551347454639
+      Cero_RigParts_Atlas_89: 2134428616178642232
+      Cero_RigParts_Atlas_9: 5279554860735838648
+      Cero_RigParts_Atlas_90: 6425554434626978699
+      Cero_RigParts_Atlas_91: -6357674873544914268
+      Cero_RigParts_Atlas_92: -4971455700584320982
+      Cero_RigParts_Atlas_93: 4514949063358460708
+      Cero_RigParts_Atlas_94: -5745165184371552906
+      Cero_RigParts_Atlas_95: 7369022144022269010
+      Cero_RigParts_Atlas_96: -2421256994478358877
+      Cero_RigParts_Atlas_97: 1422702543713469144
+      Cero_RigParts_Atlas_98: -2960578768704564258
+      Cero_RigParts_Atlas_99: 6246234757718039058
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

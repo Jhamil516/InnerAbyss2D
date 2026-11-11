@@ -35,7 +35,7 @@ namespace InnerAbyss2D.UI
             PopulateResolutions();
             Show(mainPanel, true);
         }
-        public void NewGame() => SceneManager.LoadScene("SC_GameplayBase");
+        public void NewGame() => SceneManager.LoadScene("SC_Act1_Prototype");
         public void ShowOptions() => Show(optionsPanel);
         public void ShowCredits() => Show(creditsPanel);
         public void ShowMain() => Show(mainPanel);

@@ -1,0 +1,715 @@
+fileFormatVersion: 2
+guid: fc48c075eb1a06544b1fd163e1343073
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8507402864302304589
+    second: Kael_SisterSword_0
+  - first:
+      213: -9168905512133985695
+    second: Kael_SisterSword_1
+  - first:
+      213: 818946270158067097
+    second: Kael_SisterSword_2
+  - first:
+      213: 5870617619547952738
+    second: Kael_SisterSword_3
+  - first:
+      213: 5338869227792753712
+    second: Kael_SisterSword_4
+  - first:
+      213: 1837584069999372264
+    second: Kael_SisterSword_5
+  - first:
+      213: 6810693531307491721
+    second: Kael_SisterSword_6
+  - first:
+      213: -9061904475573858318
+    second: Kael_SisterSword_7
+  - first:
+      213: 9005585779363072800
+    second: Kael_SisterSword_8
+  - first:
+      213: 6989020177873910200
+    second: Kael_SisterSword_9
+  - first:
+      213: -3867317805946651408
+    second: Kael_SisterSword_10
+  - first:
+      213: 8181903690827577568
+    second: Kael_SisterSword_11
+  - first:
+      213: -5294133277311766008
+    second: Kael_SisterSword_12
+  - first:
+      213: 4155082796863826783
+    second: Kael_SisterSword_13
+  - first:
+      213: 2362466335738515903
+    second: Kael_SisterSword_14
+  - first:
+      213: -7981753208257101084
+    second: Kael_SisterSword_15
+  - first:
+      213: -6962771979339563562
+    second: Kael_SisterSword_16
+  - first:
+      213: 2466481427259297057
+    second: Kael_SisterSword_17
+  - first:
+      213: 20237344283558255
+    second: Kael_SisterSword_18
+  - first:
+      213: -8534867607903173279
+    second: Kael_SisterSword_19
+  - first:
+      213: 6496186593271355570
+    second: Kael_SisterSword_20
+  - first:
+      213: -8627814305819363777
+    second: Kael_SisterSword_21
+  - first:
+      213: 6868887609327868624
+    second: Kael_SisterSword_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.045, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Kael_SisterSword_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 2159
+        height: 709
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b2de184b22afe980800000000000000
+      internalID: -8507402864302304589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_1
+      rect:
+        serializedVersion: 2
+        x: 1213
+        y: 618
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16af122040181c080800000000000000
+      internalID: -9168905512133985695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_2
+      rect:
+        serializedVersion: 2
+        x: 1705
+        y: 628
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99517e23b4b7d5b00800000000000000
+      internalID: 818946270158067097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_3
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 627
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2661e410f9f987150800000000000000
+      internalID: 5870617619547952738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_4
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 618
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 034e9d0b649771a40800000000000000
+      internalID: 5338869227792753712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_5
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 615
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e7aa39c9f8608910800000000000000
+      internalID: 1837584069999372264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_6
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 608
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98142af9ea1748e50800000000000000
+      internalID: 6810693531307491721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_7
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 618
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ffc5e834e5ad3280800000000000000
+      internalID: -9061904475573858318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_8
+      rect:
+        serializedVersion: 2
+        x: 1221
+        y: 618
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02bce3d7d844afc70800000000000000
+      internalID: 9005585779363072800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_9
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 610
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b9363682dcfdf060800000000000000
+      internalID: 6989020177873910200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_10
+      rect:
+        serializedVersion: 2
+        x: 1239
+        y: 586
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fcb10702f6845ac0800000000000000
+      internalID: -3867317805946651408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_11
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 593
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e83c36ae06fb8170800000000000000
+      internalID: 8181903690827577568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_12
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 103
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 802f14475d57786b0800000000000000
+      internalID: -5294133277311766008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_13
+      rect:
+        serializedVersion: 2
+        x: 1615
+        y: 94
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ba7670ac1d9a930800000000000000
+      internalID: 4155082796863826783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_14
+      rect:
+        serializedVersion: 2
+        x: 1641
+        y: 97
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb1538f8d9a29c020800000000000000
+      internalID: 2362466335738515903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_15
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 81
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e240090fbd1b3190800000000000000
+      internalID: -7981753208257101084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_16
+      rect:
+        serializedVersion: 2
+        x: 1293
+        y: 81
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ddfb6f66c34f5f90800000000000000
+      internalID: -6962771979339563562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_17
+      rect:
+        serializedVersion: 2
+        x: 1305
+        y: 81
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12d83e44ac3ba3220800000000000000
+      internalID: 2466481427259297057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_18
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 79
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f610835e1c5e74000800000000000000
+      internalID: 20237344283558255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_19
+      rect:
+        serializedVersion: 2
+        x: 1532
+        y: 81
+        width: 24
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16581f9512f0e8980800000000000000
+      internalID: -8534867607903173279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_20
+      rect:
+        serializedVersion: 2
+        x: 1778
+        y: 87
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b8189ec947172a50800000000000000
+      internalID: 6496186593271355570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_21
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 51
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f367a99d998d34880800000000000000
+      internalID: -8627814305819363777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_SisterSword_22
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 69
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dad11443e0335f50800000000000000
+      internalID: 6868887609327868624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Kael_SisterSword_0: -8507402864302304589
+      Kael_SisterSword_1: -9168905512133985695
+      Kael_SisterSword_10: -3867317805946651408
+      Kael_SisterSword_11: 8181903690827577568
+      Kael_SisterSword_12: -5294133277311766008
+      Kael_SisterSword_13: 4155082796863826783
+      Kael_SisterSword_14: 2362466335738515903
+      Kael_SisterSword_15: -7981753208257101084
+      Kael_SisterSword_16: -6962771979339563562
+      Kael_SisterSword_17: 2466481427259297057
+      Kael_SisterSword_18: 20237344283558255
+      Kael_SisterSword_19: -8534867607903173279
+      Kael_SisterSword_2: 818946270158067097
+      Kael_SisterSword_20: 6496186593271355570
+      Kael_SisterSword_21: -8627814305819363777
+      Kael_SisterSword_22: 6868887609327868624
+      Kael_SisterSword_3: 5870617619547952738
+      Kael_SisterSword_4: 5338869227792753712
+      Kael_SisterSword_5: 1837584069999372264
+      Kael_SisterSword_6: 6810693531307491721
+      Kael_SisterSword_7: -9061904475573858318
+      Kael_SisterSword_8: 9005585779363072800
+      Kael_SisterSword_9: 6989020177873910200
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

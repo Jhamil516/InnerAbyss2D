@@ -1,0 +1,32 @@
+# Atribuciones y procedencia de recursos
+
+## Acto I — Mar Carmesí (8 de noviembre de 2026)
+
+Los recursos de entorno temporales de `Assets/_InnerAbyss2D/Art/Environments/Act1/` fueron generados originalmente para este proyecto con la herramienta integrada de generación de imágenes. No se incorporaron assets externos ni se usaron referencias de videojuegos protegidos.
+
+- `Act1_CrimsonSea_Background.png` — fondo ilustrado de cavernas biológicas; 2172 × 724.
+- `Act1_CrimsonSea_DistantLayer.png` — capa distante de células y vasos; 1774 × 887.
+- `Act1_TissuePlatform.png` — superficie de plataforma orgánica con transparencia; 2172 × 724.
+
+Los clips de ambiente y efectos se sintetizan localmente por `Act1ProceduralAudio2D.cs` en tiempo de ejecución; no contienen muestras descargadas ni composiciones de terceros.
+
+Estos recursos son provisionales y deberán revisarse antes de incluirse en la distribución final.
+
+## Armas provisionales de Cero y Kael (8 de noviembre de 2026)
+
+`Art/Weapons/Act1/Cero_SisterSword.png` (marfil y jade) y `Kael_SisterSword.png` (marfil y carmesí) son ilustraciones originales generadas para este proyecto. No proceden de assets externos ni representan armas definitivas. Ambos PNG son RGBA, 2172 × 724, con transparencia alfa.
+
+## Centinela Carmesí (9 de noviembre de 2026)
+
+`Art/Enemies/Sentinel/CrimsonSentinel_Test.png` es una ilustración original temporal generada para el enemigo del Acto I. PNG RGBA con transparencia auténtica; no contiene assets de terceros. No sustituye el arte final ni modifica la lógica del centinela.
+
+## Hordas y poderes provisionales del Acto I (9 de noviembre de 2026)
+
+Cinco ilustraciones originales provisionales generadas con ImageGen para la expansión de `SC_Act1_Prototype`:
+- `Art/Enemies/Waves/CorruptedFragment_Test.png` — fragmento infectado carmesí/violeta con núcleo jade.
+- `Art/Enemies/Waves/MacrophageTracker_Test.png` — depredador inmunitario flotante marfil/coral con zarcillos.
+- `Art/Enemies/Waves/SporeWisp_Test.png` — espectro/saco de espora violeta y jade.
+- `Art/VFX/Powers/Cero_MutagenicPulse_Test.png` — anillo VFX orgánico verde jade.
+- `Art/VFX/Powers/Kael_ProtectiveWard_Test.png` — escudo orgánico marfil y carmesí.
+
+Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo ilustrado orgánico 2D, bordes limpios, no pixel art. Son pruebas, no sprites finales ni recursos externos. Ver `ACT1_EXPANSION_REPORT.md`.

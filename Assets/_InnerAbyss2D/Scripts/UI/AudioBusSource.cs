@@ -9,6 +9,13 @@ namespace InnerAbyss2D.UI
         AudioSource source;
         float baseVolume;
         void Awake() { source = GetComponent<AudioSource>(); baseVolume = source.volume; Apply(); }
+        public void Configure(AudioBus audioBus, float defaultVolume)
+        {
+            bus = audioBus;
+            baseVolume = Mathf.Clamp01(defaultVolume);
+            if (source == null) source = GetComponent<AudioSource>();
+            Apply();
+        }
         public void Apply()
         {
             if (!source) source = GetComponent<AudioSource>();

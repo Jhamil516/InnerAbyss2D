@@ -53,8 +53,12 @@ namespace InnerAbyss2D.Characters
         private ContactFilter2D groundFilter;
         private Vector2 moveInput;
         private bool jumpQueued;
+        private bool dropThroughQueued;
         private bool dashQueued;
         private bool isGrounded;
+        private Collider2D groundedCollider;
+        private Collider2D ignoredOneWayCollider;
+        private float ignoreOneWayRemaining;
         private bool inputBound;
         private float dashRemaining;
         private float dashCooldownRemaining;
@@ -87,6 +91,9 @@ namespace InnerAbyss2D.Characters
         private void OnDisable()
         {
             UnbindInput();
+            if (bodyCollider != null && ignoredOneWayCollider != null)
+                Physics2D.IgnoreCollision(bodyCollider, ignoredOneWayCollider, false);
+            ignoredOneWayCollider = null;
         }
 
         private void OnValidate()
@@ -124,9 +131,15 @@ namespace InnerAbyss2D.Characters
 
         private void FixedUpdate()
         {
+            UpdateDroppedCollision();
             UpdateGrounded();
 
-            if (jumpQueued)
+            if (dropThroughQueued)
+            {
+                dropThroughQueued = false;
+                TryDropThrough();
+            }
+            else if (jumpQueued)
             {
                 jumpQueued = false;
                 if (isGrounded)
@@ -264,6 +277,47 @@ namespace InnerAbyss2D.Characters
             return true;
         }
 
+        /// <summary>Sets an upward velocity (e.g. down-strike rebound) without touching horizontal control.</summary>
+        public void ApplyBounce(float upwardSpeed)
+        {
+            if (body == null) CacheComponents();
+            if (body == null || upwardSpeed <= 0f) return;
+            dashRemaining = 0f;
+            body.linearVelocity = new Vector2(body.linearVelocity.x, Mathf.Max(body.linearVelocity.y, upwardSpeed));
+        }
+
+        public bool TryDropThrough()
+        {
+            if (!isGrounded || bodyCollider == null || groundedCollider == null)
+                return false;
+
+            var effector = groundedCollider.GetComponent<PlatformEffector2D>();
+            if (effector == null || !effector.useOneWay)
+                return false;
+
+            if (ignoredOneWayCollider != null && ignoredOneWayCollider != groundedCollider)
+                Physics2D.IgnoreCollision(bodyCollider, ignoredOneWayCollider, false);
+
+            ignoredOneWayCollider = groundedCollider;
+            Physics2D.IgnoreCollision(bodyCollider, ignoredOneWayCollider, true);
+            ignoreOneWayRemaining = .9f;
+            groundedCollider = null;
+            isGrounded = false;
+            body.linearVelocity = new Vector2(body.linearVelocity.x, -1.2f);
+            return true;
+        }
+
+        private void UpdateDroppedCollision()
+        {
+            if (ignoredOneWayCollider == null) return;
+            ignoreOneWayRemaining -= Time.fixedDeltaTime;
+            if (bodyCollider.bounds.max.y < ignoredOneWayCollider.bounds.min.y - .04f || ignoreOneWayRemaining <= 0f)
+            {
+                Physics2D.IgnoreCollision(bodyCollider, ignoredOneWayCollider, false);
+                ignoredOneWayCollider = null;
+            }
+        }
+
         private void UnbindInput()
         {
             if (!inputBound) return;
@@ -280,7 +334,11 @@ namespace InnerAbyss2D.Characters
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (receivesInput) jumpQueued = true;
+            if (!receivesInput) return;
+            if (moveAction != null && moveAction.ReadValue<Vector2>().y < -.5f)
+                dropThroughQueued = true;
+            else
+                jumpQueued = true;
         }
 
         private void OnDashPerformed(InputAction.CallbackContext context)
@@ -293,11 +351,13 @@ namespace InnerAbyss2D.Characters
             if (bodyCollider == null) return;
             int hitCount = bodyCollider.Cast(Vector2.down, groundFilter, groundHits, groundCheckDistance);
             isGrounded = false;
+            groundedCollider = null;
             for (int i = 0; i < hitCount; i++)
             {
                 if (groundHits[i].normal.y >= minimumGroundNormalY)
                 {
                     isGrounded = true;
+                    groundedCollider = groundHits[i].collider;
                     break;
                 }
             }
@@ -361,6 +421,7 @@ namespace InnerAbyss2D.Characters
                 if (contact.normal.y >= minimumGroundNormalY && ((1 << collision.gameObject.layer) & groundLayers.value) != 0)
                 {
                     isGrounded = true;
+                    groundedCollider = collision.otherCollider;
                     return;
                 }
             }

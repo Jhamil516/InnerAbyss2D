@@ -1,0 +1,1027 @@
+fileFormatVersion: 2
+guid: 98072eba0c31fed4ba8311c6b9edca0b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2208195149663547982
+    second: Kael_RigParts_Atlas_Cutouts_0
+  - first:
+      213: 4651453575731792189
+    second: Kael_RigParts_Atlas_Cutouts_1
+  - first:
+      213: 5699416237323817292
+    second: Kael_RigParts_Atlas_Cutouts_2
+  - first:
+      213: -5102558520927184012
+    second: Kael_RigParts_Atlas_Cutouts_3
+  - first:
+      213: 9073039481971055783
+    second: Kael_RigParts_Atlas_Cutouts_4
+  - first:
+      213: 1198459792827445157
+    second: Kael_RigParts_Atlas_Cutouts_5
+  - first:
+      213: -6324146047949766601
+    second: Kael_RigParts_Atlas_Cutouts_6
+  - first:
+      213: -6925849479640539827
+    second: Kael_RigParts_Atlas_Cutouts_7
+  - first:
+      213: 4723471906967661790
+    second: Kael_RigParts_Atlas_Cutouts_8
+  - first:
+      213: -1050077866759844801
+    second: Kael_RigParts_Atlas_Cutouts_9
+  - first:
+      213: -5468828672537406034
+    second: Kael_RigParts_Atlas_Cutouts_10
+  - first:
+      213: 2913377973887849632
+    second: Kael_RigParts_Atlas_Cutouts_11
+  - first:
+      213: -8181596830507681440
+    second: Kael_RigParts_Atlas_Cutouts_12
+  - first:
+      213: -2078740801447111976
+    second: Kael_RigParts_Atlas_Cutouts_13
+  - first:
+      213: -5855263515663084624
+    second: Kael_RigParts_Atlas_Cutouts_14
+  - first:
+      213: 302536806516688520
+    second: Kael_RigParts_Atlas_Cutouts_15
+  - first:
+      213: 7042891229068688388
+    second: Kael_RigParts_Atlas_Cutouts_16
+  - first:
+      213: -7732296130027211395
+    second: Kael_RigParts_Atlas_Cutouts_17
+  - first:
+      213: -2356722016383154025
+    second: Kael_RigParts_Atlas_Cutouts_18
+  - first:
+      213: 6908613556498136577
+    second: Kael_RigParts_Atlas_Cutouts_19
+  - first:
+      213: -3849358757689522191
+    second: Kael_RigParts_Atlas_Cutouts_20
+  - first:
+      213: -5395282000860092457
+    second: Kael_RigParts_Atlas_Cutouts_21
+  - first:
+      213: -4758167718637889310
+    second: Kael_RigParts_Atlas_Cutouts_22
+  - first:
+      213: -6873737719938495714
+    second: Kael_RigParts_Atlas_Cutouts_23
+  - first:
+      213: 6138369996974242771
+    second: Kael_RigParts_Atlas_Cutouts_24
+  - first:
+      213: -4643902121108357019
+    second: Kael_RigParts_Atlas_Cutouts_25
+  - first:
+      213: 678169875525904483
+    second: Kael_RigParts_Atlas_Cutouts_26
+  - first:
+      213: -6344079709152911344
+    second: Kael_RigParts_Atlas_Cutouts_27
+  - first:
+      213: 5391631253161031951
+    second: Kael_RigParts_Atlas_Cutouts_28
+  - first:
+      213: 2712831698158789593
+    second: Kael_RigParts_Atlas_Cutouts_29
+  - first:
+      213: -6254172668588876974
+    second: Kael_RigParts_Atlas_Cutouts_30
+  - first:
+      213: 323762353311030911
+    second: Kael_RigParts_Atlas_Cutouts_31
+  - first:
+      213: 441552086238164266
+    second: Kael_RigParts_Atlas_Cutouts_32
+  - first:
+      213: -895511252540272866
+    second: Kael_RigParts_Atlas_Cutouts_33
+  - first:
+      213: 4975397716210699701
+    second: Kael_RigParts_Atlas_Cutouts_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 813
+        width: 219
+        height: 173
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bd409df53aea51e0800000000000000
+      internalID: -2208195149663547982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_1
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 844
+        width: 159
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d39c6b6f1684d8040800000000000000
+      internalID: 4651453575731792189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_2
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 786
+        width: 195
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4197ccfed4681f40800000000000000
+      internalID: 5699416237323817292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_3
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 794
+        width: 221
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47b1e7a4f021039b0800000000000000
+      internalID: -5102558520927184012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_4
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 820
+        width: 211
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ac9afb7659e9ed70800000000000000
+      internalID: 9073039481971055783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_5
+      rect:
+        serializedVersion: 2
+        x: 1213
+        y: 830
+        width: 56
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5af6115f4d8c1a010800000000000000
+      internalID: 1198459792827445157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_6
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 745
+        width: 206
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73083481dae1c38a0800000000000000
+      internalID: -6324146047949766601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_7
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 523
+        width: 161
+        height: 234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4d933ec79072ef90800000000000000
+      internalID: -6925849479640539827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_8
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 536
+        width: 119
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edc28516ca42d8140800000000000000
+      internalID: 4723471906967661790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_9
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 751
+        width: 130
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3c87456ebf5d61f0800000000000000
+      internalID: -1050077866759844801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_10
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 530
+        width: 33
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5dfe32c41da14b0800000000000000
+      internalID: -5468828672537406034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_11
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 525
+        width: 50
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a4580ed4d56e6820800000000000000
+      internalID: 2913377973887849632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_12
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 523
+        width: 99
+        height: 219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 069b026d701257e80800000000000000
+      internalID: -8181596830507681440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_13
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 554
+        width: 30
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d252a53144d623e0800000000000000
+      internalID: -2078740801447111976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_14
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 571
+        width: 58
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b3d892eadcedbea0800000000000000
+      internalID: -5855263515663084624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_15
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 565
+        width: 67
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88688e36f93d23400800000000000000
+      internalID: 302536806516688520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_16
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 569
+        width: 47
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40c7a5c02406db160800000000000000
+      internalID: 7042891229068688388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_17
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 568
+        width: 48
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75b99f13ad51b490800000000000000
+      internalID: -7732296130027211395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_18
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 524
+        width: 93
+        height: 220
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 798c32300dd3b4fd0800000000000000
+      internalID: -2356722016383154025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_19
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 280
+        width: 115
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ef48d1d6350ef50800000000000000
+      internalID: 6908613556498136577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_20
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 495
+        width: 99
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f780eaca94549ac0800000000000000
+      internalID: -3849358757689522191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_21
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 292
+        width: 105
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d7ecab0b9b1025b0800000000000000
+      internalID: -5395282000860092457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_22
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 268
+        width: 95
+        height: 220
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e89bd47ba797fdb0800000000000000
+      internalID: -4758167718637889310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_23
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 294
+        width: 103
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1bccdb56f39b90a0800000000000000
+      internalID: -6873737719938495714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_24
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 278
+        width: 113
+        height: 215
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dbb0916dfedf2550800000000000000
+      internalID: 6138369996974242771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_25
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 267
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56047a310ab8d8fb0800000000000000
+      internalID: -4643902121108357019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_26
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 267
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 368a710a8e7596900800000000000000
+      internalID: 678169875525904483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_27
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 239
+        width: 140
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0106d2ded1d45f7a0800000000000000
+      internalID: -6344079709152911344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_28
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 239
+        width: 115
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f09be840f0ce2da40800000000000000
+      internalID: 5391631253161031951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_29
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 15
+        width: 83
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d3ac286e0ae5a520800000000000000
+      internalID: 2712831698158789593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_30
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 40
+        width: 202
+        height: 181
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b9dcc0817b439a0800000000000000
+      internalID: -6254172668588876974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_31
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 24
+        width: 112
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7e9fbc152c3e7400800000000000000
+      internalID: 323762353311030911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_32
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 13
+        width: 85
+        height: 219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a25fe027845b02600800000000000000
+      internalID: 441552086238164266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_33
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 52
+        width: 168
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1fc8fba2418293f0800000000000000
+      internalID: -895511252540272866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kael_RigParts_Atlas_Cutouts_34
+      rect:
+        serializedVersion: 2
+        x: 1261
+        y: 36
+        width: 7
+        height: 184
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd4703bcd92c0540800000000000000
+      internalID: 4975397716210699701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Kael_RigParts_Atlas_Cutouts_0: -2208195149663547982
+      Kael_RigParts_Atlas_Cutouts_1: 4651453575731792189
+      Kael_RigParts_Atlas_Cutouts_10: -5468828672537406034
+      Kael_RigParts_Atlas_Cutouts_11: 2913377973887849632
+      Kael_RigParts_Atlas_Cutouts_12: -8181596830507681440
+      Kael_RigParts_Atlas_Cutouts_13: -2078740801447111976
+      Kael_RigParts_Atlas_Cutouts_14: -5855263515663084624
+      Kael_RigParts_Atlas_Cutouts_15: 302536806516688520
+      Kael_RigParts_Atlas_Cutouts_16: 7042891229068688388
+      Kael_RigParts_Atlas_Cutouts_17: -7732296130027211395
+      Kael_RigParts_Atlas_Cutouts_18: -2356722016383154025
+      Kael_RigParts_Atlas_Cutouts_19: 6908613556498136577
+      Kael_RigParts_Atlas_Cutouts_2: 5699416237323817292
+      Kael_RigParts_Atlas_Cutouts_20: -3849358757689522191
+      Kael_RigParts_Atlas_Cutouts_21: -5395282000860092457
+      Kael_RigParts_Atlas_Cutouts_22: -4758167718637889310
+      Kael_RigParts_Atlas_Cutouts_23: -6873737719938495714
+      Kael_RigParts_Atlas_Cutouts_24: 6138369996974242771
+      Kael_RigParts_Atlas_Cutouts_25: -4643902121108357019
+      Kael_RigParts_Atlas_Cutouts_26: 678169875525904483
+      Kael_RigParts_Atlas_Cutouts_27: -6344079709152911344
+      Kael_RigParts_Atlas_Cutouts_28: 5391631253161031951
+      Kael_RigParts_Atlas_Cutouts_29: 2712831698158789593
+      Kael_RigParts_Atlas_Cutouts_3: -5102558520927184012
+      Kael_RigParts_Atlas_Cutouts_30: -6254172668588876974
+      Kael_RigParts_Atlas_Cutouts_31: 323762353311030911
+      Kael_RigParts_Atlas_Cutouts_32: 441552086238164266
+      Kael_RigParts_Atlas_Cutouts_33: -895511252540272866
+      Kael_RigParts_Atlas_Cutouts_34: 4975397716210699701
+      Kael_RigParts_Atlas_Cutouts_4: 9073039481971055783
+      Kael_RigParts_Atlas_Cutouts_5: 1198459792827445157
+      Kael_RigParts_Atlas_Cutouts_6: -6324146047949766601
+      Kael_RigParts_Atlas_Cutouts_7: -6925849479640539827
+      Kael_RigParts_Atlas_Cutouts_8: 4723471906967661790
+      Kael_RigParts_Atlas_Cutouts_9: -1050077866759844801
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

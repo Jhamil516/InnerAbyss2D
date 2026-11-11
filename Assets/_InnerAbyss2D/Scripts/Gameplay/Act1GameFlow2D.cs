@@ -1,0 +1,170 @@
+using System.Collections;
+using InnerAbyss2D.Characters;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace InnerAbyss2D.Gameplay
+{
+    [DisallowMultipleComponent]
+    public sealed class Act1GameFlow2D : MonoBehaviour
+    {
+        [SerializeField] private CharacterSwitcher2D switcher;
+        [SerializeField] private Act1ObjectiveController2D objectives;
+        [SerializeField] private GameObject victoryPanel;
+        [SerializeField] private GameObject defeatPanel;
+        [SerializeField] private TMP_Text victoryBody;
+        [SerializeField] private TMP_Text defeatBody;
+
+        [Header("Companion safety (AI mistakes never cause Game Over)")]
+        [SerializeField, Min(.5f)] private float companionRecoverySeconds = 5f;
+        [SerializeField, Range(.1f, 1f)] private float companionRecoveryHealthFraction = .5f;
+
+        private bool ended;
+        private Act1Hud2D hud;
+        private CombatHealth2D downedCompanion;
+        private bool switchingAllowedBeforeDowned = true;
+
+        private void Awake()
+        {
+            if (switcher == null) switcher = FindAnyObjectByType<CharacterSwitcher2D>();
+            if (objectives == null) objectives = FindAnyObjectByType<Act1ObjectiveController2D>();
+            hud = FindAnyObjectByType<Act1Hud2D>();
+            if (victoryPanel != null) victoryPanel.SetActive(false);
+            if (defeatPanel != null) defeatPanel.SetActive(false);
+        }
+
+        private void Start()
+        {
+            foreach (var health in FindObjectsByType<CombatHealth2D>())
+                if (health.Team == CombatTeam2D.Protagonists) health.Died += OnProtagonistDied;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var health in FindObjectsByType<CombatHealth2D>())
+                health.Died -= OnProtagonistDied;
+        }
+
+        public bool CanExit => objectives != null && objectives.IsComplete;
+
+        public void CompleteLevel()
+        {
+            if (ended || !CanExit) return;
+            ended = true;
+            LockCharacters();
+            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
+            if (victoryBody != null) victoryBody.text = "La muestra está a salvo y el centinela ha caído. El sendero se abre hacia el interior del organismo.";
+            if (victoryPanel != null) victoryPanel.SetActive(true);
+            SelectDefaultButton(victoryPanel);
+        }
+
+        public void RestartLevel() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+        public void ReturnToMenu()
+        {
+            if (Application.CanStreamedLevelBeLoaded("SC_MainMenu")) SceneManager.LoadScene("SC_MainMenu");
+            else RestartLevel();
+        }
+
+        private bool IsCompanion(CombatHealth2D health)
+        {
+            if (health == null || switcher == null || switcher.ActiveCharacter == null) return false;
+            return health.GetComponent<CharacterMotor2D>() != switcher.ActiveCharacter;
+        }
+
+        /// <summary>
+        /// Fall hazard entry point: the active protagonist falling is a defeat; the AI companion
+        /// falling is recovered beside the active character instead.
+        /// </summary>
+        public void HandleProtagonistFell(CombatHealth2D health)
+        {
+            if (ended) return;
+            if (!IsCompanion(health))
+            {
+                TriggerFallDefeat();
+                return;
+            }
+
+            var follower = health.GetComponent<CompanionFollower2D>();
+            var motor = health.GetComponent<CharacterMotor2D>();
+            bool rejoined = follower != null && follower.ForceSafeRejoin();
+            if (!rejoined && motor != null && switcher.ActiveCharacter != null)
+                motor.TryWarpTo((Vector2)switcher.ActiveCharacter.transform.position + Vector2.up * .1f);
+        }
+
+        private IEnumerator RecoverCompanion(CombatHealth2D health)
+        {
+            downedCompanion = health;
+            switchingAllowedBeforeDowned = switcher.SwitchingAllowed;
+            switcher.SetSwitchingAllowed(false);
+
+            var motor = health.GetComponent<CharacterMotor2D>();
+            var follower = health.GetComponent<CompanionFollower2D>();
+            if (follower != null) follower.enabled = false;
+            if (motor != null) motor.SetAutomatedInput(0f);
+            var identity = health.GetComponent<CharacterIdentity2D>();
+            string displayName = identity != null ? identity.Id.ToString() : health.name.Replace("PF_", string.Empty);
+            if (hud != null) hud.ShowMessage($"{displayName} está aturdido. Se recuperará en {companionRecoverySeconds:0} s.", 2.5f);
+
+            yield return new WaitForSeconds(companionRecoverySeconds);
+            if (ended) yield break;
+
+            health.Revive(Mathf.Max(1, Mathf.CeilToInt(health.MaximumHealth * companionRecoveryHealthFraction)));
+            if (follower != null && motor != null && switcher.Companion == motor)
+                follower.enabled = true;
+            switcher.SetSwitchingAllowed(switchingAllowedBeforeDowned);
+            downedCompanion = null;
+        }
+
+        private void OnProtagonistDied(CombatHealth2D health)
+        {
+            if (ended) return;
+            if (IsCompanion(health))
+            {
+                if (downedCompanion == null) StartCoroutine(RecoverCompanion(health));
+                return;
+            }
+            ended = true;
+            LockCharacters();
+            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Defeat);
+            if (defeatPanel != null) defeatPanel.SetActive(true);
+            SelectDefaultButton(defeatPanel);
+        }
+
+        public void TriggerFallDefeat()
+        {
+            if (ended) return;
+            ended = true;
+            LockCharacters();
+            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Defeat);
+            if (defeatPanel != null) defeatPanel.SetActive(true);
+            if (defeatBody != null) defeatBody.text = "La caída los separa del camino. Reagrúpate en el último punto seguro e inténtalo otra vez.";
+            SelectDefaultButton(defeatPanel);
+        }
+
+        private void LockCharacters()
+        {
+            if (switcher != null)
+            {
+                switcher.SetSwitchingAllowed(false);
+                foreach (var motor in FindObjectsByType<CharacterMotor2D>())
+                {
+                    motor.SetPlayerInputEnabled(false);
+                    motor.SetAutomatedInput(0f);
+                }
+                foreach (var follower in FindObjectsByType<CompanionFollower2D>())
+                    follower.enabled = false;
+            }
+        }
+
+        private static void SelectDefaultButton(GameObject panel)
+        {
+            if (panel == null || EventSystem.current == null) return;
+            var button = panel.GetComponentInChildren<Button>(true);
+            if (button != null) EventSystem.current.SetSelectedGameObject(button.gameObject);
+        }
+    }
+}

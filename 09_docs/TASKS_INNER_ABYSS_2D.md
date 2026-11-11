@@ -2,7 +2,7 @@
 
 **Fuente de dise?o:** `GDD_INNER_ABYSS_2D.md`  
 **Entrega principal:** 3 de diciembre de 2026.  
-**Regla de estado:** no marcar como Completada una mec?nica sin implementaci?n y comprobaci?n frente a su criterio. A fecha de esta actualizaci?n, no hay mec?nicas de campa?a implementadas.
+**Regla de estado:** no marcar como Completada una mecánica sin implementación y comprobación frente a su criterio. La vertical slice del Acto I está implementada en una rama de trabajo y requiere validación manual antes de cerrar sus tareas.
 
 Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de la experiencia requerida; **P2** pulido o mejora recortable. Los criterios describen resultados verificables. Toda tarea de juego permanece Pendiente hasta iniciar su fase.
 
@@ -40,9 +40,11 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F3-01 | Definir escala, pivotes, importaci?n y rigs 2D de Cero y Kael. | P0 | F1-02 | Ambos rigs mantienen proporciones y colisionadores coherentes en una escena de prueba. | En progreso |
-| F3-02 | Crear animaciones m?nimas de locomoci?n, salto, ca?da, da?o e idle para ambos. | P0 | F3-01 | Estados se reproducen por par?metros del controlador y transiciones no se quedan bloqueadas. | Pendiente |
+| F3-01 | Definir escala, pivotes, importaci?n y rigs 2D de Cero y Kael. | P0 | F1-02 | Ambos rigs mantienen proporciones y colisionadores coherentes en una escena de prueba. | Bloqueada |
+| F3-02 | Crear animaciones m?nimas de locomoci?n, salto, ca?da, da?o e idle para ambos. | P0 | F3-01 | Estados se reproducen por par?metros del controlador y transiciones no se quedan bloqueadas. | Bloqueada |
 | F3-03 | A?adir ataques, dash, interacci?n y poses de cooperaci?n. | P1 | F3-02, F4-01, F5-01 | Cada acci?n implementada dispara su animaci?n correspondiente y vuelve a locomoci?n. | Pendiente |
+
+**Revisión de calidad del 9 de noviembre:** los clips guardados aún animan principalmente la transformación completa `AnimatedArt`; en los prefabs activos no hay `ArtRig` ni `SpriteSkin`. Las hojas de partes disponibles no permiten integrar un rig fiel: los recortes contienen etiquetas, piezas cortadas o fondos/halos, y la hoja original de Kael tiene fondo opaco. F3-01 y la locomoción articulada de F3-02 quedan Bloqueadas hasta recibir/exportar capas limpias y probar primero a Cero en Unity. Los estados visuales anteriores siguen funcionando según la prueba manual del usuario, pero eso no satisface el criterio de articulación actual. El ataque también aplica daño inmediatamente al pulsar, antes del corte visible; la sincronización y las animaciones de poderes siguen pendientes. Orden de trabajo y piezas exactas: `CHARACTER_ART_INTEGRATION_REPORT.md`.
 
 ## Fase 4 ? Combate y habilidades
 
@@ -66,24 +68,24 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
 | F6-01 | Di?logos breves, subt?tulos y registro de hitos narrativos. | P0 | F3-02 | Di?logo avanza, muestra subt?tulos legibles y se puede cerrar/reanudar seg?n escena. | Pendiente |
-| F6-02 | Guardado de progreso, checkpoint y tres decisiones persistentes. | P0 | F4-01, F6-01 | Reiniciar juego conserva acto/checkpoint y decisiones; ambos estados de decisi?n se restauran. | Pendiente |
-| F6-03 | Reglas de consecuencias visuales/narrativas y elegibilidad de desenlaces. | P0 | F6-02 | Casos de 0?1 y 2?3 decisiones de contenci?n llevan al desenlace previsto en pruebas. | Pendiente |
+| F6-02 | Guardado de progreso, checkpoint y dos decisiones principales. | P0 | F4-01, F6-01 | Reiniciar conserva acto/checkpoint, elección sutil del Acto II y personaje fijado para el Acto IV. | Pendiente |
+| F6-03 | Definir y validar consecuencias de las dos decisiones y condiciones de los finales. | P0 | F6-02 | D1 produce consecuencia sutil; D2 fija personaje; ambos finales se prueban con ambas selecciones y derrota no determina el final. | Pendiente |
 
 ## Fase 7 ? Actos I, II, III y IV
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F7-01 | Producir Acto I: Mar Carmes?, tutorial, comunidad, Centinela y D1. | P0 | F1-02, F2-01, F4-04, F5-02, F6-02 | Ruta m?nima del acto puede completarse y registra D1 con consecuencia visible. | Pendiente |
-| F7-02 | Producir Acto II: Bosque Respirante, habilidades, Madre de las Esporas y D2. | P0 | F7-01, F4-03, F5-03 | Ruta completa, encuentro y D2 comprobados; mecanismos respiratorios funcionan. | Pendiente |
-| F7-03 | Producir Acto III: Ciudad de Carne, indicios, revelaci?n, guardi?n y D3. | P0 | F7-02, F6-02 | Evidencias se encuentran, D3 persiste y salida al Acto IV funciona. | Pendiente |
-| F7-04 | Producir Acto IV: Santuario/N?cleo, tramo final y preparaci?n del duelo. | P0 | F7-03, F8-01 | Ruta final se completa, cambio/Sincron?a se desactivan en el punto narrativo previsto. | Pendiente |
+| F7-01 | Producir Acto I: Mar Carmes?, tutorial, comunidad y Centinela; barrera como puzle lineal. | P0 | F1-02, F2-01, F4-04, F5-02 | Ruta mínima completa; la barrera cooperativa no crea rama narrativa ni decisión persistente. | Pendiente |
+| F7-02 | Producir Acto II: Bosque Respirante, habilidades, Madre de las Esporas y decisión sutil D1. | P0 | F7-01, F4-03, F5-03 | Ruta/encuentro funcionan; D1 se registra y su efecto sutil aparece según la elección. | Pendiente |
+| F7-03 | Producir Acto III: Ciudad de Carne, indicios, revelación y guardián; verdad como trama lineal. | P0 | F7-02 | Evidencias/revelación y salida al Acto IV funcionan; no se registra elección de compartir u ocultar la verdad. | Pendiente |
+| F7-04 | Producir Acto IV: Santuario/Núcleo y elección irrevocable del protagonista controlable. | P0 | F7-03, F6-02 | Al comenzar el acto se elige Cero o Kael; el cambio se desactiva y la elección persiste hasta el cierre. | Pendiente |
 
 ## Fase 8 ? Jefe final Kael y dos desenlaces
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F8-01 | Duelo de Kael transformado en dos fases controlando a Cero. | P0 | F4-04, F7-04 | Dos fases legibles reutilizan t?cnicas aprendidas y permiten reintento desde checkpoint. | Pendiente |
-| F8-02 | Implementar desenlaces ?La creaci?n? y ?El ciclo contin?a?, ep?logos y cr?ditos. | P0 | F6-03, F8-01 | Ambos finales accesibles seg?n decisiones; derrota accidental no elige final; cr?ditos y retorno funcionan. | Pendiente |
+| F8-01 | Duelo final de dos fases adaptado al protagonista elegido para Acto IV. | P0 | F4-04, F7-04 | Ambas selecciones tienen enfrentamiento legible y reintento desde checkpoint; matchup exacto se especifica antes de implementar. | Pendiente |
+| F8-02 | Implementar «La creación» y «El ciclo continúa», epílogos y créditos. | P0 | F6-03, F8-01 | Condiciones basadas en las dos decisiones se prueban con Cero y Kael elegidos; derrota no elige final; créditos/retorno funcionan. | Pendiente |
 
 ## Fase 9 ? Interfaz definitiva, audio y efectos
 
@@ -100,9 +102,79 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | F10-01 | Prueba de recorrido completo, regresi?n, guardado y ambos desenlaces. | P0 | F7-04, F8-02, F9-01 | Lista de pruebas pasa sin bloqueos; no hay errores cr?ticos en Console; defectos restantes est?n documentados. | Pendiente |
 | F10-02 | Build Windows, revisi?n de controles, rendimiento y licencias. | P0 | F10-01 | Build limpia inicia y completa recorrido en Windows; cr?ditos/licencias y configuraci?n de entrega revisados. | Pendiente |
 
+## Vertical Slice — Primera versión jugable del Acto I
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| A1-01 | Construir SC_Act1_Prototype con tres zonas conectadas, plataformas, dos protagonistas y cámara existente. | P0 | F1-02, F2-01, F2-02 | La escena se importa sin errores, empieza en Zona A, la ruta es recorrible y la cámara/compañero siguen funcionando hasta Zona C. | En progreso |
+| A1-02 | Implementar salud de protagonistas y ataque cuerpo a cuerpo de Cero/Kael con Attack1. | P0 | A1-01, F3-02 | J/clic aplica un único daño por golpe, respeta cooldown/equipo, consume salud enemiga y activa Attack1 en ambos personajes. | En progreso |
+| A1-03 | Crear PF_CrimsonSentinel con patrulla, persecución local, anticipación, ataque, Hurt y Dead. | P0 | A1-02 | El centinela patrulla, se aproxima por suelo despejado, anticipa el golpe, daña al personaje activo, recibe daño, muere y actualiza el objetivo sin excepciones. | En progreso |
+| A1-04 | Añadir interacción, muestra, objetivo secuencial, salida bloqueada, HUD y paneles de victoria/derrota. | P0 | A1-01, A1-02, A1-03 | E muestra el texto contextual, el personaje activo recoge la muestra, la salida exige muestra y enemigo derrotado; HUD y botones de cierre/reinicio responden. | En progreso |
+| A1-05 | Validar el recorrido completo del vertical slice y la integración de Build Profiles. | P0 | A1-01, A1-02, A1-03, A1-04 | Repetir desde inicio hasta victoria y derrota; comprobar controles, alternancia, compañero, salud, objetivos, reinicio, menú y Console limpia. | Pendiente |
+
+Los scripts de combate, interacción, HUD, objetivo y enemigo están implementados; Unity generó/importó `SC_Act1_Prototype` y `PF_CrimsonSentinel`, sin referencias Missing Script en su YAML. La compilación diagnóstica C# terminó con 0 errores y 27 advertencias de campos serializados; la compilación estándar sigue bloqueada por la referencia local ausente `Microsoft.Unity.Analyzers.dll`. La importación no prueba el gameplay: A1-01 a A1-04 siguen En progreso y A1-05 Pendiente hasta Play Mode manual. `Attack` incluye J y clic izquierdo; E interactuar, Q habilidad y F Sincronía. No se modificaron las escenas de menú en este incremento. Resultado y pasos de validación: `FIRST_PLAYABLE_REPORT.md`.
+
+**Actualización de diseño (10 de noviembre de 2026):** quedan dos decisiones principales: D1, sutil al final del Acto II (alternativas y consecuencia por definir); D2, elección de Cero o Kael al comienzo del Acto IV, fijando al protagonista controlable hasta el final. La barrera del Acto I pasa a puzle lineal y la verdad del Acto III se revela sin bifurcación. Hay que especificar cómo funciona el duelo final para ambas selecciones y cómo se relacionan las decisiones con los dos desenlaces antes de implementar esos sistemas.
 ## Control de alcance y fecha
 
-La fecha del **3 de diciembre de 2026** prevalece sobre duraci?n aspiracional y pulido. Revisar semanalmente el avance; recortar primero variaciones de enemigos, contenido opcional, animaciones secundarias y pulido P2. No eliminar actos, las tres decisiones, el duelo final ni los dos desenlaces sin revisar el GDD y acordar expl?citamente el cambio.
+La fecha del **3 de diciembre de 2026** prevalece sobre duraci?n aspiracional y pulido. Revisar semanalmente el avance; recortar primero variaciones de enemigos, contenido opcional, animaciones secundarias y pulido P2. No eliminar actos, las dos decisiones, el duelo final ni los dos desenlaces sin revisar el GDD y acordar expl?citamente el cambio.
 
 
-**Preparación Fase 3:** Se prepararon VisualRoot, carpetas y guía de importación/rigging. En Play Mode el usuario confirmó VisualRoot en ambos prefabs, ausencia de Missing Scripts, proxies visibles, caminar/salto/dash, Tab, seguimiento del compañero, cámara y Console sin errores nuevos. F3-01 sigue En progreso porque faltan rigs con arte por capas y validar sus proporciones/colisionadores; F3-02 y F3-03 siguen Pendientes. Evidencia: `CHARACTER_ART_INTEGRATION_REPORT.md`.
+**Preparaci?n Fase 3:** Adem?s de las pruebas manuales previas con proxies, se a?adi? a `PF_Kael` una representaci?n temporal `Kael_SideProfile_Test` con alfa real bajo `VisualRoot`; el proxy previo permanece disponible. Las im?genes de turnaround y piezas se revisaron: el montaje de piezas no ofrece recortes transparentes limpios y el PNG nuevo es un mockup derivado, no arte final ni rig. F3-01 sigue En progreso hasta integrar y probar rigs por capas de Cero y Kael frente a sus colisionadores; F3-02 y F3-03 siguen Pendientes. El Editor.log registra un Tundra build success y compilaci?n de scripts; falta confirmar la importaci?n del PNG en la interfaz y verificar en Play Mode el encaje, volteo y gameplay con la nueva prueba. dotnet build est? limitado por la ausencia local de Microsoft.Unity.Analyzers.dll. Evidencia y lista de PNG requeridos: `CHARACTER_ART_INTEGRATION_REPORT.md`.
+
+
+**Avance provisional de personajes (sin validaci?n de Unity):** Se cre? `Cero_SideProfile_Test.png` extrayendo la vista lateral derecha del turnaround existente. El turnaround es opaco y la hoja de piezas tiene bordes/contaminaci?n, por lo que no se declar? como rig ni arte final. Se a?adieron un constructor de clips/controladores provisionales y una tecla de depuraci?n. La compilaci?n C# diagn?stica con referencias Unity tuvo 0 errores (18 advertencias de otros campos serializados); la referencia al analyzer Visual Studio faltante se excluy? solo en esa comprobaci?n y los `.csproj` se restauraron. Unity reimport? el sprite, compil? y ejecut? el constructor: los doce clips y ambos controladores ya est?n en el proyecto. A?n falta la prueba Play Mode posterior a la correcci?n del pivote. F3-02 sigue En progreso; F3-01 sigue En progreso hasta revisar ambos sprites en escena y F3-03 sigue Pendiente hasta probar Dash/Attack1. No hay evidencia de Play Mode para este incremento. Ver `CHARACTER_ART_INTEGRATION_REPORT.md`.
+
+**Correcci?n posterior a captura de Play Mode:** Se detect? y corrigi? el pivote de importaci?n de Cero (Center ? Custom, inferior centrado), causa del hundimiento visual. PNG reimportado y compilaci?n diagn?stica C# con 0 errores; falta volver a probar en Play Mode que los pies queden sobre el suelo. No cambiar el estado de F3-01/F3-02 hasta completar esa prueba. Evidencia en `CHARACTER_ART_INTEGRATION_REPORT.md`.
+
+**Diagnóstico de animaciones provisionales:** el usuario confirma que la física funciona y solo parece verse Idle. Se revisaron scripts, Animator refs, jerarquía y bindings: los parámetros se escriben en el Animator de `VisualRoot`, los clips sí tienen curvas y los destinos existen. Se simplificó el controlador a transiciones explícitas Idle/Run/Jump/Fall, dejando Any State solo para Dash/Attack1; se aumentó la amplitud visual temporal y se agregó logging opcional por cambio de estado, apagado por defecto. C# pasó compilación diagnóstica con 0 errores y 19 advertencias serializadas existentes/nuevas. Los assets generados todavía necesitan regeneración en Unity; marcador pendiente, sin evidencia de Play Mode. F3-02 sigue En progreso y F3-03 Pendiente hasta probar locomoción, Dash y Attack1 en ambos personajes. Ver `CHARACTER_ART_INTEGRATION_REPORT.md`.
+
+
+**Confirmación manual de animaciones (2026-11-08):** el usuario probó y confirmó visualmente Idle, Run, Jump, Fall, Dash y Attack1 en Cero y Kael. Esta evidencia sustituye la nota anterior de que el resultado visual estaba pendiente. F3-02 continúa En progreso porque sus requisitos completos aún no se han cerrado; esta confirmación no prueba daño ni la nueva escena de Acto I. Ver CHARACTER_ART_INTEGRATION_REPORT.md.
+**Corrección UI pendiente de Play Mode (2026-11-08):** se corrigió UI/Navigate en InnerAbyss2D.inputactions para emitir Vector2 mediante composites 2DVector para WASD/flechas y bindings vectoriales de gamepad. Se mantuvo el ID de acción y GUID del asset referenciados por InputSystemUIInputModule. La estructura JSON se verificó estáticamente; falta confirmar en Unity que desaparece InvalidOperationException al navegar con teclado y que el EventSystem sigue aceptando Submit/Cancel.
+
+## Pulido de Vertical Slice — Acto I
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| VSP-A01 | Diseñar ruta vertical obligatoria con plataformas alcanzables y descenso semisólido. | P0 | A1-01, F1-02 | Ambos protagonistas suben/bajan sin atravesar suelo sólido ni quedar atrapados; ruta probada en Play Mode. | En progreso |
+| VSP-A02 | Verificar navegación vertical del compañero y recuperación segura. | P0 | VSP-A01, F2-02 | El compañero supera escalones y desciende cuando el activo está abajo, sin quedarse fuera de ruta; probado tras alternar. | En progreso |
+| VSP-B01 | Integrar fondos biológicos ilustrados, parallax, superficies de tejido y luz 2D. | P1 | VSP-A01 | Dos capas cubren la vista horizontal/vertical sin huecos; superficies coinciden con colliders y son legibles en Game View. | En progreso |
+| VSP-C01 | Conectar Boot/MainMenu/New Game al prototipo, conservando Options/Credits. | P0 | PREP-01, PREP-02, A1-04 | Boot→MainMenu→SC_Act1_Prototype y retorno; Options/Credits continúan funcionales en Play Mode. | En progreso |
+| VSP-D01 | Añadir ambiente, FX sintetizados localmente y mezcla con sliders existentes. | P1 | VSP-C01 | Ambiente/FX suenan moderados y Music/SFX/Global los controlan sin errores al recargar escenas. | En progreso |
+| VSP-D02 | Validar recorrido completo y pulido de demo en Unity. | P0 | VSP-A01, VSP-A02, VSP-B01, VSP-C01, VSP-D01 | Inicio por Boot, ascenso/descenso, compañero, combate, objetivo, victoria/derrota, reinicio y menú sin errores nuevos. | Pendiente |
+| VSP-B02 | Integrar las espadas ilustradas de Cero y Kael y corregir solapamiento del encabezado del HUD. | P1 | A1-03, VSP-B01 | Ambas espadas se sostienen en la mano, acompañan el volteo, se animan con Attack1 y quedan visibles al terminar; el HUD no superpone objetivo/título; comprobar en Game View. | En progreso |
+| VSP-B03 | Corregir cámara/iluminación, quitar avisos TMP de materiales y añadir sprite al Centinela Carmesí. | P0 | VSP-B01, A1-03 | Cinemachine centra y sigue a los dos personajes al cambiar con Tab; escena iluminada y legible; TMP no instancia materiales en Edit Mode; el prefab del centinela muestra arte manteniendo IA y colisionador. | En progreso |
+
+Unity procesó el marcador y guardó `SC_Act1_Prototype` y `PF_CrimsonSentinel`; `Logs/Editor.log` registra la finalización del polisher. La escena serializa cámara activa, luz global y sprite del centinela. Falta la prueba Play Mode de encuadre/seguimiento, iluminación efectiva y apariencia del enemigo; VSP-B03 sigue En progreso hasta esa comprobación manual. Procedencia: `ASSET_ATTRIBUTIONS.md`; pruebas: `VERTICAL_SLICE_POLISH_REPORT.md`.
+
+## Ampliación autorizada del prototipo Acto I (2026-11-09)
+
+El usuario autorizó para la vertical slice una ruta más larga con ascenso/descenso, derrota por caída, hordas de enemigos ilustrados provisionales, poderes provisionales de Cero/Kael con VFX y HUD con identidad INNER ABYSS y barras de vida. Esta autorización es específica de `SC_Act1_Prototype`; conserva el canon de desbloqueo de habilidades de los actos posteriores y no autoriza implementar otras fases narrativas. La implementación está preparada por `Act1ExpansionBuilder`, pero la ejecución del Editor batch se interrumpió durante el arranque de un servicio local de Unity; compilación Unity e interacción Play Mode siguen pendientes. Consultar `ACT1_EXPANSION_REPORT.md`.
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| VSP-E01 | Extender la ruta de Acto I con plataformas de ascenso/descenso y derrota por caída. | P0 | VSP-A01 | Ruta completa recorrible con ambos personajes; bajar de plataformas de una vía funciona; caer fuera activa derrota y reinicio sin errores. | En progreso |
+| VSP-E02 | Añadir hordas de tres tipos de enemigo con sprites, ataques y barras de vida. | P0 | A1-02, A1-03 | Cuatro oleadas aparecen una vez en sus zonas; sprites legibles; reciben daño, atacan y mueren actualizando salud; sin errores. | En progreso |
+| VSP-E03 | Dar a Cero y Kael poderes con VFX e indicador HUD. | P1 | A1-02, F3-02 | Q solo activa el poder del protagonista activo; Cero daña en área; Kael mitiga daño hostil por duración; cooldown/FX correctos. | En progreso |
+| VSP-E04 | Aplicar identidad visual INNER ABYSS al HUD y añadir salud del compañero. | P1 | VSP-B02 | HUD refleja personaje/compañero, vida, icono y cooldown de poder a distintas resoluciones; sin solapamientos ni Missing References. | En progreso |
+
+No marcar las tareas anteriores como Completadas hasta importar/compilar en Unity y completar las pruebas descritas en `ACT1_EXPANSION_REPORT.md`.
+
+## Animación articulada y ataque de espada (2026-11-09)
+
+Se actualizó `CharacterAnimationAssetBuilder` para colocar `WeaponAnchor` como hijo de la mano delantera del rig y animar su posición/rotación durante `Attack1`, junto con el brazo. También se corrigió la curva vertical que asignaba por error a Dash la condición de Jump. El cambio de código aún no se ha importado ni reproducido en Unity. Las hojas generadas automáticamente no se aceptaron: la revisión visual encontró damero opaco en una salida y recortes/etiquetas o anatomía alterada en otros candidatos. No se integran ni reemplazan el arte actual. F3-01, F3-02 y F3-03 siguen En progreso/Pendiente según sus estados anteriores; no contar este trabajo como rig o animación validada. Para continuar Fase 3 hace falta disponer de capas limpias exportadas con alfa real (idealmente PSD/PSB por capas o PNG individuales de cabeza, torso/pelvis, capas posteriores, brazos/manos, muslos, piernas y pies) y validarlas en Unity antes de sustituir la representación activa. Ver `CHARACTER_ART_INTEGRATION_REPORT.md`.
+
+## Plan maestro — Base jugable (2026-11-10)
+
+Prompt maestro del usuario (10 nov) prevalece sobre el GDD en los conflictos registrados en `MASTER_PLAN_INNER_ABYSS_2D.md` §2 (p. ej. ataques individuales en lugar de combo corto para F4-02). Ningún estado anterior se modifica.
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| BASE-01 | El compañero IA nunca provoca Game Over: queda aturdido y se recupera; su caída lo reagrupa. | P0 | F2-02, A1-02 | Muerte/caída del compañero no muestra derrota; Tab bloqueado mientras está aturdido; revive a los 5 s; muerte/caída del activo sí produce derrota. | En progreso |
+| BASE-02 | Ataques individuales con anticipación, ventana activa, dirección arriba/abajo y rebote. | P0 | A1-02 | Daño coincide con el corte; un impacto por objetivo y golpe; W+J alcanza arriba; S+J en el aire golpea abajo y rebota; no hay daño entre protagonistas. | En progreso |
+| BASE-03 | Checkpoints en sitio sin recargar escena. | P0 | BASE-01 | Morir reaparece en el último checkpoint conservando estado del mundo; ambos protagonistas restaurados. | Pendiente |
+| BASE-04 | Defensa K/clic derecho: parry de Kael y evasión precisa de Cero. | P1 | BASE-02 | Ventanas comprobables y diferentes por personaje; input remapeado conservando GUID/ID. | Pendiente |
+| DOC-01 | Actualizar el GDD con las resoluciones C1–C13. | P1 | — | GDD sin contradicciones con el prompt maestro; propuestas marcadas como tales. | Pendiente |
+
+BASE-01/02: código compilado con el Roslyn de Unity y los `.rsp` del proyecto (0 errores, 10 nov); falta importación en el Editor y Play Mode. Pasos en `MASTER_PLAN_INNER_ABYSS_2D.md` §4.6.
