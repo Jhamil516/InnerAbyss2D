@@ -248,3 +248,55 @@ Las escenas y prefabs existentes **no se modificaron**. El HUD antiguo se oculta
     - La salida muestra la pantalla de resultados.
     - Al volver al menú, la ranura muestra Acto I, tiempo y Mutágeno.
     - Continuar retoma en el último santuario.
+
+
+---
+
+## 6. Incremento 3 — Corrección de UI y personajes articulados (10 nov 2026)
+
+**Commits:**
+- `bb10bae`: corrección del fallo de creación de UI, HUD compactado. Sirve de punto de recuperación antes del cambio de arte.
+- `702716e`: rig y animación.
+
+### 6.1 Fallo corregido (detectado por el usuario en Unity)
+`MissingComponentException` en `AbyssScreen.Initialize`. En el Editor, `GetComponent<CanvasGroup>()` de un componente nativo ausente devuelve un «nulo falso» que `??` no reconoce, así que la UI se detenía tras el HUD y no se creaban el diálogo, la pausa, el mapa, la muerte ni los resultados. Todos los `GetComponent ?? AddComponent` pasan a `UnityObjectExtensions2D.GetOrAdd` (basado en `TryGetComponent`). Además se oculta el título antiguo «ACTO I · MAR CARMESÍ», que se solapaba con el compañero, y el HUD se reduce un ~25 %.
+
+### 6.2 Recursos gráficos creados
+- **Piezas:** `Resources/Characters/{Cero,Kael}/*.png`, 23 piezas por personaje más la espada. Se extrajeron de las **hojas de partes del propio proyecto**, que ya dibujan cada pieza por separado con sus zonas de solape, así que no son recortes de una ilustración plana:
+  - cabeza, cuello, torso, pelvis y hombreras;
+  - brazos, antebrazos y manos (L/R);
+  - muslos, espinillas y pie;
+  - bufanda, capa, faldón trasero y delantero, dos tiras y cinturón.
+- **Limpieza:**
+  - Se descartaron etiquetas, letras y marcos por análisis de componentes conexos.
+  - En Kael se eliminó el fondo opaco con un des-premultiplicado del mate oscuro.
+  - Se revisó en hojas de contacto sobre gris: no hay restos de fondo ni de etiquetas.
+- **Espadas:** las espadas hermanas existentes, recortadas y escaladas.
+
+### 6.3 Rig
+- `<Name>_rig.json`: 26 huesos por personaje con pivotes en las articulaciones, solapes ampliados en codo y rodilla, tinte del lado lejano y la espada como hija de la mano delantera.
+- **Escala:** 1,85 u (Cero) y 1,98 u (Kael), con los pies en el borde inferior del collider (0,72 × 1,4, sin cambios). Las crestas sobresalen del hitbox, como en referentes del género.
+- **Construcción:** `CutoutRig2D` crea la jerarquía en tiempo de ejecución (con `SortingGroup` y el personaje activo delante) y oculta los sprites anteriores. Prefabs y escenas no se modifican.
+- **Decisión técnica:** el rig es **cutout por transformaciones** (huesos = Transforms). El pesado de vértices de Sprite Skin requiere el Skinning Editor y no puede verificarse sin el Editor. Se puede añadir más adelante para la capa y la bufanda sin cambiar el animador.
+
+### 6.4 Animaciones (22 clips de datos en `abyss_clips.json`)
+- **Locomoción:** idle (respiración), run (fase por distancia recorrida, contra el deslizamiento), jump, fall, land, dash (con estelas del rig) y flip para el doble y triple salto.
+- **Combate:**
+  - Ataque frontal, hacia arriba y hacia abajo, con anticipación de 0–0,07 s, impacto de 0,11–0,16 s dentro de la ventana activa de `MeleeAttack2D` y recuperación.
+  - Hurt, death (también para el compañero incapacitado) e interact.
+- **Cero:** evade (evasión precisa), pulse, infiltration y rupture.
+- **Kael:** block (bucle mientras se mantiene K), parry, barrier, purify_cut y containment_impact.
+- **Movimiento secundario:** capa, tiras y faldón reaccionan a la velocidad.
+- **Variantes por acto:** `Instability` (temblor; tinte preparado) para la infección de Cero desde el Acto III y la pérdida de control de Kael tras la inyección.
+- **Hitbox:** la caja de espada se realinea a la altura y el alcance de la nueva espada; antes estaba a 0,15 u sobre los pies.
+
+### 6.5 Comprobado
+- Compilación con el Roslyn de Unity (91 + 10 archivos): 0 errores.
+- **Vistas previas renderizadas en Python con la misma cinemática y los mismos datos** (no son capturas de Unity): ensamblaje de ambos personajes, todas las poses clave, juntas sin huecos, espada sujeta en la mano, escala frente a collider y plataforma a 120 px/u.
+- Prueba de humo ampliada (rig construido, sprites antiguos ocultos, transiciones idle → run → attack_fwd y pose de incapacitado). **Pendiente de que el Editor la ejecute.**
+
+### 6.6 Pendiente / requiere intervención artística
+- **Validación en Unity:** comprobar en Game View el volteo izquierda/derecha, el orden de dibujo entre ambos personajes y el aspecto con la luz 2D.
+- **Perspectiva:** el torso y la pelvis de las hojas son frontales (comprimidos al 70 % para dar 3/4). Un torso de perfil dibujado ex profeso mejoraría la silueta.
+- **Animaciones especiales:** las de Infiltración, Ruptura, Corte purificador e Impacto de contención existen como poses, pero sus poderes todavía no están implementados.
+- **Variantes visuales por acto:** solo existe el temblor. Hacen falta piezas alternativas (marcas infecciosas de Cero y señales de Kael tras la inyección), que pueden añadirse con el mismo nombre de pieza más un sufijo.

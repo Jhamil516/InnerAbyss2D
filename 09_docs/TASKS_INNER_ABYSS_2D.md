@@ -197,3 +197,15 @@ Rama `Feature_MasterPlan2D`. Todo lo siguiente está **implementado y compilado*
 | QA-01 | 13 pruebas EditMode de sistemas de núcleo y runner por marcador. | P1 | SYS-02 | `Logs/InnerAbyss_TestResults.txt` sin fallos. | En progreso |
 
 **Bloqueos reales:** el rig articulado (F3-01) sigue bloqueado por falta de capas limpias. Las hojas de partes del 10 nov aún tienen halos/etiquetas (Cero) o fondo opaco (Kael). Los clips Hurt/Death y los de ataques direccionales dependen de ello.
+
+
+## Personajes articulados (2026-11-10, incremento 3)
+
+| ID | Descripción | Prioridad | Dependencias | Criterio de aceptación | Estado |
+|---|---|---|---|---|---|
+| ART-01 | Piezas PNG limpias de Cero y Kael extraídas de sus hojas de partes. | P0 | — | Alfa real, sin etiquetas ni fondo; revisado en hoja de contacto. | En progreso (verificado fuera de Unity) |
+| ART-02 | Rig cutout (26 huesos) con espada en la mano, escala ajustada al collider. | P0 | ART-01 | Sin huecos al flexionar; volteo correcto; pies sobre el suelo en Game View. | En progreso |
+| ART-03 | 22 clips de datos y animador por estados/eventos. | P0 | ART-02 | Todos los estados se reproducen desde su evento; ataque visible sincronizado con el daño. | En progreso |
+| ART-04 | Variantes por acto (infección de Cero, pérdida de control de Kael). | P2 | ART-03 | Piezas alternativas + temblor activables por acto/bandera. | Pendiente (solo el temblor) |
+
+La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marcan como completadas** hasta validar en Play Mode. Ver `MASTER_PLAN_INNER_ABYSS_2D.md` §6.

@@ -38,3 +38,8 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
 - Tipografías bajo **SIL Open Font License 1.1** (licencia copiada junto a cada archivo):
   - `Resources/Fonts/Cinzel.ttf` — Cinzel, © 2020 The Cinzel Project Authors. Fuente: github.com/google/fonts (ofl/cinzel). Licencia: `Cinzel_OFL.txt`.
   - `Resources/Fonts/AlegreyaSans-Regular.ttf` — Alegreya Sans, © 2013 The Alegreya Sans Project Authors. Fuente: github.com/google/fonts (ofl/alegreyasans). Licencia: `AlegreyaSans_OFL.txt`.
+
+
+## Piezas de rig de Cero y Kael (10 de noviembre de 2026)
+
+`Resources/Characters/{Cero,Kael}/*.png` se extrajeron por código (Python/SciPy) de `Art/Characters/{Cero,Kael}/Source/*_Parts_Reference.png`, el arte de referencia del propio proyecto, y de las espadas `Art/Weapons/Act1/*_SisterSword.png`. No se añadió arte externo. El proceso consistió en recortar, eliminar etiquetas y fondo, des-premultiplicar el mate y reescalar. La autoría y la licencia son las de esas fuentes.
