@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using InnerAbyss2D.Core;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace InnerAbyss2D.Gameplay
+{
+    [Serializable] public sealed class GeoSolid2D { public float x0, x1, top, bottom; public string style = "tissue"; }
+    [Serializable] public sealed class GeoPlatform2D { public float x0, x1, top; }
+    [Serializable] public sealed class GeoBridge2D { public string id; public float x0, x1, top, leverX, leverY; public string label; }
+    [Serializable]
+    public sealed class GeoDecor2D
+    {
+        public string type;          // conduit | sac | hut | lantern | tendrils | motes | drips | light | glow
+        public float x, y, w = 2f, h = 1f, rot;
+        public float scale = 1f;
+        public string color;
+        public int order = -10;
+        public float speed = 1f;
+        public int count = 10;
+    }
+    [Serializable]
+    public sealed class GeoSet2D
+    {
+        public string[] disable;
+        public GeoSolid2D[] solids;
+        public GeoPlatform2D[] platforms;
+        public GeoBridge2D[] bridges;
+        public GeoDecor2D[] decor;
+        public bool backdrop = true;
+    }
+
+    /// <summary>
+    /// Builds additional level geometry and living decoration from layout data at runtime:
+    /// solid tissue blocks (ground layer 8) with tiled interior and glowing crust, one-way
+    /// membrane platforms, unlockable shortcut bridges, animated decor (pulsing sacs, flowing
+    /// conduits, swaying tendrils, drifting motes, fluid drips, 2D lights) and a deep tiled
+    /// backdrop that follows the camera. Scene colliders can be disabled by name to open the map.
+    /// </summary>
+    public static class LevelGeometry2D
+    {
+        public const int GroundLayer = 8;
+        private static readonly Dictionary<string, Sprite> tiled = new Dictionary<string, Sprite>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => tiled.Clear();
+
+        private static Sprite Tiled(string name, float pixelsPerUnit)
+        {
+            string key = name + pixelsPerUnit;
+            if (tiled.TryGetValue(key, out var s) && s != null) return s;
+            var tex = Resources.Load<Texture2D>("World/" + name);
+            if (tex == null) return WorldArt2D.Get(name);
+            tex.wrapMode = TextureWrapMode.Repeat;
+            s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            tiled[key] = s;
+            return s;
+        }
+
+        private static SpriteRenderer TiledRenderer(string name, Transform parent, string sprite, float ppu, Vector2 size, Vector3 localPos, int order, Color? tint = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = Tiled(sprite, ppu);
+            r.drawMode = SpriteDrawMode.Tiled;
+            r.tileMode = SpriteTileMode.Continuous;
+            r.size = size;
+            r.sortingOrder = order;
+            r.color = tint ?? Color.white;
+            return r;
+        }
+
+        public static void Build(GeoSet2D set, Transform root)
+        {
+            if (set == null) return;
+            if (set.disable != null)
+                foreach (var name in set.disable)
+                {
+                    var go = GameObject.Find(name);
+                    if (go == null) { Debug.LogWarning($"[LevelGeometry2D] '{name}' not found to disable."); continue; }
+                    foreach (var c in go.GetComponents<Collider2D>()) c.enabled = false;
+                }
+            if (set.solids != null) foreach (var s in set.solids) Solid(s, root);
+            if (set.platforms != null) foreach (var p in set.platforms) Platform(p.x0, p.x1, p.top, root, "Membrane platform");
+            if (set.bridges != null) foreach (var b in set.bridges) ShortcutBridge2D.Create(b, root);
+            if (set.decor != null) foreach (var d in set.decor) Decor(d, root);
+            if (set.backdrop) DeepBackdrop2D.Ensure();
+        }
+
+        public static GameObject Solid(GeoSolid2D s, Transform root)
+        {
+            float w = Mathf.Abs(s.x1 - s.x0), h = Mathf.Abs(s.top - s.bottom);
+            var go = new GameObject($"Tissue block [{s.x0:0.#}..{s.x1:0.#}]");
+            go.layer = GroundLayer;
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3((s.x0 + s.x1) * .5f, (s.top + s.bottom) * .5f, 0f);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w, h);
+            TiledRenderer("Interior", go.transform, "tile_tissue", 128f, new Vector2(w, h), Vector3.zero, -6);
+            TiledRenderer("Crust", go.transform, "tile_crust", 120f, new Vector2(w + .2f, .7f), new Vector3(0f, h * .5f - .2f, 0f), -5);
+            return go;
+        }
+
+        public static GameObject Platform(float x0, float x1, float top, Transform root, string name)
+        {
+            float w = Mathf.Abs(x1 - x0);
+            var go = new GameObject($"{name} [{x0:0.#}..{x1:0.#}]");
+            go.layer = GroundLayer;
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3((x0 + x1) * .5f, top - .15f, 0f);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w, .3f);
+            box.usedByEffector = true;
+            var effector = go.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 160f;
+            TiledRenderer("Membrane", go.transform, "tile_membrane", 110f, new Vector2(w + .3f, .72f), new Vector3(0f, -.12f, 0f), -4);
+            return go;
+        }
+
+        private static Color ParseColor(string hex, Color fallback) =>
+            !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
+
+        public static void Decor(GeoDecor2D d, Transform root)
+        {
+            var go = new GameObject($"Decor - {d.type}");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(d.x, d.y, 0f);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, d.rot);
+            Color tint = ParseColor(d.color, Color.white);
+            switch (d.type)
+            {
+                case "conduit":
+                {
+                    var r = TiledRenderer("Conduit", go.transform, "deco_conduit", 128f, new Vector2(d.w, d.h), Vector3.zero, d.order, tint);
+                    go.AddComponent<DecorAnimator2D>().Setup(DecorAnimator2D.Mode.Flow, d.speed, r);
+                    break;
+                }
+                case "sac":
+                case "hut":
+                case "lantern":
+                case "tendrils":
+                case "glow":
+                {
+                    string sprite = d.type == "glow" ? "glow_soft" : "deco_" + d.type;
+                    var r = WorldArt2D.CreateSprite(sprite, go.transform, Vector3.zero, d.h * d.scale, tint, d.order);
+                    var mode = d.type == "sac" ? DecorAnimator2D.Mode.Pulse : d.type == "tendrils" || d.type == "lantern" ? DecorAnimator2D.Mode.Sway : DecorAnimator2D.Mode.Breathe;
+                    go.AddComponent<DecorAnimator2D>().Setup(mode, d.speed, r);
+                    if (d.type == "lantern") WorldPickup2D.AddGlow(go, new Color(1f, .78f, .5f), 2.4f * d.scale, .9f).transform.localPosition = new Vector3(0f, -d.h * .3f, 0f);
+                    if (d.type == "hut") WorldPickup2D.AddGlow(go, new Color(1f, .75f, .5f), 2.2f * d.scale, .7f);
+                    break;
+                }
+                case "motes":
+                    go.AddComponent<AmbientMotes2D>().Setup(new Vector2(d.w, d.h), d.count, tint, d.order, false);
+                    break;
+                case "drips":
+                    go.AddComponent<AmbientMotes2D>().Setup(new Vector2(d.w, d.h), d.count, tint, d.order, true);
+                    break;
+                case "light":
+                {
+                    var light = WorldPickup2D.AddGlow(go, tint, d.w, d.scale);
+                    go.AddComponent<DecorAnimator2D>().SetupLight(light, d.speed);
+                    break;
+                }
+            }
+        }
+    }
+}

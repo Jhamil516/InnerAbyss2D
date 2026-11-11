@@ -24,6 +24,32 @@ namespace InnerAbyss2D.Gameplay
         public string name;
         public float minX;
         public float maxX;
+        public string color;   // map / backdrop tint of the region
+    }
+
+    [Serializable]
+    public sealed class LayoutRoom2D
+    {
+        public string id;
+        public string name;
+        public string area;
+        public float x0, x1, y0, y1;
+        public Rect Rect => Rect.MinMaxRect(Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Max(x0, x1), Mathf.Max(y0, y1));
+    }
+
+    [Serializable]
+    public sealed class LayoutLink2D
+    {
+        public string a;
+        public string b;
+    }
+
+    [Serializable]
+    public sealed class LayoutSpawn2D
+    {
+        public float x, y;
+        /// <summary>The companion waits at its scene position until this flag is set (first meeting).</summary>
+        public string holdCompanionUntil;
     }
 
     [Serializable]
@@ -101,6 +127,10 @@ namespace InnerAbyss2D.Gameplay
         public LayoutBoss2D boss;
         public LayoutCoopPuzzle2D[] coopPuzzles;
         public LayoutEnemy2D[] enemies;
+        public GeoSet2D geometry;
+        public LayoutRoom2D[] rooms;
+        public LayoutLink2D[] links;
+        public LayoutSpawn2D spawn;
 
         public static LevelLayout2D Load(string sceneName)
         {
@@ -117,6 +147,22 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        public string AreaColorAt(float x)
+        {
+            if (areas == null) return null;
+            foreach (var area in areas)
+                if (x >= area.minX && x < area.maxX) return area.color;
+            return null;
+        }
+
+        public LayoutRoom2D RoomAt(Vector2 p)
+        {
+            if (rooms == null) return null;
+            foreach (var room in rooms)
+                if (room.Rect.Contains(p)) return room;
+            return null;
+        }
+
         public string AreaNameAt(float x)
         {
             if (areas == null) return regionName;
@@ -128,6 +174,7 @@ namespace InnerAbyss2D.Gameplay
         public void Spawn(GameplayDirector2D director)
         {
             var root = new GameObject($"[INNER ABYSS] Level content ({scene})").transform;
+            LevelGeometry2D.Build(geometry, root);
             if (entries != null)
                 foreach (var entry in entries)
                 {

@@ -52,6 +52,30 @@ namespace InnerAbyss2D.Gameplay
         private float promptTimer;
         private string lastPrompt;
         private Act1Hud2D legacyHud;
+        private string companionHoldFlag;
+
+        /// <summary>True while the companion has not been met yet (Act I: Cero awakens alone).</summary>
+        public bool CompanionHeld => !string.IsNullOrEmpty(companionHoldFlag) && !GameSession.HasFlag(companionHoldFlag);
+
+        private void EnforceCompanionHold()
+        {
+            if (string.IsNullOrEmpty(companionHoldFlag)) return;
+            if (!CompanionHeld)
+            {
+                companionHoldFlag = null;
+                if (Switcher != null && !IsLocked) Switcher.SetSwitchingAllowed(true);
+                if (Kael != null && Kael.TryGetComponent(out CompanionFollower2D f) && Active != Kael) f.enabled = true;
+                ShowMessage("Kael te acompaña. Cambia de protagonista con Tab.", 3f);
+                return;
+            }
+            if (Switcher != null && Switcher.SwitchingAllowed) Switcher.SetSwitchingAllowed(false);
+            var waiting = Active == Cero ? Kael : Cero;
+            if (waiting != null && waiting.TryGetComponent(out CompanionFollower2D follower) && follower.enabled)
+            {
+                follower.enabled = false;
+                waiting.SetAutomatedInput(0f);
+            }
+        }
 
         private static bool hooked;
 
@@ -140,7 +164,15 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var spawner in FindObjectsByType<EnemyWaveSpawner2D>()) spawner.SkipWavesBehind(spawn.x);
                 GameSession.SetRetryCheckpoint(SceneName, data.respawnId, spawn);
             }
-            if (!GameSession.RetryCheckpoint.valid || GameSession.RetryCheckpoint.scene != SceneName)
+            bool freshStart = !GameSession.RetryCheckpoint.valid || GameSession.RetryCheckpoint.scene != SceneName;
+            if (freshStart && Layout?.spawn != null && !data.hasRespawn)
+            {
+                sceneStart = new Vector2(Layout.spawn.x, Layout.spawn.y);
+                Cero?.TryWarpTo(sceneStart);
+            }
+            if (Layout?.spawn != null && !string.IsNullOrEmpty(Layout.spawn.holdCompanionUntil) && !GameSession.HasFlag(Layout.spawn.holdCompanionUntil))
+                companionHoldFlag = Layout.spawn.holdCompanionUntil;
+            if (freshStart)
                 GameSession.SetRetryCheckpoint(SceneName, "scene.start", sceneStart);
 
             if (Layout != null) Layout.Spawn(this);
@@ -232,6 +264,7 @@ namespace InnerAbyss2D.Gameplay
             if (GameSession.HasSession && Time.timeScale > 0f) GameSession.Data.playTimeSeconds += Time.unscaledDeltaTime;
             TrackSafeGround();
             UpdatePrompt();
+            EnforceCompanionHold();
         }
 
         // ------------------------------------------------------------------ helpers for content
@@ -346,7 +379,7 @@ namespace InnerAbyss2D.Gameplay
             var active = Active ?? Cero;
             var other = active == Cero ? Kael : Cero;
             active?.TryWarpTo(position);
-            other?.TryWarpTo(position + Vector2.left * .9f);
+            if (!CompanionHeld) other?.TryWarpTo(position + Vector2.left * .9f);
         }
 
         /// <summary>Fall hazard: active takes damage and returns to last safe ground; companion rejoins.</summary>

@@ -84,11 +84,45 @@ namespace InnerAbyss2D.Gameplay
             revealTimer -= Time.deltaTime;
             if (revealTimer > 0f) return;
             revealTimer = .25f;
-            if (MapGrid.Reveal(director.SceneName, director.Active.transform.position) > 0)
+            bool changed = MapGrid.Reveal(director.SceneName, director.Active.transform.position) > 0;
+            var room = director.Layout?.RoomAt(director.Active.transform.position);
+            if (room != null && GameSession.MarkCellVisited(RoomKey(room.id))) changed = true;
+            if (changed)
             {
                 dirty = true;
                 MapChanged?.Invoke();
             }
+        }
+
+        private string RoomKey(string id) => $"room|{director.SceneName}|{id}";
+
+        public bool IsRoomVisited(LayoutRoom2D room) => room != null && GameSession.IsCellVisited(RoomKey(room.id));
+
+        public IEnumerable<LayoutRoom2D> VisitedRooms()
+        {
+            if (director?.Layout?.rooms == null) yield break;
+            foreach (var room in director.Layout.rooms)
+                if (IsRoomVisited(room)) yield return room;
+        }
+
+        /// <summary>Connections whose both rooms have been visited (discovered connections).</summary>
+        public IEnumerable<(LayoutRoom2D a, LayoutRoom2D b)> DiscoveredLinks()
+        {
+            var layout = director?.Layout;
+            if (layout?.links == null || layout.rooms == null) yield break;
+            foreach (var link in layout.links)
+            {
+                LayoutRoom2D a = null, b = null;
+                foreach (var r in layout.rooms) { if (r.id == link.a) a = r; if (r.id == link.b) b = r; }
+                if (a != null && b != null && IsRoomVisited(a) && IsRoomVisited(b)) yield return (a, b);
+            }
+        }
+
+        private Color32 AreaTint(float worldX, Color32 fallback, float strength)
+        {
+            var hex = director?.Layout?.AreaColorAt(worldX);
+            if (string.IsNullOrEmpty(hex) || !ColorUtility.TryParseHtmlString(hex, out var c)) return fallback;
+            return Color32.Lerp(fallback, c, strength);
         }
 
         public Vector2 WorldToNormalized(Vector2 world) =>
@@ -127,6 +161,14 @@ namespace InnerAbyss2D.Gameplay
             dirty = false;
             var pixels = new Color32[width * height];
             var visitedCache = new Dictionary<long, bool>();
+            var solidTint = new Color32[width];
+            var airTint = new Color32[width];
+            for (int x = 0; x < width; x++)
+            {
+                float wx = WorldBounds.xMin + (x + .5f) / PixelsPerUnit;
+                solidTint[x] = AreaTint(wx, VisitedSolid, .35f);
+                airTint[x] = AreaTint(wx, VisitedAir, .25f);
+            }
             var sectorCache = new Dictionary<long, bool>();
             for (int y = 0; y < height; y++)
             {
@@ -144,9 +186,9 @@ namespace InnerAbyss2D.Gameplay
                         if (s)
                         {
                             bool edge = y + 1 < height && !solid[x, y + 1];
-                            c = edge ? VisitedEdge : VisitedSolid;
+                            c = edge ? VisitedEdge : solidTint[x];
                         }
-                        else c = VisitedAir;
+                        else c = airTint[x];
                     }
                     else if (s)
                     {

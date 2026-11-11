@@ -17,7 +17,9 @@ namespace InnerAbyss2D.UI
     {
         private RectTransform viewport, content;
         private RawImage terrain;
-        private RectTransform iconLayer;
+        private RectTransform iconLayer, roomLayer;
+        private TextMeshProUGUI progress;
+        private readonly List<GameObject> roomObjects = new List<GameObject>();
         private TextMeshProUGUI title, legend;
         private float zoom = 1f;
         private Vector2 pan;
@@ -37,10 +39,20 @@ namespace InnerAbyss2D.UI
             viewport.gameObject.AddComponent<RectMask2D>();
             var bg = viewport.gameObject.AddComponent<Image>();
             bg.color = new Color(.08f, .02f, .04f, .85f);
+            var tissue = AbyssTheme.Stretch("Tissue", viewport);
+            var tissueImage = tissue.gameObject.AddComponent<RawImage>();
+            var tissueTex = Resources.Load<Texture2D>("World/tile_tissue");
+            if (tissueTex != null) tissueTex.wrapMode = TextureWrapMode.Repeat;
+            tissueImage.texture = tissueTex;
+            tissueImage.uvRect = new Rect(0, 0, 9f, 3.6f);
+            tissueImage.color = new Color(.35f, .2f, .24f, .35f);
+            tissueImage.raycastTarget = false;
             content = AbyssTheme.Rect("Content", viewport, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1500, 600));
             terrain = content.gameObject.AddComponent<RawImage>();
             terrain.raycastTarget = false;
+            roomLayer = AbyssTheme.Stretch("Rooms", content);
             iconLayer = AbyssTheme.Stretch("Icons", content);
+            progress = AbyssTheme.TextAt("Progress", frame, string.Empty, 22, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -132), new Vector2(1400, 30), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
             legend = AbyssTheme.TextAt("Legend", frame,
                 "Rueda / + −  zoom   ·   WASD / flechas  desplazar   ·   Clic izq.  marcador   ·   Clic der.  quitar   ·   M / Esc  cerrar",
                 20, false, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 50), new Vector2(1600, 30), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
@@ -66,7 +78,56 @@ namespace InnerAbyss2D.UI
                 pan = -(n - new Vector2(.5f, .5f)) * size * zoom;
             }
             ApplyTransform();
+            RebuildRooms(size);
             RebuildIcons();
+        }
+
+        private static Color AreaColor(GameplayDirector2D director, LayoutRoom2D room)
+        {
+            var hex = director.Layout?.AreaColorAt(room.Rect.center.x);
+            return !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : AbyssTheme.Ivory;
+        }
+
+        private void RebuildRooms(Vector2 size)
+        {
+            foreach (var go in roomObjects) Destroy(go);
+            roomObjects.Clear();
+            var director = Root.Director;
+            var map = director.Map;
+            int visited = 0, total = director.Layout?.rooms?.Length ?? 0;
+            foreach (var (a, b) in map.DiscoveredLinks())
+            {
+                Vector2 na = map.WorldToNormalized(a.Rect.center), nb = map.WorldToNormalized(b.Rect.center);
+                Vector2 pa = (na - new Vector2(.5f, .5f)) * size, pb = (nb - new Vector2(.5f, .5f)) * size;
+                var line = AbyssTheme.Image("Link", roomLayer, null, new Vector2(.5f, .5f), (pa + pb) * .5f, new Vector2((pb - pa).magnitude, 4f),
+                    new Color(1f, .62f, .6f, .55f));
+                line.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(pb.y - pa.y, pb.x - pa.x) * Mathf.Rad2Deg);
+                roomObjects.Add(line.gameObject);
+            }
+            foreach (var room in map.VisitedRooms())
+            {
+                visited++;
+                Rect r = room.Rect;
+                Vector2 n0 = map.WorldToNormalized(r.min), n1 = map.WorldToNormalized(r.max);
+                var rt = AbyssTheme.Rect("Room " + room.id, roomLayer, Vector2.zero, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero);
+                rt.anchorMin = n0; rt.anchorMax = n1; rt.offsetMin = rt.offsetMax = Vector2.zero;
+                var outline = rt.gameObject.AddComponent<Image>();
+                outline.sprite = AbyssTheme.Sprite("panel_soft");
+                outline.type = Image.Type.Sliced;
+                outline.pixelsPerUnitMultiplier = 3f;
+                var c = AreaColor(director, room);
+                outline.color = new Color(c.r, c.g, c.b, .45f);
+                outline.raycastTarget = false;
+                var label = AbyssTheme.Text("Name", rt, room.name.ToUpperInvariant(), 13, true, TextAlignmentOptions.Center, new Color(c.r, c.g, c.b, .9f));
+                label.rectTransform.anchorMin = new Vector2(0f, 1f); label.rectTransform.anchorMax = new Vector2(1f, 1f);
+                label.rectTransform.sizeDelta = new Vector2(0f, 18f); label.rectTransform.anchoredPosition = new Vector2(0f, -10f);
+                label.characterSpacing = 2f;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                roomObjects.Add(rt.gameObject);
+            }
+            var d = InnerAbyss2D.Core.GameSession.Data;
+            progress.text = $"HABITACIONES {visited}/{total}   ·   FRAGMENTOS DE MEMORIA {d?.memoryFragments ?? 0}   ·   MUTÁGENO {d?.mutagen ?? 0}";
         }
 
         private void ApplyTransform()
