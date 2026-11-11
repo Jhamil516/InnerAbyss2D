@@ -72,6 +72,17 @@ namespace InnerAbyss2D.UI
             hint.text = index < lines.Length - 1 ? "E · continuar" : "E · cerrar";
         }
 
+        /// <summary>Ends the whole conversation immediately (skip / automated tests).</summary>
+        public void Skip()
+        {
+            if (!IsOpen) return;
+            typing?.Kill();
+            Close();
+            var done = onComplete;
+            onComplete = null;
+            done?.Invoke();
+        }
+
         private void Update()
         {
             if (!IsOpen || Time.unscaledTime - openedAt < .2f) return;
