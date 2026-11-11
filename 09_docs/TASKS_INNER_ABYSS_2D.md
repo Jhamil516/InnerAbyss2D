@@ -213,7 +213,7 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 
 ### Evidencia en Unity (10 nov 2026, 22:24) — suite automática 14/14
 
-: 13 pruebas EditMode y la prueba de humo , que entra en **Play Mode real** con . Todas aprobadas.
+`Logs/InnerAbyss_TestResults.txt`: 13 pruebas EditMode y la prueba de humo `Act1_SmokeSuite`, que entra en **Play Mode real** con `SC_Act1_Prototype`. Todas aprobadas.
 
 **Verificado en runtime:**
 - director, UI temática y layout (2 santuarios, 4 checkpoints, NPC, puzle, jefe reubicado con 18 PV);
