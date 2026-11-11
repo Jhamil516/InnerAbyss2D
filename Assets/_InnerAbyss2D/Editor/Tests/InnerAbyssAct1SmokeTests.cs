@@ -88,10 +88,17 @@ namespace InnerAbyss2D.EditorTests
             var ceroAnim = director.Cero.GetComponent<CutoutAnimator2D>();
             yield return WaitRealtime(.3f);
             Assert.AreEqual("idle", ceroAnim.CurrentClipName, "idle while standing");
-            director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
-            yield return null;
-            yield return null;
-            Assert.AreEqual("run", ceroAnim.CurrentClipName, "run while moving");
+            // Hold a running speed for several frames (a single impulse decays at 60 u/s² before LateUpdate).
+            string seen = null;
+            for (int i = 0; i < 10 && seen != "run"; i++)
+            {
+                director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
+                yield return new WaitForFixedUpdate();
+                director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
+                yield return null;
+                seen = ceroAnim.CurrentClipName;
+            }
+            Assert.AreEqual("run", seen, "run while moving");
             yield return WaitRealtime(.5f);
             Assert.IsTrue(director.Cero.GetComponent<MeleeAttack2D>().TryAttack(), "attack accepted");
             yield return null;
