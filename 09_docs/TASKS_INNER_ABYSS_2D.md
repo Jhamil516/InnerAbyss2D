@@ -209,3 +209,23 @@ Rama `Feature_MasterPlan2D`. Todo lo siguiente está **implementado y compilado*
 | ART-04 | Variantes por acto (infección de Cero, pérdida de control de Kael). | P2 | ART-03 | Piezas alternativas + temblor activables por acto/bandera. | Pendiente (solo el temblor) |
 
 La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marcan como completadas** hasta validar en Play Mode. Ver `MASTER_PLAN_INNER_ABYSS_2D.md` §6.
+
+
+### Evidencia en Unity (10 nov 2026, 22:24) — suite automática 14/14
+
+: 13 pruebas EditMode y la prueba de humo , que entra en **Play Mode real** con . Todas aprobadas.
+
+**Verificado en runtime:**
+- director, UI temática y layout (2 santuarios, 4 checkpoints, NPC, puzle, jefe reubicado con 18 PV);
+- rig articulado construido en ambos personajes, con los sprites antiguos ocultos;
+- clips idle → run → attack_fwd según el estado;
+- diálogo inicial con bloqueo de Tab;
+- Mutágeno recogido con su ID;
+- compañero incapacitado sin Game Over, con pose de muerte y recuperación a los 5 s;
+- muerte del activo con reaparición sin recargar la escena y conservando lo recogido;
+- pausa (timeScale 0/1) y revelado del mapa;
+- santuario que guarda y abre el árbol de Mutágeno;
+- placa cooperativa que abre la membrana;
+- jefe que se activa en su arena y entra en fase II al 50 %.
+
+**No cubierto:** entrada real por teclado, aspecto visual en Game View (volteo, deformaciones, espada en la mano vista en pantalla), audio y rendimiento. Las tareas con criterios visuales o manuales siguen En progreso.

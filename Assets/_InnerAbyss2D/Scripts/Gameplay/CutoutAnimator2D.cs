@@ -44,6 +44,10 @@ namespace InnerAbyss2D.Gameplay
         public float Instability { get; set; }
         public string CurrentClipName => oneShot != null ? oneShot.Name : current?.Name;
         public float StrideLength { get; set; } = 2.3f;
+        /// <summary>Diagnostics (tests / debugging).</summary>
+        public int UpdateCount { get; private set; }
+        public Vector2 LastVelocity { get; private set; }
+        public string DebugState => $"clip={CurrentClipName} updates={UpdateCount} v={LastVelocity} grounded={(motor != null && motor.IsGrounded)} dt={Time.deltaTime:0.000} ts={Time.timeScale} rig={(rig != null && rig.IsBuilt)}";
 
         public static CutoutAnimator2D Attach(CharacterMotor2D motor, string kind)
         {
@@ -113,6 +117,8 @@ namespace InnerAbyss2D.Gameplay
             float dt = Time.deltaTime;
             if (dt <= 0f) return; // paused
             Vector2 v = motor.Velocity;
+            UpdateCount++;
+            LastVelocity = v;
             bool grounded = motor.IsGrounded;
             rig.SetFacing(motor.FacingDirection);
 

@@ -96,7 +96,8 @@ namespace InnerAbyss2D.EditorTests
             Debug.Log("[Smoke] step 1b");
             var ceroAnim = director.Cero.GetComponent<CutoutAnimator2D>();
             yield return WaitRealtime(.3f);
-            Assert.AreEqual("idle", ceroAnim.CurrentClipName, "idle while standing");
+            Assert.AreEqual("idle", ceroAnim.CurrentClipName, "idle while standing | " + ceroAnim.DebugState);
+            Assert.Greater(ceroAnim.UpdateCount, 0, "animator updates | " + ceroAnim.DebugState);
             // Hold a running speed for several frames (a single impulse decays at 60 u/s² before LateUpdate).
             string seen = null;
             for (int i = 0; i < 10 && seen != "run"; i++)
@@ -107,7 +108,7 @@ namespace InnerAbyss2D.EditorTests
                 yield return null;
                 seen = ceroAnim.CurrentClipName;
             }
-            Assert.AreEqual("run", seen, "run while moving");
+            Assert.AreEqual("run", seen, "run while moving | " + ceroAnim.DebugState + " | motorV=" + director.Cero.Velocity + " active=" + (director.Active == director.Cero));
             yield return WaitRealtime(.5f);
             Assert.IsTrue(director.Cero.GetComponent<MeleeAttack2D>().TryAttack(), "attack accepted");
             yield return null;

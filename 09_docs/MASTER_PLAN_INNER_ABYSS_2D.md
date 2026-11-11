@@ -300,3 +300,23 @@ Las escenas y prefabs existentes **no se modificaron**. El HUD antiguo se oculta
 - **Perspectiva:** el torso y la pelvis de las hojas son frontales (comprimidos al 70 % para dar 3/4). Un torso de perfil dibujado ex profeso mejoraría la silueta.
 - **Animaciones especiales:** las de Infiltración, Ruptura, Corte purificador e Impacto de contención existen como poses, pero sus poderes todavía no están implementados.
 - **Variantes visuales por acto:** solo existe el temblor. Hacen falta piezas alternativas (marcas infecciosas de Cero y señales de Kael tras la inyección), que pueden añadirse con el mismo nombre de pieza más un sufijo.
+
+
+### Evidencia en Unity (10 nov 2026, 22:24) — suite automática 14/14
+
+: 13 pruebas EditMode y la prueba de humo , que entra en **Play Mode real** con . Todas aprobadas.
+
+**Verificado en runtime:**
+- director, UI temática y layout (2 santuarios, 4 checkpoints, NPC, puzle, jefe reubicado con 18 PV);
+- rig articulado construido en ambos personajes, con los sprites antiguos ocultos;
+- clips idle → run → attack_fwd según el estado;
+- diálogo inicial con bloqueo de Tab;
+- Mutágeno recogido con su ID;
+- compañero incapacitado sin Game Over, con pose de muerte y recuperación a los 5 s;
+- muerte del activo con reaparición sin recargar la escena y conservando lo recogido;
+- pausa (timeScale 0/1) y revelado del mapa;
+- santuario que guarda y abre el árbol de Mutágeno;
+- placa cooperativa que abre la membrana;
+- jefe que se activa en su arena y entra en fase II al 50 %.
+
+**No cubierto:** entrada real por teclado, aspecto visual en Game View (volteo, deformaciones, espada en la mano vista en pantalla), audio y rendimiento. Las tareas con criterios visuales o manuales siguen En progreso.
