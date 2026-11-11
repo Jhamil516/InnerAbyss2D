@@ -159,6 +159,15 @@ namespace InnerAbyss2D.Gameplay
 
         private IEnumerator Afterimage()
         {
+            if (TryGetComponent(out CutoutRig2D rig) && rig.IsBuilt)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    rig.SpawnAfterimage(new Color(.45f, 1f, .65f, .45f), .25f);
+                    yield return new WaitForSeconds(.05f);
+                }
+                yield break;
+            }
             var source = GetComponentInChildren<SpriteRenderer>();
             if (source == null || source.sprite == null) yield break;
             for (int i = 0; i < 3; i++)

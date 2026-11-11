@@ -55,6 +55,18 @@ namespace InnerAbyss2D.Gameplay
                 invulnerabilityRemaining = Mathf.Max(0f, invulnerabilityRemaining - Time.deltaTime);
         }
 
+        /// <summary>Re-collects child renderers (call after building a new visual rig).</summary>
+        public void RefreshRenderers()
+        {
+            EnsureInitialized();
+            var all = GetComponentsInChildren<SpriteRenderer>(true);
+            var list = new System.Collections.Generic.List<SpriteRenderer>();
+            foreach (var r in all) if (r.enabled) list.Add(r);
+            renderers = list.ToArray();
+            colorsBeforeDowned = null;
+            flashOriginal = null;
+        }
+
         /// <summary>Sets the maximum health; optionally refills, otherwise clamps the current value.</summary>
         public void SetMaximumHealth(int maximum, bool refill)
         {

@@ -68,11 +68,35 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual(18, boss.Health.MaximumHealth);
             Assert.IsTrue(director.Cero.TryGetComponent(out ProtagonistDefense2D _));
             Assert.IsTrue(director.Kael.TryGetComponent(out PowerLoadout2D _));
+            foreach (var m in new[] { director.Cero, director.Kael })
+            {
+                Assert.IsTrue(m.TryGetComponent(out InnerAbyss2D.Characters.CutoutRig2D rig) && rig.IsBuilt, "articulated rig built");
+                Assert.GreaterOrEqual(rig.Renderers.Count, 20, "rig parts");
+                Assert.IsTrue(m.TryGetComponent(out CutoutAnimator2D _), "rig animator");
+                var legacyRoot = m.transform.Find("VisualRoot");
+                if (legacyRoot != null)
+                    foreach (var r in legacyRoot.GetComponentsInChildren<SpriteRenderer>(true))
+                        Assert.IsFalse(r.enabled, "legacy sprite hidden: " + r.name);
+            }
             Assert.IsTrue(Ui.Dialogue.IsOpen, "awakening dialogue plays at start");
             Assert.IsFalse(director.Switcher.SwitchingAllowed, "switching locked during dialogue");
             SkipDialogue();
             yield return null;
             Assert.IsTrue(director.Switcher.SwitchingAllowed, "switching restored after dialogue");
+
+            // 1b. Animation states ---------------------------------------------------------
+            var ceroAnim = director.Cero.GetComponent<CutoutAnimator2D>();
+            yield return WaitRealtime(.3f);
+            Assert.AreEqual("idle", ceroAnim.CurrentClipName, "idle while standing");
+            director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
+            yield return null;
+            yield return null;
+            Assert.AreEqual("run", ceroAnim.CurrentClipName, "run while moving");
+            yield return WaitRealtime(.5f);
+            Assert.IsTrue(director.Cero.GetComponent<MeleeAttack2D>().TryAttack(), "attack accepted");
+            yield return null;
+            Assert.AreEqual("attack_fwd", ceroAnim.CurrentClipName, "attack clip plays on swing");
+            yield return WaitRealtime(.6f);
 
             // 2. Mutagen pickup ----------------------------------------------------------
             director.Active.TryWarpTo(new Vector2(4.5f, -1.3f));
@@ -88,6 +112,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsFalse(director.IsDeathSequence, "companion must not trigger Game Over");
             Assert.IsFalse(Ui.Death.IsOpen);
             Assert.IsFalse(director.Switcher.SwitchingAllowed, "cannot switch to a downed companion");
+            Assert.AreEqual("death", director.Companion.GetComponent<CutoutAnimator2D>().CurrentClipName, "downed pose");
             yield return WaitRealtime(BalanceConfig.CompanionRecoverySeconds + .6f);
             Assert.IsFalse(companion.IsDead, "companion recovers");
             Assert.IsTrue(director.Switcher.SwitchingAllowed);

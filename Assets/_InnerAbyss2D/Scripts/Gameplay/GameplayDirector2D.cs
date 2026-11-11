@@ -153,6 +153,7 @@ namespace InnerAbyss2D.Gameplay
             Act1Hud2D.MessageRequested += OnLegacyMessage;
             if (Switcher != null) Switcher.ActiveCharacterChanged += OnActiveChanged;
 
+            UpdateDrawOrder();
             UiFactory?.Invoke(this);
             if (UiFactory == null) Debug.LogWarning("[GameplayDirector2D] No UI factory registered; themed UI unavailable.");
         }
@@ -170,11 +171,41 @@ namespace InnerAbyss2D.Gameplay
                 var caster = UnityObjectExtensions2D.GetOrAdd<InfectiousLinkCaster2D>(motor.gameObject);
                 caster.Initialize(this, actions);
             }
+            AttachArticulatedVisuals(motor);
             var health = motor.GetComponent<CombatHealth2D>();
             if (health != null)
             {
                 health.SetMaximumHealth(GameSession.MaxHealth, true);
                 health.RestoreTo(Mathf.Clamp(savedHealth, 1, GameSession.MaxHealth), 0f);
+            }
+        }
+
+        /// <summary>
+        /// Replaces the legacy single-sprite visuals with the articulated cutout rig and aligns the
+        /// sword hitbox with the new reach. Colliders and the Rigidbody2D are not changed.
+        /// </summary>
+        private void AttachArticulatedVisuals(CharacterMotor2D motor)
+        {
+            string kind = motor == Kael ? "Kael" : "Cero";
+            var animator = CutoutAnimator2D.Attach(motor, kind);
+            if (animator == null) return;
+            if (motor.TryGetComponent(out MeleeAttack2D melee))
+            {
+                if (motor == Kael) melee.ConfigureHitbox(new Vector2(1.45f, 1.05f), new Vector2(.85f, .95f), new Vector2(1.1f, 1.25f), .95f);
+                else melee.ConfigureHitbox(new Vector2(1.3f, 1f), new Vector2(.8f, .95f), new Vector2(1f, 1.2f), .95f);
+            }
+            int act = GameSession.Data != null ? GameSession.Data.act : 1;
+            // Prepared progression hooks: Cero grows unstable from Act III; Kael after the Act IV treatment.
+            animator.Instability = motor == Cero ? (act >= 4 ? .35f : act >= 3 ? .15f : 0f)
+                                                 : (GameSession.HasFlag("act4.kael.injected") ? .45f : 0f);
+        }
+
+        private void UpdateDrawOrder()
+        {
+            foreach (var motor in new[] { Cero, Kael })
+            {
+                if (motor == null || !motor.TryGetComponent(out CutoutRig2D rig) || rig.Sorting == null) continue;
+                rig.Sorting.sortingOrder = motor == Active ? 20 : 10;
             }
         }
 
@@ -191,6 +222,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void OnActiveChanged(CharacterMotor2D active)
         {
+            UpdateDrawOrder();
             if (GameSession.HasSession) GameSession.Data.activeCharacter = active == Kael ? "Kael" : "Cero";
             if (IsLocked && active != null) active.ControlLocked = true;
         }

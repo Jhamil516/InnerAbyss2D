@@ -51,6 +51,19 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>Mutagen upgrade bonus (Kael Combat branch).</summary>
         public int DamageBonus { get; set; }
         public event System.Action<CombatHealth2D> HitLanded;
+        /// <summary>Raised when a swing begins (animation sync).</summary>
+        public event System.Action<MeleeDirection2D> SwingStarted;
+        public float WindupSeconds => windupSeconds;
+        public float ActiveSeconds => activeSeconds;
+
+        /// <summary>Aligns the forward hitbox with the articulated sword reach (feet-origin units).</summary>
+        public void ConfigureHitbox(Vector2 size, Vector2 offset, Vector2 verticalSize, float verticalDistance)
+        {
+            hitboxSize = size;
+            hitboxOffset = offset;
+            verticalHitboxSize = verticalSize;
+            verticalHitboxDistance = verticalDistance;
+        }
         public MeleeDirection2D SwingDirection => swingDirection;
 
         private void Awake()
@@ -102,6 +115,7 @@ namespace InnerAbyss2D.Gameplay
             windupRemaining = windupSeconds;
             activeRemaining = activeSeconds;
             if (animator != null && animator.isActiveAndEnabled) animator.SetTrigger(AttackTrigger);
+            SwingStarted?.Invoke(swingDirection);
             if (windupRemaining <= 0f) ResolveHits();
             return true;
         }
