@@ -27,7 +27,7 @@ namespace InnerAbyss2D.Gameplay
                 // Push the hit protagonist away from the projectile (previous vector pointed toward it).
                 float side = Mathf.Sign(health.transform.position.x - transform.position.x);
                 if (side == 0f) side = 1f;
-                health.ApplyDamage(damage, CombatTeam2D.Hostile, new Vector2(side * 1.2f, .55f));
+                health.ApplyDamage(damage, CombatTeam2D.Hostile, new Vector2(side * 1.2f, .55f), this);
             }
             if (health.Team == CombatTeam2D.Protagonists || health.Team == CombatTeam2D.Hostile)
                 Destroy(gameObject);

@@ -1,0 +1,117 @@
+using System;
+using InnerAbyss2D.Core;
+using UnityEngine;
+
+namespace InnerAbyss2D.Gameplay
+{
+    /// <summary>
+    /// Wraps an enemy as a boss: engagement inside an arena, HUD boss bar, phase two at half
+    /// health, fair reset when the player respawns, persistent defeat flag and Mutagen reward.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BossEncounter2D : MonoBehaviour
+    {
+        public string BossId { get; private set; }
+        public string DisplayName { get; private set; }
+        public CombatHealth2D Health { get; private set; }
+        public bool Engaged { get; private set; }
+        public bool PhaseTwo => sentinel != null && sentinel.IsPhaseTwo;
+        public event Action<BossEncounter2D> StateChanged;
+
+        private SentinelEnemy2D sentinel;
+        private float arenaMinX, arenaMaxX;
+        private int reward;
+        private GameplayDirector2D director;
+
+        public static BossEncounter2D Attach(GameObject target, string id, string displayName, int maxHealth,
+            float arenaMinX, float arenaMaxX, int reward)
+        {
+            if (target == null) return null;
+            if (GameSession.HasFlag(id))
+            {
+                // Already defeated in this save: remove the boss and keep the objective satisfied.
+                FindAnyObjectByType<Act1ObjectiveController2D>()?.RegisterEnemyDefeated();
+                Destroy(target);
+                return null;
+            }
+            var boss = target.GetComponent<BossEncounter2D>() ?? target.AddComponent<BossEncounter2D>();
+            boss.BossId = id;
+            boss.DisplayName = displayName;
+            boss.arenaMinX = arenaMinX;
+            boss.arenaMaxX = arenaMaxX;
+            boss.reward = reward;
+            boss.Health = target.GetComponent<CombatHealth2D>();
+            boss.sentinel = target.GetComponent<SentinelEnemy2D>();
+            if (boss.Health != null && maxHealth > 0) boss.Health.SetMaximumHealth(maxHealth, true);
+            if (boss.sentinel != null) boss.sentinel.ConfigureAsBoss(arenaMaxX - arenaMinX, 1);
+            boss.director = GameplayDirector2D.Instance;
+            if (boss.Health != null)
+            {
+                boss.Health.HealthChanged += boss.OnHealthChanged;
+                boss.Health.Died += boss.OnDied;
+            }
+            if (boss.director != null) boss.director.PlayerRespawned += boss.OnPlayerRespawned;
+            return boss;
+        }
+
+        private void OnDestroy()
+        {
+            if (Health != null)
+            {
+                Health.HealthChanged -= OnHealthChanged;
+                Health.Died -= OnDied;
+            }
+            if (director != null)
+            {
+                director.PlayerRespawned -= OnPlayerRespawned;
+                if (director.ActiveBoss == this) director.ActiveBoss = null;
+            }
+        }
+
+        private void Update()
+        {
+            if (director == null || Health == null || Health.IsDead) return;
+            var active = director.Active;
+            bool inside = active != null && active.transform.position.x >= arenaMinX && active.transform.position.x <= arenaMaxX
+                          && !director.IsDeathSequence;
+            if (inside == Engaged) return;
+            Engaged = inside;
+            director.ActiveBoss = Engaged ? this : (director.ActiveBoss == this ? null : director.ActiveBoss);
+            if (Engaged) director.ShowMessage($"{DisplayName.ToUpperInvariant()}", 2f);
+            StateChanged?.Invoke(this);
+        }
+
+        private void OnHealthChanged(CombatHealth2D health)
+        {
+            if (!health.IsDead && sentinel != null && !sentinel.IsPhaseTwo && health.CurrentHealth <= health.MaximumHealth / 2)
+            {
+                sentinel.EnterPhaseTwo();
+                director?.ShowMessage("El Centinela endurece su membrana: sus golpes se aceleran.", 2.5f);
+            }
+            StateChanged?.Invoke(this);
+        }
+
+        private void OnDied(CombatHealth2D health)
+        {
+            Engaged = false;
+            GameSession.SetFlag(BossId);
+            if (reward > 0) GameSession.AddMutagen(reward);
+            if (director != null)
+            {
+                if (director.ActiveBoss == this) director.ActiveBoss = null;
+                director.ShowMessage($"{DisplayName} ha caído. Una pequeña mancha verde late donde estaba…", 4f);
+            }
+            StateChanged?.Invoke(this);
+        }
+
+        private void OnPlayerRespawned()
+        {
+            if (Health == null || Health.IsDead) return;
+            Health.RestoreFull(0f);
+            sentinel?.ResetEncounter();
+            Engaged = false;
+            if (director != null && director.ActiveBoss == this) director.ActiveBoss = null;
+            StateChanged?.Invoke(this);
+        }
+    }
+}

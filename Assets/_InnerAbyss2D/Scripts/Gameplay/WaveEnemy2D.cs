@@ -7,7 +7,7 @@ namespace InnerAbyss2D.Gameplay
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(CombatHealth2D))]
-    public sealed class WaveEnemy2D : MonoBehaviour
+    public sealed class WaveEnemy2D : MonoBehaviour, IStaggerable2D
     {
         [SerializeField] private WaveEnemyKind2D kind;
         [SerializeField] private CharacterSwitcher2D switcher;
@@ -114,7 +114,7 @@ namespace InnerAbyss2D.Gameplay
                         nextAttackTime = Time.time + attackCooldown;
                         var targetHealth = target.GetComponent<CombatHealth2D>();
                         if (targetHealth != null)
-                            targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.4f, .65f));
+                            targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.4f, .65f), this);
                         if (kind == WaveEnemyKind2D.MacrophageTracker)
                         {
                             body.linearVelocity = new Vector2(attackDirection * chaseSpeed * 2.2f, .4f);
@@ -214,6 +214,16 @@ namespace InnerAbyss2D.Gameplay
             if (visual == null) return;
             foreach (var renderer in visual.GetComponentsInChildren<SpriteRenderer>())
                 renderer.color = active ? new Color(1f, .48f, .56f, 1f) : Color.white;
+        }
+
+        public void Stagger(float seconds)
+        {
+            if (dead) return;
+            hurtRemaining = Mathf.Max(hurtRemaining, seconds);
+            windupRemaining = 0f;
+            windupTarget = null;
+            chargeRemaining = 0f;
+            FlashTelegraph(true);
         }
 
         private void OnHealthChanged(CombatHealth2D source)

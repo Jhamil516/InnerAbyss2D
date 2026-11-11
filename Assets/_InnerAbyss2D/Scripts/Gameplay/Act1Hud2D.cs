@@ -24,6 +24,12 @@ namespace InnerAbyss2D.Gameplay
         [SerializeField] private Sprite ceroAbilityIcon;
         [SerializeField] private Sprite kaelAbilityIcon;
         private float messageRemaining;
+
+        /// <summary>Lets the themed HUD mirror legacy messages (the legacy widgets are hidden at runtime).</summary>
+        public static event System.Action<string, float> MessageRequested;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => MessageRequested = null;
         private float nextRefresh;
 
         private void Awake()
@@ -73,6 +79,7 @@ namespace InnerAbyss2D.Gameplay
 
         public void ShowMessage(string message, float seconds = 3f)
         {
+            MessageRequested?.Invoke(message, seconds);
             if (messageLabel == null) return;
             messageLabel.text = message;
             messageRemaining = Mathf.Max(.1f, seconds);

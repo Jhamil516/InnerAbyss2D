@@ -1,0 +1,55 @@
+using System;
+using InnerAbyss2D.Core;
+using UnityEngine;
+
+namespace InnerAbyss2D.Gameplay
+{
+    [Serializable]
+    public sealed class DialogueLine2D
+    {
+        public string speaker;
+        public string text;
+    }
+
+    /// <summary>
+    /// Plays a short in-world conversation once when the active protagonist enters the area.
+    /// Character switching and movement are locked while it plays (cinematic rule).
+    /// The flag is persisted so it does not repeat after loading.
+    /// </summary>
+    public sealed class DialogueTrigger2D : MonoBehaviour
+    {
+        public string FlagId { get; private set; }
+        private DialogueLine2D[] lines;
+        private string unlockPowerOnComplete;
+        private bool playing;
+
+        public static DialogueTrigger2D Create(string flagId, Rect area, DialogueLine2D[] lines, string unlockPower = null)
+        {
+            if (GameSession.HasFlag(flagId)) return null;
+            var go = new GameObject($"Dialogue [{flagId}]");
+            go.transform.position = area.center;
+            var trigger = go.AddComponent<DialogueTrigger2D>();
+            trigger.FlagId = flagId;
+            trigger.lines = lines;
+            trigger.unlockPowerOnComplete = unlockPower;
+            var box = go.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = area.size;
+            return trigger;
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            var director = GameplayDirector2D.Instance;
+            if (playing || director == null || director.IsDeathSequence || !director.IsActiveProtagonist(other)) return;
+            if (GameSession.HasFlag(FlagId)) return;
+            playing = true;
+            director.PlayDialogue(lines, () =>
+            {
+                GameSession.SetFlag(FlagId);
+                if (!string.IsNullOrEmpty(unlockPowerOnComplete)) GameSession.UnlockPower(unlockPowerOnComplete);
+                Destroy(gameObject);
+            });
+        }
+    }
+}

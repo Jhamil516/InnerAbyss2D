@@ -94,6 +94,42 @@
                                          "processors":  "",
                                          "interactions":  "",
                                          "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "PowerSlot1",
+                                         "type":  "Button",
+                                         "id":  "be12b33a-9cba-42ec-8f6a-aa7af9f54278",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "PowerSlot2",
+                                         "type":  "Button",
+                                         "id":  "08980373-93ce-4913-b953-372d5e222562",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "PowerSlot3",
+                                         "type":  "Button",
+                                         "id":  "96558b74-45af-432a-bd2f-523e21fff00a",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Map",
+                                         "type":  "Button",
+                                         "id":  "d73da0c5-17b8-4ac0-b7b5-c42c57952d10",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
                                      }
                                  ],
                      "bindings":  [
@@ -199,7 +235,7 @@
                                       {
                                           "name":  "",
                                           "id":  "c3415c5f-3af6-40bc-8dce-2accb31a080b",
-                                          "path":  "\u003cKeyboard\u003e/leftCtrl",
+                                          "path":  "\u003cKeyboard\u003e/k",
                                           "interactions":  "",
                                           "processors":  "",
                                           "groups":  "Gameplay",
@@ -270,6 +306,160 @@
                                           "processors":  "",
                                           "groups":  "Gameplay",
                                           "action":  "Attack",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "9bf86e9c-a458-4f56-9e30-0133be8c2e92",
+                                          "path":  "\u003cMouse\u003e/rightButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Defend",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "d1f3a71e-ee1b-45cc-806b-55f979f772c3",
+                                          "path":  "\u003cKeyboard\u003e/1",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot1",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "76b8f8f7-1d98-4ca8-8e6e-7fe961f1fa24",
+                                          "path":  "\u003cKeyboard\u003e/2",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot2",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "3a9b16ac-ebad-40e0-9700-ae769c580034",
+                                          "path":  "\u003cKeyboard\u003e/3",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot3",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "de8ff7b8-53cb-4877-9aef-a17199a30a94",
+                                          "path":  "\u003cKeyboard\u003e/m",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Map",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "0f0f80ff-22d0-460d-a23f-94b7581070ab",
+                                          "path":  "\u003cGamepad\u003e/buttonSouth",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Jump",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "794b4057-12e6-4e57-a492-5423a4678cc9",
+                                          "path":  "\u003cGamepad\u003e/buttonWest",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Attack",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "6d14677f-cf47-4936-89fe-1dcedef199ad",
+                                          "path":  "\u003cGamepad\u003e/rightTrigger",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Dash",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "8a836578-1fae-4c3b-87f7-90fd355fd7ee",
+                                          "path":  "\u003cGamepad\u003e/leftTrigger",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Defend",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "d18ff58e-c7b9-4fc9-a797-eedab9b594fd",
+                                          "path":  "\u003cGamepad\u003e/buttonNorth",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Ability",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "083fd80b-9830-4dfd-bd3b-966daedbe9a9",
+                                          "path":  "\u003cGamepad\u003e/rightShoulder",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "SwitchCharacter",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b99ba954-7150-4709-bc92-9d9f3e6710a1",
+                                          "path":  "\u003cGamepad\u003e/buttonEast",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Interact",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "6583ae2e-2e78-4614-a592-f9ec17506bbd",
+                                          "path":  "\u003cGamepad\u003e/start",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "969ac7dc-a247-48a2-a3f9-b6be8c6bb5ea",
+                                          "path":  "\u003cGamepad\u003e/select",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Map",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
                                       }

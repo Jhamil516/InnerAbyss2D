@@ -7,7 +7,7 @@ namespace InnerAbyss2D.Gameplay
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(CombatHealth2D))]
-    public sealed class SentinelEnemy2D : MonoBehaviour
+    public sealed class SentinelEnemy2D : MonoBehaviour, IStaggerable2D
     {
         [SerializeField] private CharacterSwitcher2D switcher;
         [SerializeField] private Act1ObjectiveController2D objectives;
@@ -35,6 +35,63 @@ namespace InnerAbyss2D.Gameplay
         private Vector3 originalVisualScale;
         private SentinelState2D state;
         public SentinelState2D State => state;
+        public bool IsPhaseTwo { get; private set; }
+        public Vector2 Origin => origin;
+        private float baseChaseSpeed, baseWindup, baseCooldown;
+        private bool baseCaptured;
+
+        private void CaptureBase()
+        {
+            if (baseCaptured) return;
+            baseCaptured = true;
+            baseChaseSpeed = chaseSpeed;
+            baseWindup = attackWindup;
+            baseCooldown = attackCooldown;
+        }
+
+        /// <summary>Boss tuning: wider detection and stronger hits when used as Act I boss.</summary>
+        public void ConfigureAsBoss(float detectionRange, int damage)
+        {
+            CaptureBase();
+            chaseRange = Mathf.Max(chaseRange, detectionRange);
+            contactDamage = Mathf.Max(contactDamage, damage);
+        }
+
+        /// <summary>Second phase: faster approach and slightly shorter (still readable) wind-up.</summary>
+        public void EnterPhaseTwo()
+        {
+            CaptureBase();
+            if (IsPhaseTwo) return;
+            IsPhaseTwo = true;
+            chaseSpeed = baseChaseSpeed * 1.45f;
+            attackWindup = Mathf.Max(.14f, baseWindup * .8f);
+            attackCooldown = baseCooldown * .75f;
+            hurtRemaining = .6f; // short pause as a readable phase tell
+        }
+
+        /// <summary>Resets position and phase after the player respawns (fair retry).</summary>
+        public void ResetEncounter()
+        {
+            CaptureBase();
+            IsPhaseTwo = false;
+            chaseSpeed = baseChaseSpeed;
+            attackWindup = baseWindup;
+            attackCooldown = baseCooldown;
+            CancelTelegraph();
+            hurtRemaining = 0f;
+            if (body != null)
+            {
+                body.position = origin;
+                body.linearVelocity = Vector2.zero;
+            }
+        }
+
+        public void Stagger(float seconds)
+        {
+            if (state == SentinelState2D.Dead) return;
+            hurtRemaining = Mathf.Max(hurtRemaining, seconds);
+            CancelTelegraph();
+        }
 
         private void Awake()
         {
@@ -111,7 +168,7 @@ namespace InnerAbyss2D.Gameplay
                         nextAttackTime = Time.time + attackCooldown;
                         var targetHealth = target.GetComponent<CombatHealth2D>();
                         if (targetHealth != null)
-                            targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(windupDirection * 1.8f, .8f));
+                            targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(windupDirection * 1.8f, .8f), this);
                         CancelTelegraph();
                     }
                 }

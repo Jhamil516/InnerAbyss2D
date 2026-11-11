@@ -71,6 +71,18 @@ namespace InnerAbyss2D.Characters
         public bool ReceivesInput => receivesInput;
         public int FacingDirection => facingDirection;
         public Vector2 Velocity => body != null ? body.linearVelocity : Vector2.zero;
+        public InputActionAsset GameplayActions => gameplayActions;
+
+        /// <summary>When true, player input is ignored (dialogue, pause, death sequence).</summary>
+        public bool ControlLocked { get; set; }
+        /// <summary>Extra jumps allowed in the air (Act II double jump = 1, Cero Act III triple = 2).</summary>
+        public int ExtraAirJumps { get; set; }
+        /// <summary>Upgrade multipliers for the dash (Mutagen tree).</summary>
+        public float DashCooldownMultiplier { get; set; } = 1f;
+        public float DashSpeedMultiplier { get; set; } = 1f;
+        public bool IsDashing => dashRemaining > 0f;
+        private int airJumpsUsed;
+        private bool airDashUsed;
 
         private void Awake()
         {
@@ -115,7 +127,9 @@ namespace InnerAbyss2D.Characters
 
         private void Update()
         {
-            if (receivesInput && moveAction != null)
+            if (receivesInput && ControlLocked)
+                moveInput = Vector2.zero;
+            else if (receivesInput && moveAction != null)
             {
                 moveInput = moveAction.ReadValue<Vector2>();
                 moveInput.y = 0f;
@@ -144,19 +158,27 @@ namespace InnerAbyss2D.Characters
                 jumpQueued = false;
                 if (isGrounded)
                     PerformJump();
+                else if (airJumpsUsed < ExtraAirJumps)
+                {
+                    airJumpsUsed++;
+                    PerformJump();
+                }
             }
 
             if (dashQueued)
             {
                 dashQueued = false;
-                if (dashCooldownRemaining <= 0f && dashRemaining <= 0f)
+                if (dashCooldownRemaining <= 0f && dashRemaining <= 0f && (isGrounded || !airDashUsed))
+                {
+                    if (!isGrounded) airDashUsed = true;
                     BeginDash();
+                }
             }
 
             if (dashRemaining > 0f)
             {
                 dashRemaining = Mathf.Max(0f, dashRemaining - Time.fixedDeltaTime);
-                body.linearVelocity = new Vector2(facingDirection * dashSpeed, LimitFallSpeed(body.linearVelocity.y));
+                body.linearVelocity = new Vector2(facingDirection * dashSpeed * DashSpeedMultiplier, LimitFallSpeed(body.linearVelocity.y));
                 return;
             }
 
@@ -277,6 +299,15 @@ namespace InnerAbyss2D.Characters
             return true;
         }
 
+        /// <summary>Overrides the body velocity once (evade hop, knock-up). Cancels an active dash.</summary>
+        public void ApplyImpulseVelocity(Vector2 velocity)
+        {
+            if (body == null) CacheComponents();
+            if (body == null) return;
+            dashRemaining = 0f;
+            body.linearVelocity = velocity;
+        }
+
         /// <summary>Sets an upward velocity (e.g. down-strike rebound) without touching horizontal control.</summary>
         public void ApplyBounce(float upwardSpeed)
         {
@@ -334,7 +365,7 @@ namespace InnerAbyss2D.Characters
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (!receivesInput) return;
+            if (!receivesInput || ControlLocked) return;
             if (moveAction != null && moveAction.ReadValue<Vector2>().y < -.5f)
                 dropThroughQueued = true;
             else
@@ -343,7 +374,7 @@ namespace InnerAbyss2D.Characters
 
         private void OnDashPerformed(InputAction.CallbackContext context)
         {
-            if (receivesInput) dashQueued = true;
+            if (receivesInput && !ControlLocked) dashQueued = true;
         }
 
         private void UpdateGrounded()
@@ -361,6 +392,11 @@ namespace InnerAbyss2D.Characters
                     break;
                 }
             }
+            if (isGrounded && body != null && body.linearVelocity.y <= .01f)
+            {
+                airJumpsUsed = 0;
+                airDashUsed = false;
+            }
         }
 
         private void PerformJump()
@@ -376,8 +412,8 @@ namespace InnerAbyss2D.Characters
             if (moveInput.x != 0f)
                 facingDirection = moveInput.x > 0f ? 1 : -1;
             dashRemaining = dashDuration;
-            dashCooldownRemaining = dashCooldown;
-            body.linearVelocity = new Vector2(facingDirection * dashSpeed, body.linearVelocity.y);
+            dashCooldownRemaining = dashCooldown * Mathf.Max(.1f, DashCooldownMultiplier);
+            body.linearVelocity = new Vector2(facingDirection * dashSpeed * DashSpeedMultiplier, body.linearVelocity.y);
         }
 
         private float LimitFallSpeed(float verticalSpeed)

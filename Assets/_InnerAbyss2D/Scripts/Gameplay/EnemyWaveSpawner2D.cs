@@ -46,6 +46,17 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        /// <summary>
+        /// Marks waves whose trigger lies well behind a position as already spawned. Used when a save
+        /// is loaded further into the level so earlier waves do not all spawn at once.
+        /// </summary>
+        public void SkipWavesBehind(float x, float margin = 6f)
+        {
+            if (waves == null) return;
+            foreach (var wave in waves)
+                if (wave != null && wave.triggerX < x - margin) wave.hasSpawned = true;
+        }
+
         private void Spawn(EnemyWaveDefinition2D wave)
         {
             int spawnedCount = 0;

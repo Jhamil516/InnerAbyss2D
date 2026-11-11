@@ -19,7 +19,7 @@ namespace InnerAbyss2D.Gameplay
         [SerializeField] private TMP_Text defeatBody;
 
         [Header("Companion safety (AI mistakes never cause Game Over)")]
-        [SerializeField, Min(.5f)] private float companionRecoverySeconds = 5f;
+        [SerializeField, Min(.5f)] private float companionRecoverySeconds = Core.BalanceConfig.CompanionRecoverySeconds;
         [SerializeField, Range(.1f, 1f)] private float companionRecoveryHealthFraction = .5f;
 
         private bool ended;
@@ -54,14 +54,30 @@ namespace InnerAbyss2D.Gameplay
         {
             if (ended || !CanExit) return;
             ended = true;
-            LockCharacters();
             Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
+            var director = GameplayDirector2D.Instance;
+            if (director != null)
+            {
+                Core.GameSession.SetFlag("act1.complete");
+                director.RequestResults("La muestra está a salvo y el Centinela Carmesí ha caído. Kael observa la pequeña mancha verde que late junto a Cero; nadie sabe explicarla.");
+                return;
+            }
+            LockCharacters();
             if (victoryBody != null) victoryBody.text = "La muestra está a salvo y el centinela ha caído. El sendero se abre hacia el interior del organismo.";
             if (victoryPanel != null) victoryPanel.SetActive(true);
             SelectDefaultButton(victoryPanel);
         }
 
-        public void RestartLevel() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        public void RestartLevel()
+        {
+            var director = GameplayDirector2D.Instance;
+            if (director != null && director.IsDeathSequence)
+            {
+                director.RespawnAtCheckpoint();
+                return;
+            }
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
 
         public void ReturnToMenu()
         {
@@ -82,6 +98,11 @@ namespace InnerAbyss2D.Gameplay
         public void HandleProtagonistFell(CombatHealth2D health)
         {
             if (ended) return;
+            if (GameplayDirector2D.Instance != null)
+            {
+                GameplayDirector2D.Instance.HandleProtagonistFell(health);
+                return;
+            }
             if (!IsCompanion(health))
             {
                 TriggerFallDefeat();
@@ -125,6 +146,12 @@ namespace InnerAbyss2D.Gameplay
             if (IsCompanion(health))
             {
                 if (downedCompanion == null) StartCoroutine(RecoverCompanion(health));
+                return;
+            }
+            if (GameplayDirector2D.Instance != null)
+            {
+                Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Defeat);
+                GameplayDirector2D.Instance.HandleActiveDeath();
                 return;
             }
             ended = true;

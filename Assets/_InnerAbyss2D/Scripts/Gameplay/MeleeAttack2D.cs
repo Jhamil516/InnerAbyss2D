@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using InnerAbyss2D.Characters;
+using InnerAbyss2D.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -47,6 +48,9 @@ namespace InnerAbyss2D.Gameplay
         private static readonly int AttackTrigger = Animator.StringToHash("Attack1");
 
         public bool IsSwinging => windupRemaining > 0f || activeRemaining > 0f;
+        /// <summary>Mutagen upgrade bonus (Kael Combat branch).</summary>
+        public int DamageBonus { get; set; }
+        public event System.Action<CombatHealth2D> HitLanded;
         public MeleeDirection2D SwingDirection => swingDirection;
 
         private void Awake()
@@ -84,8 +88,9 @@ namespace InnerAbyss2D.Gameplay
 
         public bool TryAttack()
         {
-            if (motor == null || !motor.ReceivesInput || Time.time < nextAttackTime)
+            if (motor == null || !motor.ReceivesInput || motor.ControlLocked || Time.time < nextAttackTime)
                 return false;
+            if (TryGetComponent(out ProtagonistDefense2D defense) && defense.IsGuarding) return false;
             var ownHealth = GetComponent<CombatHealth2D>();
             if (ownHealth != null && ownHealth.IsDead) return false;
 
@@ -159,7 +164,12 @@ namespace InnerAbyss2D.Gameplay
                     MeleeDirection2D.Down => new Vector2(swingFacing * .4f, -.6f),
                     _ => new Vector2(swingFacing * 1.6f, .55f)
                 };
-                bool landed = health.ApplyDamage(damage, CombatTeam2D.Protagonists, push);
+                bool landed = health.ApplyDamage(damage + DamageBonus, CombatTeam2D.Protagonists, push, this);
+                if (landed)
+                {
+                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit);
+                    HitLanded?.Invoke(health);
+                }
                 if (landed && swingDirection == MeleeDirection2D.Down && !bouncedThisSwing)
                 {
                     bouncedThisSwing = true;
