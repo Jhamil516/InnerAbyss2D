@@ -37,8 +37,15 @@ namespace InnerAbyss2D.EditorTests
         private static IEnumerator FreshAct1()
         {
             GameSession.StartNew(SaveSystem.DebugSlot);
-            SceneManager.LoadScene("SC_Act1_Prototype");
-            yield return WaitRealtime(1.5f);
+            var previousDirector = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            // Wait until the new scene's director has run Start (which builds the themed UI).
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline &&
+                   (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previousDirector || Ui == null))
+                yield return null;
+            yield return WaitRealtime(.5f);
         }
 
         [UnityTest]
@@ -49,6 +56,7 @@ namespace InnerAbyss2D.EditorTests
             yield return new EnterPlayMode();
 
             // 1. Bootstrap ---------------------------------------------------------------
+            Debug.Log("[Smoke] step 1");
             yield return FreshAct1();
             var director = GameplayDirector2D.Instance;
             Assert.NotNull(director, "director auto-created");
@@ -85,6 +93,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(director.Switcher.SwitchingAllowed, "switching restored after dialogue");
 
             // 1b. Animation states ---------------------------------------------------------
+            Debug.Log("[Smoke] step 1b");
             var ceroAnim = director.Cero.GetComponent<CutoutAnimator2D>();
             yield return WaitRealtime(.3f);
             Assert.AreEqual("idle", ceroAnim.CurrentClipName, "idle while standing");
@@ -106,12 +115,14 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitRealtime(.6f);
 
             // 2. Mutagen pickup ----------------------------------------------------------
+            Debug.Log("[Smoke] step 2");
             director.Active.TryWarpTo(new Vector2(4.5f, -1.3f));
             yield return WaitRealtime(.4f);
             Assert.AreEqual(1, GameSession.Mutagen, "mutagen collected");
             Assert.IsTrue(GameSession.IsCollected("act1.mutagen.rise"));
 
             // 3. Companion downed never causes defeat --------------------------------------
+            Debug.Log("[Smoke] step 3");
             var companion = director.HealthOf(director.Companion);
             companion.ApplyDamage(99, CombatTeam2D.Hostile);
             yield return WaitRealtime(.3f);
@@ -125,6 +136,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(director.Switcher.SwitchingAllowed);
 
             // 4. Active death → respawn in place --------------------------------------------
+            Debug.Log("[Smoke] step 4");
             var health = director.HealthOf(director.Active);
             var sceneHandle = SceneManager.GetActiveScene().handle;
             int mutagen = GameSession.Mutagen;
@@ -141,6 +153,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual(mutagen, GameSession.Mutagen, "discoveries kept");
 
             // 5. Pause, map, sanctuary save ---------------------------------------------------
+            Debug.Log("[Smoke] step 5");
             var ui = Ui;
             ui.Pause.Open();
             yield return null;
@@ -170,6 +183,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual(1, saved.mutagen);
 
             // 6. Coop puzzle + boss -------------------------------------------------------------
+            Debug.Log("[Smoke] step 6");
             var puzzle = Object.FindAnyObjectByType<CoopBarrierPuzzle2D>();
             puzzle.AskCompanionToHold();
             Assert.IsTrue(puzzle.IsOpen, "membrane opens while the companion holds the plate");

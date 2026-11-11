@@ -59,7 +59,12 @@ namespace InnerAbyss2D.EditorTools
             {
                 if (result.Test.IsSuite) return;
                 log.AppendLine($"[{result.TestStatus}] {result.Test.FullName} ({result.Duration:0.000}s)");
-                if (result.TestStatus == TestStatus.Failed) log.AppendLine("    " + result.Message?.Trim());
+                if (result.TestStatus == TestStatus.Failed)
+                {
+                    log.AppendLine("    " + result.Message?.Trim());
+                    log.AppendLine("    " + result.StackTrace?.Trim().Replace("\n", "\n    "));
+                    log.AppendLine("    output: " + result.Output?.Trim().Replace("\n", "\n    "));
+                }
             }
 
             public void RunFinished(ITestResultAdaptor result)
