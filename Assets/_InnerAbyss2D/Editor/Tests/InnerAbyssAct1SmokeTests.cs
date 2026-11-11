@@ -86,11 +86,19 @@ namespace InnerAbyss2D.EditorTests
                     foreach (var r in legacyRoot.GetComponentsInChildren<SpriteRenderer>(true))
                         Assert.IsFalse(r.enabled, "legacy sprite hidden: " + r.name);
             }
-            Assert.IsTrue(Ui.Dialogue.IsOpen, "awakening dialogue plays at start");
-            Assert.IsFalse(director.Switcher.SwitchingAllowed, "switching locked during dialogue");
+            Assert.IsTrue(Ui.Dialogue.IsOpen, "Cero's solo awakening monologue plays at start");
+            Assert.IsTrue(director.CompanionHeld, "Kael waits until the first meeting");
+            Assert.Less(director.Cero.transform.position.x, -50f, "Cero awakens alone in the west wing");
             SkipDialogue();
             yield return null;
-            Assert.IsTrue(director.Switcher.SwitchingAllowed, "switching restored after dialogue");
+            Assert.IsFalse(director.Switcher.SwitchingAllowed, "no switching before meeting Kael");
+            director.Cero.TryWarpTo(new Vector2(-3.6f, -3.0f));
+            yield return WaitRealtime(.5f);
+            Assert.IsTrue(Ui.Dialogue.IsOpen, "meeting dialogue (Kael extends his hand)");
+            SkipDialogue();
+            yield return WaitRealtime(.2f);
+            Assert.IsFalse(director.CompanionHeld, "companion released after the meeting");
+            Assert.IsTrue(director.Switcher.SwitchingAllowed, "switching enabled after the meeting");
 
             // 1b. Animation states ---------------------------------------------------------
             Debug.Log("[Smoke] step 1b");
@@ -195,6 +203,67 @@ namespace InnerAbyss2D.EditorTests
             boss.Health.ApplyDamage(boss.Health.MaximumHealth / 2 + 1, CombatTeam2D.Protagonists);
             yield return WaitRealtime(.2f);
             Assert.IsTrue(boss.PhaseTwo, "phase two at half health");
+
+            yield return new ExitPlayMode();
+            SaveSystem.RootOverride = null;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+            [UnityTest]
+        public IEnumerator Act1_EnemiesWorldAndMenus()
+        {
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssPlay2_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            yield return FreshAct1();
+            var director = GameplayDirector2D.Instance;
+            SkipDialogue();
+
+            // world geometry, rooms and shortcut
+            int blocks = 0;
+            foreach (var go in Object.FindObjectsByType<BoxCollider2D>())
+                if (go.name.StartsWith("Tissue block")) blocks++;
+            Assert.GreaterOrEqual(blocks, 7, "expanded tissue geometry built");
+            Assert.IsTrue(director.Map.IsRoomVisited(director.Layout.rooms[0]), "starting room registered on the map");
+            var bridge = Object.FindAnyObjectByType<ShortcutBridge2D>();
+            Assert.NotNull(bridge);
+            Assert.IsFalse(bridge.IsOpen);
+            bridge.Interact(director.Cero);
+            Assert.IsTrue(bridge.IsOpen && GameSession.HasFlag("act1.shortcut.cavebridge"), "shortcut unlocked and persisted");
+
+            // enemies: animated, zone-bound, shielded
+            var animators = Object.FindObjectsByType<EnemyAnimator2D>();
+            Assert.GreaterOrEqual(animators.Length, 6, "placed enemies use mesh-deformation animators");
+            WaveEnemy2D parasite = null, immune = null;
+            foreach (var e in Object.FindObjectsByType<WaveEnemy2D>())
+            {
+                if (e.Kind == WaveEnemyKind2D.FloatingParasite && parasite == null) parasite = e;
+                if (e.Kind == WaveEnemyKind2D.ImmuneSentinel && immune == null) immune = e;
+            }
+            Assert.NotNull(parasite); Assert.NotNull(immune);
+            yield return WaitRealtime(1f);
+            Assert.LessOrEqual(Vector2.Distance(parasite.transform.position, parasite.Home), parasite.ZoneRadius + 1.5f, "flyer stays in its zone");
+            Assert.IsFalse(string.IsNullOrEmpty(parasite.AnimationState));
+            var melee = director.Cero.GetComponent<MeleeAttack2D>();
+            Vector2 ip = immune.transform.position;
+            director.Cero.TryWarpTo(ip + new Vector2(immune.Facing * 1.0f, 0f));
+            int front = immune.ModifyIncomingDamage(2, new DamageContext2D(CombatTeam2D.Protagonists, Vector2.zero, melee));
+            director.Cero.TryWarpTo(ip + new Vector2(-immune.Facing * 1.0f, 0f));
+            int back = immune.ModifyIncomingDamage(2, new DamageContext2D(CombatTeam2D.Protagonists, Vector2.zero, melee));
+            Assert.AreEqual(0, front, "membrane shield blocks frontal sword hits");
+            Assert.AreEqual(2, back, "flanking from behind works");
+
+            // boss animator
+            var boss = Object.FindAnyObjectByType<CrimsonSentinelBoss2D>();
+            Assert.NotNull(boss, "Crimson Sentinel boss AI installed");
+            Assert.IsTrue(boss.TryGetComponent(out EnemyAnimator2D bossAnim));
+            Assert.IsTrue(bossAnim.CurrentClipName.StartsWith("boss."), "boss clip playing");
+
+            // main menu
+            var load = SceneManager.LoadSceneAsync("SC_MainMenu");
+            while (!load.isDone) yield return null;
+            yield return WaitRealtime(1f);
+            Assert.NotNull(Object.FindAnyObjectByType<AbyssMainMenu>(), "themed main menu created");
+            Assert.AreEqual(-1, AbyssMainMenu.LatestSlot(out _), "no saves in the temp folder → Continue disabled");
 
             yield return new ExitPlayMode();
             SaveSystem.RootOverride = null;

@@ -17,6 +17,8 @@ namespace InnerAbyss2D.UI
         private TextMeshProUGUI mutagenText, detailTitle, detailBody, modeText;
         private readonly Dictionary<string, (Button button, Image icon, Image ring)> nodes = new Dictionary<string, (Button, Image, Image)>();
         private Button firstNode;
+        private readonly Dictionary<string, Image> vines = new Dictionary<string, Image>();   // keyed by upgrade id (vine leading INTO the node)
+        private float pulse;
         private string focused;
 
         protected override void Build()
@@ -44,6 +46,10 @@ namespace InnerAbyss2D.UI
         private void BuildTree(Transform frame, string owner, Vector2 center, Color accent, string portrait, string portraitFrame)
         {
             var tree = AbyssTheme.Rect($"Tree {owner}", frame, new Vector2(.5f, .5f), new Vector2(.5f, .5f), center, new Vector2(760, 520));
+            var plate = AbyssTheme.Panel("Tree plate", tree, owner == "Cero" ? "panel_organic_green" : "panel_organic_crimson");
+            plate.rectTransform.offsetMin = new Vector2(-20, -40); plate.rectTransform.offsetMax = new Vector2(20, 30);
+            plate.color = new Color(1f, 1f, 1f, .9f);
+            plate.raycastTarget = false;
             AbyssTheme.Image("Portrait", tree, portrait, new Vector2(.5f, 1f), new Vector2(0, -60), new Vector2(100, 100));
             AbyssTheme.Image("Portrait frame", tree, portraitFrame, new Vector2(.5f, 1f), new Vector2(0, -60), new Vector2(124, 124));
             AbyssTheme.TextAt("Owner", tree, owner.ToUpperInvariant(), 34, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -132), new Vector2(400, 44), TextAlignmentOptions.Center, accent);
@@ -54,7 +60,14 @@ namespace InnerAbyss2D.UI
             {
                 float x = (b - 1) * 240f;
                 AbyssTheme.TextAt("Branch", tree, branches[b].ToUpperInvariant(), 22, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(x, -186), new Vector2(240, 30), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
-                AbyssTheme.Image("Stem", tree, null, new Vector2(.5f, 1f), new Vector2(x, -330), new Vector2(4, 150), new Color(AbyssTheme.Ivory.r, AbyssTheme.Ivory.g, AbyssTheme.Ivory.b, .35f));
+                // organic vines: portrait → tier 1 → tier 2
+                Vine(tree, new Vector2(0, -110), new Vector2(x, -202), $"{owner}.{b}.root");
+                foreach (var def in UpgradeCatalog.All)
+                    if (def.Owner == owner && def.Branch == branches[b])
+                    {
+                        if (def.Tier == 1) vines[def.Id] = Vine(tree, new Vector2(x, -206), new Vector2(x, -260 + 58), def.Id);
+                        else vines[def.Id] = Vine(tree, new Vector2(x, -260 - 58), new Vector2(x, -410 + 58), def.Id);
+                    }
                 foreach (var def in UpgradeCatalog.All)
                 {
                     if (def.Owner != owner || def.Branch != branches[b]) continue;
@@ -75,6 +88,29 @@ namespace InnerAbyss2D.UI
                     nodes[id] = (button, icon, ring);
                     if (firstNode == null) firstNode = button;
                 }
+            }
+        }
+
+        private Image Vine(Transform tree, Vector2 a, Vector2 b, string name)
+        {
+            var mid = (a + b) * .5f;
+            var line = AbyssTheme.Image("Vine " + name, tree, null, new Vector2(.5f, 1f), mid, new Vector2((b - a).magnitude, 6f), new Color(1f, 1f, 1f, .25f));
+            line.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+            line.transform.SetAsFirstSibling();
+            line.transform.SetSiblingIndex(1);
+            return line;
+        }
+
+        private void Update()
+        {
+            if (!IsOpen) return;
+            pulse += Time.unscaledDeltaTime;
+            float k = .75f + .25f * Mathf.Sin(pulse * 5f);
+            foreach (var pair in nodes)
+            {
+                if (!allowPurchase || UpgradeCatalog.CanPurchase(GameSession.Data, pair.Key) != UpgradePurchaseResult.Ok) continue;
+                pair.Value.ring.color = new Color(1f, 1f, 1f, k);
+                pair.Value.ring.transform.localScale = Vector3.one * (1f + .04f * Mathf.Sin(pulse * 5f));
             }
         }
 
@@ -106,6 +142,12 @@ namespace InnerAbyss2D.UI
                 pair.Value.ring.sprite = AbyssTheme.Sprite(owned ? (isCero ? "orb_energy" : "orb_health") : "orb_empty");
                 pair.Value.ring.color = owned ? new Color(1, 1, 1, .8f) : Color.white;
                 pair.Value.icon.color = owned ? Color.white : lockedTier ? new Color(1, 1, 1, .18f) : new Color(1, 1, 1, .6f);
+                pair.Value.ring.transform.localScale = Vector3.one;
+                if (vines.TryGetValue(pair.Key, out var vine))
+                {
+                    Color accent = isCero ? AbyssTheme.CeroAccent : AbyssTheme.KaelAccent;
+                    vine.color = owned ? accent : lockedTier ? new Color(1f, 1f, 1f, .12f) : new Color(accent.r, accent.g, accent.b, .35f);
+                }
             }
         }
 

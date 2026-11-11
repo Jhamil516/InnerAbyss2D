@@ -201,7 +201,7 @@ namespace InnerAbyss2D.Gameplay
 
         private static IEnumerator SlowMotion()
         {
-            if (Time.timeScale < .99f) yield break; // paused or already slowed
+            if (Time.timeScale < .99f || InnerAbyss2D.UI.AccessibilitySettings.ReduceFlashes) yield break; // paused / slowed / reduced effects
             Time.timeScale = .35f;
             yield return new WaitForSecondsRealtime(.16f);
             if (Time.timeScale > 0f) Time.timeScale = 1f;

@@ -27,6 +27,7 @@ namespace InnerAbyss2D.UI
         void Start()
         {
             AudioSettingsStore.Apply();
+            BuildThemedMenu();
             masterSlider.value = AudioSettingsStore.Master;
             musicSlider.value = AudioSettingsStore.Music;
             sfxSlider.value = AudioSettingsStore.Sfx;
@@ -42,6 +43,22 @@ namespace InnerAbyss2D.UI
             if (activePanel) activePanel.interactable = false;
             AbyssSlotMenu.Open(() => { if (activePanel) activePanel.interactable = true; });
         }
+        /// <summary>
+        /// Replaces the legacy placeholder canvas with the themed INNER ABYSS main menu at runtime
+        /// (the scene asset is not modified; the legacy canvas is only hidden).
+        /// </summary>
+        void BuildThemedMenu()
+        {
+            if (FindAnyObjectByType<AbyssMainMenu>() != null) return;
+            var legacy = GameObject.Find("Main Menu Canvas");
+            if (legacy != null)
+            {
+                if (legacy.TryGetComponent(out Canvas canvas)) canvas.enabled = false;
+                if (legacy.TryGetComponent(out GraphicRaycaster raycaster)) raycaster.enabled = false;
+            }
+            AbyssMainMenu.Create();
+        }
+
         public void ShowOptions() => Show(optionsPanel);
         public void ShowCredits() => Show(creditsPanel);
         public void ShowMain() => Show(mainPanel);

@@ -15,6 +15,11 @@ namespace InnerAbyss2D.UI
     public sealed class AbyssSlotMenu : MonoBehaviour
     {
         public const string FirstScene = "SC_Act1_Prototype";
+        public enum SlotMode { Play, NewGame, Load }
+
+        private SlotMode mode = SlotMode.Play;
+        private AbyssMainMenu host;
+        private int pendingOverwrite = -1;
 
         private CanvasGroup group;
         private Action onClosed;
@@ -29,11 +34,15 @@ namespace InnerAbyss2D.UI
             public TextMeshProUGUI deleteLabel;
         }
 
-        public static AbyssSlotMenu Open(Action closed)
+        public static AbyssSlotMenu Open(Action closed) => Open(closed, SlotMode.Play, null);
+
+        public static AbyssSlotMenu Open(Action closed, SlotMode slotMode, AbyssMainMenu mainMenu)
         {
             var canvas = AbyssTheme.CreateCanvas("[INNER ABYSS] Save slots", 200);
             var menu = canvas.gameObject.AddComponent<AbyssSlotMenu>();
             menu.onClosed = closed;
+            menu.mode = slotMode;
+            menu.host = mainMenu;
             menu.Build(canvas.transform);
             menu.Refresh();
             AbyssTheme.FadeIn(menu.group, .25f);
@@ -48,7 +57,8 @@ namespace InnerAbyss2D.UI
             var dim = AbyssTheme.Image("Dim", root, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.04f, .01f, .02f, .93f));
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.sizeDelta = Vector2.zero;
             dim.raycastTarget = true;
-            AbyssTheme.TextAt("Title", root, "SELECCIÓN DE PARTIDA", 54, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -110), new Vector2(1400, 70), TextAlignmentOptions.Center);
+            string title = mode == SlotMode.NewGame ? "NUEVA PARTIDA" : mode == SlotMode.Load ? "CARGAR PARTIDA" : "SELECCIÓN DE PARTIDA";
+            AbyssTheme.TextAt("Title", root, title, 54, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -110), new Vector2(1400, 70), TextAlignmentOptions.Center);
             AbyssTheme.Divider(root, new Vector2(.5f, 1f), new Vector2(0, -156), 620);
             for (int i = 0; i < SaveSystem.SlotCount; i++)
             {
@@ -90,13 +100,16 @@ namespace InnerAbyss2D.UI
                     v.detail.text = $"{minutes} min de viaje\nMutágeno {s.mutagen}  ·  Fragmentos {s.memoryFragments}\nMejoras {s.upgrades}/12" +
                                     (s.endingsCompleted > 0 ? $"\nFinales vistos {s.endingsCompleted}/2" : string.Empty) +
                                     $"\n<size=80%><color=#B0A48C>{date}</color></size>";
-                    v.main.GetComponentInChildren<TextMeshProUGUI>().text = "CONTINUAR";
+                    v.main.GetComponentInChildren<TextMeshProUGUI>().text =
+                        mode == SlotMode.NewGame ? (pendingOverwrite == i ? "¿SOBRESCRIBIR?" : "EMPEZAR AQUÍ") : "CONTINUAR";
+                    v.main.interactable = true;
                 }
                 else
                 {
                     v.title.text = "VACÍA";
                     v.detail.text = "Un despertar nuevo en el Mar Carmesí.";
-                    v.main.GetComponentInChildren<TextMeshProUGUI>().text = "NUEVA PARTIDA";
+                    v.main.GetComponentInChildren<TextMeshProUGUI>().text = mode == SlotMode.Load ? "VACÍA" : "NUEVA PARTIDA";
+                    v.main.interactable = mode != SlotMode.Load;
                 }
                 v.delete.gameObject.SetActive(s.exists);
                 v.revive.gameObject.SetActive(s.exists && s.hasForkSave && s.endingsCompleted > 0);
@@ -110,7 +123,21 @@ namespace InnerAbyss2D.UI
         {
             pendingDelete = -1;
             string scene = FirstScene;
-            if (SaveSystem.Exists(slot) && GameSession.Load(slot))
+            bool exists = SaveSystem.Exists(slot);
+            if (mode == SlotMode.Load && !exists) return;
+            if (mode == SlotMode.NewGame && exists && pendingOverwrite != slot)
+            {
+                pendingOverwrite = slot;
+                Refresh();
+                return;
+            }
+            if (mode == SlotMode.NewGame && exists)
+            {
+                SaveSystem.Delete(slot);
+                exists = false;
+            }
+            pendingOverwrite = -1;
+            if (exists && GameSession.Load(slot))
             {
                 if (!string.IsNullOrEmpty(GameSession.Data.sceneName) && Application.CanStreamedLevelBeLoaded(GameSession.Data.sceneName))
                     scene = GameSession.Data.sceneName;
@@ -121,7 +148,17 @@ namespace InnerAbyss2D.UI
                 GameSession.Data.sceneName = FirstScene;
                 GameSession.Save("new game");
             }
-            SceneManager.LoadScene(scene);
+            Go(scene);
+        }
+
+        private void Go(string scene)
+        {
+            if (host != null)
+            {
+                AbyssTheme.FadeOut(group, .2f);
+                host.LoadScene(scene);
+            }
+            else SceneManager.LoadScene(scene);
         }
 
         private void Revive(int slot)
@@ -129,7 +166,7 @@ namespace InnerAbyss2D.UI
             // Loads the protected pre-fork save into the normal slot; the fork file itself is untouched.
             if (!GameSession.Load(slot, fromFork: true)) return;
             string scene = string.IsNullOrEmpty(GameSession.Data.sceneName) ? FirstScene : GameSession.Data.sceneName;
-            SceneManager.LoadScene(scene);
+            Go(scene);
         }
 
         private void Delete(int slot)

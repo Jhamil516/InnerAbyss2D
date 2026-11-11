@@ -202,7 +202,7 @@ namespace InnerAbyss2D.UI
             if (objectiveText != null) objectiveText.text = director.CurrentObjective ?? string.Empty;
 
             bool calm = Time.unscaledTime > activityUntil && director.ActiveBoss == null;
-            statusGroup.alpha = Mathf.MoveTowards(statusGroup.alpha, calm ? .42f : 1f, Time.unscaledDeltaTime * 1.5f);
+            statusGroup.alpha = Mathf.MoveTowards(statusGroup.alpha, calm ? AccessibilitySettings.HudOpacity : 1f, Time.unscaledDeltaTime * 1.5f);
             mutagenGroup.alpha = Mathf.MoveTowards(mutagenGroup.alpha, Time.unscaledTime < mutagenVisibleUntil ? 1f : 0f, Time.unscaledDeltaTime * 2f);
             toastGroup.alpha = Mathf.MoveTowards(toastGroup.alpha, Time.unscaledTime < toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             if (bannerGroup.alpha > 0f && Time.unscaledTime > bannerUntil)

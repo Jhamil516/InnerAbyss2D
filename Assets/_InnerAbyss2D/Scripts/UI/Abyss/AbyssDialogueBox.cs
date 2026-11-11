@@ -64,6 +64,7 @@ namespace InnerAbyss2D.UI
             else frame.sprite = AbyssTheme.Sprite("frame_power_cero");
             speaker.color = kael ? AbyssTheme.KaelAccent : cero ? AbyssTheme.CeroAccent : AbyssTheme.Ivory;
             body.text = line.text;
+            body.fontSize = 30f * AccessibilitySettings.TextScale;
             body.maxVisibleCharacters = 0;
             typing?.Kill();
             int total = line.text.Length;
