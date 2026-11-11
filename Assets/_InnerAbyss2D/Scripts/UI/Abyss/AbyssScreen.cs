@@ -16,7 +16,7 @@ namespace InnerAbyss2D.UI
         public void Initialize(AbyssUiRoot root)
         {
             Root = root;
-            Group = gameObject.GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
+            Group = UnityObjectExtensions2D.GetOrAdd<CanvasGroup>(gameObject);
             Group.alpha = 0f;
             Group.interactable = Group.blocksRaycasts = false;
             Build();

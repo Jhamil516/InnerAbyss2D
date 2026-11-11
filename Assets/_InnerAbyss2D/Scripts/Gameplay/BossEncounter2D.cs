@@ -34,7 +34,7 @@ namespace InnerAbyss2D.Gameplay
                 Destroy(target);
                 return null;
             }
-            var boss = target.GetComponent<BossEncounter2D>() ?? target.AddComponent<BossEncounter2D>();
+            var boss = UnityObjectExtensions2D.GetOrAdd<BossEncounter2D>(target);
             boss.BossId = id;
             boss.DisplayName = displayName;
             boss.arenaMinX = arenaMinX;

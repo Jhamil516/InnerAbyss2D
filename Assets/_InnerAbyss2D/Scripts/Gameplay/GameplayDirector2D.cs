@@ -161,13 +161,13 @@ namespace InnerAbyss2D.Gameplay
         {
             if (motor == null) return;
             var actions = motor.GameplayActions;
-            var defense = motor.GetComponent<ProtagonistDefense2D>() ?? motor.gameObject.AddComponent<ProtagonistDefense2D>();
+            var defense = UnityObjectExtensions2D.GetOrAdd<ProtagonistDefense2D>(motor.gameObject);
             defense.Initialize(actions);
-            var loadout = motor.GetComponent<PowerLoadout2D>() ?? motor.gameObject.AddComponent<PowerLoadout2D>();
+            var loadout = UnityObjectExtensions2D.GetOrAdd<PowerLoadout2D>(motor.gameObject);
             loadout.Initialize(actions);
             if (motor == Cero)
             {
-                var caster = motor.GetComponent<InfectiousLinkCaster2D>() ?? motor.gameObject.AddComponent<InfectiousLinkCaster2D>();
+                var caster = UnityObjectExtensions2D.GetOrAdd<InfectiousLinkCaster2D>(motor.gameObject);
                 caster.Initialize(this, actions);
             }
             var health = motor.GetComponent<CombatHealth2D>();
@@ -459,7 +459,7 @@ namespace InnerAbyss2D.Gameplay
             var canvas = GameObject.Find("Act1 Canvas");
             if (canvas == null) return;
             foreach (string child in new[] { "HUD - Character and Objective", "INNER ABYSS - Active power",
-                         "INNER ABYSS - Companion vitality", "Controls Hint", "Context Message Panel", "Defeat Panel", "Victory Panel" })
+                         "INNER ABYSS - Companion vitality", "Controls Hint", "Context Message Panel", "Defeat Panel", "Victory Panel", "Act Title" })
             {
                 var t = canvas.transform.Find(child);
                 if (t != null) t.gameObject.SetActive(false);

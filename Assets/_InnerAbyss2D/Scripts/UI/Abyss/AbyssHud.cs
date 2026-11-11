@@ -75,41 +75,41 @@ namespace InnerAbyss2D.UI
             var s = statusGroup.transform;
             // ---- active (top-left)
             var tl = new Vector2(0f, 1f);
-            activePortrait = AbyssTheme.Image("Active portrait", s, "portrait_cero", tl, new Vector2(130, -128), new Vector2(206, 206));
-            activeFrame = AbyssTheme.Image("Active frame", s, "frame_portrait_cero", tl, new Vector2(130, -128), new Vector2(250, 250));
-            activeName = AbyssTheme.TextAt("Active name", s, "CERO", 38, true, tl, new Vector2(0f, .5f), new Vector2(250, -52), new Vector2(360, 50));
-            AbyssTheme.Image("Name vine", s, "divider", tl, new Vector2(470, -78), new Vector2(440, 28), new Color(1, 1, 1, .85f));
-            healthRow = AbyssTheme.Rect("Health orbs", s, tl, new Vector2(0f, .5f), new Vector2(246, -112), new Vector2(760, 54));
-            energyRow = AbyssTheme.Rect("Energy orbs", s, tl, new Vector2(0f, .5f), new Vector2(256, -162), new Vector2(700, 44));
-            objectiveText = AbyssTheme.TextAt("Objective", s, string.Empty, 22, false, tl, new Vector2(0f, .5f), new Vector2(262, -204), new Vector2(620, 30), TextAlignmentOptions.Left, AbyssTheme.IvoryDim);
+            activePortrait = AbyssTheme.Image("Active portrait", s, "portrait_cero", tl, new Vector2(100, -100), new Vector2(150, 150));
+            activeFrame = AbyssTheme.Image("Active frame", s, "frame_portrait_cero", tl, new Vector2(100, -100), new Vector2(184, 184));
+            activeName = AbyssTheme.TextAt("Active name", s, "CERO", 30, true, tl, new Vector2(0f, .5f), new Vector2(194, -40), new Vector2(300, 40));
+            AbyssTheme.Image("Name vine", s, "divider", tl, new Vector2(370, -60), new Vector2(350, 22), new Color(1, 1, 1, .85f));
+            healthRow = AbyssTheme.Rect("Health orbs", s, tl, new Vector2(0f, .5f), new Vector2(190, -86), new Vector2(660, 44));
+            energyRow = AbyssTheme.Rect("Energy orbs", s, tl, new Vector2(0f, .5f), new Vector2(198, -124), new Vector2(560, 36));
+            objectiveText = AbyssTheme.TextAt("Objective", s, string.Empty, 19, false, tl, new Vector2(0f, .5f), new Vector2(202, -158), new Vector2(560, 26), TextAlignmentOptions.Left, AbyssTheme.IvoryDim);
 
             // ---- companion (top-right)
             var tr = new Vector2(1f, 1f);
-            companionPortrait = AbyssTheme.Image("Companion portrait", s, "portrait_kael", tr, new Vector2(-108, -100), new Vector2(150, 150));
-            companionFrame = AbyssTheme.Image("Companion frame", s, "frame_portrait_kael", tr, new Vector2(-108, -100), new Vector2(184, 184));
-            companionName = AbyssTheme.TextAt("Companion name", s, "KAEL", 30, true, tr, new Vector2(1f, .5f), new Vector2(-206, -78), new Vector2(240, 40), TextAlignmentOptions.Right);
-            companionState = AbyssTheme.TextAt("Companion state", s, "<i>INACTIVO</i>", 18, true, tr, new Vector2(1f, .5f), new Vector2(-206, -108), new Vector2(240, 26), TextAlignmentOptions.Right, AbyssTheme.IvoryDim);
-            tabBadge = AbyssTheme.Image("Tab badge", s, "key_badge", tr, new Vector2(-370, -92), new Vector2(84, 50));
-            AbyssTheme.TextAt("Tab label", tabBadge.transform, "Tab ↔", 22, false, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(84, 40), TextAlignmentOptions.Center);
-            companionPips = AbyssTheme.Rect("Companion pips", s, tr, new Vector2(1f, .5f), new Vector2(-206, -134), new Vector2(300, 22));
+            companionPortrait = AbyssTheme.Image("Companion portrait", s, "portrait_kael", tr, new Vector2(-86, -80), new Vector2(112, 112));
+            companionFrame = AbyssTheme.Image("Companion frame", s, "frame_portrait_kael", tr, new Vector2(-86, -80), new Vector2(138, 138));
+            companionName = AbyssTheme.TextAt("Companion name", s, "KAEL", 24, true, tr, new Vector2(1f, .5f), new Vector2(-162, -60), new Vector2(220, 32), TextAlignmentOptions.Right);
+            companionState = AbyssTheme.TextAt("Companion state", s, "<i>INACTIVO</i>", 15, true, tr, new Vector2(1f, .5f), new Vector2(-162, -84), new Vector2(220, 22), TextAlignmentOptions.Right, AbyssTheme.IvoryDim);
+            tabBadge = AbyssTheme.Image("Tab badge", s, "key_badge", tr, new Vector2(-306, -72), new Vector2(74, 42));
+            AbyssTheme.TextAt("Tab label", tabBadge.transform, "Tab ↔", 19, false, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(84, 40), TextAlignmentOptions.Center);
+            companionPips = AbyssTheme.Rect("Companion pips", s, tr, new Vector2(1f, .5f), new Vector2(-162, -104), new Vector2(260, 18));
 
             // ---- powers (bottom-left)
             var bl = new Vector2(0f, 0f);
-            powerIcon = AbyssTheme.Image("Power icon", s, "icon_pulse", bl, new Vector2(128, 140), new Vector2(118, 118));
-            powerCooldown = AbyssTheme.Image("Power cooldown", s, "orb_empty", bl, new Vector2(128, 140), new Vector2(190, 190), new Color(0, 0, 0, .62f));
+            powerIcon = AbyssTheme.Image("Power icon", s, "icon_pulse", bl, new Vector2(100, 112), new Vector2(88, 88));
+            powerCooldown = AbyssTheme.Image("Power cooldown", s, "orb_empty", bl, new Vector2(100, 112), new Vector2(142, 142), new Color(0, 0, 0, .62f));
             powerCooldown.type = Image.Type.Filled; powerCooldown.fillMethod = Image.FillMethod.Radial360; powerCooldown.fillOrigin = 2; powerCooldown.fillClockwise = false;
-            powerFrame = AbyssTheme.Image("Power frame", s, "frame_power_cero", bl, new Vector2(128, 140), new Vector2(230, 230));
-            var q = AbyssTheme.Image("Q badge", s, "key_badge", bl, new Vector2(128, 32), new Vector2(54, 50));
-            AbyssTheme.TextAt("Q", q.transform, "Q", 26, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(54, 44), TextAlignmentOptions.Center);
-            powerName = AbyssTheme.TextAt("Power name", s, "Pulso infeccioso", 22, true, bl, new Vector2(0f, .5f), new Vector2(250, 214), new Vector2(420, 30));
+            powerFrame = AbyssTheme.Image("Power frame", s, "frame_power_cero", bl, new Vector2(100, 112), new Vector2(172, 172));
+            var q = AbyssTheme.Image("Q badge", s, "key_badge", bl, new Vector2(100, 26), new Vector2(44, 40));
+            AbyssTheme.TextAt("Q", q.transform, "Q", 21, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(44, 36), TextAlignmentOptions.Center);
+            powerName = AbyssTheme.TextAt("Power name", s, "Pulso infeccioso", 18, true, bl, new Vector2(0f, .5f), new Vector2(196, 172), new Vector2(380, 26));
             for (int i = 0; i < 3; i++)
             {
-                var pos = new Vector2(290 + i * 104, 130);
-                slotFrames[i] = AbyssTheme.Image($"Slot {i + 1} frame", s, "orb_empty", bl, pos, new Vector2(92, 92));
-                slotIcons[i] = AbyssTheme.Image($"Slot {i + 1} icon", s, "icon_pulse", bl, pos, new Vector2(64, 64));
-                slotLocks[i] = AbyssTheme.Image($"Slot {i + 1} lock", s, "icon_locked", bl, pos, new Vector2(70, 70), new Color(1, 1, 1, .7f));
-                var badge = AbyssTheme.Image($"Slot {i + 1} key", s, "key_badge", bl, pos + new Vector2(0, -62), new Vector2(38, 36));
-                AbyssTheme.TextAt("Key", badge.transform, (i + 1).ToString(), 20, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(38, 32), TextAlignmentOptions.Center);
+                var pos = new Vector2(226 + i * 80, 104);
+                slotFrames[i] = AbyssTheme.Image($"Slot {i + 1} frame", s, "orb_empty", bl, pos, new Vector2(70, 70));
+                slotIcons[i] = AbyssTheme.Image($"Slot {i + 1} icon", s, "icon_pulse", bl, pos, new Vector2(48, 48));
+                slotLocks[i] = AbyssTheme.Image($"Slot {i + 1} lock", s, "icon_locked", bl, pos, new Vector2(52, 52), new Color(1, 1, 1, .7f));
+                var badge = AbyssTheme.Image($"Slot {i + 1} key", s, "key_badge", bl, pos + new Vector2(0, -48), new Vector2(32, 30));
+                AbyssTheme.TextAt("Key", badge.transform, (i + 1).ToString(), 17, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(32, 26), TextAlignmentOptions.Center);
             }
 
             // ---- boss (bottom-center)
@@ -124,10 +124,10 @@ namespace InnerAbyss2D.UI
             // ---- mutagen (bottom-right)
             mutagenGroup = Group("Mutagen", root);
             var br = new Vector2(1f, 0f);
-            AbyssTheme.Image("Mutagen crystal", mutagenGroup.transform, "mutagen_crystal", br, new Vector2(-300, 92), new Vector2(110, 110));
-            AbyssTheme.TextAt("Mutagen title", mutagenGroup.transform, "MUTÁGENO", 22, true, br, new Vector2(0f, .5f), new Vector2(-236, 118), new Vector2(220, 30));
-            mutagenCount = AbyssTheme.TextAt("Mutagen count", mutagenGroup.transform, "0", 40, true, br, new Vector2(0f, .5f), new Vector2(-226, 76), new Vector2(200, 48), TextAlignmentOptions.Left, AbyssTheme.Mutagen);
-            AbyssTheme.Image("Mutagen vine", mutagenGroup.transform, "divider", br, new Vector2(-150, 52), new Vector2(240, 16), new Color(1, 1, 1, .7f));
+            AbyssTheme.Image("Mutagen crystal", mutagenGroup.transform, "mutagen_crystal", br, new Vector2(-250, 76), new Vector2(84, 84));
+            AbyssTheme.TextAt("Mutagen title", mutagenGroup.transform, "MUTÁGENO", 18, true, br, new Vector2(0f, .5f), new Vector2(-200, 96), new Vector2(200, 26));
+            mutagenCount = AbyssTheme.TextAt("Mutagen count", mutagenGroup.transform, "0", 32, true, br, new Vector2(0f, .5f), new Vector2(-192, 62), new Vector2(180, 40), TextAlignmentOptions.Left, AbyssTheme.Mutagen);
+            AbyssTheme.Image("Mutagen vine", mutagenGroup.transform, "divider", br, new Vector2(-124, 42), new Vector2(200, 14), new Color(1, 1, 1, .7f));
             mutagenGroup.alpha = 0f;
 
             // ---- toast, prompt, banner
@@ -242,7 +242,7 @@ namespace InnerAbyss2D.UI
         {
             var health = director.HealthOf(director.Active);
             int max = GameSession.MaxHealth;
-            EnsureOrbs(healthOrbs, healthRow, max, 50f, 50f, "orb_empty");
+            EnsureOrbs(healthOrbs, healthRow, max, 40f, 41f, "orb_empty");
             int current = health != null ? health.CurrentHealth : 0;
             for (int i = 0; i < max; i++)
             {
@@ -258,7 +258,7 @@ namespace InnerAbyss2D.UI
 
             int maxEnergy = GameSession.MaxEnergy;
             int energy = GameSession.Energy;
-            EnsureOrbs(energyOrbs, energyRow, maxEnergy, 40f, 44f, "orb_empty");
+            EnsureOrbs(energyOrbs, energyRow, maxEnergy, 32f, 35f, "orb_empty");
             for (int i = 0; i < maxEnergy; i++)
             {
                 bool full = i < energy;
@@ -292,14 +292,14 @@ namespace InnerAbyss2D.UI
             companionPortrait.color = tint;
             tabBadge.color = canSwitch ? Color.white : new Color(1, 1, 1, .3f);
             int max = health != null ? health.MaximumHealth : 0;
-            EnsureOrbs(companionOrbs, companionPips, max, 20f, 20f, "orb_empty");
+            EnsureOrbs(companionOrbs, companionPips, max, 17f, 17f, "orb_empty");
             int current = health != null ? health.CurrentHealth : 0;
             for (int i = 0; i < companionOrbs.Count; i++)
             {
                 // right-aligned pips
                 var rt = companionOrbs[i].rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(1f, .5f);
-                rt.anchoredPosition = new Vector2(-10f - (max - 1 - i) * 20f, 0f);
+                rt.anchoredPosition = new Vector2(-9f - (max - 1 - i) * 17f, 0f);
                 var sprite = AbyssTheme.Sprite(i < current ? "orb_health" : "orb_empty");
                 if (companionOrbs[i].sprite != sprite) companionOrbs[i].sprite = sprite;
             }
