@@ -85,11 +85,11 @@ namespace InnerAbyss2D.UI
             fader = fade.gameObject.AddComponent<CanvasGroup>();
             fader.blocksRaycasts = false;
             fader.alpha = 1f;
-            fader.DOFade(0f, 1.1f).SetUpdate(true);
+            fader.DOFade(0f, 1.1f).SetUpdate(true).SetLink(gameObject);
 
             RefreshContinue();
             heroes.localScale = Vector3.one * .97f;
-            heroes.DOScale(1f, 1.6f).SetEase(Ease.OutSine).SetUpdate(true);
+            heroes.DOScale(1f, 1.6f).SetEase(Ease.OutSine).SetUpdate(true).SetLink(gameObject);
             Select(continueButton.interactable ? continueButton.gameObject : buttons[1].gameObject);
         }
 
@@ -151,8 +151,8 @@ namespace InnerAbyss2D.UI
             lastSelected = button;
             var rt = button.GetComponent<RectTransform>();
             marker.DOKill();
-            marker.DOAnchorPos(new Vector2(-250, rt.anchoredPosition.y), .18f).SetEase(Ease.OutQuad).SetUpdate(true);
-            marker.DOPunchRotation(new Vector3(0, 0, 18f), .25f).SetUpdate(true);
+            marker.DOAnchorPos(new Vector2(-250, rt.anchoredPosition.y), .18f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+            marker.DOPunchRotation(new Vector3(0, 0, 18f), .25f).SetUpdate(true).SetLink(gameObject);
         }
 
         private static void Select(GameObject go) => AbyssTheme.Select(go);
@@ -161,7 +161,7 @@ namespace InnerAbyss2D.UI
         {
             mainGroup.interactable = on;
             mainGroup.blocksRaycasts = on;
-            mainGroup.DOFade(on ? 1f : .25f, .2f).SetUpdate(true);
+            mainGroup.DOFade(on ? 1f : .25f, .2f).SetUpdate(true).SetLink(gameObject);
         }
 
         private void CloseOverlay()

@@ -33,6 +33,7 @@ namespace InnerAbyss2D.Gameplay
         public string id;
         public string name;
         public string area;
+        public bool secret;    // optional room (hidden reward / future ability)
         public float x0, x1, y0, y1;
         public Rect Rect => Rect.MinMaxRect(Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Max(x0, x1), Mathf.Max(y0, y1));
     }
@@ -42,6 +43,8 @@ namespace InnerAbyss2D.Gameplay
     {
         public string a;
         public string b;
+        public string kind;          // path | vertical | shortcut | secret
+        public string requiresFlag;  // shortcuts appear on the map once opened
     }
 
     [Serializable]
@@ -73,6 +76,7 @@ namespace InnerAbyss2D.Gameplay
         public float w = 2f;
         public float h = 4f;
         public string unlockPower;
+        public string sequence;      // scripted scene instead of a plain conversation ("sister_sword")
         public DialogueLine2D[] lines;
     }
 
@@ -98,6 +102,8 @@ namespace InnerAbyss2D.Gameplay
         public float x, y;
         public float zone = 6f; // flying enemies stay inside this radius around their home
         public int health = 5;
+        public string requiresFlag; // appears only once the story reaches this flag (e.g. after the sword)
+        public string variant;      // armored | agile (regional behaviour of the same species)
     }
 
     [Serializable]
@@ -184,6 +190,13 @@ namespace InnerAbyss2D.Gameplay
             if (dialogues != null)
                 foreach (var dialogue in dialogues)
                 {
+                    var area = new Rect(dialogue.x - dialogue.w / 2f, dialogue.y - dialogue.h / 2f, dialogue.w, dialogue.h);
+                    if (dialogue.sequence == "sister_sword")
+                    {
+                        var ceremony = SisterSwordCeremony2D.Create(area, dialogue.lines);
+                        if (ceremony != null) ceremony.transform.SetParent(root, true);
+                        continue;
+                    }
                     var trigger = DialogueTrigger2D.Create(dialogue.id, new Rect(dialogue.x - dialogue.w / 2f, dialogue.y - dialogue.h / 2f, dialogue.w, dialogue.h),
                         dialogue.lines, dialogue.unlockPower);
                     if (trigger != null) trigger.transform.SetParent(root, true);
@@ -192,7 +205,12 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var e in enemies)
                 {
                     if (!EnemyFactory2D.TryParse(e.kind, out var kind)) { Debug.LogWarning($"[LevelLayout2D] Unknown enemy kind '{e.kind}'."); continue; }
-                    EnemyFactory2D.Spawn(kind, new Vector2(e.x, e.y), e.zone, e.health).transform.SetParent(root, true);
+                    if (!string.IsNullOrEmpty(e.requiresFlag) && !Core.GameSession.HasFlag(e.requiresFlag))
+                    {
+                        DeferredEnemy2D.Create(e, kind, root);
+                        continue;
+                    }
+                    SpawnEnemy(e, kind).transform.SetParent(root, true);
                 }
             if (coopPuzzles != null)
                 foreach (var c in coopPuzzles)
@@ -212,6 +230,13 @@ namespace InnerAbyss2D.Gameplay
                     BossEncounter2D.Attach(target, boss.id, boss.name, boss.maxHealth, boss.arenaMinX, boss.arenaMaxX, boss.reward);
                 }
             }
+        }
+
+        public static WaveEnemy2D SpawnEnemy(LayoutEnemy2D e, WaveEnemyKind2D kind)
+        {
+            var enemy = EnemyFactory2D.Spawn(kind, new Vector2(e.x, e.y), e.zone, e.health);
+            if (!string.IsNullOrEmpty(e.variant)) enemy.SetVariant(e.variant);
+            return enemy;
         }
 
         private static Component SpawnEntry(LayoutEntry2D e)
@@ -237,6 +262,40 @@ namespace InnerAbyss2D.Gameplay
                     Debug.LogWarning($"[LevelLayout2D] Unknown entry type '{e.type}'.");
                     return null;
             }
+        }
+    }
+
+    /// <summary>
+    /// Enemy that joins the world once the story flag exists (the Cavities fill with life after
+    /// Cero receives the sword). It never appears in view of the active protagonist.
+    /// </summary>
+    public sealed class DeferredEnemy2D : MonoBehaviour
+    {
+        private LayoutEnemy2D def;
+        private WaveEnemyKind2D kind;
+        private float timer;
+
+        public static DeferredEnemy2D Create(LayoutEnemy2D def, WaveEnemyKind2D kind, Transform root)
+        {
+            var go = new GameObject($"Deferred enemy ({def.kind}) until {def.requiresFlag}");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(def.x, def.y, 0f);
+            var d = go.AddComponent<DeferredEnemy2D>();
+            d.def = def;
+            d.kind = kind;
+            return d;
+        }
+
+        private void Update()
+        {
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = .5f;
+            if (!Core.GameSession.HasFlag(def.requiresFlag)) return;
+            var active = GameplayDirector2D.Instance != null ? GameplayDirector2D.Instance.Active : null;
+            if (active != null && Vector2.Distance(active.transform.position, transform.position) < 11f) return;
+            LevelLayout2D.SpawnEnemy(def, kind).transform.SetParent(transform.parent, true);
+            Destroy(gameObject);
         }
     }
 }

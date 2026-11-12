@@ -3,6 +3,12 @@ using UnityEngine.InputSystem;
 
 namespace InnerAbyss2D.Characters
 {
+    /// <summary>Ground that moves (bladder platforms, lifts): characters standing on it are carried.</summary>
+    public interface IMovingGround2D
+    {
+        Vector2 Velocity { get; }
+    }
+
     public enum CharacterMovementState
     {
         Idle,
@@ -82,6 +88,11 @@ namespace InnerAbyss2D.Characters
         public float DashSpeedMultiplier { get; set; } = 1f;
         public bool IsDashing => dashRemaining > 0f;
         private int airJumpsUsed;
+        private float carriedVelocityX;
+        /// <summary>The collider currently supporting the character (null when airborne).</summary>
+        public Collider2D GroundCollider => groundedCollider;
+        public float JumpHeight => jumpHeight;
+        public float MaxSpeed => maxSpeed;
         private bool airDashUsed;
 
         private void Awake()
@@ -179,13 +190,18 @@ namespace InnerAbyss2D.Characters
             {
                 dashRemaining = Mathf.Max(0f, dashRemaining - Time.fixedDeltaTime);
                 body.linearVelocity = new Vector2(facingDirection * dashSpeed * DashSpeedMultiplier, LimitFallSpeed(body.linearVelocity.y));
+                carriedVelocityX = 0f;
                 return;
             }
 
             var velocity = body.linearVelocity;
             float targetSpeed = moveInput.x * maxSpeed * (receivesInput ? 1f : automatedSpeedMultiplier);
             float rate = Mathf.Abs(targetSpeed) > 0.001f ? acceleration : deceleration;
-            velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * Time.fixedDeltaTime);
+            Vector2 carry = isGrounded && groundedCollider != null && groundedCollider.TryGetComponent(out IMovingGround2D ground)
+                ? ground.Velocity : Vector2.zero;
+            velocity.x = Mathf.MoveTowards(velocity.x - carriedVelocityX, targetSpeed, rate * Time.fixedDeltaTime) + carry.x;
+            carriedVelocityX = carry.x;
+            if (carry.y < 0f && velocity.y <= .01f) velocity.y = carry.y; // stay on descending lifts
             velocity.y = LimitFallSpeed(velocity.y);
             body.linearVelocity = velocity;
         }
@@ -281,6 +297,15 @@ namespace InnerAbyss2D.Characters
             moveInput = new Vector2(Mathf.Clamp(horizontal, -1f, 1f), 0f);
             automatedSpeedMultiplier = Mathf.Max(1f, speedMultiplier);
             if (requestJump && isGrounded) jumpQueued = true;
+        }
+
+        /// <summary>Turns the character without moving it (scripted scenes, AI waiting).</summary>
+        public void FaceDirection(int direction)
+        {
+            if (direction == 0) return;
+            facingDirection = direction > 0 ? 1 : -1;
+            if (visualRoot != null)
+                visualRoot.localScale = new Vector3(Mathf.Abs(visualBaseScale.x) * facingDirection, visualBaseScale.y, visualBaseScale.z);
         }
 
         public bool TryWarpTo(Vector2 position)

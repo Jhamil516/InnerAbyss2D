@@ -176,6 +176,41 @@ namespace InnerAbyss2D.Characters
                 if (pair.Key != null) pair.Key.color = multiplier.HasValue ? pair.Value * multiplier.Value : pair.Value;
         }
 
+        /// <summary>Shows or hides the part drawn by one bone (e.g. Cero's sword before the hand-off).</summary>
+        public void SetBoneVisible(string boneName, bool visible)
+        {
+            var renderer = PartRenderer(boneName);
+            if (renderer != null) renderer.enabled = visible;
+        }
+
+        public bool IsBoneVisible(string boneName)
+        {
+            var renderer = PartRenderer(boneName);
+            return renderer != null && renderer.enabled;
+        }
+
+        /// <summary>The SpriteRenderer that belongs directly to a bone (not to its children).</summary>
+        public SpriteRenderer PartRenderer(string boneName)
+        {
+            var bone = Bone(boneName);
+            if (bone == null) return null;
+            foreach (var r in renderers)
+                if (r != null && r.transform.parent == bone) return r;
+            return null;
+        }
+
+        /// <summary>Global opacity of the whole rig (discreet companion regroup fades).</summary>
+        public void SetAlpha(float alpha)
+        {
+            foreach (var pair in baseColors)
+            {
+                if (pair.Key == null) continue;
+                var c = pair.Key.color;
+                c.a = pair.Value.a * Mathf.Clamp01(alpha);
+                pair.Key.color = c;
+            }
+        }
+
         public void SetPartColor(string boneName, Color color)
         {
             var bone = Bone(boneName);

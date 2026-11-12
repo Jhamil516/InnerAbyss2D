@@ -66,7 +66,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(director.Layout, "Act I layout loaded");
             Assert.AreEqual(BalanceConfig.StartingMaxHealth, director.HealthOf(director.Cero).MaximumHealth);
             Assert.AreEqual(2, Object.FindObjectsByType<Sanctuary2D>().Length, "sanctuaries");
-            Assert.AreEqual(7, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints");
+            Assert.AreEqual(10, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints");
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
             Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");
@@ -92,10 +92,32 @@ namespace InnerAbyss2D.EditorTests
             SkipDialogue();
             yield return null;
             Assert.IsFalse(director.Switcher.SwitchingAllowed, "no switching before meeting Kael");
+
+            // Cero awakens unarmed: no sword drawn and no attack possible (movement stays available)
+            var ceroMelee = director.Cero.GetComponent<MeleeAttack2D>();
+            var ceroRig = director.Cero.GetComponent<InnerAbyss2D.Characters.CutoutRig2D>();
+            Assert.IsFalse(GameSession.CeroHasSisterSword, "new game: no sister sword yet");
+            Assert.IsFalse(ceroMelee.WeaponAvailable, "attacks disabled before the hand-off");
+            Assert.IsFalse(ceroRig.IsBoneVisible("sword"), "sword part hidden before the hand-off");
+            Assert.IsFalse(ceroMelee.TryAttack(), "attack refused while unarmed");
+            Assert.IsFalse(ceroMelee.IsSwinging, "no hitbox while unarmed");
+
+            // meeting + hand-off ceremony
             director.Cero.TryWarpTo(new Vector2(-3.6f, -3.0f));
-            yield return WaitRealtime(.5f);
-            Assert.IsTrue(Ui.Dialogue.IsOpen, "meeting dialogue (Kael extends his hand)");
-            SkipDialogue();
+            bool sawDialogue = false;
+            float ceremonyDeadline = Time.realtimeSinceStartup + 25f;
+            yield return WaitRealtime(.3f);
+            Assert.IsTrue(SisterSwordCeremony2D.IsRunning, "the meeting starts the sister-sword scene");
+            while (Time.realtimeSinceStartup < ceremonyDeadline && (SisterSwordCeremony2D.IsRunning || !GameSession.HasFlag(SisterSwordCeremony2D.MeetingFlag)))
+            {
+                if (Ui.Dialogue.IsOpen) { sawDialogue = true; SkipDialogue(); }
+                yield return null;
+            }
+            Assert.IsTrue(sawDialogue, "Kael and Cero talk during the meeting");
+            Assert.IsTrue(GameSession.CeroHasSisterSword, "Kael handed over the sister sword");
+            Assert.IsTrue(ceroMelee.WeaponAvailable, "attacks unlocked after the hand-off");
+            Assert.IsTrue(ceroRig.IsBoneVisible("sword"), "sword visible in Cero's hand");
+            Assert.IsNull(GameObject.Find("Sister sword (hand-off)"), "the transferred prop is gone (no duplicate sword)");
             yield return WaitRealtime(.2f);
             Assert.IsFalse(director.CompanionHeld, "companion released after the meeting");
             Assert.IsTrue(director.Switcher.SwitchingAllowed, "switching enabled after the meeting");
@@ -195,7 +217,9 @@ namespace InnerAbyss2D.EditorTests
             Debug.Log("[Smoke] step 6");
             var puzzle = Object.FindAnyObjectByType<CoopBarrierPuzzle2D>();
             puzzle.AskCompanionToHold();
-            Assert.IsTrue(puzzle.IsOpen, "membrane opens while the companion holds the plate");
+            float holdDeadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < holdDeadline && !puzzle.IsOpen) yield return null;
+            Assert.IsTrue(puzzle.IsOpen, "membrane opens once the companion reaches and holds the plate");
             director.Active.TryWarpTo(new Vector2(79.5f, -2.9f));
             yield return WaitRealtime(.6f);
             SkipDialogue();

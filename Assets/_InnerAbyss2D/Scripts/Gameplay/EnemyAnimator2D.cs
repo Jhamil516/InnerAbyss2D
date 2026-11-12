@@ -187,6 +187,9 @@ namespace InnerAbyss2D.Gameplay
             string fallback = state switch
             {
                 "stunned" => "hurt",
+                "block" => "hurt",
+                "turn" => "detect",
+                "exposed" => "stunned",
                 "return" => "patrol",
                 "patrol" => "idle",
                 "chase" => "patrol",
@@ -251,7 +254,10 @@ namespace InnerAbyss2D.Gameplay
                 shield.transform.localPosition = shieldBase + new Vector3(x - raise * .1f, y + raise * .25f, 0f);
                 var sc = shield.color;
                 sc.a = Mathf.Clamp01(.85f + raise * .15f) * (1f - Mathf.Clamp01(fade));
-                if (flash > .3f) sc = new Color(.7f, 1f, 1f, sc.a);
+                bool lowered = source is WaveEnemy2D enemy && enemy.ShieldLowered;
+                if (lowered) sc.a *= .3f;   // the opening must read at a glance
+                if (lowered) sc = new Color(.75f, .6f, .65f, sc.a);
+                else if (flash > .3f) sc = new Color(.7f, 1f, 1f, sc.a);
                 else sc = new Color(1f, 1f, 1f, sc.a);
                 shield.color = sc;
             }

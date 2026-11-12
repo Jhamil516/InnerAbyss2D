@@ -37,7 +37,7 @@ namespace InnerAbyss2D.UI
         protected override void OnOpened()
         {
             title.transform.localScale = Vector3.one * 1.12f;
-            title.transform.DOScale(1f, 1.2f).SetEase(Ease.OutQuad).SetUpdate(true);
+            title.transform.DOScale(1f, 1.2f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
             AbyssTheme.Select(respawn.gameObject);
         }
     }

@@ -174,34 +174,6 @@
    ]
   },
   {
-   "name": "fragment.windup",
-   "loop": false,
-   "length": 0.3,
-   "keys": [
-    {
-     "t": 0,
-     "p": {
-      "head": 0,
-      "jaw": 4
-     }
-    },
-    {
-     "t": 0.3,
-     "p": {
-      "head": -18,
-      "jaw": 26,
-      "_x": 0.12,
-      "_rot": -9,
-      "legA": -10,
-      "legB": 12,
-      "core": 0.25,
-      "spikes": 0.08,
-      "_sy": 0.05
-     }
-    }
-   ]
-  },
-  {
    "name": "fragment.attack",
    "loop": false,
    "length": 0.16,
@@ -235,33 +207,6 @@
       "jaw": 0,
       "_x": -0.22,
       "_rot": 3
-     }
-    }
-   ]
-  },
-  {
-   "name": "fragment.recover",
-   "loop": false,
-   "length": 0.45,
-   "keys": [
-    {
-     "t": 0,
-     "p": {
-      "head": 8,
-      "jaw": 0,
-      "_x": -0.22,
-      "_rot": 3,
-      "breathe": -0.03
-     }
-    },
-    {
-     "t": 0.45,
-     "p": {
-      "head": 0,
-      "jaw": 4,
-      "_x": 0,
-      "_rot": 0,
-      "breathe": 0.02
      }
     }
    ]
@@ -499,32 +444,6 @@
    ]
   },
   {
-   "name": "macrophage.windup",
-   "loop": false,
-   "length": 0.3,
-   "keys": [
-    {
-     "t": 0,
-     "p": {
-      "tent": 0.08,
-      "maw": 6
-     }
-    },
-    {
-     "t": 0.3,
-     "p": {
-      "tent": 0.16,
-      "maw": -18,
-      "breathe": 0.12,
-      "_x": 0.16,
-      "_sx": -0.08,
-      "_sy": 0.08,
-      "core": 0.25
-     }
-    }
-   ]
-  },
-  {
    "name": "macrophage.attack",
    "loop": false,
    "length": 0.24,
@@ -556,29 +475,6 @@
       "maw": 10,
       "_x": -0.05,
       "_sx": 0.05
-     }
-    }
-   ]
-  },
-  {
-   "name": "macrophage.recover",
-   "loop": false,
-   "length": 0.4,
-   "keys": [
-    {
-     "t": 0,
-     "p": {
-      "tent": 0.06,
-      "maw": 10,
-      "_x": -0.05
-     }
-    },
-    {
-     "t": 0.4,
-     "p": {
-      "tent": 0.07,
-      "maw": 2,
-      "breathe": 0.02
      }
     }
    ]
@@ -1971,6 +1867,300 @@
       "_rot": 12,
       "core": -0.4,
       "_fade": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.block",
+   "loop": false,
+   "length": 0.32,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 1.2,
+      "_x": -0.14,
+      "_rot": 7,
+      "head": -6,
+      "breathe": 0.04
+     }
+    },
+    {
+     "t": 0.1,
+     "p": {
+      "shield": 1.35,
+      "_x": -0.1,
+      "_rot": 4,
+      "head": -8,
+      "legL": -6,
+      "legR": 6
+     }
+    },
+    {
+     "t": 0.32,
+     "p": {
+      "shield": 1.0,
+      "_x": 0,
+      "_rot": 0,
+      "head": -4
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.turn",
+   "loop": false,
+   "length": 0.7,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "shield": 0.8,
+      "head": 0
+     }
+    },
+    {
+     "t": 0.25,
+     "p": {
+      "shield": 0.2,
+      "head": 14,
+      "_rot": -5,
+      "legL": 10,
+      "legR": -8,
+      "_sx": -0.05
+     }
+    },
+    {
+     "t": 0.5,
+     "p": {
+      "shield": 0.1,
+      "head": 18,
+      "_rot": -7,
+      "legL": -8,
+      "legR": 10,
+      "_sx": -0.08
+     }
+    },
+    {
+     "t": 0.7,
+     "p": {
+      "shield": 0.6,
+      "head": 4,
+      "_rot": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "immune.exposed",
+   "loop": true,
+   "length": 0.8,
+   "base": {
+    "shield": -0.7,
+    "armL": 16,
+    "head": 10,
+    "_rot": 5
+   },
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "breathe": 0.06,
+      "_y": 0
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "breathe": 0.1,
+      "_y": -0.02
+     }
+    },
+    {
+     "t": 0.8,
+     "p": {
+      "breathe": 0.06,
+      "_y": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.windup",
+   "loop": false,
+   "length": 0.4,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 0,
+      "jaw": 4
+     }
+    },
+    {
+     "t": 0.15,
+     "p": {
+      "head": -8,
+      "jaw": 12,
+      "_x": 0.06,
+      "_rot": -4,
+      "_sy": -0.06,
+      "_sx": 0.04,
+      "legA": -6,
+      "legB": 6
+     }
+    },
+    {
+     "t": 0.4,
+     "p": {
+      "head": -20,
+      "jaw": 30,
+      "_x": 0.16,
+      "_rot": -11,
+      "legA": -14,
+      "legB": 16,
+      "core": 0.35,
+      "spikes": 0.12,
+      "_sy": -0.1,
+      "_sx": 0.08
+     }
+    }
+   ]
+  },
+  {
+   "name": "fragment.recover",
+   "loop": false,
+   "length": 0.6,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "head": 10,
+      "jaw": 0,
+      "_x": -0.22,
+      "_rot": 4,
+      "breathe": -0.04
+     }
+    },
+    {
+     "t": 0.3,
+     "p": {
+      "head": 6,
+      "jaw": 8,
+      "_x": -0.1,
+      "_rot": 2,
+      "breathe": 0.05
+     }
+    },
+    {
+     "t": 0.6,
+     "p": {
+      "head": 0,
+      "jaw": 4,
+      "_x": 0,
+      "_rot": 0,
+      "breathe": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.windup",
+   "loop": false,
+   "length": 0.55,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.08,
+      "maw": 6
+     }
+    },
+    {
+     "t": 0.2,
+     "p": {
+      "tent": 0.18,
+      "maw": -8,
+      "breathe": 0.08,
+      "_x": 0.1,
+      "_y": -0.08,
+      "_sx": -0.06,
+      "_sy": 0.1,
+      "core": 0.15
+     }
+    },
+    {
+     "t": 0.32,
+     "p": {
+      "tent": 0.2,
+      "maw": -14,
+      "breathe": 0.1,
+      "_x": 0.14,
+      "_y": -0.1,
+      "_sx": -0.07,
+      "_sy": 0.12,
+      "_rot": 3
+     }
+    },
+    {
+     "t": 0.42,
+     "p": {
+      "tent": 0.2,
+      "maw": -14,
+      "breathe": 0.1,
+      "_x": 0.12,
+      "_y": -0.1,
+      "_sx": -0.07,
+      "_sy": 0.12,
+      "_rot": -3
+     }
+    },
+    {
+     "t": 0.55,
+     "p": {
+      "tent": 0.22,
+      "maw": -22,
+      "breathe": 0.14,
+      "_x": 0.18,
+      "_y": -0.12,
+      "_sx": -0.09,
+      "_sy": 0.14,
+      "core": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "name": "macrophage.recover",
+   "loop": false,
+   "length": 0.7,
+   "keys": [
+    {
+     "t": 0,
+     "p": {
+      "tent": 0.06,
+      "maw": 10,
+      "_x": -0.05,
+      "_sx": 0.05
+     }
+    },
+    {
+     "t": 0.35,
+     "p": {
+      "tent": 0.02,
+      "maw": 2,
+      "breathe": -0.04,
+      "_y": -0.04
+     }
+    },
+    {
+     "t": 0.7,
+     "p": {
+      "tent": 0.06,
+      "maw": 4,
+      "breathe": 0.02,
+      "_y": 0
      }
     }
    ]

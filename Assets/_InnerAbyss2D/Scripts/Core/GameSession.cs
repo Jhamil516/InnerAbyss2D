@@ -191,6 +191,10 @@ namespace InnerAbyss2D.Core
 
         public static bool HasFlag(string id) => Data != null && Data.flags.Contains(id);
 
+        /// <summary>Narrative flag: Kael has handed Cero one of the sister swords (Act I meeting).</summary>
+        public const string CeroSwordFlag = "CeroHasSisterSword";
+        public static bool CeroHasSisterSword => HasFlag(CeroSwordFlag);
+
         public static void SetFlag(string id)
         {
             if (Data == null || string.IsNullOrEmpty(id) || Data.flags.Contains(id)) return;

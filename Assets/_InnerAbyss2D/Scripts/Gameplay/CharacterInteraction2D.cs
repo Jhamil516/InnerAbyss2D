@@ -13,6 +13,9 @@ namespace InnerAbyss2D.Gameplay
         void Interact(CharacterMotor2D actor);
     }
 
+    /// <summary>Interactables that yield to any other one in range (companion commands).</summary>
+    public interface ILowPriorityInteractable2D { }
+
     [DisallowMultipleComponent]
     public sealed class CharacterInteraction2D : MonoBehaviour
     {
@@ -82,6 +85,7 @@ namespace InnerAbyss2D.Gameplay
                 }
                 if (candidate == null) continue;
                 float distance = ((Vector2)candidate.transform.position - (Vector2)transform.position).sqrMagnitude;
+                if (candidate is ILowPriorityInteractable2D) distance += 100f;
                 if (distance >= nearestDistance) continue;
                 nearestDistance = distance;
                 nearest = candidate;

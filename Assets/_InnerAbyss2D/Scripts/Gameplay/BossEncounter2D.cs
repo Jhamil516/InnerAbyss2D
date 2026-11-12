@@ -16,6 +16,8 @@ namespace InnerAbyss2D.Gameplay
         public CombatHealth2D Health { get; private set; }
         public bool Engaged { get; private set; }
         public bool PhaseTwo => sentinel != null && sentinel.IsPhaseTwo;
+        public float ArenaMinX => arenaMinX;
+        public float ArenaMaxX => arenaMaxX;
         public event Action<BossEncounter2D> StateChanged;
 
         private IBossPhases2D sentinel;

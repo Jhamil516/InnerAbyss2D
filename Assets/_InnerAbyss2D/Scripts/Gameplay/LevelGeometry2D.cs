@@ -28,6 +28,11 @@ namespace InnerAbyss2D.Gameplay
         public GeoPlatform2D[] platforms;
         public GeoBridge2D[] bridges;
         public GeoDecor2D[] decor;
+        public GeoMover2D[] movers;
+        public GeoGate2D[] gates;
+        public GeoPulse2D[] pulses;
+        public GeoKill2D[] killZones;
+        public GeoKill2D[] acid;        // permanent acid channels (x0..x1 at ground y)
         public bool backdrop = true;
     }
 
@@ -86,6 +91,14 @@ namespace InnerAbyss2D.Gameplay
             if (set.solids != null) foreach (var s in set.solids) Solid(s, root);
             if (set.platforms != null) foreach (var p in set.platforms) Platform(p.x0, p.x1, p.top, root, "Membrane platform");
             if (set.bridges != null) foreach (var b in set.bridges) ShortcutBridge2D.Create(b, root);
+            if (set.movers != null) foreach (var m in set.movers) MovingPlatform2D.Create(m, root);
+            if (set.gates != null) foreach (var g in set.gates) AbilityGate2D.Create(g, root);
+            if (set.pulses != null) foreach (var p in set.pulses) PulseMembrane2D.Create(p, root);
+            if (set.killZones != null) foreach (var k in set.killZones) KillZone(k, root);
+            if (set.acid != null)
+                foreach (var a in set.acid)
+                    for (float x = Mathf.Min(a.x0, a.x1) + .8f; x <= Mathf.Max(a.x0, a.x1) - .6f; x += 1.4f)
+                        AcidPuddle2D.CreatePermanent(new Vector2(x, a.y)).transform.SetParent(root, true);
             if (set.decor != null) foreach (var d in set.decor) Decor(d, root);
             if (set.backdrop) DeepBackdrop2D.Ensure();
         }
@@ -101,6 +114,19 @@ namespace InnerAbyss2D.Gameplay
             box.size = new Vector2(w, h);
             TiledRenderer("Interior", go.transform, "tile_tissue", 128f, new Vector2(w, h), Vector3.zero, -6);
             TiledRenderer("Crust", go.transform, "tile_crust", 120f, new Vector2(w + .2f, .7f), new Vector3(0f, h * .5f - .2f, 0f), -5);
+            return go;
+        }
+
+        /// <summary>Safety net under the whole map: a fall here returns the protagonist to safe ground.</summary>
+        public static GameObject KillZone(GeoKill2D k, Transform root)
+        {
+            var go = new GameObject($"Abyss fall zone [{k.x0:0.#}..{k.x1:0.#}]");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3((k.x0 + k.x1) * .5f, k.y, 0f);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(Mathf.Abs(k.x1 - k.x0), 1.2f);
+            go.AddComponent<FallDeathZone2D>();
             return go;
         }
 

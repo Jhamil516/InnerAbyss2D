@@ -92,7 +92,30 @@ namespace InnerAbyss2D.Gameplay
             BeginBlend(blend);
             oneShot = clip;
             oneShotTime = 0f;
+            held = false;
         }
+
+        /// <summary>
+        /// Holds a clip (looping or not, the last pose is kept) until <see cref="Release"/>: used by
+        /// scripted scenes such as the sister-sword hand-off.
+        /// </summary>
+        public void Hold(string clipName, float blend = .2f)
+        {
+            Play(clipName, blend);
+            if (oneShot != null) held = true;
+        }
+
+        /// <summary>Ends a held or playing one-shot and blends back to locomotion.</summary>
+        public void Release(float blend = .25f)
+        {
+            held = false;
+            if (oneShot == null || oneShot.Name == "death") return;
+            oneShot = null;
+            BeginBlend(blend);
+        }
+
+        public bool IsHolding => held && oneShot != null;
+        private bool held;
 
         private void BeginBlend(float seconds)
         {
@@ -175,7 +198,7 @@ namespace InnerAbyss2D.Gameplay
                 oneShotTime += dt;
                 oneShot.Sample(oneShotTime, sampled);
                 foreach (var kv in sampled) output[kv.Key] = kv.Value;
-                if (!oneShot.Loop && oneShotTime >= oneShot.Length && oneShot.Name != "death")
+                if (!held && !oneShot.Loop && oneShotTime >= oneShot.Length && oneShot.Name != "death")
                 {
                     oneShot = null;
                     BeginBlend(.1f);

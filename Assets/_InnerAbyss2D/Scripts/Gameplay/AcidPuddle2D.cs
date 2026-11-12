@@ -8,6 +8,16 @@ namespace InnerAbyss2D.Gameplay
     {
         private SpriteRenderer visual;
         private float life, total;
+        /// <summary>Level hazard (acid channel) that never evaporates and survives boss resets.</summary>
+        public bool Permanent { get; private set; }
+
+        public static AcidPuddle2D CreatePermanent(Vector2 groundPoint)
+        {
+            var p = Create(groundPoint, 1e7f);
+            p.Permanent = true;
+            p.name = "Acid channel";
+            return p;
+        }
 
         public static AcidPuddle2D Create(Vector2 groundPoint, float seconds)
         {

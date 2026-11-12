@@ -128,6 +128,7 @@ namespace InnerAbyss2D.Gameplay
             }
             Layout = LevelLayout2D.Load(SceneName);
             Map = gameObject.AddComponent<MapSystem2D>();
+            CompanionFollower2D.Context = new CompanionServices2D(this);
         }
 
         private void OnDestroy()
@@ -150,6 +151,12 @@ namespace InnerAbyss2D.Gameplay
 
             PrepareProtagonist(Cero, data.ceroHealth);
             PrepareProtagonist(Kael, data.kaelHealth);
+            // The protagonists never block each other: the companion can pass the player and never
+            // ends up standing on top of them.
+            if (Cero != null && Kael != null)
+                foreach (var a in Cero.GetComponents<Collider2D>())
+                    foreach (var b in Kael.GetComponents<Collider2D>())
+                        Physics2D.IgnoreCollision(a, b, true);
 
             if (GameSession.PendingSpawnFromSave && data.sceneName == SceneName && data.hasRespawn)
             {
@@ -198,12 +205,15 @@ namespace InnerAbyss2D.Gameplay
             defense.Initialize(actions);
             var loadout = UnityObjectExtensions2D.GetOrAdd<PowerLoadout2D>(motor.gameObject);
             loadout.Initialize(actions);
+            UnityObjectExtensions2D.GetOrAdd<CompanionCommand2D>(motor.gameObject);
             if (motor == Cero)
             {
                 var caster = UnityObjectExtensions2D.GetOrAdd<InfectiousLinkCaster2D>(motor.gameObject);
                 caster.Initialize(this, actions);
             }
             AttachArticulatedVisuals(motor);
+            if (motor.TryGetComponent(out MeleeAttack2D melee) && motor == Cero)
+                melee.AttackRefusedNoWeapon += OnUnarmedAttack;
             var health = motor.GetComponent<CombatHealth2D>();
             if (health != null)
             {
@@ -495,6 +505,35 @@ namespace InnerAbyss2D.Gameplay
                 if (Kael.TryGetComponent(out CombatHealth2D health)) health.InvulnerabilityBonus = U("kael.resistencia.1") ? .25f : 0f;
                 Kael.ExtraAirJumps = GameSession.HasFlag("ability.double_jump") ? 1 : 0;
             }
+            ApplyWeaponState();
+        }
+
+        /// <summary>
+        /// Cero is unarmed until Kael hands him a sister sword (flag <see cref="GameSession.CeroSwordFlag"/>):
+        /// attacks are refused at the source and the sword part is hidden. Kael always carries his.
+        /// </summary>
+        public void ApplyWeaponState()
+        {
+            bool armed = GameSession.CeroHasSisterSword;
+            if (Cero != null)
+            {
+                if (Cero.TryGetComponent(out MeleeAttack2D melee)) melee.WeaponAvailable = armed;
+                if (Cero.TryGetComponent(out CutoutRig2D rig)) rig.SetBoneVisible("sword", armed);
+                foreach (var r in Cero.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (r.name == "WeaponBlade") r.enabled = false; // legacy blade stays hidden either way
+            }
+            if (Kael != null && Kael.TryGetComponent(out MeleeAttack2D kaelMelee)) kaelMelee.WeaponAvailable = true;
+        }
+
+        public bool CeroArmed => Cero != null && Cero.TryGetComponent(out MeleeAttack2D m) && m.WeaponAvailable;
+
+        private float unarmedHintTime = -10f;
+
+        private void OnUnarmedAttack()
+        {
+            if (Time.unscaledTime - unarmedHintTime < 4f) return;
+            unarmedHintTime = Time.unscaledTime;
+            ShowMessage("Cero no tiene arma. Puede correr, saltar, esquivar con K e interactuar con E.", 3f);
         }
 
         public int HealthNodeBonusFor(CharacterMotor2D motor) =>

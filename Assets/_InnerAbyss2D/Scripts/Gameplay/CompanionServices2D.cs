@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using InnerAbyss2D.Characters;
+using UnityEngine;
+
+namespace InnerAbyss2D.Gameplay
+{
+    /// <summary>
+    /// Bridges the companion AI (Characters) with gameplay knowledge: what is a hazard or a lethal
+    /// fall, which enemy to help against, boss arenas, the companion's weapon and lifts.
+    /// Installed by <see cref="GameplayDirector2D"/>.
+    /// </summary>
+    public sealed class CompanionServices2D : ICompanionContext2D
+    {
+        private readonly GameplayDirector2D director;
+        private readonly List<CombatHealth2D> hostiles = new List<CombatHealth2D>();
+        private float hostilesRefreshTime = -1f;
+
+        public CompanionServices2D(GameplayDirector2D director) => this.director = director;
+
+        public bool IsHazard(Collider2D collider) =>
+            collider != null && (collider.GetComponentInParent<AcidPuddle2D>() != null || collider.GetComponentInParent<BossOrb2D>() != null);
+
+        public bool IsFallZone(Collider2D collider) => collider != null && collider.GetComponent<FallDeathZone2D>() != null;
+
+        public Transform FindAssistTarget(Vector2 companion, Vector2 active, out bool canStrikeNow)
+        {
+            canStrikeNow = false;
+            if (director == null || director.IsLocked || director.Companion == null) return null;
+            if (!director.Companion.TryGetComponent(out MeleeAttack2D melee) || !melee.WeaponAvailable) return null;
+            if (Time.time >= hostilesRefreshTime)
+            {
+                hostilesRefreshTime = Time.time + .5f;
+                hostiles.Clear();
+                foreach (var h in Object.FindObjectsByType<CombatHealth2D>())
+                    if (h.Team == CombatTeam2D.Hostile && h.GetComponent<BossEncounter2D>() == null) hostiles.Add(h);
+            }
+            CombatHealth2D best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var h in hostiles)
+            {
+                if (h == null || h.IsDead) continue;
+                Vector2 p = h.transform.position;
+                if (Vector2.Distance(p, active) > 4.5f) continue;   // only fights the player is part of
+                float d = Vector2.Distance(p, companion);
+                if (d > 7f || Mathf.Abs(p.y - companion.y) > 1.6f || d >= bestDistance) continue;
+                best = h;
+                bestDistance = d;
+            }
+            if (best == null) return null;
+            canStrikeNow = bestDistance < 1.6f;
+            // never poke a shielded front: it would only provoke a shield bash at the player
+            if (best.TryGetComponent(out WaveEnemy2D enemy) && enemy.Kind == WaveEnemyKind2D.ImmuneSentinel && !enemy.ShieldLowered)
+            {
+                int side = companion.x >= enemy.transform.position.x ? 1 : -1;
+                if (side == enemy.Facing) canStrikeNow = false;
+            }
+            return best.transform;
+        }
+
+        public bool TryGetBossShelter(out float arenaMin, out float arenaMax, out Vector2 bossPosition, out bool bossVulnerable)
+        {
+            arenaMin = arenaMax = 0f;
+            bossPosition = default;
+            bossVulnerable = false;
+            var boss = director != null ? director.ActiveBoss : null;
+            if (boss == null || !boss.Engaged || boss.Health == null || boss.Health.IsDead) return false;
+            arenaMin = boss.ArenaMinX;
+            arenaMax = boss.ArenaMaxX;
+            bossPosition = boss.transform.position;
+            bossVulnerable = boss.TryGetComponent(out CrimsonSentinelBoss2D ai) && ai.DebugState == "Stunned";
+            return true;
+        }
+
+        public bool TrySwing(GameObject companion) =>
+            companion != null && companion.TryGetComponent(out MeleeAttack2D melee) && melee.TryAutomatedAttack();
+
+        public bool TryGetMover(Collider2D collider, out Vector2 center, out float halfWidth, out float surfaceY)
+        {
+            center = default;
+            halfWidth = surfaceY = 0f;
+            if (collider == null || !collider.TryGetComponent(out MovingPlatform2D mover)) return false;
+            center = mover.transform.position;
+            halfWidth = mover.Width * .5f;
+            surfaceY = mover.SurfaceY;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Contextual command on the companion (E when close): "wait here" / "follow me". Lower
+    /// priority than world interactables so it never hides a sanctuary or valve prompt.
+    /// </summary>
+    public sealed class CompanionCommand2D : MonoBehaviour, IInteractable2D, ILowPriorityInteractable2D
+    {
+        private CharacterMotor2D self;
+        private CompanionFollower2D follower;
+
+        private void Awake()
+        {
+            self = GetComponent<CharacterMotor2D>();
+            follower = GetComponent<CompanionFollower2D>();
+        }
+
+        private string Name => GetComponent<CharacterIdentity2D>() is CharacterIdentity2D id ? id.Id.ToString() : name;
+
+        public bool CanInteract
+        {
+            get
+            {
+                var d = GameplayDirector2D.Instance;
+                if (d == null || follower == null || d.Companion != self || d.CompanionHeld || d.IsLocked) return false;
+                var h = d.HealthOf(self);
+                return follower.enabled && (h == null || !h.IsDead);
+            }
+        }
+
+        public string Prompt => follower != null && follower.IsHolding ? $"{Name}: sígueme" : $"{Name}: espera aquí";
+
+        public void Interact(CharacterMotor2D actor)
+        {
+            if (!CanInteract) return;
+            var d = GameplayDirector2D.Instance;
+            if (follower.IsHolding)
+            {
+                follower.ReleaseHold();
+                d.ShowMessage($"{Name} vuelve a seguirte.", 2f);
+            }
+            else
+            {
+                follower.CommandHold(self.transform.position);
+                d.ShowMessage($"{Name} esperará aquí. Vuelve y pulsa E para que te siga.", 2.5f);
+            }
+        }
+    }
+}

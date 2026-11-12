@@ -55,7 +55,7 @@ namespace InnerAbyss2D.UI
         {
             if (marker == null) return;
             marker.DOKill();
-            marker.DOAnchorPos(new Vector2(-270, button.GetComponent<RectTransform>().anchoredPosition.y), .16f).SetUpdate(true);
+            marker.DOAnchorPos(new Vector2(-270, button.GetComponent<RectTransform>().anchoredPosition.y), .16f).SetUpdate(true).SetLink(gameObject);
         }
 
         protected override void OnOpened()

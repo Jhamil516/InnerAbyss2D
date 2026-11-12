@@ -210,12 +210,100 @@ namespace InnerAbyss2D.EditorTests
         }
 
         [Test]
+        public void SisterSword_FlagPersistsAndOldSavesKeepTheSword()
+        {
+            var fresh = GameSaveData.CreateNew();
+            Assert.IsFalse(fresh.flags.Contains(GameSession.CeroSwordFlag), "a new game starts unarmed");
+            fresh.flags.Add(GameSession.CeroSwordFlag);
+            Assert.IsTrue(SaveSystem.Write(0, fresh));
+            Assert.IsTrue(SaveSystem.Read(0).flags.Contains(GameSession.CeroSwordFlag), "the hand-off survives save/load");
+
+            // a slot written before the hand-off existed, already past the meeting
+            var old = GameSaveData.CreateNew();
+            old.flags.Add("act1.dialogue.awakening");
+            Assert.IsTrue(SaveSystem.Write(1, old));
+            Assert.IsTrue(SaveSystem.Read(1).flags.Contains(GameSession.CeroSwordFlag), "migration keeps Cero armed");
+
+            // a slot before the meeting stays unarmed
+            var early = GameSaveData.CreateNew();
+            Assert.IsTrue(SaveSystem.Write(2, early));
+            Assert.IsFalse(SaveSystem.Read(2).flags.Contains(GameSession.CeroSwordFlag));
+        }
+
+        [Test]
+        public void Act1Layout_SwordCeremonyReplacesTheOldSwordDialogue()
+        {
+            var layout = LevelLayout2D.Load("SC_Act1_Prototype");
+            LayoutDialogue2D meeting = null;
+            foreach (var d in layout.dialogues)
+            {
+                Assert.AreNotEqual("act1.dialogue.sister_sword", d.id, "the hand-off is part of the meeting, not a later trigger");
+                if (d.id == SisterSwordCeremony2D.MeetingFlag) meeting = d;
+            }
+            Assert.NotNull(meeting);
+            Assert.AreEqual("sister_sword", meeting.sequence);
+            Assert.GreaterOrEqual(meeting.lines.Length, 6, "hand, talk, sword and combat tutorial lines");
+            int gated = 0;
+            foreach (var e in layout.enemies)
+                if (e.requiresFlag == GameSession.CeroSwordFlag) gated++;
+            Assert.GreaterOrEqual(gated, 2, "melee enemies near the start only appear once Cero is armed");
+        }
+
+        [Test]
+        public void Act1Map_IsAConnectedNetworkWithLoopsShortcutsAndSecrets()
+        {
+            var layout = LevelLayout2D.Load("SC_Act1_Prototype");
+            var rooms = new System.Collections.Generic.Dictionary<string, LayoutRoom2D>();
+            foreach (var r in layout.rooms) Assert.IsTrue(rooms.TryAdd(r.id, r), "duplicate room " + r.id);
+            Assert.That(rooms.Count, Is.InRange(14, 16), "14–16 rooms");
+            var adjacency = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+            foreach (var id in rooms.Keys) adjacency[id] = new System.Collections.Generic.HashSet<string>();
+            int shortcuts = 0, secrets = 0;
+            foreach (var l in layout.links)
+            {
+                Assert.IsTrue(rooms.ContainsKey(l.a) && rooms.ContainsKey(l.b), $"link {l.a}-{l.b} uses unknown rooms");
+                adjacency[l.a].Add(l.b);
+                adjacency[l.b].Add(l.a);
+                if (l.kind == "shortcut") { shortcuts++; Assert.IsFalse(string.IsNullOrEmpty(l.requiresFlag), "shortcut flag " + l.a + "-" + l.b); }
+                if (l.kind == "secret") secrets++;
+            }
+            // connected from the capsule
+            var seen = new System.Collections.Generic.HashSet<string> { "pod" };
+            var queue = new System.Collections.Generic.Queue<string>(seen);
+            while (queue.Count > 0)
+                foreach (var n in adjacency[queue.Dequeue()])
+                    if (seen.Add(n)) queue.Enqueue(n);
+            Assert.AreEqual(rooms.Count, seen.Count, "every room is connected");
+            int edges = 0;
+            foreach (var set in adjacency.Values) edges += set.Count;
+            edges /= 2;
+            int independentLoops = edges - rooms.Count + 1;
+            Assert.GreaterOrEqual(independentLoops, 4, "not a single chain: several circuits");
+            int junctions = 0;
+            foreach (var set in adjacency.Values) if (set.Count >= 3) junctions++;
+            Assert.GreaterOrEqual(junctions, 4, "several rooms offer a choice of routes");
+            Assert.GreaterOrEqual(shortcuts, 3, "shortcuts back to earlier sectors");
+            Assert.GreaterOrEqual(secrets, 2, "secrets that need future abilities");
+            int secretRooms = 0;
+            foreach (var r in rooms.Values) if (r.secret) secretRooms++;
+            Assert.GreaterOrEqual(secretRooms, 2);
+            Assert.GreaterOrEqual(layout.geometry.movers.Length, 2, "moving platforms / lift");
+            Assert.GreaterOrEqual(layout.geometry.gates.Length, 3, "ability barriers");
+            foreach (var area in new[] { "awakening", "conduits", "village", "barrier" })
+            {
+                bool found = false;
+                foreach (var r in rooms.Values) found |= r.area == area;
+                Assert.IsTrue(found, "the four Mar Carmesí zones are kept: " + area);
+            }
+        }
+
+        [Test]
         public void ProvisionalArt_IsPresentInResources()
         {
             foreach (var name in new[] { "orb_health", "orb_energy", "orb_empty", "portrait_cero", "portrait_kael", "frame_portrait_cero",
                          "frame_portrait_kael", "boss_frame", "panel_organic", "button", "mutagen_crystal", "icon_pulse", "icon_barrier" })
                 Assert.NotNull(Resources.Load<Texture2D>("UI/Abyss/" + name), name);
-            foreach (var name in new[] { "sanctuary", "checkpoint", "pickup_mutagen", "pickup_memory", "npc_cell", "shield_arc" })
+            foreach (var name in new[] { "sanctuary", "checkpoint", "pickup_mutagen", "pickup_memory", "npc_cell", "shield_arc", "gate_veil", "gate_dense", "gate_cyst", "mover_bladder" })
                 Assert.NotNull(Resources.Load<Texture2D>("World/" + name), name);
             Assert.NotNull(Resources.Load<Font>("Fonts/Cinzel"));
             Assert.NotNull(Resources.Load<Font>("Fonts/AlegreyaSans-Regular"));

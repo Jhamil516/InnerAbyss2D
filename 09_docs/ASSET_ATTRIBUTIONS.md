@@ -56,3 +56,9 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
   - `menu_bg.png` y `menu_far.png`: copias reescaladas del arte del Acto I del proyecto.
   - `menu_heroes.png`: renderizado desde los rigs de Cero y Kael.
   - `menu_logo.png`: Cinzel (OFL) con ornamentos dibujados por código.
+
+
+## Incremento 5 (11 de noviembre de 2026)
+
+- `Resources/World/gate_veil.png`, `gate_dense.png`, `gate_cyst.png` y `mover_bladder.png`: dibujados por código (PIL), originales y provisionales.
+- Poses nuevas de Cero y Kael: datos de animación sobre sus rigs existentes; no hay arte nuevo de personajes.

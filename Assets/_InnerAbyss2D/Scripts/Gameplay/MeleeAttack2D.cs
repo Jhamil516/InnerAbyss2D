@@ -8,6 +8,12 @@ namespace InnerAbyss2D.Gameplay
 {
     public enum MeleeDirection2D { Forward, Up, Down }
 
+    /// <summary>World objects that react to a sword cut (tendril veils, fibrous seals).</summary>
+    public interface ISwordCuttable2D
+    {
+        void OnSwordCut(MeleeAttack2D attacker, Vector2 direction);
+    }
+
     /// <summary>
     /// Single readable sword strikes (no long combos). Each swing has a short wind-up, an active
     /// window in which the hitbox is tested every frame (one hit per target per swing), and the
@@ -45,9 +51,20 @@ namespace InnerAbyss2D.Gameplay
         private int swingFacing = 1;
         private bool bouncedThisSwing;
         private readonly HashSet<CombatHealth2D> hitThisSwing = new HashSet<CombatHealth2D>();
+        private readonly HashSet<ISwordCuttable2D> cutThisSwing = new HashSet<ISwordCuttable2D>();
         private static readonly int AttackTrigger = Animator.StringToHash("Attack1");
 
         public bool IsSwinging => windupRemaining > 0f || activeRemaining > 0f;
+        /// <summary>
+        /// False while the character has no weapon (Cero before Kael hands him a sister sword).
+        /// Attacks are refused at the source, so no animation, hitbox or energy gain can happen.
+        /// </summary>
+        public bool WeaponAvailable { get; set; } = true;
+        /// <summary>Raised when the player presses attack without a weapon (HUD feedback).</summary>
+        public event System.Action AttackRefusedNoWeapon;
+        /// <summary>Damage multiplier for AI-driven swings (companion assist).</summary>
+        public float AutomatedDamageScale { get; set; } = .5f;
+        private bool automatedSwing;
         /// <summary>Mutagen upgrade bonus (Kael Combat branch).</summary>
         public int DamageBonus { get; set; }
         public event System.Action<CombatHealth2D> HitLanded;
@@ -103,15 +120,38 @@ namespace InnerAbyss2D.Gameplay
         {
             if (motor == null || !motor.ReceivesInput || motor.ControlLocked || Time.time < nextAttackTime)
                 return false;
+            if (!WeaponAvailable)
+            {
+                AttackRefusedNoWeapon?.Invoke();
+                return false;
+            }
+            automatedSwing = false;
+            return BeginSwing(ReadDirection());
+        }
+
+        /// <summary>
+        /// AI swing used by the companion. Same wind-up/active timing and hitbox as the player's,
+        /// reduced damage, never available without a weapon.
+        /// </summary>
+        public bool TryAutomatedAttack(MeleeDirection2D direction = MeleeDirection2D.Forward)
+        {
+            if (motor == null || motor.ReceivesInput || !WeaponAvailable || Time.time < nextAttackTime) return false;
+            automatedSwing = true;
+            return BeginSwing(direction);
+        }
+
+        private bool BeginSwing(MeleeDirection2D direction)
+        {
             if (TryGetComponent(out ProtagonistDefense2D defense) && defense.IsGuarding) return false;
             var ownHealth = GetComponent<CombatHealth2D>();
             if (ownHealth != null && ownHealth.IsDead) return false;
 
             nextAttackTime = Time.time + Mathf.Max(cooldown, windupSeconds + activeSeconds);
             hitThisSwing.Clear();
+            cutThisSwing.Clear();
             bouncedThisSwing = false;
             swingFacing = motor.FacingDirection == 0 ? 1 : motor.FacingDirection;
-            swingDirection = ReadDirection();
+            swingDirection = direction;
             windupRemaining = windupSeconds;
             activeRemaining = activeSeconds;
             if (animator != null && animator.isActiveAndEnabled) animator.SetTrigger(AttackTrigger);
@@ -169,6 +209,11 @@ namespace InnerAbyss2D.Gameplay
             var hits = Physics2D.OverlapBoxAll(center, size, 0f);
             foreach (var hit in hits)
             {
+                if (hit != null && hit.GetComponentInParent<ISwordCuttable2D>() is ISwordCuttable2D cuttable && cutThisSwing.Add(cuttable))
+                {
+                    cuttable.OnSwordCut(this, new Vector2(swingFacing, 0f));
+                    continue;
+                }
                 var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;
                 if (health == null || health.Team == CombatTeam2D.Protagonists || !hitThisSwing.Add(health)) continue;
 
@@ -178,12 +223,15 @@ namespace InnerAbyss2D.Gameplay
                     MeleeDirection2D.Down => new Vector2(swingFacing * .4f, -.6f),
                     _ => new Vector2(swingFacing * 1.6f, .55f)
                 };
-                bool landed = health.ApplyDamage(damage + DamageBonus, CombatTeam2D.Protagonists, push, this);
-                if (landed)
+                int amount = damage + DamageBonus;
+                if (automatedSwing) amount = Mathf.Max(1, Mathf.RoundToInt(amount * AutomatedDamageScale));
+                bool landed = health.ApplyDamage(amount, CombatTeam2D.Protagonists, push, this);
+                if (landed && !automatedSwing)
                 {
                     GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit);
                     HitLanded?.Invoke(health);
                 }
+                if (landed && automatedSwing) HitLanded?.Invoke(health);
                 if (landed && swingDirection == MeleeDirection2D.Down && !bouncedThisSwing)
                 {
                     bouncedThisSwing = true;

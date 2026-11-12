@@ -14,7 +14,7 @@ namespace InnerAbyss2D.UI
         private void Highlight(bool on)
         {
             transform.DOKill();
-            transform.DOScale(on ? baseScale * 1.045f : baseScale, .14f).SetUpdate(true);
+            transform.DOScale(on ? baseScale * 1.045f : baseScale, .14f).SetUpdate(true).SetLink(gameObject);
             if (on) Gameplay.Act1ProceduralAudio2D.Instance?.Play(Gameplay.Act1AudioCue2D.Ui);
         }
 

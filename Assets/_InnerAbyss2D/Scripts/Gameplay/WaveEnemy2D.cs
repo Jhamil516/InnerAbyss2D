@@ -8,7 +8,7 @@ namespace InnerAbyss2D.Gameplay
     public enum WaveEnemyKind2D { CorruptedFragment, MacrophageTracker, SporeWisp, ImmuneSentinel, FloatingParasite }
 
     /// <summary>Readable AI states shared with the enemy animator.</summary>
-    public enum EnemyState2D { Idle, Patrol, Detect, Chase, Windup, Attack, Recover, Hurt, Stunned, Dead, Return }
+    public enum EnemyState2D { Idle, Patrol, Detect, Chase, Windup, Attack, Recover, Hurt, Stunned, Dead, Return, Block, Turn, Exposed }
 
     /// <summary>
     /// Reusable enemy brain: patrol → detection (alert) → chase → wind-up (telegraph) → attack →
@@ -56,6 +56,48 @@ namespace InnerAbyss2D.Gameplay
         private bool stunned;
         private GameObject alertMark;
 
+        // behaviour polish (increment 5)
+        private float speedScale = 1f, telegraphScale = 1f, cooldownScale = 1f, recoverScale = 1f;
+        private int adaptLevel;               // Fragmento Adaptativo: grows faster after each wound
+        private float patrolPause;            // ground patrol: short stop at each end
+        private float turnTimer;              // Inmunológico: slow turn exposes its back
+        private const float TurnDelay = .7f;
+        private float blockRemaining;         // Inmunológico: shield recoil after a blocked hit
+        private int blocksInRow;
+        private float blockStreakTimer;
+        private bool bashQueued;
+        private float exposedRemaining;       // Inmunológico: shield lowered after its bash
+        private float chaseTimer;             // Parásito: short pursuit, then back home
+        private float disengageRemaining;
+        private bool lungeHitDone;
+        private static bool shieldHintShown;
+
+        public string Variant { get; private set; }
+        public int AdaptLevel => adaptLevel;
+        public bool ShieldLowered => exposedRemaining > 0f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => shieldHintShown = false;
+
+        /// <summary>
+        /// Regional variation of the same species: "armored" (Conductos: slower, longer tells and
+        /// recoveries) or "agile" (Barrera: faster pursuit, shorter cooldown; tells stay readable).
+        /// </summary>
+        public void SetVariant(string variant)
+        {
+            Variant = variant;
+            switch (variant)
+            {
+                case "armored": speedScale = .85f; telegraphScale = 1.3f; cooldownScale = 1.1f; recoverScale = 1.3f; break;
+                case "agile": speedScale = 1.22f; telegraphScale = .9f; cooldownScale = .78f; recoverScale = .9f; break;
+                default: speedScale = telegraphScale = cooldownScale = recoverScale = 1f; break;
+            }
+        }
+
+        private float ChaseSpeed => chaseSpeed * speedScale * (1f + .12f * adaptLevel);
+        private float Telegraph => Mathf.Max(.22f, telegraphTime * telegraphScale);
+        private float Cooldown => attackCooldown * cooldownScale * (1f - .1f * adaptLevel);
+
         public WaveEnemyKind2D Kind => kind;
         public EnemyState2D State { get; private set; } = EnemyState2D.Idle;
         /// <summary>World facing (+1 right, -1 left).</summary>
@@ -81,7 +123,12 @@ namespace InnerAbyss2D.Gameplay
                     patrolSpeed = .8f; chaseSpeed = 1.6f; attackRange = 1.35f; attackCooldown = 1.7f; telegraphTime = .42f; contactDamage = 1; detectRange = 7f; break;
                 case WaveEnemyKind2D.FloatingParasite:
                     patrolSpeed = 1.2f; chaseSpeed = 2.4f; attackRange = 3.2f; attackCooldown = 2.2f; telegraphTime = .45f; contactDamage = 1; detectRange = 6.5f; break;
+                case WaveEnemyKind2D.CorruptedFragment:
+                    telegraphTime = .4f; attackRange = 1.5f; break;
+                case WaveEnemyKind2D.MacrophageTracker:
+                    telegraphTime = .55f; break;
             }
+            MakeFlyerNonBlocking();
             ApplyBodySettings();
         }
 
@@ -94,6 +141,7 @@ namespace InnerAbyss2D.Gameplay
             home = transform.position;
             if (switcher == null) switcher = FindAnyObjectByType<CharacterSwitcher2D>();
             ApplyBodySettings();
+            MakeFlyerNonBlocking();
             body.freezeRotation = true;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -111,6 +159,13 @@ namespace InnerAbyss2D.Gameplay
                 visual = transform.Find("Visual");
                 if (visual != null) visualScale = visual.localScale;
             }
+        }
+
+        /// <summary>Parasites glide through membranes so they never get stuck on platforms.</summary>
+        private void MakeFlyerNonBlocking()
+        {
+            if (kind != WaveEnemyKind2D.FloatingParasite) return;
+            foreach (var c in GetComponents<Collider2D>()) c.isTrigger = true;
         }
 
         private void ApplyBodySettings()
@@ -138,22 +193,34 @@ namespace InnerAbyss2D.Gameplay
                 if (hurtRemaining <= 0f) { stunned = false; SetTelegraph(false); }
                 return;
             }
+            blockStreakTimer -= dt;
+            if (blockStreakTimer <= 0f) blocksInRow = 0;
+            disengageRemaining = Mathf.Max(0f, disengageRemaining - dt);
+            exposedRemaining = Mathf.Max(0f, exposedRemaining - dt);
+            if (blockRemaining > 0f)
+            {
+                blockRemaining = Mathf.Max(0f, blockRemaining - dt);
+                State = EnemyState2D.Block;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                if (blockRemaining <= 0f && blocksInRow >= 2) bashQueued = true;   // answers pressure with a shield bash
+                return;
+            }
             if (chargeRemaining > 0f)
             {
                 chargeRemaining = Mathf.Max(0f, chargeRemaining - dt);
                 State = EnemyState2D.Attack;
+                LungeHitCheck();
                 if (chargeRemaining <= 0f)
                 {
                     pendingContact = false;
                     body.linearVelocity = IsAerial ? body.linearVelocity * .3f : new Vector2(0f, body.linearVelocity.y);
-                    recoverRemaining = .4f;
                 }
                 return;
             }
             if (recoverRemaining > 0f)
             {
                 recoverRemaining = Mathf.Max(0f, recoverRemaining - dt);
-                State = EnemyState2D.Recover;
+                State = exposedRemaining > 0f ? EnemyState2D.Exposed : EnemyState2D.Recover;
                 body.linearVelocity = IsAerial ? body.linearVelocity * .9f : new Vector2(body.linearVelocity.x * .8f, body.linearVelocity.y);
                 return;
             }
@@ -162,8 +229,22 @@ namespace InnerAbyss2D.Gameplay
             if (target != null && target.TryGetComponent(out CombatHealth2D targetHealth) && targetHealth.IsDead) target = null;
             Vector2 delta = target != null ? (Vector2)(target.transform.position - transform.position) : Vector2.zero;
             float distance = delta.magnitude;
-            bool inZone = target == null || !IsAerial || Vector2.Distance(target.transform.position, home) <= zoneRadius + 1.5f;
-            bool sees = target != null && distance <= detectRange && Mathf.Abs(delta.y) < (IsAerial ? 6f : 2.6f) && inZone;
+            float leash = kind == WaveEnemyKind2D.FloatingParasite ? zoneRadius + .4f : zoneRadius + 1.5f;
+            bool inZone = target == null || !IsAerial || Vector2.Distance(target.transform.position, home) <= leash;
+            bool sees = target != null && distance <= detectRange && Mathf.Abs(delta.y) < (IsAerial ? 6f : 2.6f) && inZone
+                        && disengageRemaining <= 0f;
+            if (kind == WaveEnemyKind2D.FloatingParasite && sees)
+            {
+                chaseTimer += dt;
+                if (chaseTimer > 3.5f && windupRemaining <= 0f)
+                {
+                    // short pursuit only: give up, return to the territory and rest before re-engaging
+                    chaseTimer = 0f;
+                    disengageRemaining = 2.5f;
+                    sees = false;
+                }
+            }
+            else if (!sees) chaseTimer = 0f;
 
             if (!sees)
             {
@@ -182,7 +263,29 @@ namespace InnerAbyss2D.Gameplay
                 ShowAlert();
             }
             int direction = delta.x >= 0f ? 1 : -1;
+            if (kind == WaveEnemyKind2D.ImmuneSentinel && direction != Facing && windupRemaining <= 0f && !bashQueued)
+            {
+                // the shield turns slowly: a quick dash or jump over it opens the back
+                turnTimer += dt;
+                State = EnemyState2D.Turn;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                if (turnTimer < TurnDelay) return;
+                turnTimer = 0f;
+            }
+            else turnTimer = 0f;
             Face(direction);
+            if (bashQueued && kind == WaveEnemyKind2D.ImmuneSentinel)
+            {
+                bashQueued = false;
+                blocksInRow = 0;
+                windupTarget = target;
+                attackDirection = direction;
+                windupRemaining = Telegraph;
+                nextAttackTime = 0f;
+                State = EnemyState2D.Windup;
+                SetTelegraph(true);
+                return;
+            }
             if (detectRemaining > 0f)
             {
                 detectRemaining -= dt;
@@ -193,14 +296,18 @@ namespace InnerAbyss2D.Gameplay
 
             if (kind == WaveEnemyKind2D.SporeWisp) { UpdateSporeWisp(target, delta, distance); return; }
 
-            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? 1.1f : attackRange;
+            // Macrófago: stops at lunge distance (clearly separate from pursuit), then crouches.
+            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? 2.4f : attackRange;
             bool canStrike = distance <= desiredRange && (IsAerial || Mathf.Abs(delta.y) < 1.5f);
             if (canStrike || windupRemaining > 0f)
             {
-                body.linearVelocity = IsAerial ? body.linearVelocity * .8f : new Vector2(0f, body.linearVelocity.y);
                 if (windupRemaining > 0f)
                 {
                     State = EnemyState2D.Windup;
+                    // anticipation: a small step back while tensing (direction locked at the start)
+                    float back = kind == WaveEnemyKind2D.MacrophageTracker ? .7f : kind == WaveEnemyKind2D.CorruptedFragment ? .55f : 0f;
+                    Vector2 hold = new Vector2(-attackDirection * back, IsAerial ? 0f : body.linearVelocity.y);
+                    body.linearVelocity = IsAerial ? Vector2.MoveTowards(body.linearVelocity, hold, 10f * dt) : hold;
                     if (windupTarget != target) { windupRemaining = 0f; SetTelegraph(false); return; }
                     windupRemaining = Mathf.Max(0f, windupRemaining - dt);
                     if (windupRemaining <= 0f) Strike(target);
@@ -209,11 +316,17 @@ namespace InnerAbyss2D.Gameplay
                 {
                     windupTarget = target;
                     attackDirection = direction;
-                    windupRemaining = telegraphTime;
+                    windupRemaining = Telegraph;
                     State = EnemyState2D.Windup;
                     SetTelegraph(true);
+                    body.linearVelocity = IsAerial ? body.linearVelocity * .5f : new Vector2(0f, body.linearVelocity.y);
                 }
-                else State = EnemyState2D.Chase;
+                else
+                {
+                    // waiting for the cooldown: hold position instead of jittering in place
+                    State = EnemyState2D.Chase;
+                    body.linearVelocity = IsAerial ? Vector2.MoveTowards(body.linearVelocity, Vector2.zero, 8f * dt) : new Vector2(0f, body.linearVelocity.y);
+                }
                 return;
             }
 
@@ -222,11 +335,29 @@ namespace InnerAbyss2D.Gameplay
             {
                 Vector2 desired = kind == WaveEnemyKind2D.FloatingParasite
                     ? (Vector2)target.transform.position + new Vector2(-direction * 2.2f, 2.2f)
-                    : new Vector2(target.transform.position.x - direction * 3f, target.transform.position.y + Mathf.Sin(Time.time * 1.4f + hoverPhase) * .32f);
+                    : new Vector2(target.transform.position.x - direction * 2f, target.transform.position.y + Mathf.Sin(Time.time * 1.4f + hoverPhase) * .32f);
                 desired = ClampToZone(desired);
-                body.linearVelocity = Vector2.ClampMagnitude((desired - body.position) * 2.4f, chaseSpeed);
+                Vector2 wanted = Vector2.ClampMagnitude((desired - body.position) * 2.4f, ChaseSpeed);
+                // smooth acceleration: no instant direction flips that read as AI glitches
+                body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, wanted, (kind == WaveEnemyKind2D.MacrophageTracker ? 7f : 11f) * dt);
             }
-            else body.linearVelocity = new Vector2(direction * chaseSpeed, body.linearVelocity.y);
+            else body.linearVelocity = new Vector2(Mathf.MoveTowards(body.linearVelocity.x, direction * ChaseSpeed, 14f * dt), body.linearVelocity.y);
+        }
+
+        /// <summary>Lunges damage once when the body actually reaches the target in front.</summary>
+        private void LungeHitCheck()
+        {
+            if (!pendingContact || lungeHitDone || switcher == null) return;
+            var target = switcher.ActiveCharacter;
+            if (target == null) return;
+            Vector2 d = target.transform.position - transform.position;
+            float reach = kind == WaveEnemyKind2D.FloatingParasite ? .8f : 1f;
+            if (Mathf.Abs(d.x) > reach || Mathf.Abs(d.y) > 1.3f) return;
+            if (kind != WaveEnemyKind2D.FloatingParasite && Mathf.Sign(d.x) != attackDirection && Mathf.Abs(d.x) > .25f) return;
+            lungeHitDone = true;
+            pendingContact = false;
+            if (target.TryGetComponent(out CombatHealth2D targetHealth))
+                targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.6f, .8f), this);
         }
 
         private Vector2 ClampToZone(Vector2 p)
@@ -237,29 +368,52 @@ namespace InnerAbyss2D.Gameplay
 
         private void Strike(CharacterMotor2D target)
         {
-            nextAttackTime = Time.time + attackCooldown;
+            nextAttackTime = Time.time + Cooldown;
             SetTelegraph(false);
             State = EnemyState2D.Attack;
+            lungeHitDone = false;
             switch (kind)
             {
                 case WaveEnemyKind2D.MacrophageTracker:
-                    body.linearVelocity = new Vector2(attackDirection * chaseSpeed * 2.2f, .4f);
-                    chargeRemaining = .24f;
+                    // committed lunge in the direction locked at the start of the crouch
+                    body.linearVelocity = new Vector2(attackDirection * 7.2f * speedScale, .3f);
+                    chargeRemaining = .32f;
+                    pendingContact = true;
+                    recoverRemaining = .7f * recoverScale;
                     break;
                 case WaveEnemyKind2D.FloatingParasite:
-                    Vector2 dir = ((Vector2)target.transform.position + Vector2.up * .6f - body.position).normalized;
+                {
+                    // diagonal dive that always ends inside the territory
+                    Vector2 aim = (Vector2)target.transform.position + Vector2.up * .6f;
+                    Vector2 dir = (aim - body.position).normalized;
+                    float duration = .38f;
+                    for (int i = 0; i < 6 && Vector2.Distance(body.position + dir * 7.5f * duration, home) > zoneRadius; i++) duration *= .8f;
                     body.linearVelocity = dir * 7.5f;
-                    chargeRemaining = .38f;
+                    chargeRemaining = duration;
+                    pendingContact = true;
+                    recoverRemaining = .55f;
+                    break;
+                }
+                case WaveEnemyKind2D.CorruptedFragment:
+                    // short readable hop-lunge; the long recovery is the punish window
+                    body.linearVelocity = new Vector2(attackDirection * 4.6f * speedScale, 1.6f);
+                    chargeRemaining = .2f;
+                    pendingContact = true;
+                    recoverRemaining = .6f * recoverScale;
+                    break;
+                case WaveEnemyKind2D.ImmuneSentinel:
+                    // shield bash: hits in front, then the shield drops for a moment (clear opening)
+                    chargeRemaining = .12f;
+                    TryHit(target, attackRange + .25f);
+                    exposedRemaining = 1.05f;
+                    recoverRemaining = 1.05f;
                     break;
                 default:
                     chargeRemaining = .12f;
+                    TryHit(target, attackRange + .25f);
+                    recoverRemaining = .35f;
                     break;
             }
-            // melee contact resolved at strike time (hitbox ≈ attack range in front)
-            if (kind != WaveEnemyKind2D.FloatingParasite && kind != WaveEnemyKind2D.MacrophageTracker)
-                TryHit(target, attackRange + .25f);
-            else pendingContact = true;
-            recoverRemaining = kind == WaveEnemyKind2D.ImmuneSentinel ? .55f : .35f;
         }
 
         private bool pendingContact;
@@ -279,10 +433,11 @@ namespace InnerAbyss2D.Gameplay
 
         private void ContactHit(Collider2D other)
         {
-            if (!pendingContact || chargeRemaining <= 0f || dead) return;
+            if (!pendingContact || chargeRemaining <= 0f || dead || lungeHitDone) return;
             var motor = other.GetComponentInParent<CharacterMotor2D>();
             if (motor == null || motor != (switcher != null ? switcher.ActiveCharacter : null)) return;
             pendingContact = false;
+            lungeHitDone = true;
             if (motor.TryGetComponent(out CombatHealth2D targetHealth))
                 targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.6f, .8f), this);
         }
@@ -314,9 +469,21 @@ namespace InnerAbyss2D.Gameplay
             }
             float range = kind == WaveEnemyKind2D.ImmuneSentinel ? 1.4f : 1.8f;
             float offset = body.position.x - home.x;
-            if (offset >= range) patrolDirection = -1f;
-            else if (offset <= -range) patrolDirection = 1f;
-            body.linearVelocity = new Vector2(patrolDirection * patrolSpeed, body.linearVelocity.y);
+            if (patrolPause > 0f)
+            {
+                // pauses at each end of the beat (sniffing / scanning) before turning around
+                patrolPause -= Time.fixedDeltaTime;
+                State = EnemyState2D.Idle;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                return;
+            }
+            if ((offset >= range && patrolDirection > 0f) || (offset <= -range && patrolDirection < 0f))
+            {
+                patrolDirection = -patrolDirection;
+                patrolPause = kind == WaveEnemyKind2D.ImmuneSentinel ? 1.1f : .8f;
+                return;
+            }
+            body.linearVelocity = new Vector2(patrolDirection * patrolSpeed * speedScale, body.linearVelocity.y);
             Face(patrolDirection > 0f ? 1 : -1);
         }
 
@@ -406,15 +573,29 @@ namespace InnerAbyss2D.Gameplay
         {
             if (kind != WaveEnemyKind2D.ImmuneSentinel || dead || stunned || amount <= 0) return amount;
             if (context.SourceTeam != CombatTeam2D.Protagonists || !(context.Source is MeleeAttack2D)) return amount; // powers pass
+            if (exposedRemaining > 0f) return amount;                       // shield lowered after its bash
             Vector2 p = transform.position;
             Vector2 s = context.Source.transform.position;
             if (s.y > p.y + 1.1f) return amount;                           // down-strike from above
             int side = s.x >= p.x ? 1 : -1;
             if (side != Facing) return amount;                             // flanked from behind
             ShieldBlocked?.Invoke();
+            blockRemaining = .32f;
+            blocksInRow++;
+            blockStreakTimer = 2.5f;
+            windupRemaining = 0f;
+            SetTelegraph(false);
             if (context.Source.TryGetComponent(out Rigidbody2D attacker))
                 attacker.AddForce(new Vector2(side * 2.2f, .6f), ForceMode2D.Impulse);
-            WorldArt2D.Flash("ring_cyan", p + new Vector2(side * .5f, .7f), new Color(.6f, 1f, 1f, .9f), 1.2f, .2f);
+            // readable feedback: a shield arc spark exactly where the blade met the membrane
+            Vector2 contact = p + new Vector2(side * .55f, .75f);
+            WorldArt2D.Flash("shield_arc", contact, new Color(.65f, 1f, 1f, 1f), 1.3f, .3f);
+            WorldArt2D.Flash("ring_cyan", contact, new Color(.6f, 1f, 1f, .9f), 1.2f, .2f);
+            if (!shieldHintShown)
+            {
+                shieldHintShown = true;
+                GameplayDirector2D.Instance?.ShowMessage("¡Bloqueado por el escudo frontal! Golpea por la espalda, desde arriba, con poderes o tras su embestida.", 4f);
+            }
             return 0;
         }
 
@@ -432,6 +613,8 @@ namespace InnerAbyss2D.Gameplay
         private void OnHealthChanged(CombatHealth2D source)
         {
             if (source.IsDead) return;
+            if (kind == WaveEnemyKind2D.CorruptedFragment && source.CurrentHealth < source.MaximumHealth)
+                adaptLevel = Mathf.Min(2, adaptLevel + 1);
             hurtRemaining = Mathf.Max(hurtRemaining, .15f);
             windupRemaining = 0f;
             SetTelegraph(false);

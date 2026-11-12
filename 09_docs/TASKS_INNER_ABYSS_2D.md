@@ -241,3 +241,13 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 | WRL-01 | Mar Carmesí ampliado: 11 habitaciones, rutas alternativas, atajo, secretos, Aldea con plaza alta. | P0 | Recorrible de la Cápsula a la salida; atajo persistente; secretos alcanzables. | En progreso |
 | WRL-02 | Mapa con habitaciones, conexiones, colores por región. | P1 | Solo lo visitado; conexiones al visitar ambos extremos. | En progreso |
 | UI-10 | Menú principal, opciones, pausa, árboles y créditos temáticos. | P0 | Navegables con teclado y ratón; Continuar carga la última partida; los ajustes persisten. | En progreso |
+
+
+## Incremento 5 (2026-11-11): Mar Carmesí no lineal, compañero, espada hermana
+
+| ID | Descripción | Prioridad | Criterio de aceptación | Estado |
+|---|---|---|---|---|
+| STORY-05 | Cero empieza desarmado; Kael le entrega la espada hermana en el Pliegue del Encuentro (`CeroHasSisterSword`). | P0 | Sin ataques antes; espada sujeta a la mano en la entrega; persiste al cargar; no se repite. | En progreso (automático OK, revisión visual pendiente) |
+| WRL-03 | Mar Carmesí con 16 habitaciones, circuitos, atajos persistentes, secretos con habilidades futuras, plataformas móviles. | P0 | Ruta obligatoria sin saltos imposibles (análisis automático); atajos persisten; secretos inalcanzables en el Acto I. | En progreso |
+| AI-02 | Compañero: rastro del jugador, peligros, espera/orden, placa, asistencia, refugio ante el jefe, reagrupación discreta. | P0 | Sigue sin pegarse, salta, espera, coopera y nunca provoca Game Over. | En progreso |
+| ENM-03 | Pulido de los 5 enemigos y legibilidad del Centinela Carmesí. | P1 | Anticipaciones claras; escudo comprensible; parásito dentro de su zona. | En progreso |

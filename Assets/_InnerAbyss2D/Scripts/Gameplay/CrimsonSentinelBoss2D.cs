@@ -41,6 +41,13 @@ namespace InnerAbyss2D.Gameplay
         private float tempo = 1f;
         private bool telegraph;
         private bool chargeHit;
+        private float flinchCooldown;
+        private readonly float[] orbTargets = new float[3];
+        private GameObject stunSparks;
+        private static bool stunHintShown;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => stunHintShown = false;
 
         public bool Engaged { get; set; }
         public bool IsPhaseTwo { get; private set; }
@@ -122,7 +129,8 @@ namespace InnerAbyss2D.Gameplay
             if (IsPhaseTwo || state == S.Dead) return;
             IsPhaseTwo = true;
             tempo = .8f;
-            Enter(S.Phase, .9f);
+            Enter(S.Phase, 1.3f);
+            GameplayDirector2D.Instance?.ShowMessage("El Centinela libera su núcleo: orbes y charcos ácidos.", 3f);
             Shockwave(transform.position, 3.2f, 0, 7f, new Color(1f, .4f, .35f, .9f));
         }
 
@@ -134,7 +142,7 @@ namespace InnerAbyss2D.Gameplay
             Engaged = false;
             Enter(S.Idle, 0f);
             SetOrigin(origin);
-            foreach (var p in FindObjectsByType<AcidPuddle2D>()) Destroy(p.gameObject);
+            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) Destroy(p.gameObject);
         }
 
         public void Stagger(float seconds)
@@ -170,6 +178,83 @@ namespace InnerAbyss2D.Gameplay
             stateTime = 0f;
             stateDuration = duration;
             telegraph = next == S.SlamWindup || next == S.ChargeWindup || next == S.ShootWindup || next == S.BurstWindup || next == S.JumpWindup;
+            ShowTelegraph(next, duration);
+            SetStunSparks(next == S.Stunned);
+        }
+
+        /// <summary>
+        /// Ground-level warnings that match each attack's real hit area, visible for the whole
+        /// wind-up: slam zone in front, charge lane, predicted landing, orb impact points, burst ring.
+        /// </summary>
+        private void ShowTelegraph(S next, float duration)
+        {
+            float groundY = transform.position.y + .05f;
+            var warn = new Color(1f, .3f, .32f, .55f);
+            switch (next)
+            {
+                case S.SlamWindup:
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * 1.4f, groundY), 3.4f, duration, warn);
+                    break;
+                case S.ChargeWindup:
+                {
+                    float length = 9.5f;
+                    foreach (var hit in Physics2D.RaycastAll((Vector2)transform.position + Vector2.up, Vector2.right * facing, 12f))
+                    {
+                        var c = hit.collider;
+                        if (c == null || c.isTrigger || c.transform.IsChildOf(transform)) continue;
+                        if (c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
+                        length = Mathf.Min(length, hit.distance);
+                        break;
+                    }
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * length * .5f, groundY), length, duration, new Color(1f, .45f, .3f, .45f));
+                    break;
+                }
+                case S.JumpWindup:
+                {
+                    var target = Target;
+                    if (target == null) break;
+                    float dx = target.transform.position.x - transform.position.x;
+                    float vx = Mathf.Clamp(dx * 1.05f, -7.5f, 7.5f);
+                    float air = 2f * 13f / (Mathf.Abs(Physics2D.gravity.y) * body.gravityScale);
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + vx * air, groundY), 6f, duration + air * .8f, warn);
+                    break;
+                }
+                case S.ShootWindup:
+                {
+                    var target = Target;
+                    if (target == null) break;
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        orbTargets[i + 1] = target.transform.position.x + i * 1.6f;
+                        TelegraphMarker2D.Zone(new Vector2(orbTargets[i + 1], groundY), 1.3f, duration + 1.1f, new Color(.7f, 1f, .45f, .5f));
+                    }
+                    break;
+                }
+                case S.BurstWindup:
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x, groundY), 5.6f, duration, new Color(1f, .25f, .25f, .5f));
+                    WorldArt2D.Flash("ring_cyan", transform.position + Vector3.up, new Color(1f, .35f, .35f, .7f), 3.2f, duration);
+                    break;
+            }
+        }
+
+        private void SetStunSparks(bool on)
+        {
+            if (!on)
+            {
+                if (stunSparks != null) Destroy(stunSparks);
+                stunSparks = null;
+                return;
+            }
+            if (stunSparks != null) return;
+            stunSparks = new GameObject("Stun sparks");
+            stunSparks.transform.SetParent(transform, false);
+            stunSparks.transform.localPosition = new Vector3(0f, 3.15f, 0f);
+            stunSparks.AddComponent<StunSparks2D>();
+            if (!stunHintShown)
+            {
+                stunHintShown = true;
+                GameplayDirector2D.Instance?.ShowMessage("¡El Centinela está aturdido! Golpéalo ahora: recibe más daño.", 3f);
+            }
         }
 
         private void FixedUpdate()
@@ -205,7 +290,7 @@ namespace InnerAbyss2D.Gameplay
                     break;
                 case S.SlamWindup:
                     body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (done) { Enter(S.Slam, .4f); HitBox(new Vector2(facing * 1.4f, .6f), new Vector2(3.4f, 1.6f), 1, new Vector2(facing * 3f, 2f)); Shockwave(transform.position + new Vector3(facing * 1.2f, .1f), 2.8f, 0, 0f, new Color(1f, .5f, .4f, .9f)); }
+                    if (done) { Enter(S.Slam, .4f); WorldArt2D.Flash("ring_green", transform.position + new Vector3(facing * 1.4f, .2f), new Color(1f, .6f, .5f, .9f), 3.6f, .25f); HitBox(new Vector2(facing * 1.4f, .6f), new Vector2(3.4f, 1.6f), 1, new Vector2(facing * 3f, 2f)); Shockwave(transform.position + new Vector3(facing * 1.2f, .1f), 2.8f, 0, 0f, new Color(1f, .5f, .4f, .9f)); }
                     break;
                 case S.Slam:
                     if (done) Enter(S.Recover, .5f * tempo);
@@ -262,7 +347,8 @@ namespace InnerAbyss2D.Gameplay
                     if (done)
                     {
                         Enter(S.Shoot, .3f);
-                        for (int i = -1; i <= 1; i++) LaunchOrb(target.transform.position.x + i * 1.6f);
+                        // orbs land exactly on the marked points shown during the wind-up
+                        for (int i = 0; i < 3; i++) LaunchOrb(orbTargets[i]);
                     }
                     break;
                 case S.Shoot:
@@ -381,17 +467,24 @@ namespace InnerAbyss2D.Gameplay
         {
             recentHits++;
             recentHitsTimer = 2.5f;
-            if (state == S.Idle || state == S.Chase || state == S.Recover) Enter(S.Hurt, .14f);
+            // visible flinch, but never a stun-lock: at most one flinch every 0.7 s
+            if ((state == S.Idle || state == S.Chase || state == S.Recover) && Time.time >= flinchCooldown)
+            {
+                flinchCooldown = Time.time + .7f;
+                Enter(S.Hurt, .22f);
+                if (body != null) body.linearVelocity = new Vector2(-facing * 1.2f, body.linearVelocity.y);
+            }
         }
 
         private void OnDied(CombatHealth2D h)
         {
             Enter(S.Dead, 0f);
+            foreach (var m in FindObjectsByType<TelegraphMarker2D>()) Destroy(m.gameObject);
             telegraph = false;
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
             foreach (var c in GetComponents<Collider2D>()) c.enabled = false;
-            foreach (var p in FindObjectsByType<AcidPuddle2D>()) Destroy(p.gameObject);
+            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) Destroy(p.gameObject);
             FindAnyObjectByType<Act1ObjectiveController2D>()?.RegisterEnemyDefeated();
             // GDD: a small green anomaly appears at the end of Act I
             var anomaly = new GameObject("Green anomaly (Act I foreshadowing)");
@@ -403,6 +496,72 @@ namespace InnerAbyss2D.Gameplay
             anomaly.transform.localScale = Vector3.one * (.6f / Mathf.Max(.01f, ar.sprite.bounds.size.x));
             WorldPickup2D.AddGlow(anomaly, new Color(.4f, 1f, .5f), 1.4f, 1f);
             Destroy(gameObject, 1.8f);
+        }
+    }
+
+    /// <summary>Flat pulsing warning on the floor; fades out by itself.</summary>
+    public sealed class TelegraphMarker2D : MonoBehaviour
+    {
+        private SpriteRenderer sprite;
+        private float life, age;
+        private Color color;
+
+        public static TelegraphMarker2D Zone(Vector2 groundCenter, float width, float seconds, Color color)
+        {
+            var go = new GameObject("Boss telegraph");
+            go.transform.position = groundCenter + Vector2.up * .12f;
+            var marker = go.AddComponent<TelegraphMarker2D>();
+            marker.sprite = go.AddComponent<SpriteRenderer>();
+            marker.sprite.sprite = WorldArt2D.Get("glow_soft");
+            marker.sprite.sortingOrder = 8;
+            var size = marker.sprite.sprite.bounds.size;
+            go.transform.localScale = new Vector3(width / Mathf.Max(.01f, size.x) * 1.15f, .55f / Mathf.Max(.01f, size.y), 1f);
+            marker.life = Mathf.Max(.1f, seconds);
+            marker.color = color;
+            marker.sprite.color = new Color(color.r, color.g, color.b, 0f);
+            return marker;
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float u = age / life;
+            float pulse = .65f + .35f * Mathf.Sin(age * 22f);
+            float a = color.a * Mathf.Clamp01(age / .08f) * pulse * (u > .85f ? Mathf.Clamp01((1f - u) / .15f) : 1f);
+            sprite.color = new Color(color.r, color.g, color.b, a);
+            if (age >= life) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>Three sparks circling over a stunned boss.</summary>
+    public sealed class StunSparks2D : MonoBehaviour
+    {
+        private Transform[] sparks;
+
+        private void Start()
+        {
+            sparks = new Transform[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var go = new GameObject("Spark");
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = WorldArt2D.Get("glow_soft");
+                r.color = new Color(1f, .95f, .55f, .95f);
+                r.sortingOrder = 40;
+                go.transform.localScale = Vector3.one * (.32f / Mathf.Max(.01f, r.sprite.bounds.size.x));
+                sparks[i] = go.transform;
+            }
+        }
+
+        private void Update()
+        {
+            if (sparks == null) return;
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float a = Time.time * 5f + i * 2.094f;
+                sparks[i].localPosition = new Vector3(Mathf.Cos(a) * .7f, Mathf.Sin(a) * .22f, 0f);
+            }
         }
     }
 }

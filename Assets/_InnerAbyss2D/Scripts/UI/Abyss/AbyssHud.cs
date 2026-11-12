@@ -224,7 +224,7 @@ namespace InnerAbyss2D.UI
             powerFrame.sprite = AbyssTheme.Sprite(kael ? "frame_power_kael" : "frame_power_cero");
             activePortrait.transform.DOKill();
             activePortrait.transform.localScale = Vector3.one * .85f;
-            activePortrait.transform.DOScale(1f, .25f).SetEase(Ease.OutBack).SetUpdate(true);
+            activePortrait.transform.DOScale(1f, .25f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
         }
 
         private static void EnsureOrbs(List<Image> list, RectTransform row, int count, float size, float spacing, string sprite)
@@ -252,7 +252,7 @@ namespace InnerAbyss2D.UI
             if (current != lastHealth)
             {
                 if (lastHealth >= 0 && current < lastHealth && current < healthOrbs.Count)
-                    healthOrbs[Mathf.Clamp(current, 0, healthOrbs.Count - 1)].transform.DOPunchScale(Vector3.one * .35f, .3f).SetUpdate(true);
+                    healthOrbs[Mathf.Clamp(current, 0, healthOrbs.Count - 1)].transform.DOPunchScale(Vector3.one * .35f, .3f).SetUpdate(true).SetLink(gameObject);
                 lastHealth = current;
             }
 
@@ -275,7 +275,7 @@ namespace InnerAbyss2D.UI
             if (energy != lastEnergy)
             {
                 if (lastEnergy >= 0 && energy > lastEnergy && energy - 1 < energyOrbs.Count)
-                    energyOrbs[energy - 1].transform.DOPunchScale(Vector3.one * .3f, .3f).SetUpdate(true);
+                    energyOrbs[energy - 1].transform.DOPunchScale(Vector3.one * .3f, .3f).SetUpdate(true).SetLink(gameObject);
                 lastEnergy = energy;
             }
         }
@@ -366,7 +366,7 @@ namespace InnerAbyss2D.UI
             bannerText.text = area.ToUpperInvariant();
             bannerGroup.DOKill();
             bannerGroup.alpha = 0f;
-            bannerGroup.DOFade(1f, .6f).SetUpdate(true);
+            bannerGroup.DOFade(1f, .6f).SetUpdate(true).SetLink(gameObject);
             bannerUntil = Time.unscaledTime + 3.2f;
         }
 
@@ -376,7 +376,7 @@ namespace InnerAbyss2D.UI
             mutagenVisibleUntil = Time.unscaledTime + 3.5f;
             mutagenCount.transform.DOKill();
             mutagenCount.transform.localScale = Vector3.one;
-            mutagenCount.transform.DOPunchScale(Vector3.one * .25f, .35f).SetUpdate(true);
+            mutagenCount.transform.DOPunchScale(Vector3.one * .25f, .35f).SetUpdate(true).SetLink(gameObject);
         }
 
         public void ShowMutagenBriefly()
@@ -397,11 +397,11 @@ namespace InnerAbyss2D.UI
             promptGroup.DOKill();
             if (string.IsNullOrEmpty(prompt))
             {
-                promptGroup.DOFade(0f, .15f).SetUpdate(true);
+                promptGroup.DOFade(0f, .15f).SetUpdate(true).SetLink(gameObject);
                 return;
             }
             promptText.text = prompt;
-            promptGroup.DOFade(1f, .15f).SetUpdate(true);
+            promptGroup.DOFade(1f, .15f).SetUpdate(true).SetLink(gameObject);
         }
 
         private void OnLinkChannel(float progress)

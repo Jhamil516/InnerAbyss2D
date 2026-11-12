@@ -392,3 +392,116 @@ Unity 6000.5.5f1 en **modo batch** (`-runTests`, importación y compilación rea
   - la prueba esperaba 4 checkpoints y ahora hay 7;
   - la prueba del escudo leía el `Transform` antes del paso de física.
 - Aviso de DOTween por un fundido sobre un `CanvasGroup` destruido al descargar la escena: corregido con `SetLink`.
+
+
+---
+
+## 8. Incremento 5 — Mar Carmesí no lineal, compañero, espada hermana y enemigos pulidos (11 nov 2026)
+
+Punto de recuperación previo: tag `recovery/pre-increment5` (commit `679a780`).
+
+### 8.1 Espada hermana (corrección narrativa)
+- **Inicio desarmado:** Cero empieza sin espada. `MeleeAttack2D.WeaponAvailable` rechaza el ataque en origen, de modo que no hay animación, hitbox ni energía. La pieza `sword` del rig se oculta.
+- **Sin afectar al resto:** correr, saltar, esquivar e interactuar siguen disponibles. Al intentar atacar aparece un aviso breve.
+- **Escena de entrega (`SisterSwordCeremony2D`, en el Pliegue del Encuentro), en orden:**
+  1. Cero cae de rodillas.
+  2. Kael se acerca y le tiende la mano; Cero se levanta.
+  3. Conversan.
+  4. Kael saca la segunda espada hermana: un objeto real sujeto a su mano trasera.
+  5. La espada viaja hasta la mano de Cero y en ese instante se activa la pieza del rig.
+  6. Cero alza la espada y aparece la indicación de controles de combate.
+- **Diálogo:** solo se reordenaron líneas ya aprobadas; se eliminó una línea duplicada sobre Tab.
+- **Persistencia:** bandera `CeroHasSisterSword`, guardada en la partida.
+  - Las partidas antiguas que ya habían pasado el encuentro conservan la espada (migración en `GameSaveData.Sanitize`).
+  - La escena no se repite si la bandera `act1.dialogue.awakening` existe.
+- **Poses nuevas:** kneel, rise_take_hand, offer_hand, offer_sword, receive_sword y sword_raise. Revisadas en una vista previa del rig en Python.
+
+### 8.2 Mapa (16 habitaciones, 22 conexiones)
+- **Habitaciones nuevas:**
+  - Puente de Venas: ruta superior desde la Galería Alta hasta la Escalera y el Conducto Alto. Tiene plataformas pulsantes, una vejiga móvil y una cornisa que requiere doble salto.
+  - Raíces Hundidas: zona tranquila con un fragmento de memoria. Su pozo es de doble sentido.
+  - Bolsa Sellada (secreta): membrana densa que requiere Infiltración (Acto II).
+  - Conductos Inferiores: zona de combate con un canal ácido cruzado por una vejiga móvil y un elevador-atajo con válvula.
+  - Cámara Calcificada (secreta): quiste que requiere Corte purificador (Acto II).
+- **Barreras:**
+  - Velos de zarcillos que se abren con la espada. Esto obliga a pasar por el encuentro y luego funcionan como atajos persistentes.
+  - Barreras de habilidades futuras.
+- **Estructura:**
+  - El antiguo foso mortal de la Escalera ahora lleva a los Conductos Inferiores. La red de seguridad pasa a y = −22.
+  - Grafo con 7 circuitos independientes, 5 atajos y 2 conexiones secretas.
+  - Atajos en el mapa: se muestran cuando su bandera existe.
+  - Cuatro zonas conservadas.
+- **Checkpoints:** 10 en total (3 nuevos); se mantienen los 2 santuarios.
+- **Encuentros con intención:**
+  - Antes de la espada solo hay parásitos territoriales, que se esquivan.
+  - Los fragmentos de las Cavidades aparecen tras la entrega, en el viaje de vuelta.
+  - Primer fragmento de práctica tras la entrega.
+  - Variante blindada en los Conductos y ágil en la Barrera.
+- **Correcciones:**
+  - Pozo de Ascenso del incremento 4: la plataforma a 6,0 quedaba bajo el suelo de la Cámara Alta con 1,3 de holgura (el personaje mide 1,4), así que la parte alta era inalcanzable. Se recolocó.
+  - Último escalón del Puente de Venas: se bajó a 6,0.
+- **Análisis de alcanzabilidad:** una prueba recorre los colisionadores reales con los arcos de salto reales de Kael y Cero y comprueba lo siguiente:
+  - todo lo obligatorio es alcanzable;
+  - los 3 secretos de habilidades futuras no lo son;
+  - sin espada no se puede rodear el encuentro.
+
+### 8.3 Compañero (`CompanionFollower2D`)
+- **Estados:** Follow, Wait, Jump, AvoidHazard, Assist, Shelter, Hold, Stuck y Recover.
+- **Seguimiento:**
+  - Sigue el rastro real del jugador (apoyos y despegues), así que usa las mismas rutas, saltos, caídas y elevadores.
+  - Mantiene distancia natural con histéresis.
+  - Evita charcos ácidos, orbes y caídas a zonas mortales.
+  - Espera de forma segura si no puede avanzar.
+  - Sus saltos se limitan a sus capacidades reales (altura de salto y saltos aéreos desbloqueados).
+- **Cooperación:**
+  - Orden contextual con E: «espera aquí» / «sígueme».
+  - Camina hasta la placa del puzle (antes se teletransportaba) y vuelve a seguir al jugador al terminar.
+  - Asiste con la espada contra enemigos que luchan con el jugador, con daño reducido y sin golpear el frente del escudo.
+  - Contra el jefe se refugia en el extremo opuesto de la arena y solo ataca cuando el jefe está aturdido.
+- **Reagrupamiento excepcional:** solo tras un bloqueo largo o mucha separación.
+  - Fuera de cámara se mueve al instante.
+  - En cámara usa un fundido de 0,28 s, sin aparición brusca.
+  - Contador de diagnóstico `RegroupCount`.
+- **Sin Game Over por el compañero:** sus fallos nunca terminan la partida. Se conserva el sistema de recuperación del compañero aturdido.
+
+### 8.4 Enemigos
+- **Fragmento Adaptativo:**
+  - Patrulla con pausas.
+  - Anticipación de 0,4 s con agachado y paso atrás, embestida corta y recuperación de 0,6 s (ventana de castigo).
+  - Se acelera tras cada herida (adaptación).
+  - Variantes regionales: blindada y ágil.
+- **Macrófago Rastreador:**
+  - Se detiene a distancia de embestida, se agacha con temblor 0,55 s y embiste en la dirección fijada.
+  - Recuperación de 0,7 s.
+  - Aceleración suavizada para evitar giros bruscos.
+- **Centinela Inmunológico:**
+  - Gira despacio (0,7 s, con la espalda expuesta).
+  - Al bloquear: chispa de escudo en el punto de contacto, retroceso y aviso la primera vez.
+  - Tras 2 bloqueos responde con un golpe de escudo y después baja el escudo 1 s (visible y vulnerable de frente).
+- **Parásito Flotante:**
+  - Correa estricta (zona + 0,4).
+  - Persecución máxima de 3,5 s y luego 2,5 s de retirada.
+  - El picado se acorta para terminar dentro de su zona.
+  - Atraviesa las membranas, así que no se atasca.
+- **Centinela Carmesí** (sin cambios de vida):
+  - Marcas en el suelo durante cada anticipación: zona del golpe, carril de embestida, punto de aterrizaje, impactos de orbes y anillo de explosión. Los orbes caen en los puntos marcados.
+  - Chispas de aturdimiento con aviso.
+  - Estremecimiento al recibir daño con un tiempo mínimo entre reacciones (sin bloqueo en bucle).
+  - Rugido de fase II de 1,3 s con mensaje.
+
+### 8.5 Pruebas
+- **Compilación:** ambos ensamblados con el Roslyn de Unity, 0 errores.
+- **Pruebas nuevas en la suite de Unity:**
+  - Core: espada y migración, la ceremonia sustituye al diálogo antiguo, y grafo del mapa (conexo, ≥4 circuitos, ≥4 bifurcaciones, atajos con bandera, secretos, 4 zonas).
+  - Play Mode: persistencia de espada, velos y elevador tras guardar y cargar; comportamiento del compañero; alcanzabilidad sin saltos imposibles.
+  - La prueba de humo se actualizó para el inicio desarmado y la entrega completa.
+- **Resultado:** 21/21 aprobadas en Unity 6000.5.5f1 en modo batch (-runTests EditMode, incluye 5 pruebas con Play Mode), 0 errores de compilación, 0 avisos de DOTween. Ejecuciones previas: 19/21 (una ranura de guardado inválida en la propia prueba; el compañero golpeaba desde encima de Cero porque los protagonistas colisionaban entre sí, corregido con IgnoreCollision) y 20/21.
+
+### 8.6 Pendiente / riesgos
+- **Sin verificar en Game View:**
+  - lectura visual de la entrega y de las poses nuevas;
+  - lectura de las marcas del jefe;
+  - comportamiento del compañero en recorridos largos reales (elevador, plataformas pulsantes);
+  - orden de dibujo del arte nuevo.
+- **Arte provisional:** velos, membrana densa, quiste y vejiga, dibujados por código.
+- **El análisis de alcanzabilidad es estático:** aproxima el tiempo de las plataformas móviles y pulsantes.

@@ -102,6 +102,20 @@ namespace InnerAbyss2D.Core
                 powers.Add(PowerIds.CeroPulse);
                 powers.Add(PowerIds.KaelBarrier);
             }
+            MigrateSisterSword();
+        }
+
+        /// <summary>
+        /// Saves written before the sword hand-off existed: any slot that already reached the meeting
+        /// (or any sanctuary, all of which lie after it) keeps Cero armed instead of losing the sword.
+        /// </summary>
+        private void MigrateSisterSword()
+        {
+            const string sword = "CeroHasSisterSword";
+            if (flags.Contains(sword)) return;
+            if (act >= 2 || hasRespawn || flags.Contains("act1.dialogue.awakening") || flags.Contains("act1.dialogue.sister_sword")
+                || flags.Contains("act1.complete"))
+                flags.Add(sword);
         }
     }
 

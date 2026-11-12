@@ -1,9 +1,39 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InnerAbyss2D.Characters
 {
-    public enum CompanionFollowState { Follow, Wait, Jump, Stuck, Recover }
+    // Append only: values may be inspected by tools/tests.
+    public enum CompanionFollowState { Follow, Wait, Jump, Stuck, Recover, AvoidHazard, Assist, Hold, Shelter }
 
+    /// <summary>Gameplay services the companion AI needs without depending on the Gameplay assembly code.</summary>
+    public interface ICompanionContext2D
+    {
+        /// <summary>True when the trigger/collider is a hazard the companion must not walk into.</summary>
+        bool IsHazard(Collider2D collider);
+        /// <summary>True when the trigger is a lethal fall zone.</summary>
+        bool IsFallZone(Collider2D collider);
+        /// <summary>Nearest hostile worth helping against (null if none); out its world position.</summary>
+        Transform FindAssistTarget(Vector2 companion, Vector2 active, out bool canStrikeNow);
+        /// <summary>Boss arena while an encounter is engaged; returns false otherwise.</summary>
+        bool TryGetBossShelter(out float arenaMin, out float arenaMax, out Vector2 bossPosition, out bool bossVulnerable);
+        /// <summary>Asks the companion's weapon for a swing (false if unarmed or cooling down).</summary>
+        bool TrySwing(GameObject companion);
+        /// <summary>The moving platform (lift) a collider belongs to, if any.</summary>
+        bool TryGetMover(Collider2D collider, out Vector2 center, out float halfWidth, out float surfaceY);
+    }
+
+    /// <summary>
+    /// Companion AI for 2D platforming (no navmesh). The companion keeps a natural distance and
+    /// follows the active protagonist's own trail of grounded footholds and take-offs, so it reuses
+    /// the routes, jumps, drops and lifts the player actually used — with its own abilities.
+    /// States: Follow, Wait, Jump, AvoidHazard (acid, orbs, lethal drops), Assist (strikes enemies
+    /// near the player when armed), Shelter (keeps away from a boss, strikes only when it is
+    /// stunned), Hold (waits at a commanded spot / keeps a plate pressed), Stuck and Recover.
+    /// Recovery is exceptional: only after a long blockage or a large separation, preferably off
+    /// screen, and always as a short fade — never a visible pop. Its mistakes never cause Game Over.
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterMotor2D), typeof(Rigidbody2D), typeof(Collider2D))]
     public sealed class CompanionFollower2D : MonoBehaviour
@@ -33,28 +63,66 @@ namespace InnerAbyss2D.Characters
         [SerializeField, Min(0.5f)] private float recoveryGroundSearch = 4f;
         [SerializeField, Min(0.1f)] private float recoverySpacing = 2.2f;
         [SerializeField] private bool onlyRejoinWhenOffscreen = true;
+        [SerializeField, Min(0.5f)] private float minimumStuckDistance = 3f;
 
-        private readonly RaycastHit2D[] castHits = new RaycastHit2D[8];
-        private readonly Collider2D[] overlapHits = new Collider2D[12];
+        /// <summary>Set by the gameplay layer (hazards, enemies, bosses, weapons, lifts).</summary>
+        public static ICompanionContext2D Context { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Context = null;
+
+        private struct Crumb
+        {
+            public Vector2 Feet;
+            public bool Takeoff;
+            public Collider2D Ground;
+        }
+
+        private readonly List<Crumb> trail = new List<Crumb>(96);
+        private readonly Collider2D[] overlapHits = new Collider2D[16];
+        private readonly RaycastHit2D[] rayHits = new RaycastHit2D[12];
         private CharacterMotor2D motor;
         private Rigidbody2D body;
         private Collider2D bodyCollider;
         private Transform followTarget;
         private CharacterMotor2D targetMotor;
-        private ContactFilter2D groundFilter;
-        private ContactFilter2D obstacleFilter;
-        private CompanionFollowState state;
+        private CutoutRig2D rig;
+        private CompanionFollowState state = CompanionFollowState.Wait;
         private float jumpCooldownRemaining;
-        private float jumpDecisionRemaining;
-        private float stuckTimer;
         private float recoveryCooldownRemaining;
+        private float stuckTimer;
+        private float blockedTimer;
+        private float farTimer;
+        private float assistCooldown;
         private float stateTimer;
-        private float obstructionTimer;
         private Vector2 lastProgressPosition;
-        private bool attemptedObstacleJump;
+        private Vector2 lastTargetPosition;
+        private bool targetWasGrounded = true;
+        private bool following;
+        private int jumpAttempts;
+
+        // hold / command
+        private bool holdActive;
+        private bool holdArrived;
+        private Vector2 holdPoint;
+        private Action holdArrivedCallback;
+        private float holdTravelTime;
+
+        // discreet regroup fade
+        private float fadeAlpha = 1f;
+        private float fadeTarget = 1f;
+        private Vector2? pendingWarp;
 
         public Transform FollowTarget => followTarget;
         public CompanionFollowState State => state;
+        public bool IsHolding => holdActive;
+        public bool HoldArrived => holdActive && holdArrived;
+        public Vector2 HoldPoint => holdPoint;
+        public int TrailLength => trail.Count;
+        /// <summary>Diagnostics: how many exceptional regroups have happened.</summary>
+        public int RegroupCount { get; private set; }
+        public float RegroupFade => fadeAlpha;
+        public event Action<CompanionFollowState> StateChanged;
 
         private void Awake()
         {
@@ -62,22 +130,14 @@ namespace InnerAbyss2D.Characters
             body = GetComponent<Rigidbody2D>();
             bodyCollider = GetComponent<Collider2D>();
             lastProgressPosition = body.position;
-            RefreshFilters();
+            if (groundLayers.value == 0) groundLayers = 1 << 8;
+            if (obstacleLayers.value == 0) obstacleLayers = groundLayers;
         }
 
         private void OnValidate()
         {
             startFollowingDistance = Mathf.Max(stopFollowingDistance + 0.1f, startFollowingDistance);
             maximumJumpHeight = Mathf.Max(0.1f, maximumJumpHeight);
-            RefreshFilters();
-        }
-
-        private void RefreshFilters()
-        {
-            groundFilter = new ContactFilter2D { useTriggers = false };
-            groundFilter.SetLayerMask(groundLayers);
-            obstacleFilter = new ContactFilter2D { useTriggers = false };
-            obstacleFilter.SetLayerMask(obstacleLayers);
         }
 
         private void OnDisable()
@@ -85,18 +145,63 @@ namespace InnerAbyss2D.Characters
             if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
             stuckTimer = 0f;
             state = CompanionFollowState.Wait;
+            if (pendingWarp.HasValue) CompleteWarp();
+            SetAlpha(1f);
+            fadeAlpha = fadeTarget = 1f;
         }
 
         public void SetFollowTarget(Transform target, CharacterMotor2D targetCharacter)
         {
             followTarget = target;
             targetMotor = targetCharacter;
-            stuckTimer = 0f;
-            attemptedObstacleJump = false;
-            state = CompanionFollowState.Wait;
+            trail.Clear();
+            stuckTimer = blockedTimer = farTimer = 0f;
+            following = false;
+            ReleaseHold();
+            SetState(CompanionFollowState.Wait);
             if (body != null) lastProgressPosition = body.position;
+            if (target != null) lastTargetPosition = target.position;
         }
 
+        // ------------------------------------------------------------------ commands
+        /// <summary>
+        /// Walks to <paramref name="point"/> and stays there (cooperative plates, "wait here").
+        /// If the spot cannot be reached in a few seconds the companion regroups there discreetly.
+        /// </summary>
+        public void CommandHold(Vector2 point, Action onArrived = null)
+        {
+            holdActive = true;
+            holdArrived = false;
+            holdPoint = point;
+            holdArrivedCallback = onArrived;
+            holdTravelTime = 0f;
+            SetState(CompanionFollowState.Hold);
+            if (Vector2.Distance(body.position, point) > 14f) BeginRegroup(point);
+        }
+
+        public void ReleaseHold()
+        {
+            if (!holdActive) return;
+            holdActive = false;
+            holdArrived = false;
+            holdArrivedCallback = null;
+            trail.Clear();
+            SetState(CompanionFollowState.Wait);
+        }
+
+        /// <summary>
+        /// Puts the companion beside its follow target even when visible (lethal falls). Always a
+        /// short fade, never a pop. Returns false if no clear ground was found.
+        /// </summary>
+        public bool ForceSafeRejoin()
+        {
+            if (followTarget == null || targetMotor == null || motor == null || bodyCollider == null) return false;
+            if (!FindRejoinSpot(out var spot)) return false;
+            BeginRegroup(spot, immediate: true);
+            return true;
+        }
+
+        // ------------------------------------------------------------------ main loop
         private void Update()
         {
             if (motor == null || body == null || followTarget == null || targetMotor == null || motor.ReceivesInput)
@@ -104,153 +209,270 @@ namespace InnerAbyss2D.Characters
                 if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
                 return;
             }
-
             float dt = Time.deltaTime;
+            if (dt <= 0f) return;
             jumpCooldownRemaining = Mathf.Max(0f, jumpCooldownRemaining - dt);
-            jumpDecisionRemaining = Mathf.Max(0f, jumpDecisionRemaining - dt);
             recoveryCooldownRemaining = Mathf.Max(0f, recoveryCooldownRemaining - dt);
+            assistCooldown = Mathf.Max(0f, assistCooldown - dt);
             stateTimer += dt;
 
-            Vector2 delta = (Vector2)followTarget.position - body.position;
-            float separation = delta.magnitude;
-            if (state == CompanionFollowState.Wait && separation > startFollowingDistance)
-                SetState(CompanionFollowState.Follow);
-            else if ((state == CompanionFollowState.Follow || state == CompanionFollowState.Jump) && separation <= stopFollowingDistance)
-                SetState(CompanionFollowState.Wait);
+            if (UpdateFade(dt)) { motor.SetAutomatedInput(0f); return; }
+            RecordTrail();
 
-            if (state == CompanionFollowState.Wait)
+            Vector2 me = body.position;
+            Vector2 target = followTarget.position;
+            float separation = Vector2.Distance(me, target);
+
+            // exceptional recovery: very far for a while, or blocked for long
+            farTimer = separation > maximumFollowDistance ? farTimer + dt : 0f;
+            if (!holdActive && recoveryCooldownRemaining <= 0f && (farTimer > 2.5f || (state == CompanionFollowState.Stuck && stateTimer > 3.5f && separation > minimumStuckDistance)))
             {
-                motor.SetAutomatedInput(0f);
-                TrackProgress(false, separation, dt);
+                if (FindRejoinSpot(out var spot)) { BeginRegroup(spot); return; }
+                recoveryCooldownRemaining = 1f;
+            }
+
+            if (holdActive) { UpdateHold(dt); return; }
+            if (Context != null && Context.TryGetBossShelter(out float aMin, out float aMax, out Vector2 boss, out bool vulnerable))
+            {
+                UpdateShelter(dt, aMin, aMax, boss, vulnerable);
                 return;
             }
-
-            float horizontal = delta.x;
-            float distanceX = Mathf.Abs(horizontal);
-            float direction = distanceX > desiredDistance ? Mathf.Sign(horizontal) : 0f;
-            bool grounded = motor.IsGrounded;
-            bool obstacleAhead = direction != 0f && HasObstacleAhead(direction);
-            bool safeLanding = direction != 0f && HasGroundAhead(direction, obstacleProbeDistance + ledgeProbeDistance);
-            bool targetGrounded = targetMotor.IsGrounded;
-            float verticalDelta = followTarget.position.y - transform.position.y;
-            bool targetPlatformReachable = targetGrounded
-                && verticalDelta <= maximumJumpHeight
-                && verticalDelta >= -maximumJumpHeight
-                && distanceX <= maximumJumpHorizontalDistance;
-            bool targetHigher = targetPlatformReachable && verticalDelta > 0.35f;
-            bool gapToTarget = targetPlatformReachable && !safeLanding && verticalDelta >= -0.35f;
-
-            if (grounded && verticalDelta < -0.8f && distanceX <= maximumJumpHorizontalDistance * 1.5f
-                && motor.TryDropThrough())
-            {
-                SetState(CompanionFollowState.Follow);
-                motor.SetAutomatedInput(direction, false, catchUpSpeedMultiplier);
-                TrackProgress(true, separation, dt);
-                return;
-            }
-
-            bool dangerousLedge = direction != 0f && grounded
-                && !HasGroundAhead(direction, ledgeProbeDistance) && !targetPlatformReachable;
-            bool canJump = grounded && jumpCooldownRemaining <= 0f && jumpDecisionRemaining <= 0f
-                && HasHeadroom() && distanceX <= maximumJumpHorizontalDistance
-                && (obstacleAhead || targetHigher || gapToTarget);
-
-            if (state == CompanionFollowState.Recover)
-            {
-                motor.SetAutomatedInput(0f);
-                TrackProgress(false, separation, dt);
-                if (recoveryCooldownRemaining <= 0f && separation >= maximumFollowDistance)
-                    TrySafeRejoin();
-                else if (separation <= startFollowingDistance)
-                    SetState(CompanionFollowState.Wait);
-                return;
-            }
-
-            if (state == CompanionFollowState.Stuck)
-            {
-                if (!obstacleAhead && !dangerousLedge)
-                {
-                    SetState(CompanionFollowState.Follow);
-                }
-                else if (canJump && !attemptedObstacleJump)
-                {
-                    RequestJump(direction);
-                    motor.SetAutomatedInput(direction, true, catchUpSpeedMultiplier);
-                    TrackProgress(true, separation, dt);
-                    return;
-                }
-                else
-                {
-                    motor.SetAutomatedInput(0f);
-                    TrackProgress(false, separation, dt);
-                    if (separation >= maximumFollowDistance && recoveryCooldownRemaining <= 0f)
-                        SetState(CompanionFollowState.Recover);
-                    return;
-                }
-            }
-
-            if (canJump)
-            {
-                RequestJump(direction);
-                motor.SetAutomatedInput(direction, true, catchUpSpeedMultiplier);
-                TrackProgress(true, separation, dt);
-                return;
-            }
-
-            if (obstacleAhead)
-                obstructionTimer += dt;
-            else
-            {
-                obstructionTimer = 0f;
-                attemptedObstacleJump = false;
-            }
-
-            if (dangerousLedge && !safeLanding)
-            {
-                SetState(CompanionFollowState.Wait);
-                motor.SetAutomatedInput(0f);
-                TrackProgress(false, separation, dt);
-                return;
-            }
-
-            if (direction != 0f && !obstacleAhead)
-                state = CompanionFollowState.Follow;
-            else if (obstacleAhead && obstructionTimer >= jumpDecisionInterval)
-                SetState(CompanionFollowState.Stuck);
-
-            motor.SetAutomatedInput(state == CompanionFollowState.Follow ? direction : 0f, false, catchUpSpeedMultiplier);
-            TrackProgress(state == CompanionFollowState.Follow && direction != 0f, separation, dt);
-
-            if (stuckTimer >= stuckDetectionTime)
-            {
-                SetState(CompanionFollowState.Stuck);
-            }
-            if (separation >= maximumFollowDistance && recoveryCooldownRemaining <= 0f)
-                SetState(CompanionFollowState.Recover);
+            if (TryAssist(dt)) return;
+            UpdateFollow(dt, separation);
         }
 
-        private void RequestJump(float direction)
+        private void UpdateFollow(float dt, float separation)
         {
-            if (!motor.IsGrounded || jumpCooldownRemaining > 0f) return;
-            jumpCooldownRemaining = jumpCooldown;
-            jumpDecisionRemaining = jumpDecisionInterval;
-            attemptedObstacleJump = true;
-            obstructionTimer = 0f;
+            Vector2 me = body.position;
+            Vector2 target = followTarget.position;
+            float dy = target.y - me.y;
+            bool sameLevel = Mathf.Abs(dy) < .7f;
+            float targetSpeed = Mathf.Abs(targetMotor.Velocity.x);
+
+            // hysteresis: start following beyond the start distance, settle inside the stop distance
+            if (!following && (separation > startFollowingDistance || !sameLevel && separation > 1.2f)) following = true;
+            if (following && sameLevel && Mathf.Abs(target.x - me.x) <= Mathf.Max(stopFollowingDistance, desiredDistance - .2f) && targetSpeed < .5f)
+                following = false;
+
+            if (!following)
+            {
+                Idle(CompanionFollowState.Wait);
+                if (Mathf.Abs(target.x - me.x) > .3f) motor.FaceDirection(target.x > me.x ? 1 : -1);
+                TrailPruneReached();
+                return;
+            }
+
+            // natural spacing: stand behind the target relative to its movement (or keep our side)
+            int side = targetSpeed > .5f ? -(int)Mathf.Sign(targetMotor.Velocity.x) : (me.x >= target.x ? 1 : -1);
+            Vector2 goal = new Vector2(target.x + side * desiredDistance, target.y);
+            float speed = separation > 6f ? catchUpSpeedMultiplier : separation < 2.6f ? 1f : 1.12f;
+            NavigateTowards(goal, target, speed, dt, CompanionFollowState.Follow);
+        }
+
+        // ------------------------------------------------------------------ navigation
+        /// <summary>
+        /// Moves toward <paramref name="goal"/>. Uses the direct path when walkable or a single
+        /// safe jump; otherwise follows the recorded trail of the target. Handles hazards, lethal
+        /// drops, one-way drops, lifts, jumps and stuck detection.
+        /// </summary>
+        private void NavigateTowards(Vector2 goal, Vector2 finalTarget, float speed, float dt, CompanionFollowState movingState)
+        {
+            Vector2 me = body.position;
+            bool grounded = motor.IsGrounded;
+            Vector2 step = goal;
+            bool viaTrail = false;
+            bool takeoff = false;
+            Collider2D crumbGround = null;
+
+            if (!DirectlyReachable(goal) && TryNextCrumb(out var crumb, out var afterCrumb))
+            {
+                viaTrail = true;
+                step = crumb.Feet;
+                crumbGround = crumb.Ground;
+                takeoff = crumb.Takeoff && afterCrumb.HasValue;
+                if (takeoff && Mathf.Abs(crumb.Feet.x - me.x) < .55f && Mathf.Abs(crumb.Feet.y - Feet) < .6f) step = afterCrumb.Value.Feet;
+            }
+
+            float dx = step.x - me.x;
+            float dy = step.y - Feet;
+            int dir = Mathf.Abs(dx) > .25f ? (dx > 0f ? 1 : -1) : 0;
+
+            // lifts: wait for the bladder to come level instead of jumping into the shaft
+            if (viaTrail && crumbGround != null && Context != null && Context.TryGetMover(crumbGround, out var moverCenter, out float halfW, out float surfaceY))
+            {
+                bool onIt = grounded && motor.GroundCollider == crumbGround;
+                if (onIt)
+                {
+                    // ride: stay centred until the next foothold is level, then step off
+                    TrailPopWhile(c => c.Ground == crumbGround && Mathf.Abs(c.Feet.y - Feet) > .7f);
+                    float centre = moverCenter.x - me.x;
+                    motor.SetAutomatedInput(Mathf.Abs(centre) > .3f ? Mathf.Sign(centre) * .6f : 0f);
+                    SetState(movingState);
+                    TrackProgress(false, dt);
+                    return;
+                }
+                float level = surfaceY - Feet;
+                bool aligned = Mathf.Abs(moverCenter.x - me.x) < halfW + 1.8f;
+                if (!(level > -.5f && level < 1.6f && aligned))
+                {
+                    // stand at the boarding point and wait (safe)
+                    float boardX = Mathf.Clamp(me.x, moverCenter.x - halfW - 1.4f, moverCenter.x + halfW + 1.4f);
+                    float toBoard = boardX - me.x;
+                    if (Mathf.Abs(toBoard) > .3f && HasGroundAhead(Mathf.Sign(toBoard), ledgeProbeDistance))
+                        motor.SetAutomatedInput(Mathf.Sign(toBoard) * .6f);
+                    else Idle(CompanionFollowState.Wait);
+                    TrackProgress(false, dt);
+                    return;
+                }
+                step = moverCenter;
+                dx = step.x - me.x;
+                dy = surfaceY - Feet;
+                dir = Mathf.Abs(dx) > .25f ? (dx > 0f ? 1 : -1) : 0;
+            }
+
+            if (dir == 0 && Mathf.Abs(dy) < .7f)
+            {
+                if (viaTrail) TrailPruneReached();
+                Idle(state == CompanionFollowState.Hold ? CompanionFollowState.Hold : CompanionFollowState.Wait);
+                TrackProgress(false, dt);
+                return;
+            }
+
+            // hazards on the way (acid puddles, boss orbs, fall zones)
+            if (dir != 0 && grounded && HazardAhead(dir, out float hazardWidth))
+            {
+                bool jumpable = hazardWidth < 3.2f && HasGroundAt(me.x + dir * (hazardWidth + 1.6f), Feet, 1.2f) && HasHeadroom();
+                if (jumpable && jumpCooldownRemaining <= 0f)
+                {
+                    Jump(dir, speed);
+                    return;
+                }
+                Idle(CompanionFollowState.AvoidHazard);
+                motor.FaceDirection(dir);
+                TrackProgress(false, dt);
+                return;
+            }
+
+            bool jumpNow = false;
+            if (grounded && jumpCooldownRemaining <= 0f && HasHeadroom())
+            {
+                float reach = JumpReach;
+                if (takeoff && Mathf.Abs(step.x - me.x) < maximumJumpHorizontalDistance) jumpNow = true;                  // the player jumped here
+                else if (dy > .55f && dy < reach && Mathf.Abs(dx) < 3.4f) jumpNow = true;                                 // step up
+                else if (dir != 0 && HasObstacleAhead(dir) && ObstacleTopReachable(dir)) jumpNow = true;                  // low wall
+                else if (dir != 0 && !HasGroundAhead(dir, ledgeProbeDistance) && dy > -1.2f && Mathf.Abs(dx) > 1f
+                         && Mathf.Abs(dx) < maximumJumpHorizontalDistance) jumpNow = true;                                // gap to a level ledge
+            }
+            if (jumpNow)
+            {
+                Jump(dir, speed);
+                return;
+            }
+
+            // drop through one-way membranes when the next foothold is below
+            if (grounded && dy < -.8f && Mathf.Abs(dx) < 1.4f && motor.TryDropThrough())
+            {
+                motor.SetAutomatedInput(dir * .4f);
+                SetState(movingState);
+                return;
+            }
+
+            // ledge: only walk off when the landing is safe ground (never into a lethal fall zone)
+            if (grounded && dir != 0 && !HasGroundAhead(dir, ledgeProbeDistance))
+            {
+                bool safeDrop = SafeLandingBelow(dir, out float dropHeight) && (dy < -.4f || viaTrail);
+                if (!safeDrop)
+                {
+                    Idle(CompanionFollowState.Wait);
+                    motor.FaceDirection(dir);
+                    blockedTimer += dt;
+                    if (blockedTimer > 4f) SetState(CompanionFollowState.Stuck);
+                    TrackProgress(false, dt);
+                    return;
+                }
+            }
+
+            // wall that cannot be jumped: wait safely (the trail or a regroup will solve it)
+            if (grounded && dir != 0 && HasObstacleAhead(dir) && !ObstacleTopReachable(dir))
+            {
+                blockedTimer += dt;
+                Idle(blockedTimer > 2f ? CompanionFollowState.Stuck : CompanionFollowState.Wait);
+                motor.FaceDirection(dir);
+                TrackProgress(false, dt);
+                return;
+            }
+            blockedTimer = Mathf.Max(0f, blockedTimer - dt);
+
+            motor.SetAutomatedInput(dir, false, speed);
+            if (grounded) SetState(movingState);
+            if (viaTrail) TrailPruneReached();
+            TrackProgress(dir != 0, dt);
+        }
+
+        private float Feet => bodyCollider.bounds.min.y;
+
+        /// <summary>Highest step the companion can climb with its real abilities (jump + air jumps).</summary>
+        private float JumpReach => (motor.JumpHeight > .1f ? motor.JumpHeight : maximumJumpHeight) * (1f + .75f * motor.ExtraAirJumps) - .35f;
+
+        private void Jump(int dir, float speed)
+        {
+            jumpCooldownRemaining = Mathf.Max(jumpCooldown, jumpDecisionInterval);
+            jumpAttempts++;
+            motor.SetAutomatedInput(dir, true, Mathf.Max(1f, speed));
             SetState(CompanionFollowState.Jump);
+        }
+
+        private void Idle(CompanionFollowState idleState)
+        {
+            motor.SetAutomatedInput(0f);
+            SetState(idleState);
+        }
+
+        /// <summary>Walkable ground (no wall, no gap, no hazard) between us and the goal on one level.</summary>
+        private bool DirectlyReachable(Vector2 goal)
+        {
+            Vector2 me = body.position;
+            float dy = goal.y - me.y;
+            float dx = goal.x - me.x;
+            if (Mathf.Abs(dy) > .7f && !(dy > 0f && dy < JumpReach && Mathf.Abs(dx) < 2.8f)) return false;
+            if (Mathf.Abs(dx) < .3f) return true;
+            int dir = dx > 0f ? 1 : -1;
+            float feet = Feet;
+            float span = Mathf.Min(Mathf.Abs(dx), 9f);
+            if (Physics2D.Raycast(new Vector2(me.x, feet + .45f), Vector2.right * dir, span, obstacleLayers).collider != null) return false;
+            for (float s = .6f; s < span; s += .6f)
+                if (!HasGroundAt(me.x + dir * s, feet, 1.1f)) return false;
+            return true;
+        }
+
+        private bool HasGroundAt(float x, float feetY, float depth)
+        {
+            var hit = Physics2D.Raycast(new Vector2(x, feetY + .35f), Vector2.down, depth + .35f, groundLayers);
+            return hit.collider != null && !hit.collider.isTrigger;
         }
 
         private bool HasObstacleAhead(float direction)
         {
             Bounds b = bodyCollider.bounds;
             Vector2 origin = new Vector2(direction > 0 ? b.max.x : b.min.x, b.min.y + Mathf.Min(b.extents.y * 0.55f, 0.3f));
-            return Physics2D.Raycast(origin, Vector2.right * direction, obstacleProbeDistance, obstacleLayers).collider != null;
+            var hit = Physics2D.Raycast(origin, Vector2.right * direction, obstacleProbeDistance, obstacleLayers);
+            return hit.collider != null && !hit.collider.isTrigger && !hit.collider.usedByEffector;
+        }
+
+        private bool ObstacleTopReachable(float direction)
+        {
+            Bounds b = bodyCollider.bounds;
+            float x = (direction > 0 ? b.max.x : b.min.x) + direction * (obstacleProbeDistance + .15f);
+            float top = b.min.y + JumpReach;
+            var hit = Physics2D.Raycast(new Vector2(x, top), Vector2.down, JumpReach, groundLayers);
+            return hit.collider != null && hit.point.y < top - .1f && hit.distance > .05f;
         }
 
         private bool HasGroundAhead(float direction, float distance)
         {
             Bounds b = bodyCollider.bounds;
             Vector2 origin = new Vector2(b.center.x + direction * (b.extents.x + distance), b.min.y + 0.12f);
-            return Physics2D.Raycast(origin, Vector2.down, 0.35f, groundLayers).collider != null;
+            return Physics2D.Raycast(origin, Vector2.down, 0.45f, groundLayers).collider != null;
         }
 
         private bool HasHeadroom()
@@ -258,67 +480,254 @@ namespace InnerAbyss2D.Characters
             Bounds b = bodyCollider.bounds;
             Vector2 size = new Vector2(Mathf.Max(0.1f, b.size.x * 0.8f), headroom);
             Vector2 center = new Vector2(b.center.x, b.max.y + headroom * 0.5f);
-            return Physics2D.OverlapBox(center, size, 0f, obstacleLayers) == null;
+            var hit = Physics2D.OverlapBox(center, size, 0f, obstacleLayers);
+            return hit == null || hit.usedByEffector;
         }
 
-        private void TrackProgress(bool tryingToMove, float separation, float dt)
+        /// <summary>Ground below the next step that is not a lethal fall zone.</summary>
+        private bool SafeLandingBelow(float direction, out float height)
+        {
+            height = 0f;
+            Bounds b = bodyCollider.bounds;
+            Vector2 origin = new Vector2(b.center.x + direction * (b.extents.x + .5f), b.min.y + .1f);
+            var filter = new ContactFilter2D { useTriggers = true };
+            int n = Physics2D.Raycast(origin, Vector2.down, filter, rayHits, 14f);
+            Array.Sort(rayHits, 0, n, HitDistanceComparer.Instance);
+            for (int i = 0; i < n; i++)
+            {
+                var c = rayHits[i].collider;
+                if (c == null || c == bodyCollider) continue;
+                if (c.isTrigger)
+                {
+                    if (Context != null && (Context.IsFallZone(c) || Context.IsHazard(c))) return false;
+                    continue;
+                }
+                if (((1 << c.gameObject.layer) & groundLayers.value) == 0) continue;
+                height = rayHits[i].distance;
+                return true;
+            }
+            return false;
+        }
+
+        private sealed class HitDistanceComparer : IComparer<RaycastHit2D>
+        {
+            public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
+            public int Compare(RaycastHit2D a, RaycastHit2D b) => a.distance.CompareTo(b.distance);
+        }
+
+        private bool HazardAhead(int dir, out float width)
+        {
+            width = 0f;
+            if (Context == null) return false;
+            Bounds b = bodyCollider.bounds;
+            var center = new Vector2(b.center.x + dir * (b.extents.x + .7f), b.min.y + .35f);
+            var filter = new ContactFilter2D { useTriggers = true };
+            int n = Physics2D.OverlapBox(center, new Vector2(1.3f, .8f), 0f, filter, overlapHits);
+            for (int i = 0; i < n; i++)
+            {
+                var c = overlapHits[i];
+                if (c == null || !Context.IsHazard(c)) continue;
+                width = Mathf.Max(width, c.bounds.size.x + Mathf.Abs(c.bounds.center.x - b.center.x) - b.extents.x);
+            }
+            return width > 0f;
+        }
+
+        // ------------------------------------------------------------------ trail
+        private void RecordTrail()
+        {
+            Vector2 t = followTarget.position;
+            if ((t - lastTargetPosition).sqrMagnitude > 25f) trail.Clear(); // the target was warped (respawn)
+            lastTargetPosition = t;
+            bool grounded = targetMotor.IsGrounded;
+            var targetCollider = targetMotor.GetComponent<Collider2D>();
+            float feet = targetCollider != null ? targetCollider.bounds.min.y : t.y;
+            var here = new Vector2(t.x, feet);
+            if (grounded)
+            {
+                var ground = targetMotor.GroundCollider;
+                if (trail.Count == 0 || Vector2.Distance(trail[trail.Count - 1].Feet, here) > .7f || trail[trail.Count - 1].Ground != ground)
+                    AddCrumb(new Crumb { Feet = here, Ground = ground });
+            }
+            else if (targetWasGrounded && targetMotor.Velocity.y > 2f)
+            {
+                // take-off point: the companion jumps from the same foothold
+                if (trail.Count > 0)
+                {
+                    var last = trail[trail.Count - 1];
+                    last.Takeoff = true;
+                    trail[trail.Count - 1] = last;
+                }
+            }
+            targetWasGrounded = grounded;
+        }
+
+        private void AddCrumb(Crumb crumb)
+        {
+            trail.Add(crumb);
+            if (trail.Count > 90) trail.RemoveAt(0);
+        }
+
+        private bool TryNextCrumb(out Crumb crumb, out Crumb? after)
+        {
+            crumb = default;
+            after = null;
+            if (trail.Count == 0) return false;
+            // skip ahead to the latest crumb that is directly walkable from here (player backtracked)
+            for (int i = trail.Count - 1; i > 0; i--)
+            {
+                var c = trail[i];
+                if (Mathf.Abs(c.Feet.y - Feet) < .45f && Mathf.Abs(c.Feet.x - body.position.x) < 6f && DirectlyReachable(new Vector2(c.Feet.x, c.Feet.y + (body.position.y - Feet))))
+                {
+                    trail.RemoveRange(0, i);
+                    break;
+                }
+            }
+            crumb = trail[0];
+            if (trail.Count > 1) after = trail[1];
+            return true;
+        }
+
+        private void TrailPruneReached()
+        {
+            while (trail.Count > 0)
+            {
+                var c = trail[0];
+                if (Mathf.Abs(c.Feet.x - body.position.x) < .55f && Mathf.Abs(c.Feet.y - Feet) < .6f && motor.IsGrounded && !c.Takeoff)
+                    trail.RemoveAt(0);
+                else if (c.Takeoff && motor.IsGrounded && trail.Count > 1 && Mathf.Abs(trail[1].Feet.y - Feet) < .5f
+                         && Mathf.Abs(trail[1].Feet.x - body.position.x) < .8f)
+                    trail.RemoveRange(0, 2); // landed where the player landed
+                else break;
+            }
+        }
+
+        private void TrailPopWhile(Predicate<Crumb> predicate)
+        {
+            while (trail.Count > 1 && predicate(trail[0])) trail.RemoveAt(0);
+        }
+
+        // ------------------------------------------------------------------ hold, shelter, assist
+        private void UpdateHold(float dt)
+        {
+            holdTravelTime += dt;
+            Vector2 me = body.position;
+            if (!holdArrived)
+            {
+                if (Mathf.Abs(holdPoint.x - me.x) < .35f && Mathf.Abs(holdPoint.y - me.y) < 1f && motor.IsGrounded)
+                {
+                    holdArrived = true;
+                    var callback = holdArrivedCallback;
+                    holdArrivedCallback = null;
+                    callback?.Invoke();
+                }
+                else if (holdTravelTime > 6f && recoveryCooldownRemaining <= 0f)
+                {
+                    BeginRegroup(holdPoint);   // could not reach it: exceptional discreet regroup
+                    return;
+                }
+                else
+                {
+                    NavigateTowards(holdPoint, holdPoint, 1.1f, dt, CompanionFollowState.Hold);
+                    SetState(CompanionFollowState.Hold);
+                    return;
+                }
+            }
+            Idle(CompanionFollowState.Hold);
+            if (Mathf.Abs(followTarget.position.x - me.x) > .3f) motor.FaceDirection(followTarget.position.x > me.x ? 1 : -1);
+        }
+
+        /// <summary>Boss fights: keep the far side of the arena; strike only while the boss is stunned.</summary>
+        private void UpdateShelter(float dt, float arenaMin, float arenaMax, Vector2 boss, bool vulnerable)
+        {
+            Vector2 me = body.position;
+            if (vulnerable && Mathf.Abs(boss.x - me.x) < 7f)
+            {
+                float side = me.x >= boss.x ? 1f : -1f;
+                Vector2 strikeSpot = new Vector2(boss.x + side * 1.6f, me.y);
+                if (Mathf.Abs(strikeSpot.x - me.x) > .4f) NavigateTowards(strikeSpot, strikeSpot, 1.3f, dt, CompanionFollowState.Assist);
+                else
+                {
+                    Idle(CompanionFollowState.Assist);
+                    motor.FaceDirection(boss.x > me.x ? 1 : -1);
+                    if (assistCooldown <= 0f && Context.TrySwing(gameObject)) assistCooldown = 1f;
+                }
+                SetState(CompanionFollowState.Assist);
+                return;
+            }
+            float left = arenaMin + 1.4f, right = arenaMax - 1.4f;
+            float safeX = Mathf.Abs(boss.x - left) > Mathf.Abs(boss.x - right) ? left : right;
+            if (Mathf.Abs(safeX - me.x) > .5f) NavigateTowards(new Vector2(safeX, me.y), new Vector2(safeX, me.y), 1.25f, dt, CompanionFollowState.Shelter);
+            else
+            {
+                Idle(CompanionFollowState.Shelter);
+                motor.FaceDirection(boss.x > me.x ? 1 : -1);
+            }
+            SetState(CompanionFollowState.Shelter);
+        }
+
+        private bool TryAssist(float dt)
+        {
+            if (Context == null || !motor.IsGrounded && state != CompanionFollowState.Assist) return false;
+            var enemy = Context.FindAssistTarget(body.position, followTarget.position, out bool canStrike);
+            if (enemy == null) return false;
+            Vector2 me = body.position;
+            Vector2 e = enemy.position;
+            if (Mathf.Abs(e.y - me.y) > 1.6f || Vector2.Distance(followTarget.position, me) > 8f) return false;
+            float side = me.x >= e.x ? 1f : -1f;
+            Vector2 spot = new Vector2(e.x + side * 1.05f, me.y);
+            if (Mathf.Abs(spot.x - me.x) > .35f)
+            {
+                NavigateTowards(spot, spot, 1.2f, dt, CompanionFollowState.Assist);
+                SetState(CompanionFollowState.Assist);
+                return true;
+            }
+            Idle(CompanionFollowState.Assist);
+            motor.FaceDirection(e.x > me.x ? 1 : -1);
+            // swing only from the ground and level with the enemy, so the blade can actually connect
+            if (canStrike && motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && assistCooldown <= 0f && Context.TrySwing(gameObject)) assistCooldown = 1.15f;
+            return true;
+        }
+
+        // ------------------------------------------------------------------ stuck & discreet regroup
+        private void TrackProgress(bool tryingToMove, float dt)
         {
             if (Vector2.Distance(body.position, lastProgressPosition) >= stuckProgressDistance)
             {
                 lastProgressPosition = body.position;
                 stuckTimer = 0f;
+                jumpAttempts = 0;
             }
-            else if (tryingToMove && separation > minimumStuckDistance)
-                stuckTimer += dt;
-            else
-                stuckTimer = 0f;
-        }
-
-        [SerializeField, Min(0.5f)] private float minimumStuckDistance = 3f;
-
-        /// <summary>
-        /// Warps the companion beside its follow target even when visible. Used by hazards so a
-        /// companion AI mistake never ends the run. Returns false if no clear ground was found.
-        /// </summary>
-        public bool ForceSafeRejoin()
-        {
-            if (followTarget == null || targetMotor == null || motor == null || bodyCollider == null)
-                return false;
-            return TrySafeRejoin(ignoreVisibility: true);
-        }
-
-        private bool TrySafeRejoin(bool ignoreVisibility = false)
-        {
-            if (!ignoreVisibility && onlyRejoinWhenOffscreen && IsVisibleToCamera()) return false;
-            recoveryCooldownRemaining = recoveryCooldown;
-            float behind = targetMotor.FacingDirection == 0 ? -1f : -targetMotor.FacingDirection;
-            for (int i = 0; i < 2; i++)
+            else if (tryingToMove)
             {
-                float side = i == 0 ? behind : -behind;
-                float x = followTarget.position.x + side * recoverySpacing;
+                stuckTimer += dt;
+                if (stuckTimer > stuckDetectionTime && motor.IsGrounded && jumpCooldownRemaining <= 0f && jumpAttempts < 2 && HasHeadroom())
+                {
+                    float dir = followTarget.position.x >= body.position.x ? 1f : -1f;
+                    Jump((int)dir, 1f);   // one honest attempt to free itself before waiting
+                }
+                else if (stuckTimer > stuckDetectionTime * 2f) SetState(CompanionFollowState.Stuck);
+            }
+            else stuckTimer = 0f;
+        }
+
+        private bool FindRejoinSpot(out Vector2 spot)
+        {
+            spot = default;
+            float behind = targetMotor.FacingDirection == 0 ? -1f : -targetMotor.FacingDirection;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                float side = attempt % 2 == 0 ? behind : -behind;
+                float x = followTarget.position.x + side * recoverySpacing * (attempt < 2 ? 1f : .55f);
                 Vector2 origin = new Vector2(x, followTarget.position.y + recoveryGroundSearch);
                 RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, recoveryGroundSearch * 2f, groundLayers);
                 if (hit.collider == null || hit.collider.isTrigger) continue;
                 float bottomOffset = transform.position.y - bodyCollider.bounds.min.y;
                 Vector2 candidate = new Vector2(x, hit.point.y + bottomOffset + 0.04f);
                 if (!HasClearRecoverySpace(candidate, hit.point.y)) continue;
-                if (motor.TryWarpTo(candidate))
-                {
-                    stuckTimer = 0f;
-                    lastProgressPosition = candidate;
-                    SetState(CompanionFollowState.Wait);
-                    return true;
-                }
+                spot = candidate;
+                return true;
             }
             return false;
-        }
-
-        private bool IsVisibleToCamera()
-        {
-            Camera cam = Camera.main;
-            if (cam == null) return false;
-            Vector3 p = cam.WorldToViewportPoint(transform.position);
-            return p.z > 0f && p.x >= 0f && p.x <= 1f && p.y >= 0f && p.y <= 1f;
         }
 
         private bool HasClearRecoverySpace(Vector2 position, float groundY)
@@ -326,14 +735,88 @@ namespace InnerAbyss2D.Characters
             Bounds b = bodyCollider.bounds;
             Vector2 size = new Vector2(b.size.x * 0.8f, b.size.y * 0.8f);
             Vector2 center = position + (Vector2)(bodyCollider.bounds.center - transform.position);
-            int count = Physics2D.OverlapBox(center, size, 0f, obstacleFilter, overlapHits);
+            var filter = new ContactFilter2D { useTriggers = true };
+            int count = Physics2D.OverlapBox(center, size, 0f, filter, overlapHits);
             for (int i = 0; i < count; i++)
             {
                 Collider2D hit = overlapHits[i];
-                if (hit != null && hit != bodyCollider && !hit.isTrigger && hit.bounds.max.y > groundY + 0.12f)
-                    return false;
+                if (hit == null || hit == bodyCollider) continue;
+                if (hit.isTrigger)
+                {
+                    if (Context != null && (Context.IsHazard(hit) || Context.IsFallZone(hit))) return false;
+                    continue;
+                }
+                if (((1 << hit.gameObject.layer) & obstacleLayers.value) != 0 && hit.bounds.max.y > groundY + 0.12f) return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Exceptional regroup: fade out (skipped when already off-screen), move, fade back in.
+        /// </summary>
+        private void BeginRegroup(Vector2 spot, bool immediate = false)
+        {
+            recoveryCooldownRemaining = Mathf.Max(recoveryCooldown, 4f);
+            pendingWarp = spot;
+            RegroupCount++;
+            SetState(CompanionFollowState.Recover);
+            motor.SetAutomatedInput(0f);
+            fadeTarget = 0f;
+            // off screen nobody sees the move; a fall-out is already a disappearance: move at once
+            if (immediate || (onlyRejoinWhenOffscreen && !IsVisibleToCamera()))
+            {
+                fadeAlpha = 0f;
+                SetAlpha(0f);
+                CompleteWarp();
+            }
+        }
+
+        private void CompleteWarp()
+        {
+            if (!pendingWarp.HasValue) return;
+            var spot = pendingWarp.Value;
+            pendingWarp = null;
+            motor.TryWarpTo(spot);
+            lastProgressPosition = spot;
+            stuckTimer = blockedTimer = farTimer = 0f;
+            jumpAttempts = 0;
+            trail.Clear();
+            fadeTarget = 1f;
+            if (holdActive && Vector2.Distance(spot, holdPoint) < .5f)
+            {
+                holdArrived = true;
+                var callback = holdArrivedCallback;
+                holdArrivedCallback = null;
+                callback?.Invoke();
+            }
+            else SetState(CompanionFollowState.Wait);
+        }
+
+        /// <summary>Returns true while a regroup fade owns the companion.</summary>
+        private bool UpdateFade(float dt)
+        {
+            if (Mathf.Approximately(fadeAlpha, fadeTarget) && !pendingWarp.HasValue)
+            {
+                if (fadeAlpha >= 1f) return false;
+            }
+            fadeAlpha = Mathf.MoveTowards(fadeAlpha, fadeTarget, dt / .28f);
+            SetAlpha(fadeAlpha);
+            if (pendingWarp.HasValue && fadeAlpha <= 0f) CompleteWarp();
+            return pendingWarp.HasValue || fadeAlpha < .5f;
+        }
+
+        private void SetAlpha(float alpha)
+        {
+            if (rig == null) rig = GetComponent<CutoutRig2D>();
+            if (rig != null && rig.IsBuilt) rig.SetAlpha(alpha);
+        }
+
+        private bool IsVisibleToCamera()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return false;
+            Vector3 p = cam.WorldToViewportPoint(transform.position);
+            return p.z > 0f && p.x >= -0.05f && p.x <= 1.05f && p.y >= -0.05f && p.y <= 1.05f;
         }
 
         private void SetState(CompanionFollowState next)
@@ -341,6 +824,7 @@ namespace InnerAbyss2D.Characters
             if (state == next) return;
             state = next;
             stateTimer = 0f;
+            StateChanged?.Invoke(next);
         }
 
         private void OnDrawGizmosSelected()
@@ -348,6 +832,9 @@ namespace InnerAbyss2D.Characters
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireSphere(transform.position, desiredDistance);
             if (followTarget != null) Gizmos.DrawLine(transform.position, followTarget.position);
+            Gizmos.color = new Color(1f, .7f, .2f, .8f);
+            for (int i = 0; i < trail.Count; i++)
+                Gizmos.DrawWireSphere(trail[i].Feet, trail[i].Takeoff ? .18f : .08f);
         }
     }
 }

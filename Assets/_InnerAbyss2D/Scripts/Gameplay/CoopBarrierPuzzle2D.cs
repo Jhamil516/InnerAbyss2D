@@ -73,19 +73,38 @@ namespace InnerAbyss2D.Gameplay
             if (director.Switcher != null) director.Switcher.ActiveCharacterChanged -= OnActiveChanged;
         }
 
-        public bool CanAskHold => !Stabilized && Holder == null && director != null && director.Companion != null
+        public bool CanAskHold => !Stabilized && Holder == null && !(director != null && director.CompanionHeld) && director != null && director.Companion != null
                                   && !(director.HealthOf(director.Companion)?.IsDead ?? true);
 
         public void AskCompanionToHold()
         {
             if (!CanAskHold) return;
             Holder = director.Companion;
-            if (Holder.TryGetComponent(out CompanionFollower2D follower)) follower.enabled = false;
-            Holder.SetAutomatedInput(0f);
-            Holder.TryWarpTo((Vector2)plate.position + Vector2.up * .1f);
-            WorldArt2D.Flash("ring_cyan", plate.position + Vector3.up * .4f, Color.white, 1.8f, .35f);
+            holderArrived = false;
             string name = Holder == director.Kael ? "Kael" : "Cero";
-            director.ShowMessage($"{name} sostiene la placa. La membrana cede mientras resista.", 3f);
+            if (Holder.TryGetComponent(out CompanionFollower2D follower) && follower.enabled)
+            {
+                // the companion walks to the plate itself and keeps it pressed
+                var holder = Holder;
+                follower.CommandHold((Vector2)plate.position + Vector2.up * .1f, () => { if (Holder == holder) OnHolderArrived(name); });
+                director.ShowMessage($"{name} va hacia la placa.", 2f);
+            }
+            else
+            {
+                Holder.SetAutomatedInput(0f);
+                Holder.TryWarpTo((Vector2)plate.position + Vector2.up * .1f);
+                OnHolderArrived(name);
+            }
+            Refresh();
+        }
+
+        private bool holderArrived;
+
+        private void OnHolderArrived(string name)
+        {
+            holderArrived = true;
+            WorldArt2D.Flash("ring_cyan", plate.position + Vector3.up * .4f, Color.white, 1.8f, .35f);
+            director?.ShowMessage($"{name} sostiene la placa. La membrana cede mientras resista.", 3f);
             Refresh();
         }
 
@@ -114,22 +133,26 @@ namespace InnerAbyss2D.Gameplay
 
         public void Release()
         {
-            if (Holder != null && director != null && Holder == director.Companion && Holder.TryGetComponent(out CompanionFollower2D follower))
+            if (Holder != null && director != null && Holder.TryGetComponent(out CompanionFollower2D follower))
             {
-                var health = director.HealthOf(Holder);
-                follower.enabled = health == null || !health.IsDead;
+                follower.ReleaseHold();   // back to normal following after the puzzle
+                if (Holder == director.Companion)
+                {
+                    var health = director.HealthOf(Holder);
+                    follower.enabled = health == null || !health.IsDead;
+                }
             }
             Holder = null;
+            holderArrived = false;
             Refresh();
         }
 
         private void Update()
         {
-            if (Holder != null && director != null)
+            if (Holder != null && director != null && holderArrived)
             {
-                // Keep the holder anchored even if pushed.
-                if (Vector2.Distance(Holder.transform.position, plate.position) > 1.2f) Holder.TryWarpTo((Vector2)plate.position + Vector2.up * .1f);
-                Holder.SetAutomatedInput(0f);
+                // the plate releases if the holder is knocked off it
+                if (Vector2.Distance(Holder.transform.position, plate.position) > 1.6f) Release();
             }
             if (gateVisual != null)
             {
@@ -140,7 +163,8 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
-        public bool IsOpen => Stabilized || Holder != null;
+        public bool IsOpen => Stabilized || (Holder != null && holderArrived);
+        public bool HolderOnTheWay => Holder != null && !holderArrived;
 
         private void Refresh()
         {
