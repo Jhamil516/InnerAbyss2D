@@ -62,3 +62,12 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
 
 - `Resources/World/gate_veil.png`, `gate_dense.png`, `gate_cyst.png` y `mover_bladder.png`: dibujados por código (PIL), originales y provisionales.
 - Poses nuevas de Cero y Kael: datos de animación sobre sus rigs existentes; no hay arte nuevo de personajes.
+
+
+## Incremento 6 (11 de noviembre de 2026)
+
+- `Resources/Characters/CrimsonSentinel/*.png`: piezas recortadas por código de la ilustración del proyecto `CrimsonSentinel_Test.png`, más las tapas de articulación dibujadas por código.
+- `torso_cracks.png` y `core.png`: dibujados por código (PIL), originales.
+- `Resources/World/membrane_gate.png`: redibujado por código (original); sustituye la versión rectangular anterior.
+- `Resources/World/shard.png`: dibujado por código (original).
+- Audio del jefe: sintetizado en tiempo de ejecución por `BossAudio2D` (original, sin muestras).

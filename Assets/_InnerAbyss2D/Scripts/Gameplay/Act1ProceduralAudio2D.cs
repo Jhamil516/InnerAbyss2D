@@ -105,6 +105,13 @@ namespace InnerAbyss2D.Gameplay
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>Scales the exploration ambience (ducked under boss music). 1 = normal.</summary>
+        public void SetAmbienceLevel(float level)
+        {
+            if (musicSource == null) return;
+            musicSource.volume = Mathf.Clamp01(level) * musicVolume * InnerAbyss2D.UI.AudioSettingsStore.Music;
+        }
+
         public void Play(Act1AudioCue2D cue)
         {
             if (cues.TryGetValue(cue, out AudioClip clip) && clip != null)

@@ -251,3 +251,14 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 | WRL-03 | Mar Carmesí con 16 habitaciones, circuitos, atajos persistentes, secretos con habilidades futuras, plataformas móviles. | P0 | Ruta obligatoria sin saltos imposibles (análisis automático); atajos persisten; secretos inalcanzables en el Acto I. | En progreso |
 | AI-02 | Compañero: rastro del jugador, peligros, espera/orden, placa, asistencia, refugio ante el jefe, reagrupación discreta. | P0 | Sigue sin pegarse, salta, espera, coopera y nunca provoca Game Over. | En progreso |
 | ENM-03 | Pulido de los 5 enemigos y legibilidad del Centinela Carmesí. | P1 | Anticipaciones claras; escudo comprensible; parásito dentro de su zona. | En progreso |
+
+
+## Incremento 6 (2026-11-11): Centinela Carmesí
+
+| ID | Descripción | Prioridad | Criterio de aceptación | Estado |
+|---|---|---|---|---|
+| BOSS-02 | Rig jerárquico de 12 piezas y 25 clips del Centinela, fase II con núcleo expuesto. | P0 | Animaciones diferenciadas con anticipación, impacto y recuperación; tamaño ≈3 u. | En progreso (revisión visual del usuario) |
+| BOSS-03 | Máquina de estados con reglas de selección, ondas, embestida con aturdimiento, salto marcado, explosión, orbes y charcos limitados. | P0 | Sin daño antes del impacto; aturdimiento no encadenable; una sola transición; sin estados atascados. | Hecho (automático) |
+| BOSS-04 | Arena sellada, cámara, presentación, victoria (barrera, diálogo, anomalía, guardado). | P0 | Inicio y final correctos; progreso guardado. | Hecho (automático) / revisión visual pendiente |
+| AUD-02 | Audio procedural del jefe y música de combate en 2 fases. | P1 | Rugidos, impactos, parry, aturdimiento, fase y muerte. | En progreso (pasada de sonido final pendiente) |
+| ENM-04 | Diseño propio del Centinela Inmunológico. | P1 | Silueta y arte propios. | Bloqueado: necesita ilustración dedicada |

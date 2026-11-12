@@ -147,10 +147,13 @@ namespace InnerAbyss2D.Characters
             return list;
         }
 
+        /// <summary>Compensates a scaled owner (e.g. the boss prefab) so parts keep their authored size.</summary>
+        public Vector3 BaseScale { get; set; } = Vector3.one;
+
         public void SetFacing(int direction)
         {
             if (RigRoot == null) return;
-            RigRoot.localScale = new Vector3(direction >= 0 ? 1f : -1f, 1f, 1f);
+            RigRoot.localScale = new Vector3((direction >= 0 ? 1f : -1f) * BaseScale.x, BaseScale.y, 1f);
         }
 
         /// <summary>Applies a sampled pose (degrees per bone, plus _x/_y/_spin).</summary>

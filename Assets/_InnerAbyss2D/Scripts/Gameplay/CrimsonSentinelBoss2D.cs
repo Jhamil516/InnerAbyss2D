@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using InnerAbyss2D.Characters;
 using UnityEngine;
 
@@ -12,67 +14,120 @@ namespace InnerAbyss2D.Gameplay
         void SetOrigin(Vector2 position);
     }
 
+    public enum BossState2D { Intro, Idle, Evaluate, Approach, Telegraph, Attack, Recovery, Stunned, PhaseTransition, Dying, Dead }
+    public enum SentinelAttack2D { None, Slam, Charge, Jump, Burst, Orbs }
+
     /// <summary>
-    /// Centinela Carmesí — Act I boss (replaces the simple sentinel AI at runtime).
-    /// Phase I: walk, ground slam (telegraphed), charge (stunned and vulnerable if it hits a wall,
-    /// staggered by a parry), jump with landing shockwave, defensive burst when crowded or
-    /// pressured. Phase II (≤50 %): roar, faster tempo, lobbed orbs that leave temporary acid
-    /// puddles, landing puddles. Every attack has a readable wind-up; damage happens on the
-    /// impact frame. Visual ~3 units tall; animated by <see cref="EnemyAnimator2D"/> ("boss").
+    /// Centinela Carmesí — Act I boss. Explicit state machine:
+    /// Intro → Idle → Evaluate → (Approach) → Telegraph → Attack → Recovery → Idle …, plus Stunned,
+    /// PhaseTransition (once, at half health), Enraged (phase II flag), Dying and Dead.
+    /// Attacks: ground slam with travelling jumpable waves, locked-direction charge (wall or parry →
+    /// stun), heavy jump to a marked spot with landing wave, defensive burst when crowded or
+    /// pressured, and in phase II arcing organic orbs that leave a capped number of temporary acid
+    /// puddles. Damage only happens inside each attack's active window; every attack is announced
+    /// by a wind-up pose, a floor marker, light and sound. Selection uses distance, position,
+    /// cooldowns and a repetition penalty — never the player's input.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrimsonSentinelBoss2D : MonoBehaviour, IBossPhases2D, IAnimatedEnemy2D, IStaggerable2D, IDamageModifier2D
     {
-        private enum S { Idle, Chase, SlamWindup, Slam, ChargeWindup, Charge, Stunned, JumpWindup, Jump, Fall, ShootWindup, Shoot, BurstWindup, Burst, Hurt, Phase, Recover, Dead }
+        // ------------------------------------------------------------------ tuning (seconds / units)
+        private const float SlamTelegraph = .62f, ChargeTelegraph = .66f, JumpTelegraph = .5f, BurstTelegraph = .55f, OrbTelegraph = .6f;
+        private const float ChargeSpeed = 10.5f, ChargeMaxTime = 1.25f;
+        private const float JumpAirTime = .9f;
+        private const float StunWall = 2.1f, StunParry = 1.6f, StunImmunity = 5f;
+        private const int MaxPuddles = 4;
+        private const float PuddleSeconds = 3.6f;
 
         private Rigidbody2D body;
         private CombatHealth2D health;
         private CharacterSwitcher2D switcher;
         private Transform visual;
-        private Vector3 visualScale;
         private Vector2 origin;
-        private S state = S.Idle;
-        private float stateTime, stateDuration;
-        private float nextDecision;
         private int facing = -1;
+        private float stateTime, stateDuration;
         private float crowdTimer;
         private int recentHits;
         private float recentHitsTimer;
-        private float tempo = 1f;
-        private bool telegraph;
-        private bool chargeHit;
-        private float flinchCooldown;
+        private float stunImmuneUntil;
+        private bool hitDone;
+        private float attackTime;
+        private Vector2 jumpTarget;
         private readonly float[] orbTargets = new float[3];
-        private GameObject stunSparks;
-        private static bool stunHintShown;
+        private readonly Dictionary<SentinelAttack2D, float> cooldownUntil = new Dictionary<SentinelAttack2D, float>();
+        private SentinelAttack2D last, beforeLast;
+        private bool introFull;
+        private bool introDone;
+        private bool phaseTransitionDone;
+        private bool landed;
+        private float approachTime;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => stunHintShown = false;
-
+        public BossState2D State { get; private set; } = BossState2D.Idle;
+        public SentinelAttack2D Attack { get; private set; }
+        /// <summary>Sub-moment of the current attack used by the animator ("windup", "active", "air", "land", "wall", "end").</summary>
+        public string AttackStage { get; private set; } = string.Empty;
         public bool Engaged { get; set; }
+        /// <summary>Test/debug: when false the boss waits instead of choosing attacks (ForceAttack still works).</summary>
+        public bool AutoAttacks { get; set; } = true;
         public bool IsPhaseTwo { get; private set; }
-        public string AnimationState => state switch
+        public bool Enraged => IsPhaseTwo;
+        public bool IsTelegraphing => State == BossState2D.Telegraph;
+        public bool Invulnerable => State == BossState2D.Intro || State == BossState2D.PhaseTransition || State == BossState2D.Dying || State == BossState2D.Dead;
+        public bool IntroDone => introDone;
+        public int Facing => facing;
+        public float StateTime => stateTime;
+        public int PhaseTransitions { get; private set; }
+        public string DebugState => State == BossState2D.Stunned ? "Stunned" : $"{State}/{Attack}/{AttackStage}";
+        public Vector2 JumpTarget => jumpTarget;
+        public float ArenaMinX { get; set; } = float.NegativeInfinity;
+        public float ArenaMaxX { get; set; } = float.PositiveInfinity;
+
+        public event Action<BossState2D> StateEntered;
+        public event Action<SentinelAttack2D, string> AttackMoment;   // telegraph, impact, wall, land, launch…
+        public event Action PhaseTwoRevealed;
+        public event Action DeathFinished;
+
+        /// <summary>Animator contract (legacy name kept for tests/tools).</summary>
+        public string AnimationState
         {
-            S.Chase => "chase",
-            S.SlamWindup => "windup",
-            S.Slam => "slam",
-            S.ChargeWindup => "charge_windup",
-            S.Charge => "charge",
-            S.Stunned => "stunned",
-            S.JumpWindup => "jump",
-            S.Jump => "jump",
-            S.Fall => "fall",
-            S.ShootWindup => "shoot_windup",
-            S.Shoot => "shoot",
-            S.BurstWindup => "burst_windup",
-            S.Burst => "burst",
-            S.Hurt => "hurt",
-            S.Phase => "phase",
-            S.Dead => "dead",
-            _ => "idle"
-        };
-        public bool IsTelegraphing => telegraph;
-        public string DebugState => state.ToString();
+            get
+            {
+                switch (State)
+                {
+                    case BossState2D.Intro: return stateTime < .5f ? "detect" : "roar";
+                    case BossState2D.Approach: return Enraged ? "walk_enraged" : "walk";
+                    case BossState2D.Telegraph:
+                        return Attack switch
+                        {
+                            SentinelAttack2D.Slam => "slam_windup",
+                            SentinelAttack2D.Charge => "charge_windup",
+                            SentinelAttack2D.Jump => "jump_windup",
+                            SentinelAttack2D.Burst => "burst_windup",
+                            SentinelAttack2D.Orbs => "shoot_windup",
+                            _ => "idle"
+                        };
+                    case BossState2D.Attack:
+                        return Attack switch
+                        {
+                            SentinelAttack2D.Slam => "slam",
+                            SentinelAttack2D.Charge => AttackStage == "wall" ? "wall_hit" : "charge",
+                            SentinelAttack2D.Jump => AttackStage == "land" ? "land" : body != null && body.linearVelocity.y > 0f ? "jump" : "fall",
+                            SentinelAttack2D.Burst => "burst",
+                            SentinelAttack2D.Orbs => "shoot",
+                            _ => "idle"
+                        };
+                    case BossState2D.Recovery:
+                        return Attack == SentinelAttack2D.Jump ? "land" : Attack == SentinelAttack2D.Charge && AttackStage == "wall" ? "wall_hit" : "recover";
+                    case BossState2D.Stunned: return "stunned";
+                    case BossState2D.PhaseTransition: return "phase";
+                    case BossState2D.Dying: return "dying";
+                    case BossState2D.Dead: return "dead";
+                    default: return hurtFlash > 0f ? "hurt" : Enraged ? "idle_enraged" : "idle";
+                }
+            }
+        }
+
+        private float hurtFlash;
 
         public static CrimsonSentinelBoss2D Install(GameObject target)
         {
@@ -92,22 +147,29 @@ namespace InnerAbyss2D.Gameplay
             body.freezeRotation = true;
             if (TryGetComponent(out CapsuleCollider2D capsule))
             {
-                capsule.size = new Vector2(1.25f, 2.7f);
-                capsule.offset = new Vector2(0f, 1.35f);
+                // world-size hurtbox matching the ~3 u rig, independent of the prefab's scale
+                var s = transform.lossyScale;
+                float sx = Mathf.Max(.01f, Mathf.Abs(s.x)), sy = Mathf.Max(.01f, Mathf.Abs(s.y));
+                capsule.size = new Vector2(1.3f / sx, 2.75f / sy);
+                capsule.offset = new Vector2(0f, 1.375f / sy);
             }
             visual = transform.Find("Visual");
-            if (visual != null && visual.TryGetComponent(out SpriteRenderer sr) && sr.sprite != null)
-            {
-                float current = sr.sprite.bounds.size.y * Mathf.Abs(visual.localScale.y);
-                float k = 3.05f / Mathf.Max(.01f, current);
-                visual.localScale *= k;
-                float bottom = (sr.sprite.bounds.min.y) * visual.localScale.y;
-                visual.localPosition = new Vector3(0f, -bottom - .02f, visual.localPosition.z);
-                visualScale = visual.localScale;
-            }
+            // bodies never block each other: the protagonists cannot stop a charge by standing in
+            // it and the boss cannot pin them; hits use explicit overlap checks
+            foreach (var motor in FindObjectsByType<CharacterMotor2D>())
+                foreach (var mine in GetComponents<Collider2D>())
+                    foreach (var theirs in motor.GetComponents<Collider2D>())
+                        Physics2D.IgnoreCollision(mine, theirs, true);
+            // one-way membranes are the protagonists' refuges: the boss passes through them
+            foreach (var c in FindObjectsByType<Collider2D>())
+                if (c.usedByEffector)
+                    foreach (var mine in GetComponents<Collider2D>()) Physics2D.IgnoreCollision(mine, c, true);
             health.Died += OnDied;
             health.Damaged += OnDamaged;
-            EnemyAnimator2D.Attach(gameObject, this, "boss");
+            var rigAnimator = BossRigAnimator2D.Attach(this);
+            if (rigAnimator == null) EnemyAnimator2D.Attach(gameObject, this, "boss");   // fallback when rig data is missing
+            BossAudio2D.Ensure();
+            Enter(BossState2D.Idle, 0f);
         }
 
         private void OnDestroy()
@@ -124,42 +186,81 @@ namespace InnerAbyss2D.Gameplay
             if (body != null) { body.position = position; body.linearVelocity = Vector2.zero; }
         }
 
+        /// <summary>Starts the presentation: full (first time) or a short roar (retries).</summary>
+        public void BeginIntro(bool full)
+        {
+            if (introDone || State == BossState2D.Dying || State == BossState2D.Dead) return;
+            introFull = full;
+            FaceTarget();
+            Enter(BossState2D.Intro, full ? 2.3f : 1.1f);
+            BossAudio2D.Play(BossCue2D.Roar, .2f + (full ? .45f : .05f));
+        }
+
+        /// <summary>Test/debug hook: starts a specific attack now (faces the target first).</summary>
+        public void ForceAttack(SentinelAttack2D attack)
+        {
+            if (Invulnerable || State == BossState2D.Stunned || attack == SentinelAttack2D.None) return;
+            introDone = true;
+            cooldownUntil.Remove(attack);
+            FaceTarget();
+            StartTelegraph(attack);
+        }
+
         public void EnterPhaseTwo()
         {
-            if (IsPhaseTwo || state == S.Dead) return;
-            IsPhaseTwo = true;
-            tempo = .8f;
-            Enter(S.Phase, 1.3f);
-            GameplayDirector2D.Instance?.ShowMessage("El Centinela libera su núcleo: orbes y charcos ácidos.", 3f);
-            Shockwave(transform.position, 3.2f, 0, 7f, new Color(1f, .4f, .35f, .9f));
+            if (phaseTransitionDone || State == BossState2D.Dying || State == BossState2D.Dead) return;
+            phaseTransitionDone = true;
+            PhaseTransitions++;
+            IsPhaseTwo = true;   // phase II has begun; the reveal happens during the transformation
+            ClearHazards();
+            body.linearVelocity = new Vector2(0f, Mathf.Min(0f, body.linearVelocity.y));
+            Attack = SentinelAttack2D.None;
+            Enter(BossState2D.PhaseTransition, 2.1f);
+            BossAudio2D.Play(BossCue2D.PhaseShift);
         }
 
         public void ResetEncounter()
         {
             IsPhaseTwo = false;
-            tempo = 1f;
-            telegraph = false;
+            phaseTransitionDone = false;
+            introDone = false;
             Engaged = false;
-            Enter(S.Idle, 0f);
+            Attack = SentinelAttack2D.None;
+            cooldownUntil.Clear();
+            ClearHazards();
             SetOrigin(origin);
-            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) Destroy(p.gameObject);
+            Enter(BossState2D.Idle, 0f);
+            GetComponent<BossRigAnimator2D>()?.SetPhaseTwo(false, false);
+            BossAudio2D.SetCombatMusic(0);
         }
 
         public void Stagger(float seconds)
         {
-            if (state == S.Dead || state == S.Phase) return;
-            if (state == S.Charge || state == S.ChargeWindup || state == S.SlamWindup || state == S.BurstWindup)
-                Enter(S.Stunned, Mathf.Max(1f, seconds));
+            // A parry only stuns at the moments where the boss is committed and exposed.
+            bool parryable = (State == BossState2D.Attack && Attack == SentinelAttack2D.Charge && AttackStage == "active")
+                             || (State == BossState2D.Telegraph && (Attack == SentinelAttack2D.Slam || Attack == SentinelAttack2D.Charge) && stateTime > stateDuration * .5f);
+            if (!parryable) return;
+            if (Time.time < stunImmuneUntil)
+            {
+                // immune: the parry still deflects, the boss only recoils (no stun-lock)
+                AttackMoment?.Invoke(Attack, "parry_deflect");
+                EndAttack(.5f);
+                return;
+            }
+            AttackMoment?.Invoke(Attack, "parry");
+            BossVfx2D.Sparks((Vector2)transform.position + new Vector2(facing * .8f, 1.4f), new Color(.75f, 1f, 1f), 14);
+            BossAudio2D.Play(BossCue2D.Parry);
+            EnterStun(Mathf.Max(StunParry, seconds));
         }
 
-        public int ModifyIncomingDamage(int amount, in DamageContext2D context)
+        public int ModifyIncomingDamage(int amount, in Gameplay.DamageContext2D context)
         {
-            if (state == S.Phase) return 0;                         // roar: invulnerable
-            if (state == S.Stunned) return Mathf.CeilToInt(amount * 1.5f);  // punish window
+            if (Invulnerable) return 0;
+            if (State == BossState2D.Stunned) return Mathf.CeilToInt(amount * 1.5f);   // clear punish window
             return amount;
         }
 
-        // ------------------------------------------------------------------ loop
+        // ------------------------------------------------------------------ target helpers
         private CharacterMotor2D Target
         {
             get
@@ -170,207 +271,461 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
-        private bool Grounded => Physics2D.Raycast((Vector2)transform.position + Vector2.up * .1f, Vector2.down, .25f, 1 << 8).collider != null;
+        private readonly RaycastHit2D[] groundHits = new RaycastHit2D[6];
 
-        private void Enter(S next, float duration)
+        private bool Grounded
         {
-            state = next;
+            get
+            {
+                var filter = new ContactFilter2D { useTriggers = false };
+                filter.SetLayerMask(1 << 8);
+                int n = Physics2D.Raycast((Vector2)transform.position + Vector2.up * .1f, Vector2.down, filter, groundHits, .25f);
+                for (int i = 0; i < n; i++) if (groundHits[i].collider != null && !groundHits[i].collider.usedByEffector) return true;
+                return false;
+            }
+        }
+
+        private void FaceTarget()
+        {
+            var t = Target;
+            if (t != null) Face(t.transform.position.x - transform.position.x);
+        }
+
+        private void Face(float dx)
+        {
+            if (Mathf.Abs(dx) < .05f) return;
+            facing = dx > 0f ? 1 : -1;
+            if (visual != null)
+            {
+                var s = visual.localScale;
+                visual.localScale = new Vector3(Mathf.Abs(s.x) * facing, s.y, s.z);
+            }
+        }
+
+        private readonly Queue<string> history = new Queue<string>();
+        /// <summary>Diagnostics: the last state transitions with their cause.</summary>
+        public string History => string.Join(" > ", history);
+
+        private void Enter(BossState2D next, float duration)
+        {
+            history.Enqueue($"{next}:{Attack}@{Time.time:0.00}{(Engaged ? "" : "(!eng)")}");
+            while (history.Count > 14) history.Dequeue();
+            State = next;
             stateTime = 0f;
             stateDuration = duration;
-            telegraph = next == S.SlamWindup || next == S.ChargeWindup || next == S.ShootWindup || next == S.BurstWindup || next == S.JumpWindup;
-            ShowTelegraph(next, duration);
-            SetStunSparks(next == S.Stunned);
+            StateEntered?.Invoke(next);
         }
 
-        /// <summary>
-        /// Ground-level warnings that match each attack's real hit area, visible for the whole
-        /// wind-up: slam zone in front, charge lane, predicted landing, orb impact points, burst ring.
-        /// </summary>
-        private void ShowTelegraph(S next, float duration)
-        {
-            float groundY = transform.position.y + .05f;
-            var warn = new Color(1f, .3f, .32f, .55f);
-            switch (next)
-            {
-                case S.SlamWindup:
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * 1.4f, groundY), 3.4f, duration, warn);
-                    break;
-                case S.ChargeWindup:
-                {
-                    float length = 9.5f;
-                    foreach (var hit in Physics2D.RaycastAll((Vector2)transform.position + Vector2.up, Vector2.right * facing, 12f))
-                    {
-                        var c = hit.collider;
-                        if (c == null || c.isTrigger || c.transform.IsChildOf(transform)) continue;
-                        if (c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
-                        length = Mathf.Min(length, hit.distance);
-                        break;
-                    }
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * length * .5f, groundY), length, duration, new Color(1f, .45f, .3f, .45f));
-                    break;
-                }
-                case S.JumpWindup:
-                {
-                    var target = Target;
-                    if (target == null) break;
-                    float dx = target.transform.position.x - transform.position.x;
-                    float vx = Mathf.Clamp(dx * 1.05f, -7.5f, 7.5f);
-                    float air = 2f * 13f / (Mathf.Abs(Physics2D.gravity.y) * body.gravityScale);
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + vx * air, groundY), 6f, duration + air * .8f, warn);
-                    break;
-                }
-                case S.ShootWindup:
-                {
-                    var target = Target;
-                    if (target == null) break;
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        orbTargets[i + 1] = target.transform.position.x + i * 1.6f;
-                        TelegraphMarker2D.Zone(new Vector2(orbTargets[i + 1], groundY), 1.3f, duration + 1.1f, new Color(.7f, 1f, .45f, .5f));
-                    }
-                    break;
-                }
-                case S.BurstWindup:
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x, groundY), 5.6f, duration, new Color(1f, .25f, .25f, .5f));
-                    WorldArt2D.Flash("ring_cyan", transform.position + Vector3.up, new Color(1f, .35f, .35f, .7f), 3.2f, duration);
-                    break;
-            }
-        }
-
-        private void SetStunSparks(bool on)
-        {
-            if (!on)
-            {
-                if (stunSparks != null) Destroy(stunSparks);
-                stunSparks = null;
-                return;
-            }
-            if (stunSparks != null) return;
-            stunSparks = new GameObject("Stun sparks");
-            stunSparks.transform.SetParent(transform, false);
-            stunSparks.transform.localPosition = new Vector3(0f, 3.15f, 0f);
-            stunSparks.AddComponent<StunSparks2D>();
-            if (!stunHintShown)
-            {
-                stunHintShown = true;
-                GameplayDirector2D.Instance?.ShowMessage("¡El Centinela está aturdido! Golpéalo ahora: recibe más daño.", 3f);
-            }
-        }
-
+        // ------------------------------------------------------------------ main loop
         private void FixedUpdate()
         {
-            if (state == S.Dead || health == null) return;
+            if (health == null || body == null) return;
             float dt = Time.fixedDeltaTime;
             stateTime += dt;
+            hurtFlash = Mathf.Max(0f, hurtFlash - dt);
             recentHitsTimer -= dt;
             if (recentHitsTimer <= 0f) recentHits = 0;
             var target = Target;
-            if (!Engaged || target == null)
-            {
-                if (state != S.Phase) { Enter(S.Idle, 0f); body.linearVelocity = new Vector2(0f, body.linearVelocity.y); }
-                return;
-            }
-            float dx = target.transform.position.x - transform.position.x;
+            float dx = target != null ? target.transform.position.x - transform.position.x : 0f;
             float dist = Mathf.Abs(dx);
-            crowdTimer = dist < 1.8f ? crowdTimer + dt : 0f;
+            crowdTimer = target != null && dist < 2.2f && Engaged ? crowdTimer + dt : Mathf.Max(0f, crowdTimer - dt * 2f);
             bool done = stateDuration > 0f && stateTime >= stateDuration;
 
-            switch (state)
+            switch (State)
             {
-                case S.Idle:
-                case S.Recover:
-                case S.Hurt:
+                case BossState2D.Dead:
+                case BossState2D.Dying:
                     body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (done || state == S.Idle) Decide(target, dx, dist);
-                    break;
-                case S.Chase:
-                    Face(dx);
-                    body.linearVelocity = new Vector2(facing * 2.1f / tempo, body.linearVelocity.y);
-                    if (stateTime > 1.2f || dist < 2.2f) Decide(target, dx, dist);
-                    break;
-                case S.SlamWindup:
+                    if (State == BossState2D.Dying && done) FinishDeath();
+                    return;
+                case BossState2D.Intro:
                     body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (done) { Enter(S.Slam, .4f); WorldArt2D.Flash("ring_green", transform.position + new Vector3(facing * 1.4f, .2f), new Color(1f, .6f, .5f, .9f), 3.6f, .25f); HitBox(new Vector2(facing * 1.4f, .6f), new Vector2(3.4f, 1.6f), 1, new Vector2(facing * 3f, 2f)); Shockwave(transform.position + new Vector3(facing * 1.2f, .1f), 2.8f, 0, 0f, new Color(1f, .5f, .4f, .9f)); }
+                    if (introFull && stateTime > .55f && stateTime - dt <= .55f) AttackMoment?.Invoke(SentinelAttack2D.None, "roar");
+                    if (!introFull && stateTime > .2f && stateTime - dt <= .2f) AttackMoment?.Invoke(SentinelAttack2D.None, "roar");
+                    if (done) { introDone = true; Enter(BossState2D.Idle, .4f); }
+                    return;
+                case BossState2D.PhaseTransition:
+                    UpdatePhaseTransition(dt);
+                    return;
+            }
+
+            if (!Engaged || target == null)
+            {
+                if (State != BossState2D.Stunned) { body.linearVelocity = new Vector2(0f, body.linearVelocity.y); if (State != BossState2D.Idle) Enter(BossState2D.Idle, 0f); }
+                return;
+            }
+            if (!introDone) { BeginIntro(!Core.GameSession.HasFlag(BossArena2D.IntroSeenFlag)); return; }
+
+            switch (State)
+            {
+                case BossState2D.Idle:
+                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    if (stateTime > .15f) Face(dx);
+                    if (done || stateDuration <= 0f) Enter(BossState2D.Evaluate, 0f);
                     break;
-                case S.Slam:
-                    if (done) Enter(S.Recover, .5f * tempo);
+                case BossState2D.Evaluate:
+                    Evaluate(target, dx, dist);
                     break;
-                case S.ChargeWindup:
+                case BossState2D.Approach:
                     Face(dx);
-                    body.linearVelocity = new Vector2(-facing * .6f, body.linearVelocity.y);
-                    if (done) { Enter(S.Charge, 1.0f); chargeHit = false; }
+                    approachTime += dt;
+                    float speed = Enraged ? 2.6f : 2f;
+                    body.linearVelocity = new Vector2(facing * speed, body.linearVelocity.y);
+                    if (StepTimer(ref stepTimer, Enraged ? .4f : .55f, dt)) { BossAudio2D.Play(BossCue2D.Step); BossVfx2D.Dust((Vector2)transform.position + new Vector2(-facing * .3f, .05f), 3, .6f); BossCamera2D.Shake(.05f, .12f); }
+                    if (dist < 2.6f || approachTime > 1.4f || OutsideArena(facing)) Enter(BossState2D.Evaluate, 0f);
                     break;
-                case S.Charge:
-                    body.linearVelocity = new Vector2(facing * 9.5f, body.linearVelocity.y);
-                    if (!chargeHit && dist < 1.3f && Mathf.Abs(target.transform.position.y - transform.position.y) < 2f && Mathf.Sign(dx) == facing)
-                    {
-                        chargeHit = true;
-                        Damage(target, 1, new Vector2(facing * 5f, 3f));
-                    }
-                    if (WallAhead(out Vector2 wallPoint))
-                    {
-                        var wall = new { point = wallPoint };
-                        body.linearVelocity = new Vector2(-facing * 2f, 3f);
-                        Enter(S.Stunned, 1.8f);
-                        Shockwave(wall.point, 2f, 0, 0f, new Color(1f, .9f, .6f, .9f));
-                    }
-                    else if (done) Enter(S.Recover, .6f * tempo);
+                case BossState2D.Telegraph:
+                    UpdateTelegraph(target, dx, done);
                     break;
-                case S.Stunned:
+                case BossState2D.Attack:
+                    attackTime += dt;
+                    UpdateAttack(target, dt);
+                    break;
+                case BossState2D.Recovery:
+                    body.linearVelocity = new Vector2(body.linearVelocity.x * .85f, body.linearVelocity.y);
+                    if (done) Enter(BossState2D.Idle, Enraged ? .2f : .35f);
+                    break;
+                case BossState2D.Stunned:
                     body.linearVelocity = new Vector2(body.linearVelocity.x * .9f, body.linearVelocity.y);
-                    if (done) Enter(S.Recover, .3f);
-                    break;
-                case S.JumpWindup:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
                     if (done)
                     {
-                        Face(dx);
-                        body.linearVelocity = new Vector2(Mathf.Clamp(dx * 1.05f, -7.5f, 7.5f), 13f);
-                        Enter(S.Jump, 0f);
+                        stunImmuneUntil = Time.time + StunImmunity;
+                        Attack = SentinelAttack2D.None;
+                        Enter(BossState2D.Recovery, .45f);
                     }
-                    break;
-                case S.Jump:
-                    if (body.linearVelocity.y < 0f) Enter(S.Fall, 0f);
-                    break;
-                case S.Fall:
-                    if (Grounded && stateTime > .05f)
-                    {
-                        body.linearVelocity = Vector2.zero;
-                        Enter(S.Slam, .4f);
-                        Shockwave(transform.position, 3f, 1, 6f, new Color(1f, .45f, .35f, .9f));
-                        if (IsPhaseTwo) { SpawnPuddle(transform.position + Vector3.right * 2f); SpawnPuddle(transform.position + Vector3.left * 2f); }
-                    }
-                    break;
-                case S.ShootWindup:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    Face(dx);
-                    if (done)
-                    {
-                        Enter(S.Shoot, .3f);
-                        // orbs land exactly on the marked points shown during the wind-up
-                        for (int i = 0; i < 3; i++) LaunchOrb(orbTargets[i]);
-                    }
-                    break;
-                case S.Shoot:
-                    if (done) Enter(S.Recover, .6f * tempo);
-                    break;
-                case S.BurstWindup:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (done) { Enter(S.Burst, .4f); crowdTimer = 0f; recentHits = 0; Shockwave(transform.position + Vector3.up, 2.8f, 1, 9f, new Color(1f, .3f, .3f, 1f)); }
-                    break;
-                case S.Burst:
-                    if (done) Enter(S.Recover, .6f * tempo);
-                    break;
-                case S.Phase:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (done) Enter(S.Recover, .3f);
                     break;
             }
+        }
+
+        private float stepTimer;
+        private static bool StepTimer(ref float timer, float period, float dt)
+        {
+            timer -= dt;
+            if (timer > 0f) return false;
+            timer = period;
+            return true;
+        }
+
+        private bool OutsideArena(int dir)
+        {
+            float x = transform.position.x + dir * 1.2f;
+            return x < ArenaMinX + .8f || x > ArenaMaxX - .8f;
+        }
+
+        // ------------------------------------------------------------------ attack selection
+        private bool Ready(SentinelAttack2D a) => !cooldownUntil.TryGetValue(a, out float t) || Time.time >= t;
+
+        private void Evaluate(CharacterMotor2D target, float dx, float dist)
+        {
+            Face(dx);
+            if (!AutoAttacks) { Enter(BossState2D.Idle, .3f); return; }
+            float dy = target.transform.position.y - transform.position.y;
+            // reactive rule first: crowded or pressured → defensive burst (announced)
+            if (Ready(SentinelAttack2D.Burst) && (crowdTimer > 1.3f || recentHits >= 4))
+            {
+                StartTelegraph(SentinelAttack2D.Burst);
+                return;
+            }
+            var scores = new List<(SentinelAttack2D attack, float score)>();
+            void Consider(SentinelAttack2D a, float s)
+            {
+                if (!Ready(a) || s <= 0f) return;
+                if (a == last) s -= 1.4f;
+                if (a == last && a == beforeLast) s -= 3f;
+                if (s > 0f) scores.Add((a, s));
+            }
+            Consider(SentinelAttack2D.Slam, dist < 3.1f ? 3.2f : 0f);
+            float lane = LaneLength(facing);
+            Consider(SentinelAttack2D.Charge, dist >= 3.4f && dist <= 11.5f && Mathf.Abs(dy) < 1.3f && lane > 3.5f ? 2.4f + (dist > 6f ? 1f : 0f) : 0f);
+            Consider(SentinelAttack2D.Jump, dist >= 2.4f || dy > 1f ? 2f + (dy > 1f ? 1.6f : 0f) : 0f);
+            if (Enraged) Consider(SentinelAttack2D.Orbs, dist >= 3f ? 2.3f : 0f);
+            if (scores.Count == 0)
+            {
+                if (dist > 2.6f && !OutsideArena(facing)) { approachTime = 0f; Enter(BossState2D.Approach, 0f); }
+                else Enter(BossState2D.Idle, .3f);
+                return;
+            }
+            float total = 0f;
+            foreach (var s in scores) total += s.score * s.score;
+            float roll = UnityEngine.Random.value * total;
+            foreach (var s in scores)
+            {
+                roll -= s.score * s.score;
+                if (roll <= 0f) { StartTelegraph(s.attack); return; }
+            }
+            StartTelegraph(scores[scores.Count - 1].attack);
+        }
+
+        private float LaneLength(int dir)
+        {
+            float edge = dir > 0 ? ArenaMaxX : ArenaMinX;
+            return Mathf.Abs(edge - transform.position.x);
+        }
+
+        private float TelegraphFor(SentinelAttack2D a)
+        {
+            float t = a switch
+            {
+                SentinelAttack2D.Slam => SlamTelegraph,
+                SentinelAttack2D.Charge => ChargeTelegraph,
+                SentinelAttack2D.Jump => JumpTelegraph,
+                SentinelAttack2D.Burst => BurstTelegraph,
+                SentinelAttack2D.Orbs => OrbTelegraph,
+                _ => .5f
+            };
+            return Enraged ? Mathf.Max(.42f, t * .85f) : t;   // faster in phase II, never unreadable
+        }
+
+        private void StartTelegraph(SentinelAttack2D a)
+        {
+            beforeLast = last;
+            last = a;
+            Attack = a;
+            AttackStage = "windup";
+            hitDone = false;
+            float duration = TelegraphFor(a);
+            var target = Target;
+            float groundY = transform.position.y + .05f;
+            switch (a)
+            {
+                case SentinelAttack2D.Slam:
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * 1.5f, groundY), 3.2f, duration, new Color(1f, .3f, .32f, .55f));
+                    BossAudio2D.Play(BossCue2D.Windup);
+                    break;
+                case SentinelAttack2D.Charge:
+                {
+                    float length = Mathf.Min(LaneLength(facing), ChargeSpeed * ChargeMaxTime);
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * length * .5f, groundY), length, duration + .3f, new Color(1f, .45f, .3f, .45f));
+                    BossAudio2D.Play(BossCue2D.Growl);
+                    break;
+                }
+                case SentinelAttack2D.Jump:
+                {
+                    float tx = target != null ? target.transform.position.x : transform.position.x;
+                    tx = Mathf.Clamp(tx, ArenaMinX + 1.4f, ArenaMaxX - 1.4f);
+                    jumpTarget = new Vector2(tx, groundY);
+                    TelegraphMarker2D.Zone(jumpTarget, 3.6f, duration + JumpAirTime, new Color(1f, .3f, .32f, .55f));
+                    BossAudio2D.Play(BossCue2D.Windup);
+                    break;
+                }
+                case SentinelAttack2D.Burst:
+                    TelegraphMarker2D.Zone(new Vector2(transform.position.x, groundY), 5.6f, duration, new Color(1f, .25f, .25f, .5f));
+                    BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 1.3f, new Color(1f, .35f, .35f, .55f), 5.4f, duration, true);
+                    BossAudio2D.Play(BossCue2D.Charge);
+                    break;
+                case SentinelAttack2D.Orbs:
+                {
+                    float tx = target != null ? target.transform.position.x : transform.position.x + facing * 4f;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        orbTargets[i] = Mathf.Clamp(tx + (i - 1) * 1.9f, ArenaMinX + .8f, ArenaMaxX - .8f);
+                        TelegraphMarker2D.Zone(new Vector2(orbTargets[i], groundY), 1.3f, duration + 1.15f, new Color(.7f, 1f, .45f, .5f));
+                    }
+                    BossAudio2D.Play(BossCue2D.Charge);
+                    break;
+                }
+            }
+            AttackMoment?.Invoke(a, "telegraph");
+            Enter(BossState2D.Telegraph, duration);
+        }
+
+        private void UpdateTelegraph(CharacterMotor2D target, float dx, bool done)
+        {
+            // direction is locked when the wind-up starts: no tracking during the tell
+            switch (Attack)
+            {
+                case SentinelAttack2D.Charge:
+                    body.linearVelocity = new Vector2(-facing * .5f, body.linearVelocity.y);
+                    if (StepTimer(ref stepTimer, .12f, Time.fixedDeltaTime)) BossVfx2D.Dust((Vector2)transform.position + new Vector2(-facing * .6f, .05f), 2, .5f);
+                    break;
+                default:
+                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    break;
+            }
+            if (!done) return;
+            attackTime = 0f;
+            AttackStage = "active";
+            Enter(BossState2D.Attack, 0f);
+            switch (Attack)
+            {
+                case SentinelAttack2D.Slam: DoSlamImpact(); break;
+                case SentinelAttack2D.Charge: BossAudio2D.Play(BossCue2D.Roar, .1f); break;
+                case SentinelAttack2D.Jump: Launch(); break;
+                case SentinelAttack2D.Burst: DoBurst(); break;
+                case SentinelAttack2D.Orbs: for (int i = 0; i < 3; i++) LaunchOrb(orbTargets[i], i * .06f); BossAudio2D.Play(BossCue2D.Orb); break;
+            }
+        }
+
+        private void UpdateAttack(CharacterMotor2D target, float dt)
+        {
+            switch (Attack)
+            {
+                case SentinelAttack2D.Slam:
+                case SentinelAttack2D.Burst:
+                case SentinelAttack2D.Orbs:
+                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    if (attackTime >= .42f) EndAttack(Attack == SentinelAttack2D.Slam ? (Enraged ? .75f : .95f) : .8f);
+                    break;
+                case SentinelAttack2D.Charge:
+                    if (AttackStage == "wall") return;
+                    body.linearVelocity = new Vector2(facing * ChargeSpeed, body.linearVelocity.y);
+                    if (StepTimer(ref stepTimer, .07f, dt)) BossVfx2D.Debris((Vector2)transform.position + new Vector2(-facing * .4f, .1f), -facing, 3);
+                    if (!hitDone && target != null && OverlapsTarget(target, new Vector2(facing * .5f, 1.2f), new Vector2(1.6f, 2.4f)))
+                    {
+                        hitDone = true;
+                        Damage(target, 1, new Vector2(facing * 6f, 3.5f));
+                    }
+                    if (WallAhead(out Vector2 wall))
+                    {
+                        AttackStage = "wall";
+                        body.linearVelocity = new Vector2(-facing * 2.2f, 3f);
+                        BossVfx2D.Shards(wall + Vector2.up * 1.2f, -facing, 16);
+                        BossVfx2D.Sparks(wall + Vector2.up * 1.2f, new Color(1f, .85f, .6f), 12);
+                        BossCamera2D.Shake(.35f, .35f);
+                        BossAudio2D.Play(BossCue2D.WallImpact);
+                        AttackMoment?.Invoke(Attack, "wall");
+                        EnterStun(StunWall);
+                    }
+                    else if (attackTime >= ChargeMaxTime)
+                    {
+                        AttackStage = "end";
+                        EndAttack(.9f);   // missed charge: long skid, clear opening
+                    }
+                    break;
+                case SentinelAttack2D.Jump:
+                    if (attackTime > .12f && Grounded && body.linearVelocity.y <= .01f && !landed)
+                    {
+                        landed = true;
+                        AttackStage = "land";
+                        body.linearVelocity = Vector2.zero;
+                        Vector2 p = transform.position;
+                        if (target != null && OverlapsTarget(target, new Vector2(0f, .8f), new Vector2(2.6f, 1.8f)))
+                            Damage(target, 1, new Vector2(Mathf.Sign(target.transform.position.x - p.x) * 5f, 4f));
+                        GroundWave2D.Spawn(this, p, 1, Enraged ? 4.5f : 3.6f);
+                        GroundWave2D.Spawn(this, p, -1, Enraged ? 4.5f : 3.6f);
+                        BossVfx2D.Dust(p, 14, 1.6f);
+                        BossCamera2D.Shake(.4f, .3f);
+                        BossAudio2D.Play(BossCue2D.Impact);
+                        AttackMoment?.Invoke(Attack, "land");
+                        if (Enraged && CountPuddles() < MaxPuddles - 1) { SpawnPuddle(p + Vector2.right * 2.2f); SpawnPuddle(p + Vector2.left * 2.2f); }
+                        EndAttack(Enraged ? .85f : 1.05f);   // heavy landing: punish window
+                    }
+                    else if (attackTime > 3f) EndAttack(.5f);   // safety: never stuck airborne
+                    break;
+            }
+        }
+
+        private void EndAttack(float recovery)
+        {
+            cooldownUntil[Attack] = Time.time + Attack switch
+            {
+                SentinelAttack2D.Slam => 1.8f,
+                SentinelAttack2D.Charge => 4.2f,
+                SentinelAttack2D.Jump => 3.8f,
+                SentinelAttack2D.Burst => 7f,
+                SentinelAttack2D.Orbs => 5f,
+                _ => 1f
+            } * (Enraged ? .8f : 1f);
+            if (Attack == SentinelAttack2D.Burst) { crowdTimer = 0f; recentHits = 0; }
+            Enter(BossState2D.Recovery, recovery);
+        }
+
+        private void EnterStun(float seconds)
+        {
+            cooldownUntil[SentinelAttack2D.Charge] = Time.time + 4.2f;
+            Enter(BossState2D.Stunned, seconds);
+            BossAudio2D.Play(BossCue2D.Stun);
+        }
+
+        // ------------------------------------------------------------------ attack bodies
+        private void DoSlamImpact()
+        {
+            var target = Target;
+            Vector2 impact = (Vector2)transform.position + new Vector2(facing * 1.5f, .05f);
+            if (target != null && OverlapsTarget(target, new Vector2(facing * 1.5f, .8f), new Vector2(2.8f, 1.7f)))
+                Damage(target, 1, new Vector2(facing * 4f, 4f));
+            GroundWave2D.Spawn(this, impact, facing, Enraged ? 7.5f : 6.2f);
+            GroundWave2D.Spawn(this, impact, -facing, Enraged ? 4f : 2.6f);
+            BossVfx2D.Dust(impact, 12, 1.3f);
+            BossVfx2D.Shards(impact + Vector2.up * .2f, facing, 8);
+            BossCamera2D.Shake(.3f, .28f);
+            BossAudio2D.Play(BossCue2D.Impact);
+            AttackMoment?.Invoke(SentinelAttack2D.Slam, "impact");
+        }
+
+        private void Launch()
+        {
+            landed = false;
+            float g = Mathf.Abs(Physics2D.gravity.y) * body.gravityScale;
+            float vx = (jumpTarget.x - transform.position.x) / JumpAirTime;
+            float vy = .5f * g * JumpAirTime;
+            Face(vx);
+            body.linearVelocity = new Vector2(vx, vy);
+            BossVfx2D.Dust(transform.position, 8, 1f);
+            BossAudio2D.Play(BossCue2D.Swoosh);
+            AttackStage = "air";
+            AttackMoment?.Invoke(SentinelAttack2D.Jump, "launch");
+        }
+
+        private void DoBurst()
+        {
+            Vector2 c = (Vector2)transform.position + Vector2.up * 1.2f;
+            BossVfx2D.Ring(c, new Color(1f, .4f, .38f, .95f), 6f, .35f, false);
+            BossVfx2D.Shards(c, 0, 18);
+            BossCamera2D.Shake(.3f, .25f);
+            BossAudio2D.Play(BossCue2D.Burst);
+            var target = Target;
+            if (target != null)
+            {
+                Vector2 d = (Vector2)target.transform.position + Vector2.up * .7f - c;
+                if (d.magnitude <= 2.9f) Damage(target, 1, new Vector2(Mathf.Sign(d.x == 0f ? facing : d.x) * 7f, 4f));
+            }
+            AttackMoment?.Invoke(SentinelAttack2D.Burst, "impact");
+        }
+
+        private void UpdatePhaseTransition(float dt)
+        {
+            body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+            if (stateTime > .4f && stateTime - dt <= .4f) BossCamera2D.Shake(.18f, .9f);
+            if (stateTime > 1.0f && stateTime - dt <= 1.0f)
+            {
+                Vector2 c = (Vector2)transform.position + Vector2.up * 1.6f;
+                BossVfx2D.Shards(c, 0, 28);
+                BossVfx2D.Ring(c, new Color(1f, .55f, .45f, 1f), 7f, .5f, false);
+                BossCamera2D.Shake(.5f, .45f);
+                BossAudio2D.Play(BossCue2D.Roar, .35f);
+                BossAudio2D.SetCombatMusic(2);
+                GetComponent<BossRigAnimator2D>()?.SetPhaseTwo(true, true);
+                PhaseTwoRevealed?.Invoke();
+                // push the protagonists back (no damage): space to breathe after the reveal
+                var target = Target;
+                if (target != null && target.TryGetComponent(out Rigidbody2D rb))
+                {
+                    float side = Mathf.Sign(target.transform.position.x - transform.position.x);
+                    if (Mathf.Abs(target.transform.position.x - transform.position.x) < 4f) rb.linearVelocity = new Vector2(side * 7f, 4f);
+                }
+            }
+            if (stateTime >= stateDuration) Enter(BossState2D.Idle, .5f);
+        }
+
+        // ------------------------------------------------------------------ hits
+        private bool OverlapsTarget(CharacterMotor2D target, Vector2 offset, Vector2 size)
+        {
+            var col = target.GetComponent<Collider2D>();
+            Bounds b = col != null ? col.bounds : new Bounds(target.transform.position + Vector3.up * .7f, new Vector3(.7f, 1.4f, 1f));
+            Vector2 c = (Vector2)transform.position + offset;
+            return Mathf.Abs(b.center.x - c.x) <= (b.extents.x + size.x * .5f) && Mathf.Abs(b.center.y - c.y) <= (b.extents.y + size.y * .5f);
+        }
+
+        private void Damage(CharacterMotor2D target, int amount, Vector2 knockback)
+        {
+            if (target != null && target.TryGetComponent(out CombatHealth2D h))
+                h.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this);
         }
 
         private readonly RaycastHit2D[] wallHits = new RaycastHit2D[8];
 
-        /// <summary>Any solid static collider (boundaries, membranes, floor steps) in front of the charge.</summary>
+        /// <summary>Any solid static collider (arena gate, boundary) in front of the charge.</summary>
         private bool WallAhead(out Vector2 point)
         {
             point = default;
@@ -378,190 +733,116 @@ namespace InnerAbyss2D.Gameplay
             for (int i = 0; i < n; i++)
             {
                 var c = wallHits[i].collider;
-                if (c == null || c.isTrigger || c.transform.IsChildOf(transform)) continue;
+                if (c == null || c.isTrigger || c.transform.IsChildOf(transform) || c.usedByEffector) continue;
                 if (c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
                 point = wallHits[i].point;
                 return true;
             }
+            float x = transform.position.x + facing * .9f;
+            if (x <= ArenaMinX || x >= ArenaMaxX) { point = new Vector2(x, transform.position.y); return true; }
             return false;
         }
 
-        private void Decide(CharacterMotor2D target, float dx, float dist)
-        {
-            if (Time.time < nextDecision && state != S.Chase) return;
-            nextDecision = Time.time + .25f * tempo;
-            Face(dx);
-            if (crowdTimer > 1.2f || recentHits >= 3) { Enter(S.BurstWindup, .45f * tempo); return; }
-            if (dist < 2.3f) { Enter(S.SlamWindup, .55f * tempo); return; }
-            float roll = Random.value;
-            if (dist < 8f && roll < .4f) { Enter(S.ChargeWindup, .6f * tempo); return; }
-            if (IsPhaseTwo && roll < .7f) { Enter(S.ShootWindup, .5f * tempo); return; }
-            if (roll < .85f) { Enter(S.JumpWindup, .3f * tempo); return; }
-            Enter(S.Chase, 0f);
-        }
-
-        private void Face(float dx)
-        {
-            if (Mathf.Abs(dx) < .05f) return;
-            facing = dx > 0f ? 1 : -1;
-            if (visual != null) visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * facing, visualScale.y, visualScale.z);
-        }
-
-        // ------------------------------------------------------------------ attacks
-        private void Damage(CharacterMotor2D target, int amount, Vector2 knockback)
-        {
-            if (target != null && target.TryGetComponent(out CombatHealth2D h))
-                h.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this);
-        }
-
-        private void HitBox(Vector2 offset, Vector2 size, int amount, Vector2 knockback)
-        {
-            var target = Target;
-            if (target == null) return;
-            var center = (Vector2)transform.position + offset;
-            var p = (Vector2)target.transform.position + Vector2.up * .7f;
-            if (Mathf.Abs(p.x - center.x) <= size.x * .5f && Mathf.Abs(p.y - center.y) <= size.y * .5f) Damage(target, amount, knockback);
-        }
-
-        private void Shockwave(Vector2 position, float radius, int damage, float push, Color color)
-        {
-            WorldArt2D.Flash("ring_cyan", position, color, radius * 2f, .35f);
-            var target = Target;
-            if (target == null) return;
-            Vector2 d = (Vector2)target.transform.position - position;
-            bool grounded = target.IsGrounded;
-            if (d.magnitude > radius || (damage > 0 && !grounded && push < 7f && Mathf.Abs(d.y) > .8f)) return; // jump over landing waves
-            if (damage > 0) Damage(target, damage, new Vector2(Mathf.Sign(d.x) * push, 3f));
-            else if (push > 0f && target.TryGetComponent(out Rigidbody2D rb)) rb.AddForce(new Vector2(Mathf.Sign(d.x) * push, 2f), ForceMode2D.Impulse);
-        }
-
-        private void LaunchOrb(float targetX)
+        // ------------------------------------------------------------------ orbs & puddles
+        private void LaunchOrb(float targetX, float delay)
         {
             var go = new GameObject("Crimson Sentinel orb");
-            go.transform.position = transform.position + new Vector3(0f, 2.6f, 0f);
-            var r = go.AddComponent<SpriteRenderer>();
-            r.sprite = EnemyArt2D.Get("boss_projectile");
-            r.sortingOrder = 30;
-            go.transform.localScale = Vector3.one * (.55f / Mathf.Max(.01f, r.sprite.bounds.size.x));
-            var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 1.4f;
-            float t = 1.1f;
-            float vx = (targetX - go.transform.position.x) / t;
-            float g = 9.81f * rb.gravityScale;
-            float vy = (.5f * g * t * t - 2.6f) / t;
-            rb.linearVelocity = new Vector2(vx, Mathf.Max(4f, vy));
-            var col = go.AddComponent<CircleCollider2D>();
-            col.isTrigger = true;
-            col.radius = .25f / Mathf.Max(.01f, go.transform.localScale.x);
-            go.AddComponent<BossOrb2D>().Init(this, IsPhaseTwo);
+            go.transform.position = transform.position + new Vector3(facing * .6f, 2.3f, 0f);
+            var orb = go.AddComponent<BossOrb2D>();
+            orb.Launch(this, new Vector2(targetX, transform.position.y), 1.15f - delay);
+        }
+
+        internal int CountPuddles()
+        {
+            int n = 0;
+            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) n++;
+            return n;
         }
 
         internal void SpawnPuddle(Vector2 position)
         {
+            if (CountPuddles() >= MaxPuddles) return;   // never flood the arena
             var hit = Physics2D.Raycast(position + Vector2.up * 1.5f, Vector2.down, 4f, 1 << 8);
             if (hit.collider == null) return;
-            AcidPuddle2D.Create(new Vector2(position.x, hit.point.y), 4f);
+            AcidPuddle2D.Create(new Vector2(position.x, hit.point.y), PuddleSeconds);
+            BossAudio2D.Play(BossCue2D.Hiss);
         }
 
-        private void OnDamaged(CombatHealth2D h, int amount, DamageContext2D context)
+        private void ClearHazards()
+        {
+            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) Destroy(p.gameObject);
+            foreach (var o in FindObjectsByType<BossOrb2D>()) Destroy(o.gameObject);
+            foreach (var w in FindObjectsByType<GroundWave2D>()) Destroy(w.gameObject);
+            foreach (var m in FindObjectsByType<TelegraphMarker2D>()) Destroy(m.gameObject);
+        }
+
+        // ------------------------------------------------------------------ damage reactions & death
+        private void OnDamaged(CombatHealth2D h, int amount, Gameplay.DamageContext2D context)
         {
             recentHits++;
             recentHitsTimer = 2.5f;
-            // visible flinch, but never a stun-lock: at most one flinch every 0.7 s
-            if ((state == S.Idle || state == S.Chase || state == S.Recover) && Time.time >= flinchCooldown)
-            {
-                flinchCooldown = Time.time + .7f;
-                Enter(S.Hurt, .22f);
-                if (body != null) body.linearVelocity = new Vector2(-facing * 1.2f, body.linearVelocity.y);
-            }
+            hurtFlash = .22f;   // visible flinch layer; never interrupts an attack (no stun-lock)
+            Vector2 at = context.Source != null ? (Vector2)context.Source.transform.position : (Vector2)transform.position;
+            BossVfx2D.Shards((Vector2)transform.position + new Vector2(Mathf.Sign(at.x - transform.position.x) * .5f, 1.4f), (int)Mathf.Sign(at.x - transform.position.x), 5);
+            BossAudio2D.Play(BossCue2D.Hurt, .15f);
         }
 
         private void OnDied(CombatHealth2D h)
         {
-            Enter(S.Dead, 0f);
-            foreach (var m in FindObjectsByType<TelegraphMarker2D>()) Destroy(m.gameObject);
-            telegraph = false;
+            ClearHazards();
             body.linearVelocity = Vector2.zero;
-            body.simulated = false;
             foreach (var c in GetComponents<Collider2D>()) c.enabled = false;
-            foreach (var p in FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) Destroy(p.gameObject);
+            body.bodyType = RigidbodyType2D.Kinematic;
+            Attack = SentinelAttack2D.None;
+            Enter(BossState2D.Dying, 2.4f);
+            BossCamera2D.Shake(.25f, 1.2f);
+            BossAudio2D.Play(BossCue2D.Death);
+            BossAudio2D.SetCombatMusic(0);
             FindAnyObjectByType<Act1ObjectiveController2D>()?.RegisterEnemyDefeated();
-            // GDD: a small green anomaly appears at the end of Act I
+        }
+
+        private void FinishDeath()
+        {
+            Enter(BossState2D.Dead, 0f);
+            Vector2 c = (Vector2)transform.position + Vector2.up * .6f;
+            BossVfx2D.Shards(c, 0, 26);
+            BossVfx2D.Dust(transform.position, 18, 2f);
+            BossVfx2D.Ring(c, new Color(1f, .6f, .55f, .9f), 6f, .6f, false);
+            // GDD: a small green anomaly remains where the Sentinel fell (foreshadows the infection)
             var anomaly = new GameObject("Green anomaly (Act I foreshadowing)");
-            anomaly.transform.position = transform.position + Vector3.up * .5f;
-            var ar = anomaly.AddComponent<SpriteRenderer>();
-            ar.sprite = WorldArt2D.Get("glow_soft");
-            ar.color = new Color(.45f, 1f, .55f, .9f);
-            ar.sortingOrder = 20;
-            anomaly.transform.localScale = Vector3.one * (.6f / Mathf.Max(.01f, ar.sprite.bounds.size.x));
-            WorldPickup2D.AddGlow(anomaly, new Color(.4f, 1f, .5f), 1.4f, 1f);
-            Destroy(gameObject, 1.8f);
+            anomaly.transform.position = transform.position + Vector3.up * .45f;
+            anomaly.AddComponent<GreenAnomaly2D>();
+            DeathFinished?.Invoke();
+            GetComponent<BossRigAnimator2D>()?.FadeOut(1.4f);
+            Destroy(gameObject, 1.6f);
         }
     }
 
-    /// <summary>Flat pulsing warning on the floor; fades out by itself.</summary>
-    public sealed class TelegraphMarker2D : MonoBehaviour
+    /// <summary>The green anomaly left by the Sentinel: a small pulsing light with drifting motes.</summary>
+    public sealed class GreenAnomaly2D : MonoBehaviour
     {
-        private SpriteRenderer sprite;
-        private float life, age;
-        private Color color;
-
-        public static TelegraphMarker2D Zone(Vector2 groundCenter, float width, float seconds, Color color)
-        {
-            var go = new GameObject("Boss telegraph");
-            go.transform.position = groundCenter + Vector2.up * .12f;
-            var marker = go.AddComponent<TelegraphMarker2D>();
-            marker.sprite = go.AddComponent<SpriteRenderer>();
-            marker.sprite.sprite = WorldArt2D.Get("glow_soft");
-            marker.sprite.sortingOrder = 8;
-            var size = marker.sprite.sprite.bounds.size;
-            go.transform.localScale = new Vector3(width / Mathf.Max(.01f, size.x) * 1.15f, .55f / Mathf.Max(.01f, size.y), 1f);
-            marker.life = Mathf.Max(.1f, seconds);
-            marker.color = color;
-            marker.sprite.color = new Color(color.r, color.g, color.b, 0f);
-            return marker;
-        }
-
-        private void Update()
-        {
-            age += Time.deltaTime;
-            float u = age / life;
-            float pulse = .65f + .35f * Mathf.Sin(age * 22f);
-            float a = color.a * Mathf.Clamp01(age / .08f) * pulse * (u > .85f ? Mathf.Clamp01((1f - u) / .15f) : 1f);
-            sprite.color = new Color(color.r, color.g, color.b, a);
-            if (age >= life) Destroy(gameObject);
-        }
-    }
-
-    /// <summary>Three sparks circling over a stunned boss.</summary>
-    public sealed class StunSparks2D : MonoBehaviour
-    {
-        private Transform[] sparks;
+        private SpriteRenderer core;
+        private float t;
 
         private void Start()
         {
-            sparks = new Transform[3];
-            for (int i = 0; i < 3; i++)
-            {
-                var go = new GameObject("Spark");
-                go.transform.SetParent(transform, false);
-                var r = go.AddComponent<SpriteRenderer>();
-                r.sprite = WorldArt2D.Get("glow_soft");
-                r.color = new Color(1f, .95f, .55f, .95f);
-                r.sortingOrder = 40;
-                go.transform.localScale = Vector3.one * (.32f / Mathf.Max(.01f, r.sprite.bounds.size.x));
-                sparks[i] = go.transform;
-            }
+            core = gameObject.AddComponent<SpriteRenderer>();
+            core.sprite = WorldArt2D.Get("glow_soft");
+            core.color = new Color(.45f, 1f, .55f, .9f);
+            core.sortingOrder = 22;
+            transform.localScale = Vector3.one * (.55f / Mathf.Max(.01f, core.sprite.bounds.size.x));
+            WorldPickup2D.AddGlow(gameObject, new Color(.4f, 1f, .5f), 1.6f, 1.1f);
+            var motes = new GameObject("Anomaly motes");
+            motes.transform.SetParent(transform.parent, false);
+            motes.transform.position = transform.position;
+            motes.AddComponent<AmbientMotes2D>().Setup(new Vector2(1.6f, 1.4f), 8, new Color(.55f, 1f, .65f, .9f), 21, false);
         }
 
         private void Update()
         {
-            if (sparks == null) return;
-            for (int i = 0; i < sparks.Length; i++)
-            {
-                float a = Time.time * 5f + i * 2.094f;
-                sparks[i].localPosition = new Vector3(Mathf.Cos(a) * .7f, Mathf.Sin(a) * .22f, 0f);
-            }
+            t += Time.deltaTime;
+            float pulse = .85f + .15f * Mathf.Sin(t * 3.1f) + .06f * Mathf.Sin(t * 11f);
+            if (core != null) core.color = new Color(.45f, 1f, .55f, .9f * pulse);
         }
     }
 }

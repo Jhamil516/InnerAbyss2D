@@ -615,6 +615,7 @@ namespace InnerAbyss2D.Gameplay
             if (source.IsDead) return;
             if (kind == WaveEnemyKind2D.CorruptedFragment && source.CurrentHealth < source.MaximumHealth)
                 adaptLevel = Mathf.Min(2, adaptLevel + 1);
+            BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * .6f, new Color(1f, .7f, .65f, .9f), 5);
             hurtRemaining = Mathf.Max(hurtRemaining, .15f);
             windupRemaining = 0f;
             SetTelegraph(false);
@@ -624,6 +625,11 @@ namespace InnerAbyss2D.Gameplay
         {
             dead = true;
             State = EnemyState2D.Dead;
+            // readable death: membrane shards and organic dust burst from the body
+            Vector2 c = (Vector2)transform.position + Vector2.up * (IsAerial ? .4f : .5f);
+            BossVfx2D.Shards(c, 0, kind == WaveEnemyKind2D.ImmuneSentinel ? 14 : 9);
+            BossVfx2D.Dust(c, 8, .9f);
+            BossVfx2D.Ring(c, kind == WaveEnemyKind2D.SporeWisp ? new Color(1f, .45f, .7f, .8f) : new Color(1f, .5f, .5f, .7f), 1.8f, .3f, false);
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
             foreach (var collider in GetComponents<Collider2D>()) collider.enabled = false;

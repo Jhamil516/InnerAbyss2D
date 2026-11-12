@@ -17,6 +17,7 @@ namespace InnerAbyss2D.Gameplay
         public bool Engaged { get; private set; }
         public bool PhaseTwo => sentinel != null && sentinel.IsPhaseTwo;
         public float ArenaMinX => arenaMinX;
+        public BossArena2D Arena { get; private set; }
         public float ArenaMaxX => arenaMaxX;
         public event Action<BossEncounter2D> StateChanged;
 
@@ -50,6 +51,7 @@ namespace InnerAbyss2D.Gameplay
                 boss.bossAi = CrimsonSentinelBoss2D.Install(target);
                 boss.sentinel = boss.bossAi;
                 boss.sentinel.SetOrigin(target.transform.position);
+                boss.Arena = BossArena2D.Create(boss, boss.bossAi, arenaMinX, arenaMaxX);
             }
             boss.director = GameplayDirector2D.Instance;
             if (boss.Health != null)
@@ -79,8 +81,13 @@ namespace InnerAbyss2D.Gameplay
         {
             if (director == null || Health == null || Health.IsDead) return;
             var active = director.Active;
-            bool inside = active != null && active.transform.position.x >= arenaMinX && active.transform.position.x <= arenaMaxX
+            // the fight starts a little inside the arena (past the barrier valve); once engaged the
+            // whole arena counts, and the entry membrane seals behind the protagonists
+            float engageMin = Engaged ? arenaMinX : arenaMinX + 1.8f;
+            bool inside = active != null && active.transform.position.x >= engageMin && active.transform.position.x <= arenaMaxX
                           && !director.IsDeathSequence;
+            // a sealed arena keeps the fight on wherever the protagonists stand (e.g. against a wall)
+            if (Engaged && Arena != null && Arena.Sealed && active != null && !director.IsDeathSequence) inside = true;
             if (bossAi != null) bossAi.Engaged = inside;
             if (inside == Engaged) return;
             Engaged = inside;
@@ -94,7 +101,6 @@ namespace InnerAbyss2D.Gameplay
             if (!health.IsDead && sentinel != null && !sentinel.IsPhaseTwo && health.CurrentHealth <= health.MaximumHealth / 2)
             {
                 sentinel.EnterPhaseTwo();
-                director?.ShowMessage("El Centinela endurece su membrana: sus golpes se aceleran.", 2.5f);
             }
             StateChanged?.Invoke(this);
         }
@@ -104,10 +110,12 @@ namespace InnerAbyss2D.Gameplay
             Engaged = false;
             GameSession.SetFlag(BossId);
             if (reward > 0) GameSession.AddMutagen(reward);
+            // defeating the guardian opens the barrier it protected (also the cooperative membrane)
+            foreach (var puzzle in FindObjectsByType<CoopBarrierPuzzle2D>()) puzzle.ForceOpen();
             if (director != null)
             {
                 if (director.ActiveBoss == this) director.ActiveBoss = null;
-                director.ShowMessage($"{DisplayName} ha caído. Una pequeña mancha verde late donde estaba…", 4f);
+                director.ShowMessage($"{DisplayName.ToUpperInvariant()} HA CAÍDO", 3f);
             }
             StateChanged?.Invoke(this);
         }

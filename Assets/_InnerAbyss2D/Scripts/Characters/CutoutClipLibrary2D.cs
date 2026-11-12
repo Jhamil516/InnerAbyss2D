@@ -76,7 +76,7 @@ namespace InnerAbyss2D.Characters
         {
             if (clips != null) return;
             clips = new Dictionary<string, CutoutClip2D>();
-            foreach (var path in new[] { "Characters/abyss_clips", "Enemies/enemy_clips" })
+            foreach (var path in new[] { "Characters/abyss_clips", "Enemies/enemy_clips", "Enemies/sentinel_clips" })
             {
                 var asset = Resources.Load<TextAsset>(path);
                 if (asset == null)

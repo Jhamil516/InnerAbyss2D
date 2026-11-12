@@ -224,6 +224,11 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitRealtime(.6f);
             SkipDialogue();
             Assert.AreEqual(boss, director.ActiveBoss, "boss engaged in its arena");
+            var sentinelAi = boss.GetComponent<CrimsonSentinelBoss2D>();
+            float introDeadline = Time.realtimeSinceStartup + 6f;
+            while (Time.realtimeSinceStartup < introDeadline && !sentinelAi.IntroDone) { SkipDialogue(); yield return null; }
+            Assert.IsTrue(sentinelAi.IntroDone, "the awakening roar finishes");
+            yield return WaitRealtime(.2f);
             boss.Health.ApplyDamage(boss.Health.MaximumHealth / 2 + 1, CombatTeam2D.Protagonists);
             yield return WaitRealtime(.2f);
             Assert.IsTrue(boss.PhaseTwo, "phase two at half health");
@@ -281,8 +286,10 @@ namespace InnerAbyss2D.EditorTests
             // boss animator
             var boss = Object.FindAnyObjectByType<CrimsonSentinelBoss2D>();
             Assert.NotNull(boss, "Crimson Sentinel boss AI installed");
-            Assert.IsTrue(boss.TryGetComponent(out EnemyAnimator2D bossAnim));
-            Assert.IsTrue(bossAnim.CurrentClipName.StartsWith("boss."), "boss clip playing");
+            Assert.IsTrue(boss.TryGetComponent(out BossRigAnimator2D bossAnim), "boss uses the hierarchical rig");
+            Assert.IsTrue(bossAnim.Rig.IsBuilt && bossAnim.Rig.Renderers.Count >= 12, "rebuilt boss parts");
+            Assert.IsNotNull(bossAnim.CurrentClipName);
+            Assert.IsTrue(bossAnim.CurrentClipName.StartsWith("sentinel."), "boss clip playing");
 
             // main menu
             var load = SceneManager.LoadSceneAsync("SC_MainMenu");

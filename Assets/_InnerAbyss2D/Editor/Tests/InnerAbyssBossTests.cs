@@ -1,0 +1,337 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using InnerAbyss2D.Characters;
+using InnerAbyss2D.Core;
+using InnerAbyss2D.Gameplay;
+using InnerAbyss2D.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace InnerAbyss2D.EditorTests
+{
+    /// <summary>
+    /// Crimson Sentinel fight in Play Mode: presentation, telegraph-before-damage for every attack,
+    /// charge stun on walls and parries, stun immunity, a single phase transition, temporary
+    /// hazards, no stuck states, defeat (barrier, flag, save, anomaly) and the companion's safety.
+    /// Optional in-engine captures for visual review when INNER_ABYSS_CAPTURE_DIR is set.
+    /// </summary>
+    public sealed class InnerAbyssBossTests
+    {
+        private static string tempRoot;
+        private static AbyssUiRoot Ui => Object.FindAnyObjectByType<AbyssUiRoot>();
+        private static string CaptureDir => System.Environment.GetEnvironmentVariable("INNER_ABYSS_CAPTURE_DIR");
+
+        private static IEnumerator WaitRealtime(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end) { SkipDialogue(); yield return null; }
+        }
+
+        private static void SkipDialogue()
+        {
+            var ui = Ui;
+            if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+        }
+
+        private static IEnumerator WaitUntil(System.Func<bool> condition, float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end && !condition()) { SkipDialogue(); yield return null; }
+        }
+
+        private static IEnumerator LoadArmedAct1()
+        {
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var previous = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return WaitRealtime(.5f);
+            GameSession.SetFlag(GameSession.CeroSwordFlag);
+            GameSession.SetFlag(SisterSwordCeremony2D.MeetingFlag);
+            GameplayDirector2D.Instance.ApplyWeaponState();
+            yield return WaitRealtime(.2f);
+        }
+
+        private static void Capture(string name)
+        {
+            string dir = CaptureDir;
+            if (string.IsNullOrEmpty(dir)) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            Directory.CreateDirectory(dir);
+            var rt = new RenderTexture(1280, 720, 24);
+            var previous = cam.targetTexture;
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            tex.Apply();
+            cam.targetTexture = previous;
+            RenderTexture.active = null;
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            Object.Destroy(tex);
+            rt.Release();
+            Object.Destroy(rt);
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_FullEncounterRules()
+        {
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssBoss_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            yield return LoadArmedAct1();
+            var director = GameplayDirector2D.Instance;
+            var encounter = Object.FindAnyObjectByType<BossEncounter2D>();
+            var boss = encounter.GetComponent<CrimsonSentinelBoss2D>();
+            var rigAnim = boss.GetComponent<BossRigAnimator2D>();
+            Assert.NotNull(boss); Assert.NotNull(rigAnim);
+            var cero = director.Cero;
+            var kael = director.Kael;
+            var ceroHealth = director.HealthOf(cero);
+            var kaelHealth = director.HealthOf(kael);
+            Capture("boss_00_idle_before");
+
+            // 1. presentation -------------------------------------------------------------------
+            cero.TryWarpTo(new Vector2(79.6f, -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Intro, 2f);
+            Assert.AreEqual(BossState2D.Intro, boss.State, "entering the arena wakes the Sentinel");
+            Assert.IsTrue(encounter.Arena.Sealed, "the entry membrane seals behind the protagonists");
+            Assert.IsTrue(director.IsLocked, "first encounter: short in-engine presentation");
+            boss.AutoAttacks = false;   // deterministic rule checks; the free run below re-enables the AI
+            var kaelFollower = kael.GetComponent<CompanionFollower2D>();
+            int hpBefore = encounter.Health.CurrentHealth;
+            encounter.Health.ApplyDamage(3, CombatTeam2D.Protagonists);
+            Assert.AreEqual(hpBefore, encounter.Health.CurrentHealth, "no damage during the roar");
+            yield return WaitRealtime(.7f);
+            Capture("boss_01_roar");
+            yield return WaitUntil(() => boss.IntroDone, 5f);
+            Assert.IsTrue(boss.IntroDone);
+            yield return WaitUntil(() => !director.IsLocked, 2f);
+            Assert.IsFalse(director.IsLocked, "control returns after the roar");
+            kaelFollower.enabled = false;   // the companion's assists would change the boss's health mid-check
+            Assert.AreEqual(1, BossAudio2D.MusicLevel, "combat music phase I");
+            Assert.GreaterOrEqual(BossAudio2D.CueCount, 14, "synthesised boss cues");
+
+            // 2. slam: telegraph without damage, damage exactly at impact, recovery -------------
+            ceroHealth.RestoreFull(0f);
+            cero.TryWarpTo(new Vector2(boss.transform.position.x - 1.6f, -3.1f));
+            yield return null;
+            boss.ForceAttack(SentinelAttack2D.Slam);
+            Assert.AreEqual(BossState2D.Telegraph, boss.State);
+            int ceroHp = ceroHealth.CurrentHealth;
+            bool captured = false;
+            while (boss.State == BossState2D.Telegraph)
+            {
+                Assert.AreEqual(ceroHp, ceroHealth.CurrentHealth, "no damage before the impact frame");
+                if (!captured && boss.StateTime > .4f) { Capture("boss_02_slam_telegraph"); captured = true; }
+                yield return null;
+            }
+            Assert.AreEqual(BossState2D.Attack, boss.State);
+            yield return null;
+            Capture("boss_03_slam_impact");
+            Assert.Less(ceroHealth.CurrentHealth, ceroHp, "the slam hits at impact");
+            Assert.Greater(Object.FindObjectsByType<GroundWave2D>().Length, 0, "ground waves travel from the impact");
+            yield return WaitUntil(() => boss.State == BossState2D.Recovery, 2f);
+            Assert.AreEqual(BossState2D.Recovery, boss.State, "slam ends in a recovery window");
+            yield return WaitUntil(() => boss.State != BossState2D.Recovery, 3f);
+
+            // 3. charge: parry stun, stun immunity, wall stun -------------------------------------
+            ceroHealth.GrantInvulnerability(60f);
+            cero.TryWarpTo(new Vector2(Mathf.Max(encounter.ArenaMinX + .6f, boss.transform.position.x - 4.5f), -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Charge);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return null;
+            Capture("boss_04_charge");
+            boss.Stagger(.6f);
+            Assert.AreEqual(BossState2D.Stunned, boss.State, "a parry during the charge stuns | " + boss.DebugState);
+            yield return null;
+            Capture("boss_05_stunned");
+            int stunHp = encounter.Health.CurrentHealth;
+            encounter.Health.ApplyDamage(2, CombatTeam2D.Protagonists);
+            Assert.AreEqual(stunHp - 3, encounter.Health.CurrentHealth, "stunned: punish window takes ×1.5 damage");
+            yield return WaitUntil(() => boss.State != BossState2D.Stunned, 3f);
+            Assert.AreNotEqual(BossState2D.Stunned, boss.State, "the stun ends");
+            yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate || boss.State == BossState2D.Approach, 3f);
+            cero.TryWarpTo(new Vector2(Mathf.Max(encounter.ArenaMinX + .6f, boss.transform.position.x - 4.5f), -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Charge);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            boss.Stagger(.6f);
+            Assert.AreNotEqual(BossState2D.Stunned, boss.State, "stun immunity: parries cannot chain stuns");
+            yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate, 4f);
+            // wall: put the boss near the right boundary and charge into it
+            boss.SetOrigin(new Vector2(encounter.ArenaMaxX - 4f, -3.15f));
+            cero.TryWarpTo(new Vector2(encounter.ArenaMaxX - .8f, -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Charge);
+            yield return WaitUntil(() => boss.State == BossState2D.Stunned, 3f);
+            Assert.AreEqual(BossState2D.Stunned, boss.State, "hitting the arena wall stuns the charge | " + boss.DebugState + " x=" + boss.transform.position.x);
+            yield return WaitUntil(() => boss.State != BossState2D.Stunned, 3f);
+
+            // 4. heavy jump to the marked spot -----------------------------------------------------
+            boss.SetOrigin(new Vector2(encounter.ArenaMinX + 3f, -3.15f));
+            cero.TryWarpTo(new Vector2(encounter.ArenaMinX + 8f, -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate || boss.State == BossState2D.Approach, 3f);
+            boss.ForceAttack(SentinelAttack2D.Jump);
+            float jumpX = boss.JumpTarget.x;
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.3f);
+            Capture("boss_06_jump");
+            yield return WaitUntil(() => boss.State == BossState2D.Recovery, 3f);
+            Assert.AreEqual(BossState2D.Recovery, boss.State, "lands and recovers");
+            Assert.AreEqual(jumpX, boss.transform.position.x, .8f, "lands on the marked spot");
+            yield return WaitUntil(() => boss.State != BossState2D.Recovery, 3f);
+
+            // 5. defensive burst is announced ----------------------------------------------------
+            boss.ForceAttack(SentinelAttack2D.Burst);
+            Assert.AreEqual(BossState2D.Telegraph, boss.State, "burst has a wind-up");
+            yield return WaitRealtime(.3f);
+            Capture("boss_07_burst_telegraph");
+            yield return WaitUntil(() => boss.State == BossState2D.Recovery, 2f);
+
+            // 6. phase transition exactly once ---------------------------------------------------
+            yield return WaitUntil(() => !boss.Invulnerable && boss.State != BossState2D.Stunned, 3f);
+            int toHalf = encounter.Health.CurrentHealth - encounter.Health.MaximumHealth / 2;
+            encounter.Health.ApplyDamage(Mathf.Max(1, toHalf), CombatTeam2D.Protagonists);
+            yield return null;
+            Assert.AreEqual(BossState2D.PhaseTransition, boss.State, "phase II starts at half health");
+            int hpTransition = encounter.Health.CurrentHealth;
+            encounter.Health.ApplyDamage(2, CombatTeam2D.Protagonists);
+            Assert.AreEqual(hpTransition, encounter.Health.CurrentHealth, "invulnerable during the transformation");
+            yield return WaitRealtime(1.3f);
+            Capture("boss_08_phase_reveal");
+            yield return WaitUntil(() => boss.State != BossState2D.PhaseTransition, 3f);
+            Assert.IsTrue(boss.IsPhaseTwo && rigAnim.CoreVisible, "core exposed");
+            Assert.AreEqual(2, BossAudio2D.MusicLevel, "music changes in phase II");
+            boss.EnterPhaseTwo();
+            Assert.AreEqual(1, boss.PhaseTransitions, "the transition runs only once");
+            yield return WaitRealtime(.6f);
+            Capture("boss_09_enraged");
+
+            // 7. orbs and temporary puddles ------------------------------------------------------
+            cero.TryWarpTo(new Vector2(Mathf.Clamp(boss.transform.position.x + 5f, encounter.ArenaMinX + .6f, encounter.ArenaMaxX - .6f), -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate || boss.State == BossState2D.Approach, 3f);
+            boss.ForceAttack(SentinelAttack2D.Orbs);
+            yield return WaitUntil(() => Object.FindObjectsByType<BossOrb2D>().Length > 0, 2f);
+            Assert.AreEqual(3, Object.FindObjectsByType<BossOrb2D>().Length, "three readable orbs | " + boss.DebugState + $" engaged={encounter.Engaged} cero={cero.transform.position} hp={ceroHealth.CurrentHealth} dead={ceroHealth.IsDead} boss={boss.transform.position} death={director.IsDeathSequence} active={director.Active?.name} | {boss.History}");
+            yield return WaitRealtime(.3f);
+            Capture("boss_10_orbs");
+            yield return WaitUntil(() => Object.FindObjectsByType<BossOrb2D>().Length == 0, 4f);
+            int puddles = 0;
+            foreach (var p in Object.FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) puddles++;
+            Assert.That(puddles, Is.InRange(1, 4), "orbs leave a capped number of puddles");
+            yield return WaitRealtime(4.2f);
+            puddles = 0;
+            foreach (var p in Object.FindObjectsByType<AcidPuddle2D>()) if (!p.Permanent) puddles++;
+            Assert.AreEqual(0, puddles, "puddles are temporary");
+
+            // 8. free AI run: no stuck states, VFX budget, companion safety ------------------------
+            boss.AutoAttacks = true;
+            kaelFollower.enabled = true;
+            var follower = kael.GetComponent<CompanionFollower2D>();
+            kaelHealth.RestoreFull(0f);
+            int kaelHp = kaelHealth.CurrentHealth;
+            var seenStates = new HashSet<BossState2D>();
+            var seenCompanion = new HashSet<CompanionFollowState>();
+            float stateStart = Time.realtimeSinceStartup, longest = 0f;
+            var lastState = boss.State;
+            int maxParticles = 0;
+            float runEnd = Time.realtimeSinceStartup + 14f;
+            while (Time.realtimeSinceStartup < runEnd)
+            {
+                SkipDialogue();
+                ceroHealth.GrantInvulnerability(5f);
+                // keep the player moving between the arena sides (positions only, no inputs)
+                float phase = Mathf.Repeat(Time.realtimeSinceStartup, 6f);
+                if (phase < .02f) cero.TryWarpTo(new Vector2(Random.Range(encounter.ArenaMinX + 1f, encounter.ArenaMaxX - 1f), -3.1f));
+                if (boss.State != lastState) { longest = Mathf.Max(longest, Time.realtimeSinceStartup - stateStart); stateStart = Time.realtimeSinceStartup; lastState = boss.State; }
+                seenStates.Add(boss.State);
+                seenCompanion.Add(follower.State);
+                maxParticles = Mathf.Max(maxParticles, BossVfx2D.AliveParticles);
+                yield return null;
+            }
+            longest = Mathf.Max(longest, Time.realtimeSinceStartup - stateStart);
+            Assert.Less(longest, 6f, "the boss never stays stuck in one state | " + string.Join(",", seenStates));
+            Assert.IsTrue(seenStates.Contains(BossState2D.Telegraph) && seenStates.Contains(BossState2D.Recovery), "keeps attacking with tells and recoveries");
+            Assert.LessOrEqual(maxParticles, BossVfx2D.ParticleBudget, "VFX stay inside the particle budget");
+            Assert.AreEqual(kaelHp, kaelHealth.CurrentHealth, "the companion is never hit by the boss");
+            Assert.IsTrue(seenCompanion.Contains(CompanionFollowState.Shelter) || seenCompanion.Contains(CompanionFollowState.Assist), "companion shelters / assists during the boss");
+            Assert.IsFalse(director.IsDeathSequence);
+
+            // 9. both protagonists can hurt it; defeat opens the barrier and saves ----------------
+            yield return WaitUntil(() => !boss.Invulnerable, 3f);
+            int hpA = encounter.Health.CurrentHealth;
+            encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            yield return WaitRealtime(.3f);
+            encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, kael.GetComponent<MeleeAttack2D>());
+            Assert.Less(encounter.Health.CurrentHealth, hpA, "Cero's and Kael's blades both damage the Sentinel");
+            yield return WaitRealtime(.6f);   // the Sentinel's brief hit invulnerability
+            yield return WaitUntil(() => !boss.Invulnerable, 3f);
+            encounter.Health.ApplyDamage(99, CombatTeam2D.Protagonists);
+            Assert.AreEqual(BossState2D.Dying, boss.State, "defeat animation | " + boss.History);
+            yield return WaitRealtime(1.2f);
+            Capture("boss_11_dying");
+            yield return WaitUntil(() => encounter == null || boss == null || boss.State == BossState2D.Dead, 4f);
+            yield return WaitRealtime(.8f);
+            Capture("boss_12_after");
+            var arena = Object.FindAnyObjectByType<BossArena2D>();
+            Assert.IsTrue(arena.Finished && !arena.Sealed, "the arena opens after the victory");
+            Assert.IsTrue(GameSession.HasFlag("act1.boss.crimson_sentinel"), "victory recorded");
+            Assert.NotNull(Object.FindAnyObjectByType<GreenAnomaly2D>(), "the green anomaly appears");
+            Assert.IsTrue(SaveSystem.Exists(SaveSystem.DebugSlot) && SaveSystem.Read(SaveSystem.DebugSlot).flags.Contains("act1.boss.crimson_sentinel"), "the victory is saved");
+            foreach (var puzzle in Object.FindObjectsByType<CoopBarrierPuzzle2D>()) Assert.IsTrue(puzzle.IsOpen, "the vital barrier stays open");
+            yield return WaitRealtime(4f);   // reaction dialogue
+
+            yield return new ExitPlayMode();
+            SaveSystem.RootOverride = null;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_SisterSwordCeremony()
+        {
+            // Visual review aid only: captures the hand-off in Unity when INNER_ABYSS_CAPTURE_DIR is set.
+            if (string.IsNullOrEmpty(CaptureDir)) { Assert.Pass("no capture folder requested"); yield break; }
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssCap_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            yield return WaitRealtime(1f);
+            var director = GameplayDirector2D.Instance;
+            Capture("sword_00_awakening_unarmed");
+            director.Cero.TryWarpTo(new Vector2(-3.6f, -3.0f));
+            float t0 = Time.realtimeSinceStartup;
+            var shots = new[] { 1.0f, 2.2f, 3.4f, 4.6f, 5.8f, 7.0f, 8.2f };
+            int next = 0;
+            while (Time.realtimeSinceStartup - t0 < 12f && next < shots.Length)
+            {
+                // advance dialogue lines slowly so every pose of the scene is captured
+                if (Time.realtimeSinceStartup - t0 >= shots[next])
+                {
+                    Capture($"sword_{next + 1:00}");
+                    next++;
+                    if (Ui != null && Ui.Dialogue.IsOpen) Ui.Dialogue.Skip();
+                }
+                yield return null;
+            }
+            yield return WaitUntil(() => !SisterSwordCeremony2D.IsRunning, 15f);
+            yield return WaitRealtime(.5f);
+            Capture("sword_99_armed");
+            Assert.IsTrue(GameSession.CeroHasSisterSword);
+            yield return new ExitPlayMode();
+            SaveSystem.RootOverride = null;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+    }
+}

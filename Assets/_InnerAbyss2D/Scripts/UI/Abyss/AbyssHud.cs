@@ -349,7 +349,7 @@ namespace InnerAbyss2D.UI
             bool show = boss != null && boss.Health != null && !boss.Health.IsDead;
             bossGroup.alpha = Mathf.MoveTowards(bossGroup.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             if (!show) return;
-            bossName.text = boss.DisplayName.ToUpperInvariant() + (boss.PhaseTwo ? "  ·  II" : string.Empty);
+            bossName.text = boss.DisplayName.ToUpperInvariant() + (boss.PhaseTwo ? "  ·  NÚCLEO DESESTABILIZADO" : "  ·  GUARDIÁN DE LA BARRERA");
             float target = (float)boss.Health.CurrentHealth / Mathf.Max(1, boss.Health.MaximumHealth);
             bossFill.fillAmount = Mathf.MoveTowards(bossFill.fillAmount, target, Time.unscaledDeltaTime * 1.5f);
         }

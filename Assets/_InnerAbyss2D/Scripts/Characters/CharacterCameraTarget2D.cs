@@ -15,6 +15,13 @@ namespace InnerAbyss2D.Characters
         private float fixedZ;
 
         public Transform Target => target;
+        /// <summary>Additive offset (camera shake) applied after smoothing.</summary>
+        public Vector3 ExtraOffset { get; set; }
+        /// <summary>Optional framing point (boss fights): the camera aims between the target and this point.</summary>
+        public Vector3? FocusPoint { get; set; }
+        [SerializeField, Range(0f, 1f)] private float focusWeight = .35f;
+        private Vector3 smoothedPosition;
+        private bool hasSmoothed;
 
         private void Awake()
         {
@@ -37,8 +44,11 @@ namespace InnerAbyss2D.Characters
         {
             if (target == null) return;
             Vector3 desired = target.position + targetOffset;
+            if (FocusPoint.HasValue) desired = Vector3.Lerp(desired, FocusPoint.Value, focusWeight);
             if (preserveZ) desired.z = fixedZ;
-            transform.position = Vector3.SmoothDamp(transform.position, desired, ref smoothVelocity, smoothTime);
+            if (!hasSmoothed) { smoothedPosition = transform.position; hasSmoothed = true; }
+            smoothedPosition = Vector3.SmoothDamp(smoothedPosition, desired, ref smoothVelocity, smoothTime);
+            transform.position = smoothedPosition + ExtraOffset;
         }
     }
 }

@@ -108,6 +108,15 @@ namespace InnerAbyss2D.Gameplay
             Refresh();
         }
 
+        /// <summary>Opens the membrane for good without the valve (the guardian behind it fell).</summary>
+        public void ForceOpen()
+        {
+            if (Stabilized) return;
+            GameSession.SetFlag(FlagId);
+            Release();
+            Refresh();
+        }
+
         public void Stabilize()
         {
             if (Stabilized || director == null) return;

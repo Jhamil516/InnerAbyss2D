@@ -153,9 +153,9 @@
         { "t": 0.6, "p": { "torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55 } }
       ] },
     {"name": "kneel", "loop": true, "length": 2.0, "plantFeet": false, "base": {"_y": -0.4, "hips": -8, "torso": -14, "neck": 6, "head": 16, "thigh_f": 88, "shin_f": -92, "foot_f": 6, "thigh_b": -12, "shin_b": -88, "foot_b": -30, "arm_f": 34, "fore_f": 40, "arm_b": -4, "fore_b": 30, "cape": 12, "tail_a": 30, "tail_b": 26, "skirt_f": -10, "skirt_b": 6, "sword": -55}, "keys": [
-        { "t": 0, "p": { "torso": 0, "_y": 0 } },
-        { "t": 1.0, "p": { "torso": -2, "_y": -0.012, "head": -2 } },
-        { "t": 2.0, "p": { "torso": 0, "_y": 0 } }
+        {"t": 0, "p": {"_y": -0.4}},
+        {"t": 1.0, "p": {"_y": -0.412, "torso": -16, "head": 14}},
+        {"t": 2.0, "p": {"_y": -0.4}}
       ] },
     {"name": "rise_take_hand", "loop": false, "length": 1.1, "plantFeet": false, "keys": [
         { "t": 0, "p": { "_y": -0.4, "hips": -8, "torso": -14, "neck": 6, "head": 16, "thigh_f": 88, "shin_f": -92, "foot_f": 6, "thigh_b": -12, "shin_b": -88, "foot_b": -30, "arm_f": 34, "fore_f": 40, "arm_b": -4, "fore_b": 30, "cape": 12, "tail_a": 30, "tail_b": 26, "skirt_f": -10, "skirt_b": 6, "sword": -55 } },
@@ -164,14 +164,14 @@
         { "t": 1.1, "p": { "torso": -4, "head": 4, "arm_f": 58, "fore_f": 8, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55 } }
       ] },
     {"name": "offer_hand", "loop": true, "length": 2.2, "plantFeet": true, "base": {"_y": -0.06, "torso": -16, "hips": -6, "neck": 4, "head": -10, "thigh_f": 30, "shin_f": -36, "thigh_b": -14, "shin_b": -20, "arm_b": 58, "fore_b": 10, "hand_b": -10, "arm_f": -4, "fore_f": 10, "sword": -58, "cape": 6}, "keys": [
-        { "t": 0, "p": { "arm_b": 0 } },
-        { "t": 1.1, "p": { "arm_b": 3, "torso": -1 } },
-        { "t": 2.2, "p": { "arm_b": 0 } }
+        {"t": 0, "p": {"arm_b": 58}},
+        {"t": 1.1, "p": {"arm_b": 61, "torso": -17}},
+        {"t": 2.2, "p": {"arm_b": 58}}
       ] },
     {"name": "offer_sword", "loop": true, "length": 2.0, "plantFeet": true, "base": {"torso": -6, "neck": 2, "head": -4, "thigh_f": 10, "shin_f": -12, "thigh_b": -8, "shin_b": -6, "arm_b": 78, "fore_b": -6, "hand_b": 0, "arm_f": 2, "fore_f": 10, "sword": -58, "cape": 4}, "keys": [
-        { "t": 0, "p": { "_y": 0 } },
-        { "t": 1.0, "p": { "_y": 0.01, "arm_b": 2 } },
-        { "t": 2.0, "p": { "_y": 0 } }
+        {"t": 0, "p": {"_y": 0, "arm_b": 78}},
+        {"t": 1.0, "p": {"_y": 0.01, "arm_b": 80}},
+        {"t": 2.0, "p": {"_y": 0, "arm_b": 78}}
       ] },
     {"name": "receive_sword", "loop": false, "length": 0.7, "plantFeet": true, "keys": [
         { "t": 0, "p": { "torso": -2, "head": 2, "arm_f": 58, "fore_f": 8, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55 } },

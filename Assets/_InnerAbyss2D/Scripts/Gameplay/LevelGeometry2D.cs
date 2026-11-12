@@ -179,6 +179,16 @@ namespace InnerAbyss2D.Gameplay
                     if (d.type == "hut") WorldPickup2D.AddGlow(go, new Color(1f, .75f, .5f), 2.2f * d.scale, .7f);
                     break;
                 }
+                case "pillar":
+                {
+                    // organic tissue column without collision (hides seams between scene art and data-built areas)
+                    TiledRenderer("Pillar", go.transform, "tile_tissue", 128f, new Vector2(d.w, d.h), Vector3.zero, d.order, tint);
+                    var crustL = TiledRenderer("Crust L", go.transform, "tile_crust", 120f, new Vector2(d.h, .6f), new Vector3(-d.w * .5f, 0f, 0f), d.order + 1, tint);
+                    crustL.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    var crustR = TiledRenderer("Crust R", go.transform, "tile_crust", 120f, new Vector2(d.h, .6f), new Vector3(d.w * .5f, 0f, 0f), d.order + 1, tint);
+                    crustR.transform.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                    break;
+                }
                 case "motes":
                     go.AddComponent<AmbientMotes2D>().Setup(new Vector2(d.w, d.h), d.count, tint, d.order, false);
                     break;

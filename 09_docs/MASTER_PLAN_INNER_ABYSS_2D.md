@@ -505,3 +505,98 @@ Punto de recuperación previo: tag `recovery/pre-increment5` (commit `679a780`).
   - orden de dibujo del arte nuevo.
 - **Arte provisional:** velos, membrana densa, quiste y vejiga, dibujados por código.
 - **El análisis de alcanzabilidad es estático:** aproxima el tiempo de las plataformas móviles y pulsantes.
+
+
+---
+
+## 9. Incremento 6 — Centinela Carmesí como jefe completo (11 nov 2026)
+
+Punto de recuperación previo: tag `recovery/pre-increment6` (commit `778c913`). Regla vigente: todo se desarrolla con intención de versión final; lo que aún no la alcanza se indica como dependencia.
+
+### 9.1 Arte y animación del jefe
+- **Rig jerárquico:** la ilustración del Centinela (`Art/Enemies/Sentinel/CrimsonSentinel_Test.png`) se recortó en 12 piezas con «tapas» de tendón en las articulaciones.
+  - Se generó con un script reproducible, guardado en el scratchpad de la sesión.
+  - Archivos: `Resources/Characters/CrimsonSentinel/*`, rig en `CrimsonSentinel_rig.json`.
+  - Sustituye la deformación de un único sprite.
+  - Los brazos se alargaron un 18 % en el rig para que los gestos grandes se lean.
+- **25 clips** (`Resources/Enemies/sentinel_clips.json`): reposo con respiración, marcha, marcha enfurecida, detección, rugido, anticipación y golpe al suelo, recuperación, preparación y embestida, choque contra pared, aturdimiento, preparación, salto, caída y aterrizaje, preparación y explosión defensiva, preparación y disparo de orbes, daño, transformación, reposo enfurecido, muerte y cadáver.
+- **`BossRigAnimator2D`:**
+  - Mezcla entre clips.
+  - Estremecimiento aditivo al recibir daño, que no interrumpe el ataque.
+  - Tinte pulsante y luz roja durante la anticipación.
+  - Chispas de aturdimiento.
+  - Fase II: fisuras luminosas sobre las placas y núcleo expuesto con luz propia (`torso_cracks.png`, `core.png`).
+- **Escala:** el prefab del jefe tiene escala 0,554. Ahora se compensa tanto en el rig como en la caja de daño (≈3 u de altura). Las capturas en Unity revelaron que antes el jefe medía lo mismo que los protagonistas.
+- **Corrección del incremento 5:** en Unity un valor de fotograma clave sustituye al valor base. Tres poses de la entrega de la espada (arrodillarse, tender la mano, ofrecer la espada) estaban escritas como desplazamientos y no se habrían visto en el juego.
+
+### 9.2 Máquina de estados y combate (`CrimsonSentinelBoss2D`)
+- **Estados:** Intro, Idle, Evaluate, Approach, Telegraph, Attack, Recovery, Stunned, PhaseTransition, Dying y Dead, más el indicador Enraged (fase II).
+- **Selección de ataque:**
+  - por distancia, altura del objetivo, longitud del carril de embestida, tiempos de reutilización y penalización por repetición;
+  - la explosión defensiva responde a la cercanía prolongada o a 4 golpes recibidos;
+  - nunca lee las entradas del jugador.
+- **Ataques:**
+  - Golpe al suelo: zona marcada, impacto y ondas que recorren el suelo; se saltan o se atraviesan con el impulso.
+  - Embestida: dirección fijada al empezar la anticipación. Contra una pared aturde 2,1 s; un parry en el momento comprometido aturde 1,6 s; si falla, patina con una ventana de castigo.
+  - Salto pesado: aterriza exactamente en el punto marcado, con onda y ventana de castigo.
+  - Explosión defensiva: anillo que se contrae como aviso.
+  - Fase II — orbes orgánicos en parábola hacia puntos marcados.
+  - Fase II — charcos ácidos temporales (3,6 s, máximo 4 a la vez).
+- **Reglas:**
+  - Solo hace daño dentro de la ventana activa de cada ataque.
+  - Aturdido recibe ×1,5 de daño.
+  - Tras un aturdimiento tiene 5 s de inmunidad al parry: no se puede encadenar.
+  - Estremecimiento visual sin bloqueo en bucle.
+  - Invulnerable durante el rugido, la transformación y la muerte.
+  - La transición de fase ocurre una sola vez.
+  - La vida no cambia: 18.
+- **Física:**
+  - El jefe no colisiona con los protagonistas (el jugador no puede frenar la embestida con el cuerpo).
+  - Atraviesa las membranas de un sentido, que son refugio del jugador.
+
+### 9.3 Arena y presentación (`BossArena2D`)
+- **Inicio del combate:** pasada la válvula de la barrera.
+  - La membrana de entrada se sella y sirve de pared para la embestida.
+  - Si el compañero se queda fuera, se reagrupa dentro con un fundido discreto.
+- **Cámara y presentación:**
+  - Encuadre de cámara (5,6) con foco entre jugador y jefe y sacudidas suaves (se reducen con «reducir destellos»).
+  - Primer encuentro: despertar, rugido y título, con breve bloqueo de controles. En los reintentos, solo un rugido corto.
+- **Geometría:**
+  - Pared orgánica a la derecha, unida a la isla pintada.
+  - Dos membranas bajas para esquivar ondas y orbes.
+  - Barrera vital translúcida al fondo.
+  - Se oculta el rectángulo provisional «Aperture» de la escena.
+  - Columna de tejido que oculta la costura del fondo en x ≈ −4.
+- **Combate activo:** mientras la arena está sellada, el combate sigue activo aunque el jugador se pegue a una pared. Antes, junto a la pared derecha, el jefe dejaba de luchar.
+- **Victoria:**
+  - Animación de derrota, apertura de la entrada, disolución de la barrera vital y apertura de la membrana cooperativa si no se había estabilizado.
+  - Breve diálogo de Cero y Kael sobre la luz verde.
+  - Anomalía verde.
+  - Bandera del jefe y guardado automático con reaparición antes de la arena.
+- **HUD:** la barra del jefe muestra «GUARDIÁN DE LA BARRERA» y «NÚCLEO DESESTABILIZADO».
+
+### 9.4 Efectos y sonido
+- **`BossVfx2D`** (presupuesto de 220 partículas): polvo orgánico, escombros de tejido en la embestida, fragmentos de caparazón, chispas, anillos, marcas de aviso en el suelo y ondas.
+- **Enemigos normales:** reutilizan fragmentos y polvo al morir y chispas al recibir daño.
+- **`BossAudio2D`:** 16 sonidos sintetizados por código (originales, sin muestras de terceros) y dos bucles de combate que se mezclan con el ambiente del Acto I (que baja de volumen durante el combate).
+  - **Dependencia para versión final:** una pasada de diseño sonoro profesional o con grabaciones con licencia verificable. La síntesis actual es funcional, no un mezclado final.
+
+### 9.5 Pruebas
+- **Resultado:** 23/23 aprobadas en Unity 6000.5.5f1 en modo batch (incluye 7 pruebas con Play Mode y las 21 anteriores), 0 errores de compilación, 0 excepciones ni avisos de DOTween en el log.
+- **`Boss_FullEncounterRules`** comprueba:
+  - presentación (invulnerable, controles bloqueados y luego liberados, música);
+  - golpe al suelo: ninguna pérdida de vida durante toda la anticipación, daño en el impacto, ondas y recuperación;
+  - parry que aturde en la embestida, daño ×1,5, inmunidad que impide encadenar, aturdimiento contra la pared;
+  - salto que aterriza en el punto marcado y explosión con anticipación;
+  - fase II única con invulnerabilidad, núcleo visible y cambio de música;
+  - 3 orbes y entre 1 y 4 charcos que desaparecen;
+  - 14 s de IA libre: ningún estado dura más de 6 s, partículas dentro del presupuesto, el compañero no recibe daño y se refugia o asiste;
+  - daño de Cero y de Kael;
+  - derrota: barrera abierta, bandera, guardado y anomalía.
+- **Capturas reales de Unity:** con `INNER_ABYSS_CAPTURE_DIR`, la prueba guarda imágenes de la cámara del juego en cada momento clave y de la escena de la espada. Así se detectaron los fallos de escala, del rectángulo provisional y de la pared.
+
+### 9.6 Pendiente
+- **Centinela Inmunológico:** sigue siendo un recoloreado del jefe. Un diseño propio de calidad final necesita una ilustración dedicada por piezas (dependencia de arte). No se ha sustituido por un montaje de piezas para no presentarlo como definitivo.
+- **Arte de origen del jefe:** es una sola ilustración en vista 3/4, lo que limita los giros grandes de torso y cabeza. Para la versión final conviene un set de piezas pintado en perfil.
+- **Revisión visual pendiente en Game View:** lectura de cada ataque a velocidad real, ritmo de la música, sacudidas y HUD.
+- **Sin verificar:** las victorias completas jugando solo con Cero y solo con Kael. Las pruebas verifican daño, parry y reglas, no una partida humana.
