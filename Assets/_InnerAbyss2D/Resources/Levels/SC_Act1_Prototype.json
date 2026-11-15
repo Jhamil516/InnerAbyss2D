@@ -927,26 +927,6 @@
   ],
   "decor": [
    {
-    "type": "conduit",
-    "x": -36,
-    "y": 1.6,
-    "w": 62,
-    "h": 1.1,
-    "order": -30,
-    "color": "#B07888",
-    "speed": 0.7
-   },
-   {
-    "type": "conduit",
-    "x": -30,
-    "y": 10.6,
-    "w": 40,
-    "h": 0.8,
-    "order": -30,
-    "color": "#906070",
-    "speed": 0.5
-   },
-   {
     "type": "light",
     "x": -62.5,
     "y": -1.4,
@@ -1325,15 +1305,6 @@
     "speed": 0.9
    },
    {
-    "type": "pillar",
-    "x": -4.2,
-    "y": 3.0,
-    "w": 1.9,
-    "h": 26,
-    "color": "#C08088",
-    "order": -30
-   },
-   {
     "type": "landmark",
     "x": -36.0,
     "y": 13.0,
@@ -1416,6 +1387,66 @@
     "h": 12,
     "rot": 5,
     "color": "#FFD0D850"
+   },
+   {
+    "type": "conduit",
+    "x": -58,
+    "y": 5.5,
+    "w": 16,
+    "h": 0.9,
+    "rot": 62,
+    "order": -45,
+    "color": "#9A5A6A"
+   },
+   {
+    "type": "conduit",
+    "x": -47,
+    "y": 2.0,
+    "w": 14,
+    "h": 0.7,
+    "rot": -38,
+    "order": -45,
+    "color": "#8A5060"
+   },
+   {
+    "type": "conduit",
+    "x": -34,
+    "y": 4.0,
+    "w": 18,
+    "h": 1.1,
+    "rot": 24,
+    "order": -45,
+    "color": "#9A5A6A"
+   },
+   {
+    "type": "conduit",
+    "x": -18,
+    "y": 2.5,
+    "w": 20,
+    "h": 1.2,
+    "rot": -16,
+    "order": -45,
+    "color": "#8A5060"
+   },
+   {
+    "type": "conduit",
+    "x": -4,
+    "y": 4.5,
+    "w": 16,
+    "h": 1.4,
+    "rot": 78,
+    "order": -45,
+    "color": "#A06070"
+   },
+   {
+    "type": "conduit",
+    "x": 4,
+    "y": 0.5,
+    "w": 12,
+    "h": 0.6,
+    "rot": -55,
+    "order": -45,
+    "color": "#8A5060"
    }
   ],
   "pulses": [
@@ -1521,6 +1552,10 @@
     "x1": 96,
     "y": -22
    }
+  ],
+  "restyleMaxX": 10.0,
+  "chamberAreas": [
+   "awakening"
   ]
  },
  "enemies": [

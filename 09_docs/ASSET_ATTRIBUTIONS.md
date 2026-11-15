@@ -76,3 +76,8 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
 ## Increment 7 (14 Nov 2026)
 - `Resources/World/Terrain/*`, `Resources/World/Layers/*`, `deco_sac.png`, `deco_tendrils.png`: generated in code (NumPy/SciPy/PIL), original. Provisional until reviewed.
 - Heartbeat/swell/chime audio: synthesised at runtime, original.
+
+
+## Incremento 8 (15 nov 2026)
+- `Resources/World/Terrain/mass.png`, `flesh_rim.png`, `surface_glow.png`, `nodule.png`, `cavity.png`: generados por código, originales.
+- `Resources/Characters/{Cero,Kael}/crest.png` y `head.png`: recortados del arte existente del proyecto (cresta separada de la cabeza).

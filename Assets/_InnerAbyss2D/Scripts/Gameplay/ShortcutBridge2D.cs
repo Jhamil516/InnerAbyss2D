@@ -32,7 +32,7 @@ namespace InnerAbyss2D.Gameplay
             trigger.isTrigger = true;
             trigger.size = new Vector2(1.4f, 1.8f);
             trigger.offset = new Vector2(0f, .7f);
-            s.bridge = LevelGeometry2D.Platform(def.x0, def.x1, def.top, root, "Shortcut bridge");
+            s.bridge = LevelGeometry2D.Platform(def.x0, def.x1, def.top, root, "Shortcut bridge", SurfaceKind2D.Membrane, true);
             s.Apply(false);
             return s;
         }

@@ -93,6 +93,25 @@ namespace InnerAbyss2D.EditorTests
             Object.Destroy(rt);
         }
 
+        /// <summary>Captures including the overlay UI (canvases temporarily rendered by the camera).</summary>
+        private static void CaptureWithUi(string name)
+        {
+            var cam = Camera.main;
+            if (cam == null) { Capture(name); return; }
+            var changed = new System.Collections.Generic.List<Canvas>();
+            foreach (var c in Object.FindObjectsByType<Canvas>())
+                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.activeInHierarchy)
+                {
+                    c.renderMode = RenderMode.ScreenSpaceCamera;
+                    c.worldCamera = cam;
+                    c.planeDistance = 1f;
+                    changed.Add(c);
+                }
+            Canvas.ForceUpdateCanvases();
+            Capture(name);
+            foreach (var c in changed) c.renderMode = RenderMode.ScreenSpaceOverlay;
+        }
+
         [UnityTest]
         public IEnumerator Boss_FullEncounterRules()
         {
@@ -383,6 +402,57 @@ namespace InnerAbyss2D.EditorTests
                 yield return WaitRealtime(1.6f);
                 Capture($"world_{spot.x:+00;-00}_{spot.y:+00;-00}");
             }
+
+            // 5. the reveal of the organism (first time the shaft top is reached)
+            director.Cero.TryWarpTo(new Vector2(-49.1f, 7.1f));
+            yield return WaitRealtime(1.4f);
+            Capture("reveal_01");
+            yield return WaitRealtime(1.6f);
+            Capture("reveal_02");
+            yield return WaitUntil(() => !director.IsLocked, 4f);
+
+            // movement sequences on the floor of the meeting fold (animation review)
+            var cero = director.Cero;
+            cero.TryWarpTo(new Vector2(-26f, -3.1f));
+            yield return WaitRealtime(.8f);
+            Capture("motion_00_idle");
+            for (int f = 0; f < 40; f++)
+            {
+                cero.ApplyImpulseVelocity(new Vector2(6.2f, cero.Velocity.y));
+                yield return new WaitForFixedUpdate();
+                if (f == 3) Capture("motion_01_run_start");
+                if (f == 20) Capture("motion_02_run");
+                if (f == 26) Capture("motion_03_run");
+            }
+            yield return null;
+            Capture("motion_04_brake");
+            yield return WaitRealtime(.6f);
+            cero.ApplyImpulseVelocity(new Vector2(3f, 11f));
+            yield return WaitRealtime(.12f);
+            Capture("motion_05_jump");
+            yield return WaitUntil(() => cero.Velocity.y < 1f, 2f);
+            Capture("motion_06_apex");
+            yield return WaitUntil(() => cero.Velocity.y < -4f, 2f);
+            Capture("motion_07_fall");
+            yield return WaitUntil(() => cero.IsGrounded, 3f);
+            yield return null;
+            Capture("motion_08_land");
+
+            // the organic map: partial exploration, then the whole region known
+            var ui = Ui;
+            ui.Map.Open();
+            yield return WaitRealtime(.5f);
+            CaptureWithUi("map_01_explored_so_far");
+            ui.Map.Close();
+            foreach (var room in director.Layout.rooms)
+                if (!room.secret) GameSession.MarkCellVisited($"room|{director.SceneName}|{room.id}");
+            foreach (var flag in new[] { "act1.shortcut.cavebridge", "act1.gate.veins_veil", "act1.gate.roots_veil", "act1.shortcut.lowerlift" }) GameSession.SetFlag(flag);
+            yield return null;
+            ui.Map.Open();
+            yield return WaitRealtime(.5f);
+            CaptureWithUi("map_02_region_known");
+            ui.Map.Close();
+            yield return null;
             yield return new ExitPlayMode();
             SaveSystem.RootOverride = null;
             if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);

@@ -54,7 +54,7 @@ namespace InnerAbyss2D.Gameplay
 
         public static MovingPlatform2D Create(GeoMover2D def, Transform root)
         {
-            var go = LevelGeometry2D.Platform(def.x0, def.x0 + def.w, def.y0, root, $"Moving membrane [{def.id}]");
+            var go = LevelGeometry2D.Platform(def.x0, def.x0 + def.w, def.y0, root, $"Moving membrane [{def.id}]", SurfaceKind2D.Nodule, false);
             var mover = go.AddComponent<MovingPlatform2D>();
             mover.Id = def.id;
             mover.Width = def.w;
@@ -69,6 +69,7 @@ namespace InnerAbyss2D.Gameplay
             mover.body.useFullKinematicContacts = true;
             mover.bladder = WorldArt2D.CreateSprite("mover_bladder", go.transform, new Vector3(0f, -.42f, 0f), .9f, Color.white, -5);
             mover.bladder.transform.localScale = new Vector3(mover.bladder.transform.localScale.x * Mathf.Max(.6f, def.w / 2.2f), mover.bladder.transform.localScale.y, 1f);
+            mover.bladder.enabled = false;   // the cell nodule built by Platform() is the visible body now
             WorldPickup2D.AddGlow(go, new Color(1f, .55f, .62f), 1.6f, .45f);
             if (!string.IsNullOrEmpty(def.requiresFlag))
                 MoverValve2D.Create(mover, new Vector2(def.leverX, def.leverY), def.label, def.requiresFlag, root);
@@ -266,7 +267,7 @@ namespace InnerAbyss2D.Gameplay
 
         public static PulseMembrane2D Create(GeoPulse2D def, Transform root)
         {
-            var go = LevelGeometry2D.Platform(def.x0, def.x1, def.top, root, "Pulsing membrane");
+            var go = LevelGeometry2D.Platform(def.x0, def.x1, def.top, root, "Pulsing membrane", SurfaceKind2D.Membrane, true);
             var pulse = go.AddComponent<PulseMembrane2D>();
             pulse.solid = go.GetComponent<Collider2D>();
             pulse.renderers = go.GetComponentsInChildren<SpriteRenderer>();

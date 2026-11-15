@@ -103,6 +103,31 @@
    "rot": 0.0
   },
   {
+   "name": "crest",
+   "parent": "head",
+   "sprite": "crest",
+   "pivot": [
+    0.6841,
+    0.4639
+   ],
+   "offset": [
+    -0.04099,
+    0.21913
+   ],
+   "order": 43,
+   "scale": [
+    0.78,
+    0.78
+   ],
+   "tint": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "rot": 0
+  },
+  {
    "name": "cape",
    "parent": "torso",
    "sprite": "cape_back",

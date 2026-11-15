@@ -271,3 +271,13 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 | ART-10 | Organic terrain, depth planes, foreground, ambient life | In progress (visually not final) |
 | STORY-06 | Heartbeat, capsule, awakening, reveal, Kael's wariness and the danger before the hand | In progress (user review pending) |
 | LEVEL-07 | First cooperative puzzle after the sword | In progress |
+
+
+## Incremento 8 (2026-11-15): lenguaje del organismo vivo
+
+| ID | Descripción | Estado |
+|---|---|---|
+| ART-11 | Terreno anatómico del prólogo (masa viva, ramas, nódulos, membranas, cámaras) | En progreso (visualmente no final) |
+| ANIM-05 | Paquete de movimiento + movimiento secundario (cresta, capa, bufanda, colas) | En progreso (revisión en Editor pendiente) |
+| UI-11 | Mapa orgánico topológico | Hecho (revisión visual del usuario pendiente) |
+| STORY-07 | Toma inicial del prólogo sobre el organismo | En progreso |

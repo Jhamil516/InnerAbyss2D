@@ -83,12 +83,12 @@ namespace InnerAbyss2D.Gameplay
                 var obj = GameObject.Find(name);
                 if (obj == null || !obj.TryGetComponent(out SpriteRenderer sr) || sr.sprite == null) continue;
                 bool far = name.StartsWith("Far");
-                d.AddTexture(name + " (tiled)", sr.sprite.texture, far ? 15f : 12f, far ? .9f : .76f, far ? .9f : .8f, far ? -1.5f : -2.2f, far ? -370 : -335,
+                d.AddTexture(name + " (tiled)", sr.sprite.texture, far ? 36f : 30f, far ? .9f : .76f, far ? .9f : .8f, far ? -1.5f : -2.2f, far ? -370 : -335,
                     far ? new Color(.6f, .48f, .55f, 1f) : new Color(.72f, .56f, .62f, .85f));
                 sr.enabled = false;
             }
-            d.Add("Far organs", "far_organs", 17f, .84f, .86f, -2.5f, -355, new Color(.78f, .6f, .66f, .9f), false);
-            d.Add("Mid vessels", "mid_vessels", 13f, .6f, .72f, -1.2f, -320, new Color(.86f, .7f, .76f, .92f), false);
+            d.Add("Far organs", "far_organs", 32f, .84f, .86f, -2.5f, -355, new Color(.78f, .6f, .66f, .9f), false);
+            d.Add("Mid vessels", "mid_vessels", 28f, .6f, .72f, -1.2f, -320, new Color(.86f, .7f, .76f, .92f), false);
             d.foreground = d.Add("Foreground tendrils", "fg_tendrils", 10f, -.32f, 0f, 0f, 90, new Color(1f, 1f, 1f, .72f), true);
         }
 

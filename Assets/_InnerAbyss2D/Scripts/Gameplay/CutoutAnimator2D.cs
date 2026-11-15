@@ -40,6 +40,26 @@ namespace InnerAbyss2D.Gameplay
         private float sway;
         private float afterimageTimer;
 
+        // secondary motion: damped springs per flexible part (overlap / follow-through)
+        private sealed class Spring { public float K, D, Accel, Lift, Turn, Max, Angle, Vel; }
+        private readonly Dictionary<string, Spring> springs = new Dictionary<string, Spring>
+        {
+            { "crest",   new Spring { K = 70f, D = 9f,   Accel = .9f, Lift = 1.2f, Turn = .35f, Max = 7f } },
+            { "scarf",   new Spring { K = 42f, D = 6f,   Accel = 1.6f, Lift = 2.2f, Turn = .5f, Max = 26f } },
+            { "cape",    new Spring { K = 28f, D = 4.6f, Accel = 2.2f, Lift = 3.2f, Turn = .7f, Max = 40f } },
+            { "tail_a",  new Spring { K = 24f, D = 4.2f, Accel = 2.6f, Lift = 3.6f, Turn = .8f, Max = 48f } },
+            { "tail_b",  new Spring { K = 20f, D = 3.8f, Accel = 2.8f, Lift = 3.8f, Turn = .9f, Max = 50f } },
+            { "skirt_f", new Spring { K = 60f, D = 8f,   Accel = 1.1f, Lift = 1.6f, Turn = .3f, Max = 16f } },
+            { "skirt_b", new Spring { K = 50f, D = 7f,   Accel = 1.3f, Lift = 2f,   Turn = .35f, Max = 20f } },
+        };
+        private float lastVx, lastVy2, lastTorso;
+        private int lastFacing = 1, lastSpringFacing = 1;
+        private string lastLoop;
+        private float alertTimer, hostileScan, lastHurtTime = -10f;
+        private static readonly Collider2D[] scanBuffer = new Collider2D[12];
+        /// <summary>Diagnostics: current offset of a secondary-motion spring (degrees).</summary>
+        public float SpringAngle(string part) => springs.TryGetValue(part, out var sp) ? sp.Angle : 0f;
+
         /// <summary>0 = stable. Raises tremor and alters tint (Cero infection / Kael loss of control).</summary>
         public float Instability { get; set; }
         public string CurrentClipName => oneShot != null ? oneShot.Name : current?.Name;
@@ -69,10 +89,20 @@ namespace InnerAbyss2D.Gameplay
             if (health != null)
             {
                 health.RefreshRenderers();
-                health.Damaged += (_, _, _) => { if (!health.IsDead) { Play("hurt", .05f); hurtLock = .25f; } };
+                health.Damaged += (_, _, _) =>
+                {
+                    if (health.IsDead) return;
+                    bool repeated = Time.time - lastHurtTime < .9f;
+                    lastHurtTime = Time.time;
+                    Play(repeated && motor != null && motor.IsGrounded ? "stagger" : "hurt", .05f);
+                    hurtLock = repeated ? .45f : .25f;
+                    alertTimer = 4f;
+                };
             }
             if (TryGetComponent(out MeleeAttack2D melee))
-                melee.SwingStarted += direction => Play(direction == MeleeDirection2D.Up ? "attack_up" : direction == MeleeDirection2D.Down ? "attack_down" : "attack_fwd", .04f);
+                melee.SwingStarted += direction => alertTimer = 4f;
+            if (TryGetComponent(out MeleeAttack2D meleeAnim))
+                meleeAnim.SwingStarted += direction => Play(direction == MeleeDirection2D.Up ? "attack_up" : direction == MeleeDirection2D.Down ? "attack_down" : "attack_fwd", .04f);
             if (TryGetComponent(out CharacterPower2D power)) power.Activated += () => Play(isKael ? "barrier" : "pulse", .05f);
             if (defense != null)
                 defense.DefenseEvent += (kind, _) =>
@@ -162,8 +192,9 @@ namespace InnerAbyss2D.Gameplay
             // landing
             if (!dead && grounded && !wasGrounded && lastVy < -3f)
             {
-                if (oneShot == null || oneShot.Name == "flip") Play("land", .03f);
-                landLock = .12f;
+                bool hard = lastVy < -11.5f;
+                if (oneShot == null || oneShot.Name == "flip" || oneShot.Name == "jump") Play(hard ? "land_hard" : "land", .03f);
+                landLock = hard ? .3f : .12f;
             }
             wasGrounded = grounded;
             lastVy = v.y;
@@ -171,11 +202,33 @@ namespace InnerAbyss2D.Gameplay
             hurtLock -= dt;
 
             // locomotion layer
-            if (motor.IsDashing) SetLoop("dash", .04f);
-            else if (!grounded) SetLoop(v.y > .05f ? "jump" : "fall", .1f);
-            else if (defense != null && defense.IsGuarding) SetLoop("block", .06f);
-            else if (Mathf.Abs(v.x) > .15f) SetLoop("run", .1f);
-            else SetLoop("idle", .15f);
+            alertTimer -= dt;
+            hostileScan -= dt;
+            if (hostileScan <= 0f)
+            {
+                hostileScan = .35f;
+                if (HostileNear(5f)) alertTimer = Mathf.Max(alertTimer, 1.2f);
+            }
+            float speed = Mathf.Abs(v.x);
+            string loop;
+            if (motor.IsDashing) loop = "dash";
+            else if (!grounded) loop = v.y > 1.6f ? "jump" : v.y > -1.6f ? "apex" : "fall";
+            else if (defense != null && defense.IsGuarding) loop = "block";
+            else if (speed > 3.4f) loop = "run";
+            else if (speed > .15f) loop = "walk";
+            else loop = alertTimer > 0f ? "idle_alert" : "idle";
+            if (!dead && loop == "jump" && lastLoop != "jump" && oneShot == null) Play("jump", .03f);
+            // grounded transitions (only when no action owns the body)
+            if (grounded && !dead && oneShot == null && !motor.ControlLocked)
+            {
+                if ((loop == "run" || loop == "walk") && (lastLoop == "idle" || lastLoop == "idle_alert") && speed > 1.2f) Play("run_start", .05f);
+                else if ((loop == "idle" || loop == "idle_alert") && lastLoop == "run" && Mathf.Abs(lastVx) > 3.6f) Play("brake", .05f);
+                else if (motor.FacingDirection != lastFacing && speed > .6f) Play("turn", .03f);
+            }
+            StrideLength = loop == "walk" ? (isKael ? 1.5f : 1.4f) : (isKael ? 2.5f : 2.3f);
+            SetLoop(loop, loop == "apex" ? .18f : loop == "walk" || loop == "run" ? .12f : .15f);
+            lastLoop = loop;
+            lastFacing = motor.FacingDirection;
 
             if (current != null)
             {
@@ -206,13 +259,23 @@ namespace InnerAbyss2D.Gameplay
             }
 
             // secondary motion: cloth trails opposite to horizontal speed, lifts when falling
-            float targetSway = Mathf.Clamp(Mathf.Abs(v.x) * 2.2f - Mathf.Min(0f, v.y) * 2.5f, 0f, 30f);
-            sway = Mathf.Lerp(sway, targetSway, 1f - Mathf.Exp(-dt * 6f));
-            float flutter = Mathf.Sin(Time.time * 9f) * Mathf.Clamp01(Mathf.Abs(v.x) / 6f) * 3f;
-            Add("cape", sway * .6f + flutter);
-            Add("tail_a", sway + flutter * 1.3f);
-            Add("tail_b", sway * .9f - flutter);
-            Add("skirt_b", sway * .25f);
+            float targetSway = Mathf.Clamp(Mathf.Abs(v.x) * 1.6f - Mathf.Min(0f, v.y) * 1.8f, 0f, 24f);
+            sway = Mathf.Lerp(sway, targetSway, 1f - Mathf.Exp(-dt * 5f));
+            float flutter = Mathf.Sin(Time.time * 9f) * Mathf.Clamp01(Mathf.Abs(v.x) / 6f) * 2.2f;
+            UpdateSprings(dt, v);
+            foreach (var kv in springs)
+            {
+                float statik = kv.Key switch
+                {
+                    "cape" => sway * .5f + flutter,
+                    "tail_a" => sway * .8f + flutter,
+                    "tail_b" => sway * .75f - flutter,
+                    "skirt_b" => sway * .2f,
+                    "scarf" => sway * .3f,
+                    _ => 0f
+                };
+                Add(kv.Key, statik + kv.Value.Angle);
+            }
 
             if (Instability > 0f)
             {
@@ -244,6 +307,50 @@ namespace InnerAbyss2D.Gameplay
                     rig.SpawnAfterimage(isKael ? new Color(1f, .55f, .6f, .38f) : new Color(.45f, 1f, .65f, .38f), .22f);
                 }
             }
+        }
+
+        /// <summary>
+        /// Damped springs driven by the body forward acceleration, vertical speed changes and torso
+        /// rotation: flexible parts lag behind, overshoot and settle (overlap / follow-through).
+        /// </summary>
+        private void UpdateSprings(float dt, Vector2 v)
+        {
+            float facing = motor.FacingDirection == 0 ? 1f : motor.FacingDirection;
+            float ax = Mathf.Clamp((v.x - lastVx) / Mathf.Max(dt, .001f) * facing, -90f, 90f);
+            float ay = Mathf.Clamp((v.y - lastVy2) / Mathf.Max(dt, .001f), -120f, 120f);
+            output.TryGetValue("torso", out float torso);
+            float torsoVel = Mathf.Clamp((torso - lastTorso) / Mathf.Max(dt, .001f), -400f, 400f);
+            if (motor.FacingDirection != lastSpringFacing)
+                foreach (var sp in springs.Values) sp.Vel += sp.Turn * 60f;   // a turn whips the loose parts
+            lastSpringFacing = motor.FacingDirection;
+            float sub = Mathf.Min(dt, 1f / 60f);
+            int steps = Mathf.Clamp(Mathf.CeilToInt(dt / sub), 1, 8);
+            sub = dt / steps;
+            foreach (var sp in springs.Values)
+            {
+                float drive = ax * sp.Accel - ay * sp.Lift * .25f - torsoVel * .25f;
+                for (int i = 0; i < steps; i++)
+                {
+                    float acc = -sp.K * sp.Angle - sp.D * sp.Vel + drive;
+                    sp.Vel += acc * sub;
+                    sp.Angle += sp.Vel * sub;
+                }
+                if (Mathf.Abs(sp.Angle) > sp.Max) { sp.Angle = Mathf.Sign(sp.Angle) * sp.Max; sp.Vel *= -.3f; }
+            }
+            lastVx = v.x;
+            lastVy2 = v.y;
+            lastTorso = torso;
+        }
+
+        private bool HostileNear(float radius)
+        {
+            int n = Physics2D.OverlapCircle(transform.position, radius, ContactFilter2D.noFilter, scanBuffer);
+            for (int i = 0; i < n; i++)
+            {
+                var h = scanBuffer[i] != null ? scanBuffer[i].GetComponentInParent<CombatHealth2D>() : null;
+                if (h != null && h.Team == CombatTeam2D.Hostile && !h.IsDead) return true;
+            }
+            return false;
         }
 
         private void Add(string channel, float value)

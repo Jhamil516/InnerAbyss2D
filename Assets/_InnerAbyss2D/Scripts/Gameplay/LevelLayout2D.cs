@@ -184,6 +184,7 @@ namespace InnerAbyss2D.Gameplay
         {
             var root = new GameObject($"[INNER ABYSS] Level content ({scene})").transform;
             LevelGeometry2D.Build(geometry, root);
+            BuildChambers(root);
             if (entries != null)
                 foreach (var entry in entries)
                 {
@@ -243,6 +244,22 @@ namespace InnerAbyss2D.Gameplay
                     }
                     BossEncounter2D.Attach(target, boss.id, boss.name, boss.maxHealth, boss.arenaMinX, boss.arenaMaxX, boss.reward);
                 }
+            }
+        }
+
+        private void BuildChambers(Transform root)
+        {
+            if (rooms == null || geometry?.chamberAreas == null || geometry.chamberAreas.Length == 0) return;
+            var wanted = new System.Collections.Generic.HashSet<string>(geometry.chamberAreas);
+            var parent = new GameObject("Anatomical chambers").transform;
+            parent.SetParent(root, false);
+            for (int i = 0; i < rooms.Length; i++)
+            {
+                var room = rooms[i];
+                if (room.secret || !wanted.Contains(room.area)) continue;
+                var others = new System.Collections.Generic.List<Rect>();
+                foreach (var other in rooms) if (other != room) others.Add(other.Rect);
+                OrganicTerrain2D.BuildChamber(parent, room.Rect, others, 31 + i * 17);
             }
         }
 

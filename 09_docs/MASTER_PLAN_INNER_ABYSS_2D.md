@@ -647,3 +647,73 @@ Recovery point: tag `recovery/pre-act1-rebuild` (commit `926bdf7`). Tests run on
 - **Better:** the flat rectangles and tiled bars are gone; the tissue reads as organic.
 - **Not final:** the slabs are still regular blocks (flat tops, repeated texture, a cut corner rather than a living edge). Opening and wide shots still show platforms floating against the background. The new procedural art clashes in style with the scene's painted platforms. The sanctuary and other props are still provisional. The capsule is legible but simple.
 - **Pending:** scene 5 (the reveal) has no capture; the timing and feel of the camera moves need the user's review.
+
+
+---
+
+## 11. Incremento 8 — Lenguaje del organismo vivo: prólogo, animación y mapa (15 nov 2026) — EN PROGRESO
+
+Punto de recuperación: tag `recovery/pre-living-organism` (commit `ad6a022`). Las pruebas se ejecutan en una copia aislada del proyecto, porque el Editor del usuario permanece abierto.
+
+### 11.1 Terreno (fase A, solo en el prólogo: x < 10)
+- **Masa viva:**
+  - La masa queda en penumbra, con la oscuridad integrada en la textura.
+  - Una franja de luz superficial y un labio de carne fino con flecos irregulares.
+  - Flancos con lóbulos y zarcillos colgantes bajo los voladizos.
+  - Los bloques contiguos se fusionan en una sola masa, sin costuras.
+- **Superficies anatómicas según su contexto:**
+  - junto a una pared: rama vascular que nace de ella;
+  - bajo un techo: nódulo celular suspendido por venas;
+  - entre huecos: membrana tensada entre dos nudos.
+  - Las plataformas pintadas de la escena dentro del prólogo se visten con el mismo lenguaje.
+- **Cámaras anatómicas:** paredes de cavidad orgánicas alrededor de las habitaciones de las Cavidades del Despertar.
+- **Fondo:**
+  - Vasos sanguíneos diagonales en lugar de barras horizontales.
+  - Se quitó la columna-bloque.
+  - Planos de fondo más altos, para que no se vean sus bordes.
+
+### 11.2 Animación de Cero y Kael
+- **Crestas:** separadas de la cabeza como pieza propia; los originales se respaldaron fuera del proyecto.
+- **Movimiento secundario con muelles amortiguados** en cresta, bufanda, capa, colas y faldones. Responde a la aceleración, a los cambios de velocidad vertical, a la rotación del torso y a los giros.
+- **Clips nuevos o rehechos:**
+  - reposo con respiración y cambio de peso;
+  - reposo en alerta (cerca de enemigos o tras combatir);
+  - caminar y correr con más peso;
+  - arranque, frenado y giro;
+  - impulso de salto, ápice y caída;
+  - aterrizaje suave y fuerte;
+  - tambaleo al encadenar golpes.
+
+### 11.3 Prólogo
+- **Toma inicial:** empieza sobre el organismo, con el corazón lejano y sin plataformas, y desciende hasta la cápsula.
+- **Marcadores ocultos durante la cinemática:** barras de vida y marcador del personaje activo.
+
+### 11.4 Mapa (fase B)
+- **Nuevo `OrganicMapRenderer`:** registro topológico del organismo.
+  - Cámaras irregulares tintadas por región, con membrana y brillo interior.
+  - Venas curvas: pasaje, pasaje vertical, atajo abierto con pulsos (dorado) y pasaje secreto punteado.
+  - Cámaras conocidas pero no visitadas con contorno discontinuo.
+  - Secretos sugeridos junto a cámaras exploradas.
+  - Checkpoints, santuarios, objetivo principal, protagonistas y marcadores.
+- **Ya no dibuja colisiones ni plataformas.**
+
+### 11.5 Pruebas
+- 24/24 en Unity 6000.5.5f1 (modo batch, copia aislada).
+- La prueba de capturas incluye ahora la revelación, secuencias de movimiento y el mapa con la interfaz.
+
+### 11.6 Estado honesto
+- **Funciona y se ve mejor:**
+  - mapa orgánico;
+  - toma inicial;
+  - nódulos suspendidos, ramas y membranas;
+  - continuidad del suelo.
+- **Calidad visual todavía no final:**
+  - las grandes masas siguen leyéndose como losas, porque la geometría de colisión del nivel es rectangular (necesita rediseño de la forma de las habitaciones, no solo de su vestido);
+  - el arte es procedural, no ilustración.
+- **Provisional:**
+  - santuario (jaula cian);
+  - checkpoints;
+  - recolectables;
+  - plataformas pintadas fuera del prólogo.
+- **Animación:** solo verificada en capturas fijas; el movimiento real (springs, transiciones) requiere revisión del usuario en el Editor.
+- **Fase C/D no iniciada.**

@@ -114,16 +114,16 @@ namespace InnerAbyss2D.Gameplay
             // 1. darkness, the heartbeat — then the organism appears far above the capsule
             // open on the organism itself (the distant heart and its vessels), not on the level layout
             SetClutterVisible(false);
-            cam?.SnapTo(new Vector2(-36f, 11.5f));
-            if (cam != null) cam.OverridePosition = new Vector2(-36f, 11.5f);
-            BossCamera2D.SetZoomInstant(6.2f);
+            cam?.SnapTo(new Vector2(-38f, 18.2f));
+            if (cam != null) cam.OverridePosition = new Vector2(-38f, 18.2f);
+            BossCamera2D.SetZoomInstant(4.6f);
             yield return WaitOrSkip(2.2f);
             StartCoroutine(Fade(1f, 0f, 3.5f));
             BossAudio2D.Play(BossCue2D.Swell);
             yield return WaitOrSkip(1.5f);
             // 2. slow journey through the cavities, losing height
-            if (cam != null) { cam.OverrideSmoothTime = 2.6f; cam.OverridePosition = pod + new Vector2(6f, 3.5f); }
-            BossCamera2D.Frame(5f, .4f);
+            if (cam != null) { cam.OverrideSmoothTime = 3.2f; cam.OverridePosition = pod + new Vector2(5f, 4.5f); }
+            BossCamera2D.Frame(4.4f, .25f);
             yield return WaitOrSkip(4.5f);
             // 3. push in: the hidden capsule, pulsing with the heart
             if (cam != null) { cam.OverrideSmoothTime = 2.2f; cam.OverridePosition = pod + new Vector2(0f, .9f); }
