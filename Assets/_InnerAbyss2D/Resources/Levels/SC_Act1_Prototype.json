@@ -569,8 +569,8 @@
   },
   {
    "id": "act1.dialogue.alone",
-   "x": -60.0,
-   "y": -1.5,
+   "x": -61.0,
+   "y": -3.15,
    "w": 3.0,
    "h": 5.0,
    "lines": [
@@ -586,7 +586,8 @@
      "speaker": "Cero",
      "text": "Hay luz hacia el este. Y algo… alguien… respira más allá."
     }
-   ]
+   ],
+   "sequence": "prologue"
   },
   {
    "id": "act1.dialogue.shaft",
@@ -600,9 +601,31 @@
      "text": "Las membranas suben como escalones. Quizá arriba haya algo… o una salida más corta hacia la luz."
     }
    ]
+  },
+  {
+   "id": "act1.reveal.heart",
+   "sequence": "reveal",
+   "x": -49.2,
+   "y": 8.6,
+   "w": 2.0,
+   "h": 3.2,
+   "focusX": -36.0,
+   "focusY": 12.0,
+   "zoom": 7.2,
+   "lines": []
   }
  ],
  "coopPuzzles": [
+  {
+   "id": "act1.coop.first_steps",
+   "plateX": 5.6,
+   "plateY": -3.15,
+   "gateX": 7.6,
+   "gateY": -3.15,
+   "gateHeight": 6.6,
+   "valveX": 8.4,
+   "valveY": -3.15
+  },
   {
    "id": "act1.barrier.stabilized",
    "plateX": 71.0,
@@ -629,7 +652,9 @@
  "spawn": {
   "x": -61.0,
   "y": -3.15,
-  "holdCompanionUntil": "act1.dialogue.awakening"
+  "holdCompanionUntil": "act1.dialogue.awakening",
+  "companionX": 3.2,
+  "companionY": -1.57
  },
  "geometry": {
   "disable": [
@@ -920,15 +945,6 @@
     "order": -30,
     "color": "#906070",
     "speed": 0.5
-   },
-   {
-    "type": "sac",
-    "x": -62.5,
-    "y": -1.6,
-    "h": 2.6,
-    "order": -8,
-    "color": "#C8FFE8",
-    "speed": 0.8
    },
    {
     "type": "light",
@@ -1316,6 +1332,90 @@
     "h": 26,
     "color": "#C08088",
     "order": -30
+   },
+   {
+    "type": "landmark",
+    "x": -36.0,
+    "y": 13.0,
+    "h": 11.0,
+    "scale": 0.55,
+    "order": -340
+   },
+   {
+    "type": "mites",
+    "x": -58.0,
+    "y": 0.0,
+    "w": 14,
+    "h": 6,
+    "count": 10,
+    "color": "#9FF2D6",
+    "order": 8
+   },
+   {
+    "type": "mites",
+    "x": -53.0,
+    "y": 6.0,
+    "w": 8,
+    "h": 8,
+    "count": 6,
+    "color": "#B8FFE0",
+    "order": 8
+   },
+   {
+    "type": "mites",
+    "x": -15.0,
+    "y": -1.0,
+    "w": 20,
+    "h": 5,
+    "count": 8,
+    "color": "#9FF2D6",
+    "order": 8
+   },
+   {
+    "type": "mites",
+    "x": -3.0,
+    "y": -9.5,
+    "w": 18,
+    "h": 5,
+    "count": 7,
+    "color": "#C9A0FF",
+    "order": 8
+   },
+   {
+    "type": "shaft",
+    "x": -60.5,
+    "y": 12.5,
+    "w": 3.2,
+    "h": 16,
+    "rot": 8,
+    "color": "#FFD8DE70"
+   },
+   {
+    "type": "shaft",
+    "x": -53.0,
+    "y": 13.0,
+    "w": 2.4,
+    "h": 11,
+    "rot": 4,
+    "color": "#FFD8DE55"
+   },
+   {
+    "type": "shaft",
+    "x": -9.0,
+    "y": 8.0,
+    "w": 4.0,
+    "h": 13,
+    "rot": -7,
+    "color": "#FFD0D860"
+   },
+   {
+    "type": "shaft",
+    "x": -24.0,
+    "y": 8.0,
+    "w": 3.0,
+    "h": 12,
+    "rot": 5,
+    "color": "#FFD0D850"
    }
   ],
   "pulses": [
@@ -1477,13 +1577,6 @@
    "x": 66.0,
    "y": -2.9,
    "health": 6
-  },
-  {
-   "kind": "fragment",
-   "x": 6.0,
-   "y": -2.9,
-   "health": 3,
-   "requiresFlag": "CeroHasSisterSword"
   },
   {
    "kind": "parasite",

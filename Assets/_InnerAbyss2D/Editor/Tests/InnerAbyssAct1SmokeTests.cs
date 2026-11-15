@@ -45,6 +45,8 @@ namespace InnerAbyss2D.EditorTests
             while (Time.realtimeSinceStartup < deadline &&
                    (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previousDirector || Ui == null))
                 yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();   // the opening cinematic has its own capture/visual test
             yield return WaitRealtime(.5f);
         }
 

@@ -36,6 +36,8 @@ namespace InnerAbyss2D.EditorTests
             float deadline = Time.realtimeSinceStartup + 15f;
             while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
                 yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
             yield return WaitRealtime(.5f);
             if (Ui != null && Ui.Dialogue.IsOpen) Ui.Dialogue.Skip();
             yield return null;

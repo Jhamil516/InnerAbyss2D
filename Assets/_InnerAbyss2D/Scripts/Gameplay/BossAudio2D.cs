@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace InnerAbyss2D.Gameplay
 {
-    public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death }
+    public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death, Heartbeat, Swell, Chime }
 
     /// <summary>
     /// Original procedural audio for the Crimson Sentinel (no third-party samples): every cue is
@@ -129,6 +129,9 @@ namespace InnerAbyss2D.Gameplay
             cues[BossCue2D.Stun] = Bell("Stunned ring", .9f, 520f, .45f, wobble: true);
             cues[BossCue2D.PhaseShift] = Rise("Core destabilises", 2f, 45f, 180f, .8f, rumble: true);
             cues[BossCue2D.Death] = Roar("Sentinel death", 2.6f, 85f, 1f, falling: true);
+            cues[BossCue2D.Heartbeat] = Heartbeat();
+            cues[BossCue2D.Swell] = Rise("Organism swell", 4f, 38f, 110f, .7f, rumble: true);
+            cues[BossCue2D.Chime] = Bell("Awakening chime", 2.2f, 660f, .35f, wobble: true);
             loopOne = CombatLoop("Boss loop I - Guardián de la Barrera", 92f, false);
             loopTwo = CombatLoop("Boss loop II - Núcleo Desestabilizado", 112f, true);
         }
@@ -235,6 +238,25 @@ namespace InnerAbyss2D.Gameplay
                 d[i] = s * Mathf.Exp(-u * 6f) * Mathf.Clamp01(u * 200f) * gain * .6f;
             }
             return Make(name, d);
+        }
+
+        /// <summary>Lub-dub heartbeat: two muffled low thumps (one second).</summary>
+        private static AudioClip Heartbeat()
+        {
+            int n = Rate;
+            var d = new float[n];
+            float phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                float a = t < .32f ? Mathf.Exp(-t * 18f) : 0f;
+                float b = t >= .28f ? Mathf.Exp(-(t - .28f) * 14f) * .75f : 0f;
+                float env = a + b;
+                float hz = 48f + 30f * env;
+                phase += hz / Rate;
+                d[i] = Mathf.Sin(2f * Mathf.PI * phase) * env * .8f;
+            }
+            return Make("Heartbeat", d);
         }
 
         /// <summary>Stereo combat loop: drum-like membrane hits, sub drone and (phase II) tense tremolo.</summary>

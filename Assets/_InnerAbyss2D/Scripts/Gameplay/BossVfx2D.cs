@@ -251,7 +251,7 @@ namespace InnerAbyss2D.Gameplay
         internal static float ZoomTarget = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { shakeUntil = 0f; shakeAmplitude = 0f; ZoomTarget = -1f; }
+        private static void ResetStatics() { shakeUntil = 0f; shakeAmplitude = 0f; ZoomTarget = -1f; ZoomSpeed = 1.6f; }
 
         public static void Shake(float amplitude, float seconds)
         {
@@ -261,7 +261,10 @@ namespace InnerAbyss2D.Gameplay
             BossCameraDriver2D.Ensure();
         }
 
-        public static void Frame(float orthographicSize) { ZoomTarget = orthographicSize; BossCameraDriver2D.Ensure(); }
+        public static void Frame(float orthographicSize, float unitsPerSecond = 1.6f) { ZoomTarget = orthographicSize; ZoomSpeed = unitsPerSecond; BossCameraDriver2D.Ensure(); }
+        /// <summary>Immediate zoom (cinematic cuts).</summary>
+        public static void SetZoomInstant(float orthographicSize) { ZoomTarget = orthographicSize; ZoomSpeed = 999f; BossCameraDriver2D.Ensure(); }
+        internal static float ZoomSpeed = 1.6f;
         public static void Release() => ZoomTarget = -1f;
 
         internal static Vector2 CurrentShake()
@@ -302,7 +305,7 @@ namespace InnerAbyss2D.Gameplay
             if (vcam == null || baseSize <= 0f) return;
             var lens = vcam.Lens;
             float target = BossCamera2D.ZoomTarget > 0f ? BossCamera2D.ZoomTarget : baseSize;
-            lens.OrthographicSize = Mathf.MoveTowards(lens.OrthographicSize, target, Time.deltaTime * 1.6f);
+            lens.OrthographicSize = Mathf.MoveTowards(lens.OrthographicSize, target, Time.deltaTime * BossCamera2D.ZoomSpeed);
             vcam.Lens = lens;
         }
     }

@@ -183,6 +183,57 @@
         { "t": 0.35, "p": { "torso": 6, "head": 8, "arm_f": 128, "fore_f": 22, "arm_b": -20, "fore_b": 14, "thigh_f": 12, "shin_f": -10, "thigh_b": -5, "shin_b": -3, "sword": -104, "neck": 3 } },
         { "t": 0.95, "p": { "torso": 6, "head": 8, "arm_f": 128, "fore_f": 22, "arm_b": -20, "fore_b": 14, "thigh_f": 12, "shin_f": -10, "thigh_b": -5, "shin_b": -3, "sword": -104, "neck": 3 } },
         { "t": 1.3, "p": { "torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55 } }
+      ] },
+    {"name": "capsule_sleep", "loop": true, "length": 3.2, "base": {"_spin": 90, "_y": 0.3, "_x": 0.55, "torso": -34, "neck": -8, "head": -18, "thigh_f": 100, "shin_f": -128, "thigh_b": 90, "shin_b": -124, "arm_f": 72, "fore_f": 96, "arm_b": 62, "fore_b": 92, "cape": 26, "tail_a": 46, "tail_b": 40, "skirt_f": -10, "sword": -55}, "keys": [
+        {"t": 0, "p": {"torso": -34}},
+        {"t": 1.6, "p": {"torso": -31, "head": -15, "_y": 0.31}},
+        {"t": 3.2, "p": {"torso": -34}}
+      ] },
+    {"name": "wake_struggle", "loop": false, "length": 2.0, "keys": [
+        {"t": 0, "p": {"_spin": 90, "_y": 0.3, "_x": 0.55, "torso": -34, "neck": -8, "head": -18, "thigh_f": 100, "shin_f": -128, "thigh_b": 90, "shin_b": -124, "arm_f": 72, "fore_f": 96, "arm_b": 62, "fore_b": 92, "cape": 26, "tail_a": 46, "tail_b": 40, "skirt_f": -10, "sword": -55}},
+        {"t": 0.5, "p": {"_spin": 90, "_y": 0.3, "_x": 0.55, "torso": -34, "neck": -8, "head": -6, "thigh_f": 100, "shin_f": -128, "thigh_b": 90, "shin_b": -124, "arm_f": 40, "fore_f": 60, "arm_b": 62, "fore_b": 92, "cape": 26, "tail_a": 46, "tail_b": 40, "skirt_f": -10, "sword": -55}},
+        {"t": 1.0, "p": {"_spin": 48, "_y": -0.5, "_x": 0.42, "torso": -30, "neck": -6, "head": -4, "thigh_f": 92, "shin_f": -120, "thigh_b": 70, "shin_b": -112, "arm_f": 20, "fore_f": 40, "arm_b": -10, "fore_b": 20, "cape": 22, "tail_a": 40, "tail_b": 34, "sword": -55}},
+        {"t": 1.25, "p": {"_spin": 54, "_y": -0.52, "_x": 0.4, "torso": -30, "neck": -6, "head": -4, "thigh_f": 92, "shin_f": -120, "thigh_b": 70, "shin_b": -112, "arm_f": 20, "fore_f": 40, "arm_b": -10, "fore_b": 20, "cape": 22, "tail_a": 40, "tail_b": 34, "sword": -55}},
+        {"t": 1.6, "p": {"_y": -0.36, "hips": -10, "torso": -40, "neck": 2, "head": 10, "thigh_f": 70, "shin_f": -84, "thigh_b": -6, "shin_b": -92, "foot_b": -24, "arm_f": -12, "fore_f": 6, "arm_b": -16, "fore_b": 4, "cape": 14, "tail_a": 30, "tail_b": 24, "sword": -55}},
+        {"t": 2.0, "p": {"_y": -0.4, "hips": -8, "torso": -14, "neck": 6, "head": 16, "thigh_f": 88, "shin_f": -92, "foot_f": 6, "thigh_b": -12, "shin_b": -88, "foot_b": -30, "arm_f": 34, "fore_f": 40, "arm_b": -4, "fore_b": 30, "cape": 12, "tail_a": 30, "tail_b": 26, "skirt_f": -10, "skirt_b": 6, "sword": -55}}
+      ] },
+    {"name": "stumble", "loop": false, "length": 1.5, "plantFeet": false, "keys": [
+        {"t": 0, "p": {"_y": -0.4, "hips": -8, "torso": -14, "neck": 6, "head": 16, "thigh_f": 88, "shin_f": -92, "foot_f": 6, "thigh_b": -12, "shin_b": -88, "foot_b": -30, "arm_f": 34, "fore_f": 40, "arm_b": -4, "fore_b": 30, "cape": 12, "tail_a": 30, "tail_b": 26, "skirt_f": -10, "skirt_b": 6, "sword": -55}},
+        {"t": 0.5, "p": {"_y": -0.18, "hips": -4, "torso": -16, "head": 4, "thigh_f": 50, "shin_f": -62, "thigh_b": 8, "shin_b": -56, "arm_f": 18, "fore_f": 20, "arm_b": -14, "fore_b": 20, "sword": -55}},
+        {"t": 0.75, "p": {"torso": -8, "head": 6, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 0.95, "p": {"_x": -0.08, "torso": 14, "head": 10, "neck": 4, "thigh_f": 18, "shin_f": -20, "thigh_b": -24, "shin_b": -10, "arm_f": 62, "fore_f": 30, "arm_b": -58, "fore_b": 28, "cape": -10, "sword": -55}},
+        {"t": 1.15, "p": {"_x": -0.04, "torso": 4, "head": 10, "neck": 4, "thigh_f": 18, "shin_f": -20, "thigh_b": -24, "shin_b": -10, "arm_f": 40, "fore_f": 30, "arm_b": -40, "fore_b": 28, "cape": -10, "sword": -55}},
+        {"t": 1.5, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}}
+      ] },
+    {"name": "look_hands", "loop": false, "length": 2.2, "plantFeet": true, "keys": [
+        {"t": 0, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 0.5, "p": {"torso": -6, "head": -16, "arm_f": 58, "fore_f": 74, "arm_b": 46, "fore_b": 70, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55, "neck": -4}},
+        {"t": 1.2, "p": {"torso": -6, "head": -18, "arm_f": 62, "fore_f": 80, "arm_b": 50, "fore_b": 76, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55, "neck": -4, "hand_f": 10}},
+        {"t": 1.7, "p": {"torso": -4, "head": -14, "arm_f": 56, "fore_f": 70, "arm_b": 44, "fore_b": 68, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 2.2, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}}
+      ] },
+    {"name": "look_around", "loop": false, "length": 2.4, "plantFeet": true, "keys": [
+        {"t": 0, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 0.6, "p": {"torso": 4, "head": 14, "arm_f": 10, "fore_f": 12, "arm_b": -10, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55, "neck": 4}},
+        {"t": 1.4, "p": {"torso": 6, "head": 16, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55, "neck": 5}},
+        {"t": 1.9, "p": {"torso": 2, "head": 6, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 2.4, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}}
+      ] },
+    {"name": "recoil", "loop": false, "length": 0.7, "plantFeet": true, "keys": [
+        {"t": 0, "p": {"torso": -2, "head": 2, "arm_f": 6, "fore_f": 12, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -55}},
+        {"t": 0.15, "p": {"torso": 18, "head": 12, "arm_f": 86, "fore_f": 88, "arm_b": 70, "fore_b": 86, "thigh_f": 22, "shin_f": -30, "thigh_b": -26, "shin_b": -28, "sword": -55, "_x": -0.12}},
+        {"t": 0.7, "p": {"torso": 10, "head": 6, "arm_f": 74, "fore_f": 90, "arm_b": 60, "fore_b": 84, "thigh_f": 16, "shin_f": -24, "thigh_b": -20, "shin_b": -22, "sword": -55, "_x": -0.06}}
+      ] },
+    {"name": "wary", "loop": true, "length": 2.6, "plantFeet": true, "base": {"torso": 4, "head": -8, "neck": -2, "arm_f": 30, "fore_f": 104, "arm_b": 26, "fore_b": 100, "thigh_f": 8, "shin_f": -8, "thigh_b": -10, "shin_b": -4, "sword": -60}, "keys": [
+        {"t": 0, "p": {"head": -8}},
+        {"t": 1.3, "p": {"head": -11, "torso": 5, "_y": -0.01}},
+        {"t": 2.6, "p": {"head": -8}}
+      ] },
+    {"name": "test_swing", "loop": false, "length": 0.9, "plantFeet": true, "keys": [
+        {"t": 0, "p": {"torso": -2, "head": 2, "arm_f": 40, "fore_f": 30, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -120}},
+        {"t": 0.25, "p": {"torso": 6, "head": 4, "arm_f": -120, "fore_f": -20, "arm_b": -6, "fore_b": 14, "thigh_f": 15, "shin_f": -15, "thigh_b": -5, "shin_b": -3, "sword": -60}},
+        {"t": 0.36, "p": {"torso": -14, "head": 2, "arm_f": 96, "fore_f": 6, "arm_b": -6, "fore_b": 14, "thigh_f": 30, "shin_f": -26, "thigh_b": -22, "shin_b": -18, "sword": -80, "hips": -6, "cape": 18}},
+        {"t": 0.9, "p": {"torso": -2, "head": -6, "arm_f": 30, "fore_f": 24, "arm_b": -6, "fore_b": 14, "thigh_f": 5, "shin_f": -6, "thigh_b": -5, "shin_b": -3, "sword": -70}}
       ] }
   ]
 }

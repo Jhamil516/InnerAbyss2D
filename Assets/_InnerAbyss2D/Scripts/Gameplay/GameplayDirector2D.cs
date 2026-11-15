@@ -178,7 +178,12 @@ namespace InnerAbyss2D.Gameplay
                 Cero?.TryWarpTo(sceneStart);
             }
             if (Layout?.spawn != null && !string.IsNullOrEmpty(Layout.spawn.holdCompanionUntil) && !GameSession.HasFlag(Layout.spawn.holdCompanionUntil))
+            {
                 companionHoldFlag = Layout.spawn.holdCompanionUntil;
+                // before the meeting the companion waits at its story spot (e.g. Kael on a ledge, watching)
+                if (Kael != null && (Layout.spawn.companionX != 0f || Layout.spawn.companionY != 0f) && !GameSession.PendingSpawnFromSave)
+                    Kael.TryWarpTo(new Vector2(Layout.spawn.companionX, Layout.spawn.companionY + .05f));
+            }
             if (freshStart)
                 GameSession.SetRetryCheckpoint(SceneName, "scene.start", sceneStart);
 

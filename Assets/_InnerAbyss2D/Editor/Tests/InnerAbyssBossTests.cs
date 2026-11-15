@@ -22,7 +22,17 @@ namespace InnerAbyss2D.EditorTests
     {
         private static string tempRoot;
         private static AbyssUiRoot Ui => Object.FindAnyObjectByType<AbyssUiRoot>();
-        private static string CaptureDir => System.Environment.GetEnvironmentVariable("INNER_ABYSS_CAPTURE_DIR");
+        /// <summary>Env INNER_ABYSS_CAPTURE_DIR, or the path written in Library/InnerAbyss_CaptureDir.txt (Editor runs).</summary>
+        private static string CaptureDir
+        {
+            get
+            {
+                var env = System.Environment.GetEnvironmentVariable("INNER_ABYSS_CAPTURE_DIR");
+                if (!string.IsNullOrEmpty(env)) return env;
+                const string file = "Library/InnerAbyss_CaptureDir.txt";
+                return File.Exists(file) ? File.ReadAllText(file).Trim() : null;
+            }
+        }
 
         private static IEnumerator WaitRealtime(float seconds)
         {
@@ -51,6 +61,8 @@ namespace InnerAbyss2D.EditorTests
             float deadline = Time.realtimeSinceStartup + 15f;
             while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
                 yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
             yield return WaitRealtime(.5f);
             GameSession.SetFlag(GameSession.CeroSwordFlag);
             GameSession.SetFlag(SisterSwordCeremony2D.MeetingFlag);
@@ -243,6 +255,7 @@ namespace InnerAbyss2D.EditorTests
             var seenStates = new HashSet<BossState2D>();
             var seenCompanion = new HashSet<CompanionFollowState>();
             float stateStart = Time.realtimeSinceStartup, longest = 0f;
+            string longestState = "";
             var lastState = boss.State;
             int maxParticles = 0;
             float runEnd = Time.realtimeSinceStartup + 14f;
@@ -253,14 +266,19 @@ namespace InnerAbyss2D.EditorTests
                 // keep the player moving between the arena sides (positions only, no inputs)
                 float phase = Mathf.Repeat(Time.realtimeSinceStartup, 6f);
                 if (phase < .02f) cero.TryWarpTo(new Vector2(Random.Range(encounter.ArenaMinX + 1f, encounter.ArenaMaxX - 1f), -3.1f));
-                if (boss.State != lastState) { longest = Mathf.Max(longest, Time.realtimeSinceStartup - stateStart); stateStart = Time.realtimeSinceStartup; lastState = boss.State; }
+                if (boss.State != lastState)
+                {
+                    float dur = Time.realtimeSinceStartup - stateStart;
+                    if (dur > longest) { longest = dur; longestState = lastState + " " + boss.History; }
+                    stateStart = Time.realtimeSinceStartup; lastState = boss.State;
+                }
                 seenStates.Add(boss.State);
                 seenCompanion.Add(follower.State);
                 maxParticles = Mathf.Max(maxParticles, BossVfx2D.AliveParticles);
                 yield return null;
             }
             longest = Mathf.Max(longest, Time.realtimeSinceStartup - stateStart);
-            Assert.Less(longest, 6f, "the boss never stays stuck in one state | " + string.Join(",", seenStates));
+            Assert.Less(longest, 6f, "the boss never stays stuck in one state | longest=" + longestState + " | " + string.Join(",", seenStates));
             Assert.IsTrue(seenStates.Contains(BossState2D.Telegraph) && seenStates.Contains(BossState2D.Recovery), "keeps attacking with tells and recoveries");
             Assert.LessOrEqual(maxParticles, BossVfx2D.ParticleBudget, "VFX stay inside the particle budget");
             Assert.AreEqual(kaelHp, kaelHealth.CurrentHealth, "the companion is never hit by the boss");
@@ -307,6 +325,8 @@ namespace InnerAbyss2D.EditorTests
             GameSession.StartNew(SaveSystem.DebugSlot);
             var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
             while (!load.isDone) yield return null;
+            yield return WaitRealtime(.3f);
+            PrologueCinematic2D.Skip();
             yield return WaitRealtime(1f);
             var director = GameplayDirector2D.Instance;
             Capture("sword_00_awakening_unarmed");
@@ -329,6 +349,40 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitRealtime(.5f);
             Capture("sword_99_armed");
             Assert.IsTrue(GameSession.CeroHasSisterSword);
+            yield return new ExitPlayMode();
+            SaveSystem.RootOverride = null;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+    
+        [UnityTest]
+        public IEnumerator Capture_PrologueAndWorld()
+        {
+            // Plays the real opening cinematic and captures it, then frames key prologue spots.
+            if (string.IsNullOrEmpty(CaptureDir)) { Assert.Pass("no capture folder requested"); yield break; }
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssCap2_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float t0 = Time.realtimeSinceStartup;
+            var shots = new[] { .5f, 3.5f, 6.5f, 9.5f, 12.5f, 15f, 16.6f, 18.5f, 20.5f, 23f };
+            for (int i = 0; i < shots.Length; i++)
+            {
+                while (Time.realtimeSinceStartup - t0 < shots[i]) yield return null;
+                Capture($"prologue_{i:00}");
+            }
+            yield return WaitUntil(() => !PrologueCinematic2D.IsRunning, 10f);
+            Assert.IsFalse(PrologueCinematic2D.IsRunning, "the prologue ends and gives control");
+            yield return WaitRealtime(1f);
+            var director = GameplayDirector2D.Instance;
+            Capture("world_00_capsule_gameplay");
+            foreach (var spot in new[] { new Vector2(-55f, 4.3f), new Vector2(-45f, 6.1f), new Vector2(-37f, -6.9f), new Vector2(-20f, -3.1f), new Vector2(-6f, -11.9f), new Vector2(-14f, 8.3f), new Vector2(15f, -11.9f) })
+            {
+                director.Cero.TryWarpTo(spot);
+                yield return WaitRealtime(1.6f);
+                Capture($"world_{spot.x:+00;-00}_{spot.y:+00;-00}");
+            }
             yield return new ExitPlayMode();
             SaveSystem.RootOverride = null;
             if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);

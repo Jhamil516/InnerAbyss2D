@@ -600,3 +600,50 @@ Punto de recuperación previo: tag `recovery/pre-increment6` (commit `778c913`).
 - **Arte de origen del jefe:** es una sola ilustración en vista 3/4, lo que limita los giros grandes de torso y cabeza. Para la versión final conviene un set de piezas pintado en perfil.
 - **Revisión visual pendiente en Game View:** lectura de cada ataque a velocidad real, ritmo de la música, sacudidas y HUD.
 - **Sin verificar:** las victorias completas jugando solo con Cero y solo con Kael. Las pruebas verifican daño, parry y reglas, no una partida humana.
+
+
+---
+
+## 10. Increment 7 — Act I rebuild: prologue (14 Nov 2026) — IN PROGRESS, visual review pending
+
+Recovery point: tag `recovery/pre-act1-rebuild` (commit `926bdf7`). Tests run on an **isolated copy** of the project (the user's Editor stays open; the original is never opened twice).
+
+### 10.1 What was implemented
+- **Organic terrain (`OrganicTerrain2D`):** solids and platforms are drawn as meshes with an irregular outline, cellular tissue texture, a glossy membrane rim along the walkable edge and a webbed belly underneath. Colliders unchanged. Vessels and the column replace the old tiled bars.
+- **Depth (`DepthLayers2D`):**
+  - The scene's painted backgrounds become endless planes, so their edges no longer show.
+  - New generated planes: far organs and mid vessels.
+  - Foreground layer at the screen edges that loses opacity near the player.
+  - Distant heart as a landmark with its own parallax.
+- **Ambient life:**
+  - luminous polyps on tissue tops (with a light budget);
+  - glow-mites that shy away from the player;
+  - light shafts;
+  - new sac and tendril art.
+- **Prologue cinematic (`PrologueCinematic2D`):**
+  - heartbeat in darkness;
+  - fade over the organism;
+  - camera journey and push-in on the capsule pulsing with the heart;
+  - the capsule opens;
+  - Cero struggles up, stumbles, looks at his hands and around;
+  - control is handed over and his thoughts play.
+  - Hold Jump to skip.
+- **Reveal (`RevealMoment2D`):** in the Pozo de Ascenso the camera pulls back toward the heart. Not captured yet.
+- **Meeting with Kael:**
+  - Kael waits on a ledge, watching warily.
+  - A Fragmento emerges behind the unarmed Cero; he backs away and falls.
+  - Kael jumps down and kills it.
+  - Hand, conversation and sword (as before), plus a test swing.
+- **First cooperative puzzle** after the sword (plate + membrane).
+- **Rig clips:** sleep, struggle, stumble, look at hands, look around, recoil, wary, test swing.
+- **Audio:** synthesised heartbeat, swell and chime.
+
+### 10.2 Tests
+- 24/24 in Unity 6000.5.5f1 (batchmode on the isolated copy).
+- New capture test: `Capture_PrologueAndWorld`.
+- Intermittent: in one run a boss state lasted 6.07 s (limit 6 s). The test now reports which state it was if it happens again.
+
+### 10.3 Honest visual assessment (from the Game View captures)
+- **Better:** the flat rectangles and tiled bars are gone; the tissue reads as organic.
+- **Not final:** the slabs are still regular blocks (flat tops, repeated texture, a cut corner rather than a living edge). Opening and wide shots still show platforms floating against the background. The new procedural art clashes in style with the scene's painted platforms. The sanctuary and other props are still provisional. The capsule is legible but simple.
+- **Pending:** scene 5 (the reveal) has no capture; the timing and feel of the camera moves need the user's review.

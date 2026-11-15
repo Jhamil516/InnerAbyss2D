@@ -262,3 +262,12 @@ La articulación ya no depende de capas externas, pero **F3-01/F3-02 no se marca
 | BOSS-04 | Arena sellada, cámara, presentación, victoria (barrera, diálogo, anomalía, guardado). | P0 | Inicio y final correctos; progreso guardado. | Hecho (automático) / revisión visual pendiente |
 | AUD-02 | Audio procedural del jefe y música de combate en 2 fases. | P1 | Rugidos, impactos, parry, aturdimiento, fase y muerte. | En progreso (pasada de sonido final pendiente) |
 | ENM-04 | Diseño propio del Centinela Inmunológico. | P1 | Silueta y arte propios. | Bloqueado: necesita ilustración dedicada |
+
+
+## Increment 7 (2026-11-14): Act I rebuild — prologue
+
+| ID | Description | Status |
+|---|---|---|
+| ART-10 | Organic terrain, depth planes, foreground, ambient life | In progress (visually not final) |
+| STORY-06 | Heartbeat, capsule, awakening, reveal, Kael's wariness and the danger before the hand | In progress (user review pending) |
+| LEVEL-07 | First cooperative puzzle after the sword | In progress |

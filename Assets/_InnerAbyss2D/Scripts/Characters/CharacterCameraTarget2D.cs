@@ -19,6 +19,10 @@ namespace InnerAbyss2D.Characters
         public Vector3 ExtraOffset { get; set; }
         /// <summary>Optional framing point (boss fights): the camera aims between the target and this point.</summary>
         public Vector3? FocusPoint { get; set; }
+        /// <summary>Cinematic override: the camera travels to this point instead of following the target.</summary>
+        public Vector3? OverridePosition { get; set; }
+        /// <summary>Smoothing used while <see cref="OverridePosition"/> is set (slow, cinematic moves).</summary>
+        public float OverrideSmoothTime { get; set; } = 1.2f;
         [SerializeField, Range(0f, 1f)] private float focusWeight = .35f;
         private Vector3 smoothedPosition;
         private bool hasSmoothed;
@@ -40,14 +44,25 @@ namespace InnerAbyss2D.Characters
             }
         }
 
+        /// <summary>Places the camera instantly (start of a cinematic).</summary>
+        public void SnapTo(Vector3 position)
+        {
+            smoothedPosition = new Vector3(position.x, position.y, preserveZ ? fixedZ : position.z);
+            smoothVelocity = Vector3.zero;
+            hasSmoothed = true;
+            transform.position = smoothedPosition;
+        }
+
         private void LateUpdate()
         {
-            if (target == null) return;
+            if (target == null && !OverridePosition.HasValue) return;
+            if (target == null) { SnapTo(Vector3.SmoothDamp(transform.position, OverridePosition.Value, ref smoothVelocity, OverrideSmoothTime)); return; }
             Vector3 desired = target.position + targetOffset;
             if (FocusPoint.HasValue) desired = Vector3.Lerp(desired, FocusPoint.Value, focusWeight);
+            if (OverridePosition.HasValue) desired = OverridePosition.Value;
             if (preserveZ) desired.z = fixedZ;
             if (!hasSmoothed) { smoothedPosition = transform.position; hasSmoothed = true; }
-            smoothedPosition = Vector3.SmoothDamp(smoothedPosition, desired, ref smoothVelocity, smoothTime);
+            smoothedPosition = Vector3.SmoothDamp(smoothedPosition, desired, ref smoothVelocity, OverridePosition.HasValue ? OverrideSmoothTime : smoothTime);
             transform.position = smoothedPosition + ExtraOffset;
         }
     }

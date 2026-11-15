@@ -71,3 +71,8 @@ Solicitudes de generación: transparencia alfa, personaje/efecto aislado, estilo
 - `Resources/World/membrane_gate.png`: redibujado por código (original); sustituye la versión rectangular anterior.
 - `Resources/World/shard.png`: dibujado por código (original).
 - Audio del jefe: sintetizado en tiempo de ejecución por `BossAudio2D` (original, sin muestras).
+
+
+## Increment 7 (14 Nov 2026)
+- `Resources/World/Terrain/*`, `Resources/World/Layers/*`, `deco_sac.png`, `deco_tendrils.png`: generated in code (NumPy/SciPy/PIL), original. Provisional until reviewed.
+- Heartbeat/swell/chime audio: synthesised at runtime, original.

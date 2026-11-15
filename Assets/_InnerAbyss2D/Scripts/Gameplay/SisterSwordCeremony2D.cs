@@ -78,13 +78,27 @@ namespace InnerAbyss2D.Gameplay
             var ceroRig = cero.GetComponent<CutoutRig2D>();
             var kaelRig = kael.GetComponent<CutoutRig2D>();
 
-            // Let Cero settle on the ground before kneeling.
+            // Let Cero settle on the ground.
             float settle = 0f;
             while (!cero.IsGrounded && settle < 1.5f) { settle += Time.deltaTime; yield return null; }
+            var cam = FindAnyObjectByType<CharacterCameraTarget2D>();
+            if (cam != null) cam.FocusPoint = (cero.transform.position + kael.transform.position) * .5f + Vector3.up * .8f;
+            BossCamera2D.Frame(3.9f, 1.1f);
             int side = kael.transform.position.x >= cero.transform.position.x ? 1 : -1;
             cero.FaceDirection(side);
-            ceroAnim?.Hold("kneel", .35f);
-            yield return new WaitForSeconds(.6f);
+            kael.FaceDirection(-side);
+            // 0a. They see each other: Kael, wary, studies the stranger from his ledge.
+            kaelAnim?.Hold("wary", .3f);
+            yield return new WaitForSeconds(1.4f);
+            // 0b. Danger: a Fragmento tears out of the tissue behind Cero; unarmed, he can only back away.
+            cero.GetComponent<CombatHealth2D>()?.GrantInvulnerability(30f);
+            yield return Threat(director, cero, kael, ceroAnim, kaelAnim, side);
+            // Cero ended on his knees after the scare; Kael turns to him.
+            int towardCero = cero.transform.position.x >= kael.transform.position.x ? 1 : -1;
+            side = -towardCero;
+            cero.FaceDirection(towardCero * -1);
+            if (cam != null) cam.FocusPoint = (cero.transform.position + kael.transform.position) * .5f + Vector3.up * .8f;
+            yield return new WaitForSeconds(.5f);
 
             // 1. Kael approaches and offers his hand.
             float targetX = cero.transform.position.x + side * 1.15f;
@@ -124,6 +138,12 @@ namespace InnerAbyss2D.Gameplay
                 new Color(.55f, 1f, .7f, .95f), 2.2f, .45f);
             kaelAnim?.Release(.4f);
             yield return new WaitForSeconds(.4f);
+            // Cero studies the blade and tries a first, careful swing.
+            ceroAnim?.Hold("test_swing", .12f);
+            yield return new WaitForSeconds(.32f);
+            BossVfx2D.Sparks((Vector2)cero.transform.position + new Vector2(cero.FacingDirection * 1.1f, 1.1f), new Color(.6f, 1f, .8f, .9f), 8);
+            BossAudio2D.Play(BossCue2D.Chime);
+            yield return new WaitForSeconds(.7f);
             ceroAnim?.Hold("sword_raise", .12f);
             director.ShowMessage("ESPADA HERMANA — Cero puede atacar.", 3f);
             yield return new WaitForSeconds(1.3f);
@@ -133,10 +153,69 @@ namespace InnerAbyss2D.Gameplay
             yield return Say(director, Slice(5, 8));
             GameSession.SetFlag(HandoffFlag);
             GameSession.SetFlag(MeetingFlag);
+            if (cam != null) cam.FocusPoint = null;
+            BossCamera2D.Release();
             director.Unlock("ceremony");
             director.ShowMessage("J / clic: golpe · Arriba/Abajo + J: golpe dirigido · K / clic derecho: esquivar (Cero) o bloquear (Kael)", 6f);
             IsRunning = false;
             Destroy(gameObject);
+        }
+
+        /// <summary>
+        /// The small danger that decides Kael: a Fragmento emerges behind Cero and advances; Cero
+        /// recoils and falls; Kael leaps down and cuts it down. The enemy is scripted (no free AI),
+        /// Cero cannot be hurt, and a safety timer guarantees the scene always completes.
+        /// </summary>
+        private IEnumerator Threat(GameplayDirector2D director, CharacterMotor2D cero, CharacterMotor2D kael, CutoutAnimator2D ceroAnim, CutoutAnimator2D kaelAnim, int side)
+        {
+            Vector2 spawn = (Vector2)cero.transform.position + new Vector2(-side * 3.4f, .1f);
+            var enemy = EnemyFactory2D.Spawn(WaveEnemyKind2D.CorruptedFragment, spawn, 4f, 2);
+            enemy.ScriptedState = EnemyState2D.Detect;
+            var body = enemy.GetComponent<Rigidbody2D>();
+            var health = enemy.GetComponent<CombatHealth2D>();
+            BossVfx2D.Dust(spawn, 12, 1.2f);
+            BossVfx2D.Shards(spawn + Vector2.up * .4f, side, 8);
+            BossAudio2D.Play(BossCue2D.Growl);
+            BossCamera2D.Shake(.12f, .25f);
+            yield return new WaitForSeconds(.6f);
+            ceroAnim?.Hold("recoil", .1f);
+            cero.FaceDirection(-side);
+            enemy.ScriptedState = EnemyState2D.Chase;
+            bool kaelJumped = false;
+            float t = 0f;
+            while (health != null && !health.IsDead && t < 6f)
+            {
+                t += Time.deltaTime;
+                float gap = cero.transform.position.x - enemy.transform.position.x;
+                if (Mathf.Abs(gap) > 1.7f && enemy.ScriptedState == EnemyState2D.Chase)
+                    body.linearVelocity = new Vector2(Mathf.Sign(gap) * 1.6f, body.linearVelocity.y);
+                else if (enemy.ScriptedState == EnemyState2D.Chase)
+                {
+                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    enemy.ScriptedState = EnemyState2D.Windup;   // the tell holds while Kael closes in
+                    ceroAnim?.Hold("kneel", .25f);                 // Cero stumbles back onto his knees
+                }
+                // Kael decides: leaps from the ledge toward the threat and strikes
+                if (t > 1.1f)
+                {
+                    kaelAnim?.Release(.15f);
+                    float target = enemy.transform.position.x + side * 1.05f;
+                    float dx = target - kael.transform.position.x;
+                    if (!kaelJumped && kael.IsGrounded) { kael.SetAutomatedInput(Mathf.Sign(dx), true, 1.3f); kaelJumped = true; }
+                    else if (Mathf.Abs(dx) > .25f) kael.SetAutomatedInput(Mathf.Sign(dx), false, 1.3f);
+                    else
+                    {
+                        kael.SetAutomatedInput(0f);
+                        kael.FaceDirection(enemy.transform.position.x >= kael.transform.position.x ? 1 : -1);
+                        if (kael.IsGrounded && kael.TryGetComponent(out MeleeAttack2D melee)) melee.TryAutomatedAttack();
+                    }
+                }
+                yield return null;
+            }
+            if (health != null && !health.IsDead) health.ApplyDamage(99, CombatTeam2D.Protagonists);   // safety: the scene always resolves
+            cero.GetComponent<CombatHealth2D>()?.ClearInvulnerability();   // the protection only lasts for the scripted danger
+            kael.SetAutomatedInput(0f);
+            yield return new WaitForSeconds(.6f);
         }
 
         /// <summary>A copy of Cero's sword part held upright in Kael's back hand.</summary>

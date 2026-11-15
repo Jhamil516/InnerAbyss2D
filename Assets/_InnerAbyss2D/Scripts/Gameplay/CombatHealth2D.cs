@@ -114,6 +114,9 @@ namespace InnerAbyss2D.Gameplay
             RestoreTo(health, graceSeconds);
         }
 
+        /// <summary>Ends any invulnerability window (scripted scenes that protected a character).</summary>
+        public void ClearInvulnerability() => invulnerabilityRemaining = 0f;
+
         public void GrantInvulnerability(float seconds) =>
             invulnerabilityRemaining = Mathf.Max(invulnerabilityRemaining, seconds);
 

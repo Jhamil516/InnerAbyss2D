@@ -42,6 +42,8 @@ namespace InnerAbyss2D.Gameplay
             bool open = IsOpen;
             foreach (var c in bridge.GetComponents<Collider2D>()) c.enabled = open;
             foreach (var r in bridge.GetComponentsInChildren<SpriteRenderer>()) r.color = open ? Color.white : new Color(1f, 1f, 1f, .18f);
+            var surface = bridge.GetComponentInChildren<OrganicSurface2D>();
+            if (surface != null) surface.SetTint(open ? Color.white : new Color(1f, .8f, .85f, .2f));
             if (valveVisual != null) valveVisual.color = open ? new Color(.6f, 1f, .7f) : Color.white;
             if (animate) WorldArt2D.Flash("ring_green", bridge.transform.position, Color.white, 4f, .5f);
         }

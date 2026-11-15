@@ -106,7 +106,9 @@ namespace InnerAbyss2D.Gameplay
         public float ZoneRadius => zoneRadius;
         public bool IsAerial => kind != WaveEnemyKind2D.CorruptedFragment && kind != WaveEnemyKind2D.ImmuneSentinel;
         public bool ExternalVisuals { get; set; }
-        public string AnimationState => State.ToString().ToLowerInvariant();
+        public string AnimationState => (ScriptedState ?? State).ToString().ToLowerInvariant();
+        /// <summary>Cinematic control: while set, the AI is paused and this state drives the animation.</summary>
+        public EnemyState2D? ScriptedState { get; set; }
         public bool IsTelegraphing { get; private set; }
         public event Action<bool> TelegraphChanged;
         public event Action ShieldBlocked;
@@ -184,6 +186,7 @@ namespace InnerAbyss2D.Gameplay
         private void FixedUpdate()
         {
             if (dead) { State = EnemyState2D.Dead; return; }
+            if (ScriptedState.HasValue) return;   // a scripted scene moves this enemy
             float dt = Time.fixedDeltaTime;
             if (hurtRemaining > 0f)
             {

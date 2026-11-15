@@ -53,6 +53,8 @@ namespace InnerAbyss2D.Gameplay
         public float x, y;
         /// <summary>The companion waits at its scene position until this flag is set (first meeting).</summary>
         public string holdCompanionUntil;
+        /// <summary>Where the companion waits before the meeting (0,0 = keep its scene position).</summary>
+        public float companionX, companionY;
     }
 
     [Serializable]
@@ -76,7 +78,8 @@ namespace InnerAbyss2D.Gameplay
         public float w = 2f;
         public float h = 4f;
         public string unlockPower;
-        public string sequence;      // scripted scene instead of a plain conversation ("sister_sword")
+        public string sequence;      // scripted scene instead of a plain conversation ("sister_sword", "prologue", "reveal")
+        public float focusX, focusY, zoom;   // camera framing for "reveal" moments
         public DialogueLine2D[] lines;
     }
 
@@ -191,6 +194,17 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var dialogue in dialogues)
                 {
                     var area = new Rect(dialogue.x - dialogue.w / 2f, dialogue.y - dialogue.h / 2f, dialogue.w, dialogue.h);
+                    if (dialogue.sequence == "prologue")
+                    {
+                        var prologue = PrologueCinematic2D.Create(director, new Vector2(dialogue.x, dialogue.y), dialogue.lines, dialogue.id);
+                        if (prologue != null) prologue.transform.SetParent(root, true);
+                        continue;
+                    }
+                    if (dialogue.sequence == "reveal")
+                    {
+                        RevealMoment2D.Create(area, dialogue.id, new Vector2(dialogue.focusX, dialogue.focusY), dialogue.zoom).transform.SetParent(root, true);
+                        continue;
+                    }
                     if (dialogue.sequence == "sister_sword")
                     {
                         var ceremony = SisterSwordCeremony2D.Create(area, dialogue.lines);

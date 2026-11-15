@@ -112,8 +112,9 @@ namespace InnerAbyss2D.Gameplay
             go.transform.position = new Vector3((s.x0 + s.x1) * .5f, (s.top + s.bottom) * .5f, 0f);
             var box = go.AddComponent<BoxCollider2D>();
             box.size = new Vector2(w, h);
-            TiledRenderer("Interior", go.transform, "tile_tissue", 128f, new Vector2(w, h), Vector3.zero, -6);
-            TiledRenderer("Crust", go.transform, "tile_crust", 120f, new Vector2(w + .2f, .7f), new Vector3(0f, h * .5f - .2f, 0f), -5);
+            // living-tissue mesh (thin slabs and ceilings get hanging lobes underneath)
+            int seed = Mathf.Abs(Mathf.RoundToInt(s.x0 * 7f + s.top * 13f)) % 997;
+            OrganicTerrain2D.BuildSolid(go.transform, Mathf.Min(s.x0, s.x1), Mathf.Max(s.x0, s.x1), Mathf.Max(s.top, s.bottom), Mathf.Min(s.top, s.bottom), seed, h < 2.6f);
             return go;
         }
 
@@ -143,7 +144,8 @@ namespace InnerAbyss2D.Gameplay
             var effector = go.AddComponent<PlatformEffector2D>();
             effector.useOneWay = true;
             effector.surfaceArc = 160f;
-            TiledRenderer("Membrane", go.transform, "tile_membrane", 110f, new Vector2(w + .3f, .72f), new Vector3(0f, -.12f, 0f), -4);
+            int seed = Mathf.Abs(Mathf.RoundToInt(x0 * 11f + top * 17f)) % 997;
+            OrganicTerrain2D.BuildShelf(go.transform, Mathf.Min(x0, x1), Mathf.Max(x0, x1), top, seed);
             return go;
         }
 
@@ -161,8 +163,11 @@ namespace InnerAbyss2D.Gameplay
             {
                 case "conduit":
                 {
-                    var r = TiledRenderer("Conduit", go.transform, "deco_conduit", 128f, new Vector2(d.w, d.h), Vector3.zero, d.order, tint);
-                    go.AddComponent<DecorAnimator2D>().Setup(DecorAnimator2D.Mode.Flow, d.speed, r);
+                    // living vessel along the conduit's axis (rotated by d.rot)
+                    var axis = (Vector2)(Quaternion.Euler(0f, 0f, d.rot) * Vector3.right) * d.w * .5f;
+                    var c = new Vector2(d.x, d.y);
+                    go.transform.rotation = Quaternion.identity;
+                    OrganicTerrain2D.BuildVessel(go.transform, c - axis, c + axis, Mathf.Max(.4f, d.h), Mathf.Abs(Mathf.RoundToInt(d.x * 3f + d.y * 5f)) % 997, d.order, tint * new Color(.85f, .75f, .8f, 1f));
                     break;
                 }
                 case "sac":
@@ -182,13 +187,20 @@ namespace InnerAbyss2D.Gameplay
                 case "pillar":
                 {
                     // organic tissue column without collision (hides seams between scene art and data-built areas)
-                    TiledRenderer("Pillar", go.transform, "tile_tissue", 128f, new Vector2(d.w, d.h), Vector3.zero, d.order, tint);
-                    var crustL = TiledRenderer("Crust L", go.transform, "tile_crust", 120f, new Vector2(d.h, .6f), new Vector3(-d.w * .5f, 0f, 0f), d.order + 1, tint);
-                    crustL.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                    var crustR = TiledRenderer("Crust R", go.transform, "tile_crust", 120f, new Vector2(d.h, .6f), new Vector3(d.w * .5f, 0f, 0f), d.order + 1, tint);
-                    crustR.transform.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                    var pillar = OrganicTerrain2D.BuildSolid(go.transform, d.x - d.w * .5f, d.x + d.w * .5f, d.y + d.h * .5f, d.y - d.h * .5f, 77, false);
+                    foreach (var mr in pillar.GetComponentsInChildren<MeshRenderer>()) mr.sortingOrder = d.order;
+                    pillar.GetComponent<OrganicSurface2D>()?.SetTint(tint);
                     break;
                 }
+                case "mites":
+                    go.AddComponent<AmbientCritters2D>().Setup(new Vector2(d.w, d.h), d.count, tint, d.order);
+                    break;
+                case "shaft":
+                    AmbientLife2D.Shaft(go.transform, new Vector2(d.x, d.y), d.w, d.h, d.rot, tint);
+                    break;
+                case "landmark":
+                    LandmarkParallax2D.Create(go.transform, d);
+                    break;
                 case "motes":
                     go.AddComponent<AmbientMotes2D>().Setup(new Vector2(d.w, d.h), d.count, tint, d.order, false);
                     break;

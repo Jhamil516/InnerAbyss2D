@@ -260,6 +260,7 @@ namespace InnerAbyss2D.Gameplay
     {
         private Collider2D solid;
         private SpriteRenderer[] renderers;
+        private OrganicSurface2D surface;
         private float on, off, phase;
         public bool IsSolid => solid != null && solid.enabled;
 
@@ -269,6 +270,7 @@ namespace InnerAbyss2D.Gameplay
             var pulse = go.AddComponent<PulseMembrane2D>();
             pulse.solid = go.GetComponent<Collider2D>();
             pulse.renderers = go.GetComponentsInChildren<SpriteRenderer>();
+            pulse.surface = go.GetComponentInChildren<OrganicSurface2D>();
             pulse.on = Mathf.Max(.5f, def.on);
             pulse.off = Mathf.Max(.3f, def.off);
             pulse.phase = def.phase;
@@ -285,6 +287,7 @@ namespace InnerAbyss2D.Gameplay
             float alpha = solidNow ? (warning ? .55f + .45f * Mathf.Abs(Mathf.Sin(Time.time * 18f)) : 1f) : .14f;
             Color tint = solidNow ? (warning ? new Color(1f, .7f, .75f, alpha) : new Color(1f, 1f, 1f, alpha)) : new Color(1f, .6f, .7f, alpha);
             foreach (var r in renderers) if (r != null) r.color = tint;
+            if (surface != null) surface.SetTint(tint);
             transform.localScale = new Vector3(1f, solidNow ? 1f : .6f, 1f);
         }
     }
