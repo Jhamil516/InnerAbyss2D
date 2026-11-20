@@ -113,7 +113,7 @@ namespace InnerAbyss2D.EditorTests
             Capture("act2_a01_reveal");
             yield return Wait(4.5f);
             Assert.IsTrue(GameSession.HasFlag("act2.entered"), "Act2_Entered persisted by the first-breath reveal");
-            Assert.AreEqual("Raíces del Aliento", director.Layout.AreaNameAt(cero.transform.position.x), "region name");
+            Assert.AreEqual("Bosque Respirante", director.Layout.AreaNameAt(cero.transform.position.x), "region name");
             Capture("act2_a01_threshold");
 
             // 3. A02: the breathing bladder rises and falls
@@ -159,6 +159,66 @@ namespace InnerAbyss2D.EditorTests
             kael.TryWarpTo(new Vector2(136.6f, -3.1f));
             yield return Wait(1.5f);
             Capture("act2_a04_refuge");
+
+            // ---------------------------------------------------------------- zone B: Copas Alveolares
+            // 6. B01 trunk above the current, then B02: the double pulse grants the double jump to BOTH
+            cero.TryWarpTo(new Vector2(134.8f, 14.4f));
+            kael.TryWarpTo(new Vector2(133.6f, 14.4f));
+            yield return Wait(1.2f);
+            Capture("act2_b01_trunk");
+            Assert.AreEqual(0, cero.ExtraAirJumps, "no double jump before the Copas");
+            cero.TryWarpTo(new Vector2(152.6f, 14.4f));
+            kael.TryWarpTo(new Vector2(150.6f, 14.4f));
+            yield return Wait(1.5f);
+            Assert.IsTrue(GameSession.HasFlag("ability.double_jump"), "the double pulse grants the double jump");
+            Assert.AreEqual(1, cero.ExtraAirJumps, "Cero can jump again in the air");
+            Assert.AreEqual(1, kael.ExtraAirJumps, "and Kael too (shared milestone)");
+            Capture("act2_b02_canopy");
+
+            // 7. the shortcut lift to the Refugio sleeps until it is woken from B02
+            MovingPlatform2D lift = null;
+            foreach (var m in Object.FindObjectsByType<MovingPlatform2D>()) if (m.Id == "act2.mover.refuge_lift") lift = m;
+            Assert.NotNull(lift);
+            Assert.IsFalse(lift.IsAwake, "the lift sleeps at the Refugio until woken from above");
+            MoverValve2D valve = null;
+            foreach (var v in Object.FindObjectsByType<MoverValve2D>()) if (v.CanInteract && Mathf.Abs(v.transform.position.x - 150f) < .5f) valve = v;
+            Assert.NotNull(valve, "the lever stands in the Copas");
+            valve.Interact(cero);
+            Assert.IsTrue(lift.IsAwake, "woken: persistent shortcut between the Copas and the Refugio");
+
+            // 8. B04 Mirador: the panorama and the friendship scene play once
+            cero.TryWarpTo(new Vector2(164.6f, 18.7f));
+            kael.TryWarpTo(new Vector2(163.2f, 18.7f));
+            yield return Wait(.9f);
+            Capture("act2_b04_mirador");
+            yield return Wait(4.5f);
+            Assert.IsTrue(GameSession.HasFlag("act2.mirador"), "Act2_MiradorSeen");
+
+            // 9. B05 bridge and B06 secret chamber with the Bosque Respirante memory core
+            cero.TryWarpTo(new Vector2(165.4f, 27.3f));
+            kael.TryWarpTo(new Vector2(164.2f, 27.3f));
+            yield return Wait(1.2f);
+            Capture("act2_b05_bridge");
+            bool core = false;
+            foreach (var c in Object.FindObjectsByType<MemoryCore2D>()) if (c.transform.position.x > 160f) core = true;
+            Assert.IsTrue(core, "the Cámara del Eco Hueco keeps the forest's memory core");
+            cero.TryWarpTo(new Vector2(172.6f, 35.1f));
+            kael.TryWarpTo(new Vector2(171.6f, 35.1f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.HasFlag("act2.dialogue.echo"), "the echo chamber scene played");
+            Capture("act2_b06_echo");
+
+            // 10. Luma's lumen flower (optional errand of the Acto I) and her thanks
+            StoryPickup2D flower = null;
+            foreach (var f in Object.FindObjectsByType<StoryPickup2D>()) flower = f;
+            Assert.NotNull(flower, "the lumen flower grows in the Puente de Venas");
+            cero.TryWarpTo((Vector2)flower.transform.position + new Vector2(0f, -.4f));
+            yield return Wait(.8f);
+            Assert.IsTrue(GameSession.HasFlag("act1.quest.luma_flower"), "picked up the lumen flower");
+            cero.TryWarpTo(new Vector2(52.6f, -3.1f));
+            kael.TryWarpTo(new Vector2(51.2f, -3.1f));
+            yield return Wait(1.6f);
+            Assert.IsTrue(GameSession.HasFlag("act1.quest.luma_flower.done"), "Luma thanks Cero for the flower");
             yield return new ExitPlayMode();
         }
     }

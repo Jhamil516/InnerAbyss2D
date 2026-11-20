@@ -192,7 +192,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(layout.boss);
             Assert.AreEqual("Centinela Carmesí", layout.boss.name);
             var known = new[] { "sanctuary", "checkpoint", "mutagen", "memory", "capacity_health", "capacity_energy",
-                "node_health", "node_energy", "memory_core", "npc", "blocked", "sync_node" };
+                "node_health", "node_energy", "memory_core", "npc", "blocked", "sync_node", "story" };
             var ids = new System.Collections.Generic.HashSet<string>();
             int fragments = 0, sanctuaries = 0, checkpoints = 0;
             foreach (var e in layout.entries)
@@ -255,7 +255,10 @@ namespace InnerAbyss2D.EditorTests
             var layout = LevelLayout2D.Load("SC_Act1_Prototype");
             var rooms = new System.Collections.Generic.Dictionary<string, LayoutRoom2D>();
             foreach (var r in layout.rooms) Assert.IsTrue(rooms.TryAdd(r.id, r), "duplicate room " + r.id);
-            Assert.That(rooms.Count, Is.InRange(20, 26), "Act I with the Deep Conduits: 20-26 rooms");
+            int act1Rooms = 0, act2Rooms = 0;
+            foreach (var r in rooms.Values) { if (r.area == "roots") act2Rooms++; else act1Rooms++; }
+            Assert.That(act1Rooms, Is.InRange(20, 26), "Act I with the Deep Conduits: 20-26 rooms");
+            Assert.LessOrEqual(act2Rooms, 19, "Acto II (Bosque Respirante) grows by zones toward its 19 rooms");
             var adjacency = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
             foreach (var id in rooms.Keys) adjacency[id] = new System.Collections.Generic.HashSet<string>();
             int shortcuts = 0, secrets = 0;

@@ -93,7 +93,7 @@ namespace InnerAbyss2D.EditorTests
             var lift = Find<MovingPlatform2D>(m => m.Id == "act1.mover.lowerlift");
             Assert.NotNull(lift);
             Assert.IsFalse(lift.IsAwake, "the lift sleeps until its valve is used");
-            Object.FindAnyObjectByType<MoverValve2D>().Interact(director.Cero);
+            Find<MoverValve2D>(v => v.transform.position.x < Act1EastEdge).Interact(director.Cero);   // the Act I lift lever
             Assert.IsTrue(lift.IsAwake);
 
             // save at a sanctuary, reload the slot into a fresh scene

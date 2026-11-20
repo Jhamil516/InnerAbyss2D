@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story
         public string id;
         public string label;
         public float x;
@@ -86,6 +86,9 @@ namespace InnerAbyss2D.Gameplay
         public string sequence;      // scripted scene instead of a plain conversation ("sister_sword", "prologue", "reveal")
         public float focusX, focusY, zoom;   // camera framing for "reveal" moments
         public string requiresFlag;          // plays only once this story flag exists
+        public string grantFlag;             // story/ability flag granted when the conversation ends (e.g. ability.double_jump)
+        public string message;               // HUD message shown when it ends (e.g. «Doble salto desbloqueado para ambos»)
+        public bool autosave;                // writes the save slot when it ends (safe milestone)
         public DialogueLine2D[] lines;
     }
 
@@ -261,6 +264,9 @@ namespace InnerAbyss2D.Gameplay
                     if (trigger != null)
                     {
                         trigger.RequiresFlag = dialogue.requiresFlag;
+                        trigger.GrantFlag = dialogue.grantFlag;
+                        trigger.CompleteMessage = dialogue.message;
+                        trigger.Autosave = dialogue.autosave;
                         trigger.transform.SetParent(root, true);
                     }
                 }
@@ -335,6 +341,7 @@ namespace InnerAbyss2D.Gameplay
                 case "node_energy": return ResourceNode2D.Create(ResourceNodeKind2D.Energy, p);
                 case "memory_core": return MemoryCore2D.Create(e.id, e.label, p, e.amount);
                 case "sync_node": return SyncNode2D.Create(e.id, p, e.amount);
+                case "story": return StoryPickup2D.Create(e.id, p, e.label, e.style);
                 case "npc":
                     ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(e.color) ? "#FFD9C8" : e.color, out var tint);
                     return NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat);

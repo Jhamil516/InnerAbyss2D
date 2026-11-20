@@ -21,6 +21,10 @@ namespace InnerAbyss2D.Gameplay
         public string FlagId { get; private set; }
         /// <summary>Story flag that must exist before this conversation can play (e.g. a return visit).</summary>
         public string RequiresFlag { get; set; }
+        /// <summary>Flag granted when the conversation ends (abilities shared by both, milestones).</summary>
+        public string GrantFlag { get; set; }
+        public string CompleteMessage { get; set; }
+        public bool Autosave { get; set; }
         private DialogueLine2D[] lines;
         private string unlockPowerOnComplete;
         private bool playing;
@@ -56,6 +60,9 @@ namespace InnerAbyss2D.Gameplay
             {
                 GameSession.SetFlag(FlagId);
                 if (!string.IsNullOrEmpty(unlockPowerOnComplete)) GameSession.UnlockPower(unlockPowerOnComplete);
+                if (!string.IsNullOrEmpty(GrantFlag)) GameSession.SetFlag(GrantFlag);
+                if (!string.IsNullOrEmpty(CompleteMessage)) director.ShowMessage(CompleteMessage, 4.5f);
+                if (Autosave) GameSession.Save(FlagId);
                 Destroy(gameObject);
             });
         }

@@ -33,7 +33,7 @@
   },
   {
    "id": "act2.area.roots",
-   "name": "Raíces del Aliento",
+   "name": "Bosque Respirante",
    "minX": 87,
    "maxX": 300,
    "color": "#8C86E0",
@@ -60,8 +60,8 @@
    "coreId": "act2.core.forest",
    "x": 86,
    "y": -12,
-   "w": 70,
-   "h": 34,
+   "w": 100,
+   "h": 56,
    "_src": "act2a"
   }
  ],
@@ -265,6 +265,18 @@
     {
      "speaker": "Luma",
      "text": "Y yo te mostraré los nombres de todo lo demás."
+    },
+    {
+     "speaker": "Luma",
+     "text": "En el Puente de Venas crece una flor lumen que nunca he podido alcanzar."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Si la veo, te la traeré."
+    },
+    {
+     "speaker": "Luma",
+     "text": "¿¡De verdad!?"
     }
    ],
    "repeat": "¿Ya viste las flores que brillan junto a mi casa? Se llaman lumenes. Como yo... casi."
@@ -689,7 +701,7 @@
   {
    "type": "memory",
    "id": "act2.memory.mirador",
-   "x": 146.4,
+   "x": 138.2,
    "y": 4.6,
    "_src": "act2a"
   },
@@ -717,12 +729,96 @@
    "_src": "act2a"
   },
   {
+   "type": "checkpoint",
+   "id": "act2.cp.trunk",
+   "x": 134.4,
+   "y": 14.3,
+   "_src": "act2b"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.mirador",
+   "x": 160.6,
+   "y": 18.6,
+   "_src": "act2b"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.bridge",
+   "x": 158.4,
+   "y": 27.2,
+   "_src": "act2b"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.trunk",
+   "x": 141.5,
+   "y": 21.6,
+   "amount": 1,
+   "_src": "act2b"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.canopy",
+   "x": 156.4,
+   "y": 15.4,
+   "amount": 2,
+   "_src": "act2b"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.bridge",
+   "x": 177.0,
+   "y": 28.4,
+   "amount": 2,
+   "_src": "act2b"
+  },
+  {
+   "type": "memory",
+   "id": "act2.memory.veiled",
+   "x": 148.1,
+   "y": 33.8,
+   "_src": "act2b"
+  },
+  {
+   "type": "node_health",
+   "id": "act2.node.mirador",
+   "x": 169.4,
+   "y": 18.6,
+   "_src": "act2b"
+  },
+  {
+   "type": "capacity_energy",
+   "id": "act2.capacity.echo",
+   "x": 177.0,
+   "y": 36.4,
+   "_src": "act2b"
+  },
+  {
+   "type": "memory_core",
+   "id": "act2.core.forest",
+   "label": "Bosque Respirante",
+   "x": 170.0,
+   "y": 35.0,
+   "amount": 2,
+   "_src": "act2b"
+  },
+  {
    "type": "blocked",
-   "id": "act2.block.b02",
-   "label": "Atajo hacia las Copas Alveolares",
-   "x": 149.6,
-   "y": -1.6,
-   "_src": "act2a"
+   "id": "act2.block.c01",
+   "label": "Linde Marchito",
+   "x": 178.4,
+   "y": 28.4,
+   "_src": "act2b"
+  },
+  {
+   "type": "story",
+   "id": "act1.quest.luma_flower",
+   "label": "Flor lumen: Luma estará feliz de verla.",
+   "x": 11.6,
+   "y": 7.9,
+   "style": "act2/flora_leaf",
+   "_src": "act2b"
   }
  ],
  "dialogues": [
@@ -1060,6 +1156,167 @@
     }
    ],
    "_src": "act2a"
+  },
+  {
+   "id": "act2.dialogue.trunk",
+   "x": 133.6,
+   "y": 16.0,
+   "w": 1.6,
+   "h": 3.6,
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Podemos ascender por las copas o revisar el conducto lateral."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces no hay un único camino."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Nunca lo hubo."
+    }
+   ],
+   "_src": "act2b"
+  },
+  {
+   "id": "act2.dialogue.double_pulse",
+   "x": 152.6,
+   "y": 16.4,
+   "w": 2.0,
+   "h": 4.0,
+   "grantFlag": "ability.double_jump",
+   "autosave": true,
+   "message": "Doble salto desbloqueado para ambos: salta otra vez en el aire.",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¡Pensé que no llegaría!"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo hiciste. Tu cuerpo siguió el segundo pulso."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Podemos repetirlo?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Creo que acabas de descubrir cómo."
+    }
+   ],
+   "_src": "act2b"
+  },
+  {
+   "id": "act2.mirador",
+   "sequence": "reveal",
+   "x": 164.6,
+   "y": 20.4,
+   "w": 2.0,
+   "h": 3.6,
+   "focusX": 171.0,
+   "focusY": 25.0,
+   "zoom": 8.2,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Siempre has vivido aquí?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "He recorrido lugares muy distintos, pero siempre regresaba al mismo deber."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Nunca pensaste en explorar solo por curiosidad?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "No tenía un motivo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Y ahora?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Ahora tengo un compañero que no sabe quedarse quieto."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Eso es malo?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Todavía estoy decidiéndolo."
+    }
+   ],
+   "_src": "act2b"
+  },
+  {
+   "id": "act2.mirador.luma",
+   "x": 168.4,
+   "y": 20.4,
+   "w": 2.0,
+   "h": 3.6,
+   "requiresFlag": "act1.quest.luma_flower.done",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Cuando volvamos a la aldea, le contaré a Luma todo lo que se ve desde aquí."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Te hará cien preguntas."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces tendré que verlo todo dos veces."
+    }
+   ],
+   "_src": "act2b"
+  },
+  {
+   "id": "act2.dialogue.echo",
+   "x": 172.8,
+   "y": 36.6,
+   "w": 2.0,
+   "h": 3.2,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Este lugar guarda el sonido."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Quizá guardaba algo más."
+    }
+   ],
+   "_src": "act2b"
+  },
+  {
+   "id": "act1.quest.luma_flower.done",
+   "x": 52.0,
+   "y": -1.5,
+   "w": 3.0,
+   "h": 4.0,
+   "requiresFlag": "act1.quest.luma_flower",
+   "lines": [
+    {
+     "speaker": "Luma",
+     "text": "¡La flor lumen! ¡Brilla todavía más que las mías!"
+    },
+    {
+     "speaker": "Cero",
+     "text": "La encontré en el Puente de Venas, como dijiste."
+    },
+    {
+     "speaker": "Luma",
+     "text": "Entonces ya conoces el mejor lugar para ver el flujo. ¡Gracias, Cero!"
+    }
+   ],
+   "_src": "act2b"
   }
  ],
  "coopPuzzles": [
@@ -1296,6 +1553,55 @@
     "top": 14,
     "bottom": -8,
     "_src": "act2a"
+   },
+   {
+    "x0": 131.8,
+    "x1": 146.4,
+    "top": 14.3,
+    "bottom": 11.5,
+    "_src": "act2b"
+   },
+   {
+    "x0": 148.6,
+    "x1": 158.4,
+    "top": 14.3,
+    "bottom": 11.5,
+    "_src": "act2b"
+   },
+   {
+    "x0": 158.4,
+    "x1": 172.4,
+    "top": 18.6,
+    "bottom": 13.8,
+    "_src": "act2b"
+   },
+   {
+    "x0": 143.0,
+    "x1": 157.0,
+    "top": 27.2,
+    "bottom": 26.4,
+    "_src": "act2b"
+   },
+   {
+    "x0": 155.6,
+    "x1": 156.4,
+    "top": 31.6,
+    "bottom": 27.2,
+    "_src": "act2b"
+   },
+   {
+    "x0": 168.8,
+    "x1": 170.8,
+    "top": 35.0,
+    "bottom": 34.2,
+    "_src": "act2b"
+   },
+   {
+    "x0": 174.8,
+    "x1": 179.0,
+    "top": 35.0,
+    "bottom": 34.2,
+    "_src": "act2b"
    }
   ],
   "platforms": [
@@ -1529,11 +1835,102 @@
     "_src": "act2a"
    },
    {
-    "x0": 144.0,
-    "x1": 148.8,
+    "x0": 136.0,
+    "x1": 140.4,
     "top": 3.4,
     "kind": "branch",
     "_src": "act2a"
+   },
+   {
+    "x0": 133.2,
+    "x1": 136.2,
+    "top": 17.4,
+    "kind": "nodule",
+    "_src": "act2b"
+   },
+   {
+    "x0": 138.0,
+    "x1": 141.0,
+    "top": 20.4,
+    "kind": "branch",
+    "_src": "act2b"
+   },
+   {
+    "x0": 133.6,
+    "x1": 136.8,
+    "top": 23.4,
+    "kind": "membrane",
+    "_src": "act2b"
+   },
+   {
+    "x0": 139.0,
+    "x1": 143.0,
+    "top": 26.2,
+    "kind": "branch",
+    "_src": "act2b"
+   },
+   {
+    "x0": 146.6,
+    "x1": 149.6,
+    "top": 32.6,
+    "kind": "nodule",
+    "_src": "act2b"
+   },
+   {
+    "x0": 161.0,
+    "x1": 163.8,
+    "top": 21.6,
+    "kind": "nodule",
+    "_src": "act2b"
+   },
+   {
+    "x0": 165.5,
+    "x1": 168.5,
+    "top": 24.4,
+    "kind": "branch",
+    "_src": "act2b"
+   },
+   {
+    "x0": 157.0,
+    "x1": 162.0,
+    "top": 27.2,
+    "kind": "membrane",
+    "_src": "act2b"
+   },
+   {
+    "x0": 163.0,
+    "x1": 168.0,
+    "top": 27.2,
+    "kind": "membrane",
+    "_src": "act2b"
+   },
+   {
+    "x0": 169.0,
+    "x1": 174.0,
+    "top": 27.2,
+    "kind": "membrane",
+    "_src": "act2b"
+   },
+   {
+    "x0": 175.0,
+    "x1": 178.6,
+    "top": 27.2,
+    "kind": "membrane",
+    "_src": "act2b"
+   },
+   {
+    "x0": 171.2,
+    "x1": 174.4,
+    "top": 31.6,
+    "kind": "nodule",
+    "_src": "act2b"
+   },
+   {
+    "x0": 170.8,
+    "x1": 174.8,
+    "top": 35.0,
+    "kind": "membrane",
+    "_src": "act2b"
    }
   ],
   "bridges": [
@@ -2471,7 +2868,7 @@
    {
     "type": "piece",
     "style": "act2/flora_mushroom",
-    "x": 148.4,
+    "x": 144.8,
     "y": -3.15,
     "h": 1.2,
     "order": 3,
@@ -2621,6 +3018,265 @@
     "color": "#FFD8F0",
     "speed": 0.45,
     "_src": "act2a"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_b",
+    "x": 138.0,
+    "y": 22.0,
+    "h": 10.0,
+    "scale": 0.3,
+    "order": -60,
+    "color": "#A792C8C8",
+    "_src": "act2b"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_bridge",
+    "x": 151.0,
+    "y": 20.0,
+    "h": 7.0,
+    "scale": 0.36,
+    "order": -61,
+    "color": "#A792C8C8",
+    "_src": "act2b"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_great",
+    "x": 165.0,
+    "y": 23.5,
+    "h": 9.0,
+    "scale": 0.3,
+    "order": -62,
+    "color": "#A792C8C8",
+    "_src": "act2b"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_a",
+    "x": 174.0,
+    "y": 34.0,
+    "h": 8.0,
+    "scale": 0.34,
+    "order": -60,
+    "color": "#A792C8C8",
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushrooms_blue",
+    "x": 136.4,
+    "y": 14.3,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_crystal",
+    "x": 143.4,
+    "y": 14.3,
+    "h": 1.2,
+    "order": 3,
+    "scale": -1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 155.6,
+    "y": 14.3,
+    "h": 1.1,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 163.0,
+    "y": 18.6,
+    "h": 1.3,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom_glow",
+    "x": 171.0,
+    "y": 18.6,
+    "h": 1.1,
+    "order": 3,
+    "scale": -1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 145.0,
+    "y": 27.2,
+    "h": 0.9,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_sporeball",
+    "x": 153.6,
+    "y": 27.2,
+    "h": 1.0,
+    "order": 3,
+    "scale": -1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_crystal",
+    "x": 176.4,
+    "y": 35.0,
+    "h": 1.1,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_d",
+    "x": 140.0,
+    "y": 27.4,
+    "h": 1.8,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 152.0,
+    "y": 24.0,
+    "h": 1.6,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_b",
+    "x": 166.0,
+    "y": 28.4,
+    "h": 1.7,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2b"
+   },
+   {
+    "type": "piece",
+    "style": "act2/pod_cave_c",
+    "x": 173.6,
+    "y": 34.6,
+    "h": 5.4,
+    "order": -28,
+    "color": "#B8A6D0",
+    "_src": "act2b"
+   },
+   {
+    "type": "motes",
+    "x": 138,
+    "y": 21,
+    "w": 12,
+    "h": 16,
+    "count": 12,
+    "color": "#B8FFF6",
+    "order": -3,
+    "_src": "act2b"
+   },
+   {
+    "type": "motes",
+    "x": 151,
+    "y": 19,
+    "w": 14,
+    "h": 12,
+    "count": 12,
+    "color": "#FFD0E8",
+    "order": -3,
+    "_src": "act2b"
+   },
+   {
+    "type": "motes",
+    "x": 165,
+    "y": 23,
+    "w": 14,
+    "h": 10,
+    "count": 12,
+    "color": "#B8FFF6",
+    "order": -3,
+    "_src": "act2b"
+   },
+   {
+    "type": "motes",
+    "x": 167,
+    "y": 30,
+    "w": 22,
+    "h": 7,
+    "count": 12,
+    "color": "#FFE0F0",
+    "order": -3,
+    "_src": "act2b"
+   },
+   {
+    "type": "motes",
+    "x": 174,
+    "y": 37,
+    "w": 10,
+    "h": 6,
+    "count": 12,
+    "color": "#C8F8FF",
+    "order": -3,
+    "_src": "act2b"
+   },
+   {
+    "type": "light",
+    "x": 138,
+    "y": 20,
+    "w": 8,
+    "scale": 0.7,
+    "color": "#9EE8FF",
+    "speed": 0.45,
+    "_src": "act2b"
+   },
+   {
+    "type": "light",
+    "x": 151,
+    "y": 18,
+    "w": 8,
+    "scale": 0.7,
+    "color": "#FFB8DA",
+    "speed": 0.45,
+    "_src": "act2b"
+   },
+   {
+    "type": "light",
+    "x": 165,
+    "y": 22,
+    "w": 9,
+    "scale": 0.7,
+    "color": "#A0FFF0",
+    "speed": 0.45,
+    "_src": "act2b"
+   },
+   {
+    "type": "light",
+    "x": 174,
+    "y": 37,
+    "w": 6,
+    "scale": 0.7,
+    "color": "#E0C8FF",
+    "speed": 0.45,
+    "_src": "act2b"
    }
   ],
   "pulses": [
@@ -2712,6 +3368,32 @@
     "speed": 0.9,
     "pause": 1.3,
     "_src": "act2a"
+   },
+   {
+    "id": "act2.mover.canopy_bladder",
+    "x0": 151.2,
+    "y0": 14.4,
+    "x1": 151.2,
+    "y1": 16.0,
+    "w": 1.8,
+    "speed": 1.2,
+    "pause": 0.6,
+    "_src": "act2b"
+   },
+   {
+    "id": "act2.mover.refuge_lift",
+    "x0": 146.5,
+    "y0": -3.15,
+    "x1": 146.5,
+    "y1": 14.3,
+    "w": 2.0,
+    "speed": 3.0,
+    "pause": 1.6,
+    "requiresFlag": "act2.shortcut.b02",
+    "leverX": 150.0,
+    "leverY": 14.3,
+    "label": "Despertar la vejiga del atajo",
+    "_src": "act2b"
    }
   ],
   "gates": [
@@ -2899,6 +3581,62 @@
      "y1": 8.4,
      "round": 2.6,
      "_src": "act2a"
+    },
+    {
+     "x0": 131.8,
+     "x1": 144.2,
+     "y0": 12.6,
+     "y1": 30.0,
+     "round": 2.0,
+     "_src": "act2b"
+    },
+    {
+     "x0": 144.2,
+     "x1": 158.4,
+     "y0": 12.6,
+     "y1": 26.0,
+     "round": 2.4,
+     "_src": "act2b"
+    },
+    {
+     "x0": 146.2,
+     "x1": 148.8,
+     "y0": 8.0,
+     "y1": 14.6,
+     "round": 0.6,
+     "_src": "act2b"
+    },
+    {
+     "x0": 143.0,
+     "x1": 157.0,
+     "y0": 26.6,
+     "y1": 34.0,
+     "round": 2.2,
+     "_src": "act2b"
+    },
+    {
+     "x0": 158.4,
+     "x1": 172.4,
+     "y0": 18.4,
+     "y1": 30.0,
+     "round": 2.6,
+     "_src": "act2b"
+    },
+    {
+     "x0": 156.4,
+     "x1": 178.8,
+     "y0": 26.8,
+     "y1": 34.0,
+     "round": 2.0,
+     "_src": "act2b"
+    },
+    {
+     "x0": 168.6,
+     "x1": 179.0,
+     "y0": 34.2,
+     "y1": 40.5,
+     "round": 2.4,
+     "_src": "act2b"
     }
    ]
   },
@@ -2954,6 +3692,16 @@
     "lift": 6.8,
     "descend": -1.6,
     "_src": "act2a"
+   },
+   {
+    "id": "act2.current.veiled",
+    "x0": 150.4,
+    "x1": 152.2,
+    "y0": 27.2,
+    "y1": 32.4,
+    "lift": 5.2,
+    "descend": -1.4,
+    "_src": "act2b"
    }
   ]
  },
@@ -3101,6 +3849,31 @@
    "zone": 2.2,
    "health": 3,
    "_src": "act2a"
+  },
+  {
+   "kind": "parasite",
+   "x": 139.2,
+   "y": 23.0,
+   "zone": 2.6,
+   "health": 3,
+   "_src": "act2b"
+  },
+  {
+   "kind": "fragment",
+   "x": 154.0,
+   "y": 14.3,
+   "health": 4,
+   "zone": 2.4,
+   "requiresFlag": "ability.double_jump",
+   "_src": "act2b"
+  },
+  {
+   "kind": "parasite",
+   "x": 170.4,
+   "y": 30.6,
+   "zone": 2.2,
+   "health": 3,
+   "_src": "act2b"
   }
  ],
  "rooms": [
@@ -3343,6 +4116,72 @@
    "y0": -4,
    "y1": 8.5,
    "_src": "act2a"
+  },
+  {
+   "id": "b01",
+   "name": "Tronco de los Ecos",
+   "area": "roots",
+   "secret": false,
+   "x0": 131.8,
+   "x1": 144.0,
+   "y0": 12.5,
+   "y1": 30.0,
+   "_src": "act2b"
+  },
+  {
+   "id": "b02",
+   "name": "Copas de la Marea Aérea",
+   "area": "roots",
+   "secret": false,
+   "x0": 144.0,
+   "x1": 158.4,
+   "y0": 12.5,
+   "y1": 26.0,
+   "_src": "act2b"
+  },
+  {
+   "id": "b03",
+   "name": "Cámara de los Alvéolos Velados",
+   "area": "roots",
+   "secret": false,
+   "x0": 143.0,
+   "x1": 157.0,
+   "y0": 26.2,
+   "y1": 34.0,
+   "_src": "act2b"
+  },
+  {
+   "id": "b04",
+   "name": "Mirador del Aliento",
+   "area": "roots",
+   "secret": false,
+   "x0": 158.4,
+   "x1": 172.4,
+   "y0": 16.0,
+   "y1": 27.0,
+   "_src": "act2b"
+  },
+  {
+   "id": "b05",
+   "name": "Puente de Membranas",
+   "area": "roots",
+   "secret": false,
+   "x0": 156.4,
+   "x1": 178.8,
+   "y0": 27.0,
+   "y1": 34.0,
+   "_src": "act2b"
+  },
+  {
+   "id": "b06",
+   "name": "Cámara del Eco Hueco",
+   "area": "roots",
+   "secret": true,
+   "x0": 168.6,
+   "x1": 179.0,
+   "y0": 34.2,
+   "y1": 40.5,
+   "_src": "act2b"
   }
  ],
  "links": [
@@ -3521,6 +4360,55 @@
    "b": "a04",
    "kind": "path",
    "_src": "act2a"
+  },
+  {
+   "a": "a03",
+   "b": "b01",
+   "kind": "vertical",
+   "_src": "act2b"
+  },
+  {
+   "a": "b01",
+   "b": "b02",
+   "kind": "path",
+   "_src": "act2b"
+  },
+  {
+   "a": "b01",
+   "b": "b03",
+   "kind": "vertical",
+   "_src": "act2b"
+  },
+  {
+   "a": "b02",
+   "b": "a04",
+   "kind": "shortcut",
+   "requiresFlag": "act2.shortcut.b02",
+   "_src": "act2b"
+  },
+  {
+   "a": "b02",
+   "b": "b04",
+   "kind": "path",
+   "_src": "act2b"
+  },
+  {
+   "a": "b03",
+   "b": "b05",
+   "kind": "path",
+   "_src": "act2b"
+  },
+  {
+   "a": "b04",
+   "b": "b05",
+   "kind": "vertical",
+   "_src": "act2b"
+  },
+  {
+   "a": "b05",
+   "b": "b06",
+   "kind": "secret",
+   "_src": "act2b"
   }
  ],
  "objectives": [
@@ -3602,6 +4490,15 @@
    "doneFlag": "act2.rest.first",
    "requires": "act1.boss.crimson_sentinel",
    "_src": "act2a"
+  },
+  {
+   "id": "act2.obj.canopy",
+   "text": "Asciende a las Copas Alveolares",
+   "x": 152.6,
+   "y": 14.3,
+   "doneFlag": "ability.double_jump",
+   "requires": "act2.rest.first",
+   "_src": "act2b"
   }
  ]
 }

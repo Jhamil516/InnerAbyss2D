@@ -112,3 +112,10 @@ Decisiones del usuario: Acto II como **ampliación de SC_Act1_Prototype** (x > 8
 - Tests: `InnerAbyssAct2Tests` (puerta, umbral, revelación, vejiga, corriente sube a ambos y baja con abajo, santuario loto) + tests del Acto I acotados a x < 86.
 - Pendiente: validación humana del slice; B01–B06 (doble salto, mirador, flor de Luma), C, D (jefe), enemigos regionales recortados, música.
 
+## Acto II — fase 2 (2026-11-20): zona B, Copas Alveolares (B01–B06) + flor de Luma · suite 29/29 · sin commit (última: 5329aed, tag recovery/act2-zone-a)
+- Datos: `.claude/skills/level-authoring/tools/author_act2_zone_b.py` (tag `act2b`; ejecutar DESPUÉS de zona A). Encima de la zona A: B01 tronco (desde lo alto de la corriente de A03), B02 doble salto (escena 06, `grantFlag ability.double_jump`, aviso + autoguardado), B03 opcional con corriente y nicho, B04 Mirador (reveal `act2.mirador` con escena 07 + línea opcional si `act1.quest.luma_flower.done`), B05 Puente de Membranas, B06 Eco Hueco secreto (doble salto; capacidad de energía + núcleo `act2.core.forest`, escena 08). B02→B04 y B03→B05 exigen doble salto (4.3–4.4 u). Atajo: vejiga `act2.mover.refuge_lift` A04↔B02, palanca en B02 (`act2.shortcut.b02`). Área renombrada a «Bosque Respirante» (B está encima de A en x).
+- Flor de Luma: `StoryPickup2D` (entrada `story`) `act1.quest.luma_flower` en el Puente de Venas (11.6, 7.9); Luma la pide (líneas añadidas a su primera charla) y agradece con el diálogo `act1.quest.luma_flower.done`.
+- Diálogos: `grantFlag`, `message`, `autosave` en `LayoutDialogue2D`/`DialogueTrigger2D`.
+- Tests: InnerAbyssAct2Tests ampliado (doble salto para ambos, atajo dormido/despierto, mirador, núcleo, flor); tests del Acto I acotados (salas por área, palanca del Acto I).
+- Pendiente: prueba humana (sensación del doble salto, alturas 4.3–4.4 u, lectura de la zona), sólidos aún con forma de losa redondeada (GDD pide anatomía), zona C, zona D, enemigos regionales.
+

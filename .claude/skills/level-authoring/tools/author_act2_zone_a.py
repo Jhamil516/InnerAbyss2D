@@ -39,10 +39,10 @@ g['doors'].append(t({'id': 'act2.door.breath_threshold', 'x': 86.5, 'y': FLOOR, 
 for a in d['areas']:
     if a['id'] == 'act1.area.barrier':
         a['maxX'] = 87
-d['areas'].append(t({'id': 'act2.area.roots', 'name': 'Raíces del Aliento', 'minX': 87, 'maxX': 300,
+d['areas'].append(t({'id': 'act2.area.roots', 'name': 'Bosque Respirante', 'minX': 87, 'maxX': 300,
                      'color': '#8C86E0', 'rockTint': '#F4EEFF', 'terrain': 'act2', 'backdropMix': 0.85, 'tendrils': '#A88AD8'}))
 d['sectors'].append(t({'id': 'act2.sector.forest', 'name': 'Bosque Respirante', 'coreId': 'act2.core.forest',
-                       'x': 86, 'y': -12, 'w': 70, 'h': 34}))
+                       'x': 86, 'y': -12, 'w': 100, 'h': 56}))
 
 # ------------------------------------------------------------------ rooms (map) and links
 rooms = [
@@ -63,7 +63,7 @@ for x0, x1, top, kind in (
         (92.0, 95.4, 0.7, 'membrane'), (97.6, 101.0, 3.5, 'branch'), (102.0, 104.8, 6.3, 'nodule'),   # A01 climb to a secret
         (111.6, 115.6, 3.7, 'membrane'), (117.0, 120.6, 5.3, 'branch'),                              # A02 garden canopy
         (121.4, 124.2, 11.9, 'nodule'), (128.9, 131.8, 14.3, 'branch'),                              # A03 top of the current
-        (144.0, 148.8, 3.4, 'branch')):                                                              # A04 mirador
+        (136.0, 140.4, 3.4, 'branch')):                                                              # A04 mirador (east end keeps the shortcut lift shaft clear)
     g['platforms'].append(t({'x0': x0, 'x1': x1, 'top': top, 'kind': kind}))
 # A02: a bladder that rises and falls with the breath (escena 02), from the floor to the canopy
 g['movers'].append(t({'id': 'act2.mover.breath_bladder', 'x0': 108.6, 'y0': -1.2, 'x1': 108.6, 'y1': 2.9,
@@ -84,11 +84,10 @@ E(t({'type': 'sanctuary', 'id': 'act2.sanctuary.breath', 'label': 'Refugio del S
 E(t({'type': 'mutagen', 'id': 'act2.mutagen.threshold', 'x': 103.4, 'y': 7.4, 'amount': 2}))
 E(t({'type': 'mutagen', 'id': 'act2.mutagen.garden', 'x': 118.8, 'y': 6.4, 'amount': 1}))
 E(t({'type': 'mutagen', 'id': 'act2.mutagen.nest', 'x': 122.8, 'y': 13.0, 'amount': 2}))
-E(t({'type': 'memory', 'id': 'act2.memory.mirador', 'x': 146.4, 'y': 4.6}))
+E(t({'type': 'memory', 'id': 'act2.memory.mirador', 'x': 138.2, 'y': 4.6}))
 E(t({'type': 'node_health', 'id': 'act2.node.garden', 'x': 116.0, 'y': -5.0}))
 E(t({'type': 'blocked', 'id': 'act2.block.c02', 'label': 'Velo Esmeralda (Infiltración)', 'x': 116.0, 'y': -5.6}))
 E(t({'type': 'blocked', 'id': 'act2.block.b01', 'label': 'Tronco de los Ecos', 'x': 131.4, 'y': 15.4}))
-E(t({'type': 'blocked', 'id': 'act2.block.b02', 'label': 'Atajo hacia las Copas Alveolares', 'x': 149.6, 'y': -1.6}))
 
 # ------------------------------------------------------------------ light encounters (escena 03: «encuentros ligeros»)
 d['enemies'].append(t({'kind': 'fragment', 'x': 121.5, 'y': FLOOR, 'health': 4, 'zone': 2.4}))
@@ -120,7 +119,7 @@ for x, y, h, par, order, style in ((95.5, 3.6, 10.0, .32, -60, 'tree_crystal_a')
     D(t({'type': 'landmark', 'style': 'act2/' + style, 'x': x, 'y': y, 'h': h, 'scale': par, 'order': order, 'color': '#A792C8C8'}))
 for x, y, h, style, flip in ((89.4, FLOOR, 1.3, 'flora_crystal', 1), (99.2, FLOOR, 1.4, 'flora_leaf', 1), (104.6, FLOOR, 1.1, 'flora_mushroom_glow', 1),
                              (110.6, FLOOR, 0.9, 'flora_mushrooms_blue', 1), (119.6, FLOOR, 1.0, 'flora_coral', 1), (123.0, FLOOR, 0.9, 'flora_bulbs', -1),
-                             (133.6, FLOOR, 1.0, 'flora_sporeball', 1), (137.2, FLOOR, 1.2, 'flora_leaf', -1), (148.4, FLOOR, 1.2, 'flora_mushroom', 1)):
+                             (133.6, FLOOR, 1.0, 'flora_sporeball', 1), (137.2, FLOOR, 1.2, 'flora_leaf', -1), (144.8, FLOOR, 1.2, 'flora_mushroom', 1)):
     D(t({'type': 'piece', 'style': 'act2/' + style, 'x': x, 'y': y, 'h': h, 'order': 3, 'scale': flip}))
 for x, y, h, style in ((95.0, 7.4, 1.8, 'hang_membrane_a'), (115.0, 5.6, 1.6, 'hang_membrane_c'), (140.4, 6.6, 1.7, 'hang_membrane_b')):
     D(t({'type': 'piece', 'style': 'act2/' + style, 'x': x, 'y': y, 'h': h, 'order': -20, 'color': '#E8D4F0'}))
