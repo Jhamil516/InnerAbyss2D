@@ -19,6 +19,11 @@ namespace InnerAbyss2D.Gameplay
         public float ArenaMinX => arenaMinX;
         public BossArena2D Arena { get; private set; }
         public float ArenaMaxX => arenaMaxX;
+        /// <summary>HUD line under the boss name (phase I / phase II).</summary>
+        public string Subtitle { get; set; } = "GUARDIÁN DE LA BARRERA";
+        public string PhaseTwoSubtitle { get; set; } = "NÚCLEO DESESTABILIZADO";
+        /// <summary>HUD message when the boss falls ({0} = upper-case name).</summary>
+        public string DefeatMessage { get; set; } = "{0} HA CAÍDO";
         public event Action<BossEncounter2D> StateChanged;
 
         private IBossPhases2D sentinel;
@@ -35,7 +40,7 @@ namespace InnerAbyss2D.Gameplay
             if (GameSession.HasFlag(id))
             {
                 // Already defeated in this save: remove the boss and keep the objective satisfied.
-                FindAnyObjectByType<Act1ObjectiveController2D>()?.RegisterEnemyDefeated();
+                if (target.GetComponent<SentinelEnemy2D>() != null) FindAnyObjectByType<Act1ObjectiveController2D>()?.RegisterEnemyDefeated();
                 Destroy(target);
                 return null;
             }
@@ -54,6 +59,12 @@ namespace InnerAbyss2D.Gameplay
                 boss.sentinel = boss.bossAi;
                 boss.sentinel.SetOrigin(target.transform.position);
                 boss.Arena = BossArena2D.Create(boss, boss.bossAi, arenaMinX, arenaMaxX);
+            }
+            else if (target.TryGetComponent(out SporeMotherBoss2D mother))
+            {
+                // Acto II: the Madre de las Esporas runs her own throne (seal, intro, phases, farewell)
+                boss.sentinel = mother;
+                boss.DefeatMessage = "{0} DESCANSA";
             }
             boss.director = GameplayDirector2D.Instance;
             if (boss.Health != null)
@@ -117,12 +128,13 @@ namespace InnerAbyss2D.Gameplay
             Engaged = false;
             GameSession.SetFlag(BossId);
             if (reward > 0) GameSession.AddMutagen(reward);
-            // defeating the guardian opens the barrier it protected (also the cooperative membrane)
-            foreach (var puzzle in FindObjectsByType<CoopBarrierPuzzle2D>()) puzzle.ForceOpen();
+            // defeating the Sentinel opens the barrier it protected (also the cooperative membrane)
+            if (bossAi != null)
+                foreach (var puzzle in FindObjectsByType<CoopBarrierPuzzle2D>()) puzzle.ForceOpen();
             if (director != null)
             {
                 if (director.ActiveBoss == this) director.ActiveBoss = null;
-                director.ShowMessage($"{DisplayName.ToUpperInvariant()} HA CAÍDO", 3f);
+                director.ShowMessage(string.Format(DefeatMessage, DisplayName.ToUpperInvariant()), 3f);
             }
             StateChanged?.Invoke(this);
         }

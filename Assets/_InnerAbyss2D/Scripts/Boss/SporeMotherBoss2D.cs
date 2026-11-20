@@ -1,0 +1,1017 @@
+using System.Collections;
+using System.Collections.Generic;
+using InnerAbyss2D.Characters;
+using InnerAbyss2D.Core;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace InnerAbyss2D.Gameplay
+{
+    public enum MotherState2D { Dormant, Intro, Observe, Telegraph, Active, Vulnerable, PhaseShift, Dying, Dead }
+    public enum MotherAttack2D { None, SporeRain, RootEruption, PetalSweep, ToxicCloud }
+
+    /// <summary>
+    /// Madre de las Esporas (Acto II, D03 · Trono de la Madre): an anchored guardian of the lung, not a villain.
+    /// Built at runtime from the parts cut out of 09_docs/Acto_2/ACTO2_Madre_Esporas_Rig_Concept.png
+    /// (Resources/Npcs/Village/act2/boss/mother_*.png): roots, tentacles, six petals, body, crown and three nodules
+    /// covered by spore buds.
+    /// Fight (guion §7): Dormant → Intro → Observe → Telegraph → Active → Vulnerable → Observe; PhaseShift once at
+    /// half health; Dying → Dead. Every attack is telegraphed on the floor or by the body and is always followed by a
+    /// window in which the buds open and the three nodules (left, right, lower) can be cut. The nodules are the only
+    /// damageable parts: their pooled health is the boss bar, a broken nodule stays broken, and the fight resets
+    /// completely when the protagonists respawn (no partial damage is ever saved).
+    /// </summary>
+    public sealed class SporeMotherBoss2D : MonoBehaviour, IBossPhases2D, IDamageModifier2D
+    {
+        public const string DefaultId = "act2.boss.spore_mother";
+        public const int NoduleHealth = 7;
+        public const int ContactDamage = 1;
+        public const int MaxClouds = 2;
+        private const string Art = "Village/act2/boss/mother_";
+
+        public static SporeMotherBoss2D Instance { get; private set; }
+
+        public string Id { get; private set; }
+        public string IntroSeenFlag => Id + ".intro_seen";
+        public MotherState2D State { get; private set; } = MotherState2D.Dormant;
+        public MotherAttack2D Attack { get; private set; }
+        public bool IsPhaseTwo { get; private set; }
+        public int PhaseTransitions { get; private set; }
+        public bool Vulnerable => State == MotherState2D.Vulnerable;
+        public bool AutoAttacks { get; set; } = true;
+        public float ArenaMinX => minX;
+        public float ArenaMaxX => maxX;
+        public float FloorY => floorY;
+        public bool Sealed => entryWall != null && entryWall.enabled;
+        public IReadOnlyList<SporeNodule2D> Nodules => nodules;
+        public int BrokenNodules { get { int n = 0; foreach (var x in nodules) if (x.Broken) n++; return n; } }
+        public string History => string.Join(" > ", history);
+
+        private readonly List<SporeNodule2D> nodules = new List<SporeNodule2D>();
+        private readonly List<string> history = new List<string>();
+        private CombatHealth2D health;
+        private BossEncounter2D encounter;
+        private GameplayDirector2D director;
+        private float minX, maxX, floorY;
+        private float stateTime, stateDuration;
+        private int attackCursor;
+        private bool routingNoduleDamage;
+        private bool introPlayed;
+
+        // rig
+        private Transform upper, rootsT;
+        private readonly List<Transform> petals = new List<Transform>();
+        private readonly List<float> petalBase = new List<float>();
+        private readonly List<Transform> tentacles = new List<Transform>();
+        private readonly List<SpriteRenderer> tissue = new List<SpriteRenderer>();
+        private readonly List<Color> tissueBase = new List<Color>();
+        private Transform crown;
+        private SpriteRenderer coreGlow;
+        private BoxCollider2D entryWall;
+        private SpriteRenderer entryVisual;
+        private float leanSide, lean, open, droop, sick;
+        private float telegraphSide;
+        private readonly List<float> targets = new List<float>();
+
+        private static readonly MotherAttack2D[] PhaseOneCycle = { MotherAttack2D.SporeRain, MotherAttack2D.RootEruption, MotherAttack2D.PetalSweep };
+        private static readonly MotherAttack2D[] PhaseTwoCycle = { MotherAttack2D.RootEruption, MotherAttack2D.SporeRain, MotherAttack2D.ToxicCloud, MotherAttack2D.PetalSweep };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Instance = null;
+
+        // ------------------------------------------------------------------ creation
+        /// <summary>Spawns the guardian anchored at <paramref name="floorPoint"/> (centre of her roots on the floor).</summary>
+        public static Component Create(string id, string displayName, Vector2 floorPoint, float arenaMinX, float arenaMaxX, int reward)
+        {
+            if (string.IsNullOrEmpty(id)) id = DefaultId;
+            if (GameSession.HasFlag(id))
+            {
+                // already defeated in this save: the sprout she protected remains
+                SpawnSprout(floorPoint);
+                return null;
+            }
+            var go = new GameObject("Madre de las Esporas");
+            go.transform.position = floorPoint;
+            var boss = go.AddComponent<SporeMotherBoss2D>();
+            boss.Id = id;
+            boss.minX = arenaMinX;
+            boss.maxX = arenaMaxX;
+            boss.floorY = floorPoint.y;
+            boss.health = go.AddComponent<CombatHealth2D>();
+            boss.health.Configure(CombatTeam2D.Hostile, NoduleHealth * 3);
+            boss.BuildRig();
+            boss.BuildArena();
+            boss.health.RefreshRenderers();
+            boss.health.Died += boss.OnDied;
+            boss.encounter = BossEncounter2D.Attach(go, id, string.IsNullOrEmpty(displayName) ? "Madre de las Esporas" : displayName,
+                0, arenaMinX, arenaMaxX, reward);
+            if (boss.encounter != null)
+            {
+                boss.encounter.Subtitle = "GUARDIANA DEL CICLO RESPIRATORIO";
+                boss.encounter.PhaseTwoSubtitle = "INFECCIÓN DESCONTROLADA";
+            }
+            return boss;
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            director = GameplayDirector2D.Instance;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (health != null) health.Died -= OnDied;
+            ClearHazards();
+        }
+
+        private SpriteRenderer Part(string name, Transform parent, Vector2 pivot, Vector2 local, float worldHeight, int order, bool flip = false)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            var r = go.AddComponent<SpriteRenderer>();
+            var tex = Resources.Load<Texture2D>("Npcs/" + Art + name);
+            r.sprite = tex != null ? NpcArt2D.Get(Art + name, pivot, tex.height / worldHeight) : WorldArt2D.Get("glow_soft");
+            r.sortingOrder = order;
+            r.flipX = flip;
+            return r;
+        }
+
+        private void Tissue(SpriteRenderer r)
+        {
+            tissue.Add(r);
+            tissueBase.Add(r.color);
+        }
+
+        private void BuildRig()
+        {
+            // roots and tentacles anchored in the floor
+            rootsT = new GameObject("Roots").transform;
+            rootsT.SetParent(transform, false);
+            Tissue(Part("roots", rootsT, new Vector2(.5f, .04f), new Vector2(0f, -.2f), 3.4f, 2));
+            var tentacleDefs = new (string name, Vector2 at, float h, bool flip, int order)[]
+            {
+                ("tentacle_1", new Vector2(-2.6f, .2f), 2.4f, false, 1), ("tentacle_2", new Vector2(2.7f, .2f), 2.0f, true, 1),
+                ("tentacle_3", new Vector2(-1.6f, .1f), 1.6f, false, 3), ("tentacle_4", new Vector2(1.7f, .1f), 1.4f, true, 3)
+            };
+            foreach (var t in tentacleDefs)
+            {
+                var r = Part(t.name, rootsT, new Vector2(.5f, .05f), t.at, t.h, t.order, t.flip);
+                tentacles.Add(r.transform);
+                Tissue(r);
+            }
+
+            // upper body: petals behind, body, crown above, two side nodules
+            upper = new GameObject("Upper body").transform;
+            upper.SetParent(transform, false);
+            upper.localPosition = new Vector3(0f, 4.3f, 0f);
+            var petalDefs = new (string name, float angle, bool flip, float h)[]
+            {
+                ("petal_1", 38f, false, 3.6f), ("petal_3", 72f, false, 3.8f), ("petal_5", 104f, true, 3.4f),
+                ("petal_2", -38f, true, 3.6f), ("petal_4", -72f, true, 3.8f), ("petal_6", -104f, false, 3.4f)
+            };
+            foreach (var p in petalDefs)
+            {
+                var r = Part(p.name, upper, new Vector2(.5f, .03f), new Vector2(0f, -.2f), p.h, 0, p.flip);
+                r.transform.localRotation = Quaternion.Euler(0f, 0f, p.angle);
+                petals.Add(r.transform);
+                petalBase.Add(p.angle);
+                Tissue(r);
+            }
+            crown = Part("crown", upper, new Vector2(.5f, .08f), new Vector2(0f, 1.25f), 3.0f, 4).transform;
+            Tissue(crown.GetComponent<SpriteRenderer>());
+            coreGlow = WorldArt2D.CreateSprite("glow_soft", upper, new Vector3(0f, .35f, 0f), 2.6f, new Color(.45f, 1f, .95f, .35f), 4);
+            Tissue(Part("body", upper, new Vector2(.5f, .3f), Vector2.zero, 3.4f, 5));
+            WorldPickup2D.AddGlow(upper.gameObject, new Color(1f, .55f, .8f), 6f, .55f);
+
+            nodules.Add(SporeNodule2D.Create(this, 0, upper, new Vector2(-1.75f, -.55f), "nodule_a", "pod_a"));
+            nodules.Add(SporeNodule2D.Create(this, 1, upper, new Vector2(1.75f, -.55f), "nodule_c", "pod_c"));
+            nodules.Add(SporeNodule2D.Create(this, 2, rootsT, new Vector2(0f, .95f), "nodule_b", "pod_b"));
+            foreach (var n in nodules) n.SetOpen(false, true);
+        }
+
+        internal SpriteRenderer NodulePart(string name, Transform parent, float h, int order) =>
+            Part(name, parent, new Vector2(.5f, .5f), Vector2.zero, h, order);
+
+        private void BuildArena()
+        {
+            // the root curtain that seals the throne behind the protagonists (open until the fight starts)
+            var gate = new GameObject("Throne entry roots");
+            gate.layer = LevelGeometry2D.GroundLayer;
+            gate.transform.SetParent(transform, true);
+            gate.transform.position = new Vector3(minX - .3f, floorY + 3.4f, 0f);
+            entryWall = gate.AddComponent<BoxCollider2D>();
+            entryWall.size = new Vector2(.7f, 6.8f);
+            entryWall.enabled = false;
+            entryVisual = WorldArt2D.CreateSprite("membrane_gate", gate.transform, Vector3.zero, 7f, new Color(.85f, .62f, 1f, 0f), 2);
+        }
+
+        private void Seal(bool sealedIn)
+        {
+            if (entryWall == null) return;
+            entryWall.enabled = sealedIn;
+            KeepCompanionInside();
+        }
+
+        /// <summary>The companion is never left outside the sealed throne (also after a pending regroup of its follower).</summary>
+        private void KeepCompanionInside()
+        {
+            if (!Sealed || director == null) return;
+            var companion = director.Companion;
+            if (companion != null && companion.transform.position.x < minX - .05f)
+                companion.TryWarpTo(new Vector2(minX + 1.2f, floorY + .1f));
+        }
+
+        public static void SpawnSprout(Vector2 floorPoint)
+        {
+            var go = new GameObject("Madre de las Esporas — brote superviviente");
+            go.transform.position = floorPoint;
+            var tex = Resources.Load<Texture2D>("Npcs/Village/act2/flora_leaf");
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = tex != null ? NpcArt2D.Get("Village/act2/flora_leaf", new Vector2(.5f, .02f), tex.height / 1.1f) : WorldArt2D.Get("glow_soft");
+            r.color = new Color(1f, .82f, .95f, 1f);
+            r.sortingOrder = 3;
+            WorldPickup2D.AddGlow(go, new Color(.6f, 1f, .85f), 2.2f, .7f);
+        }
+
+        // ------------------------------------------------------------------ IBossPhases2D
+        public void SetOrigin(Vector2 position) { }
+
+        public void EnterPhaseTwo()
+        {
+            if (IsPhaseTwo || State == MotherState2D.Dying || State == MotherState2D.Dead) return;
+            IsPhaseTwo = true;
+            PhaseTransitions++;
+            ClearHazards();
+            foreach (var n in nodules) n.SetOpen(false);
+            Attack = MotherAttack2D.None;
+            attackCursor = 0;
+            Enter(MotherState2D.PhaseShift, 2.6f);
+            BossCamera2D.Shake(.18f, 1.2f);
+            BossAudio2D.Play(BossCue2D.PhaseShift);
+            BossAudio2D.SetCombatMusic(2);
+            if (gameObject.activeInHierarchy) StartCoroutine(Barks(("Cero", "¡Está empeorando!"), ("Kael", "No está atacando por odio. Tiene miedo.")));
+        }
+
+        public void ResetEncounter()
+        {
+            ClearHazards();
+            StopAllCoroutines();
+            IsPhaseTwo = false;
+            Attack = MotherAttack2D.None;
+            attackCursor = 0;
+            sick = 0f;
+            foreach (var n in nodules) n.Restore();
+            Seal(false);
+            Enter(MotherState2D.Dormant, 0f);
+            BossAudio2D.SetCombatMusic(0);
+            BossCamera2D.Release();
+        }
+
+        /// <summary>Tests and debugging: start a given attack now.</summary>
+        public void ForceAttack(MotherAttack2D attack)
+        {
+            if (State == MotherState2D.Dying || State == MotherState2D.Dead) return;
+            StartTelegraph(attack);
+        }
+
+        // ------------------------------------------------------------------ damage routing
+        /// <summary>Only the nodules can be hurt; anything else (e.g. a Synchrony wave) is passed to the nearest open nodule.</summary>
+        public int ModifyIncomingDamage(int amount, in DamageContext2D context)
+        {
+            if (routingNoduleDamage) return amount;
+            if (context.SourceTeam == CombatTeam2D.Protagonists && Vulnerable)
+            {
+                Vector2 from = context.Source != null ? (Vector2)context.Source.transform.position : (Vector2)transform.position;
+                SporeNodule2D best = null;
+                float bestD = float.MaxValue;
+                foreach (var n in nodules)
+                {
+                    if (!n.IsOpen || n.Broken) continue;
+                    float d = ((Vector2)n.transform.position - from).sqrMagnitude;
+                    if (d < bestD) { bestD = d; best = n; }
+                }
+                if (best != null) HitNodule(best, amount, context.Source);
+            }
+            return 0;
+        }
+
+        /// <summary>A hit on a nodule: lands only while its bud is open. Returns true when it hurt the guardian.</summary>
+        internal bool HitNodule(SporeNodule2D nodule, int amount, Component source)
+        {
+            if (nodule == null || health == null || health.IsDead) return false;
+            if (nodule.Broken) return false;
+            if (!nodule.IsOpen || !Vulnerable)
+            {
+                nodule.Deflect();
+                return false;
+            }
+            if (!nodule.TryTakeHit(amount, out int dealt)) return false;
+            routingNoduleDamage = true;
+            health.ClearInvulnerability();
+            health.ApplyDamage(dealt, CombatTeam2D.Protagonists, Vector2.zero, source);
+            health.ClearInvulnerability();
+            routingNoduleDamage = false;
+            BossAudio2D.Play(BossCue2D.Hurt, .1f);
+            if (source is Component c && director != null && director.Active != null && c.gameObject == director.Active.gameObject)
+                GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit);
+            if (!introPlayed)
+            {
+                introPlayed = true;
+                if (gameObject.activeInHierarchy) StartCoroutine(Barks(("Cero", "¡Veo los nódulos! ¡Podemos debilitarla!")));
+            }
+            return true;
+        }
+
+        /// <summary>Kael's Corte purificador: cuts an open nodule in reach (2 damage) and dispels toxic clouds.</summary>
+        public static bool Purify(Vector2 origin, float range)
+        {
+            bool any = false;
+            foreach (var cloud in FindObjectsByType<MotherSporeCloud2D>())
+                if (Vector2.Distance(cloud.transform.position, origin) <= range + cloud.Radius) { cloud.Dispel(); any = true; }
+            var boss = Instance;
+            if (boss == null) return any;
+            foreach (var n in boss.nodules)
+                if (Vector2.Distance(n.transform.position, origin) <= range + .5f && boss.HitNodule(n, 2, null)) any = true;
+            return any;
+        }
+
+        // ------------------------------------------------------------------ state machine
+        private void Enter(MotherState2D next, float duration)
+        {
+            State = next;
+            stateTime = 0f;
+            stateDuration = duration;
+            history.Add(next == MotherState2D.Telegraph || next == MotherState2D.Active ? $"{next}:{Attack}" : next.ToString());
+            if (history.Count > 40) history.RemoveAt(0);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            Animate(dt);
+            if (State == MotherState2D.Dead) return;
+            if (State == MotherState2D.Dying)
+            {
+                stateTime += dt;
+                if (stateTime >= stateDuration) FinishDeath();
+                return;
+            }
+            bool engaged = encounter != null && encounter.Engaged && director != null && !director.IsDeathSequence;
+            if (State == MotherState2D.Dormant)
+            {
+                if (engaged) BeginIntro();
+                return;
+            }
+            if (!engaged) return;   // the respawn reset takes care of an abandoned fight
+            KeepCompanionInside();
+            if (director.IsLocked && State != MotherState2D.Intro && State != MotherState2D.PhaseShift) return;
+            stateTime += dt;
+            switch (State)
+            {
+                case MotherState2D.Intro:
+                    if (stateTime >= stateDuration) Enter(MotherState2D.Observe, .8f);
+                    break;
+                case MotherState2D.Observe:
+                    if (stateTime >= stateDuration && AutoAttacks) StartTelegraph(NextAttack());
+                    break;
+                case MotherState2D.Telegraph:
+                    if (stateTime >= stateDuration) StartActive();
+                    break;
+                case MotherState2D.Active:
+                    if (stateTime >= stateDuration) OpenWindow();
+                    break;
+                case MotherState2D.Vulnerable:
+                    if (stateTime >= stateDuration)
+                    {
+                        foreach (var n in nodules) n.SetOpen(false);
+                        BossAudio2D.Play(BossCue2D.Growl);
+                        Enter(MotherState2D.Observe, IsPhaseTwo ? .9f : 1.5f);
+                    }
+                    break;
+                case MotherState2D.PhaseShift:
+                    if (stateTime >= stateDuration) Enter(MotherState2D.Observe, .6f);
+                    break;
+            }
+        }
+
+        private void BeginIntro()
+        {
+            Seal(true);
+            bool full = !GameSession.HasFlag(IntroSeenFlag);
+            Enter(MotherState2D.Intro, full ? 3.4f : 1.4f);
+            open = 0f;
+            BossCamera2D.Frame(6.4f, 1.6f);
+            BossCamera2D.Shake(.08f, .8f);
+            BossAudio2D.Play(BossCue2D.Roar, .2f);
+            BossAudio2D.SetCombatMusic(1);
+            if (full)
+            {
+                GameSession.SetFlag(IntroSeenFlag);
+                if (gameObject.activeInHierarchy) StartCoroutine(Barks(("Kael", "¡No te acerques cuando abra sus raíces!")));
+            }
+        }
+
+        private MotherAttack2D NextAttack()
+        {
+            var cycle = IsPhaseTwo ? PhaseTwoCycle : PhaseOneCycle;
+            var a = cycle[attackCursor % cycle.Length];
+            attackCursor++;
+            return a;
+        }
+
+        private float TargetX()
+        {
+            var a = director != null ? director.Active : null;
+            return a != null ? Mathf.Clamp(a.transform.position.x, minX + .8f, maxX - .8f) : transform.position.x;
+        }
+
+        private void StartTelegraph(MotherAttack2D attack)
+        {
+            Attack = attack;
+            targets.Clear();
+            float tele = IsPhaseTwo ? .95f : 1.15f;
+            float px = TargetX();
+            var spore = new Color(1f, .55f, .85f, .9f);
+            switch (attack)
+            {
+                case MotherAttack2D.SporeRain:
+                {
+                    // channels across the arena, one on the protagonist; the gaps between them are always safe
+                    int count = IsPhaseTwo ? 6 : 4;
+                    float spacing = (maxX - minX) / (count + (IsPhaseTwo ? 1.2f : 2.2f));
+                    float offset = Mathf.Repeat(px - minX, spacing);
+                    for (float x = minX + offset; x <= maxX - .6f && targets.Count < count; x += spacing)
+                        if (x >= minX + .6f) targets.Add(x);
+                    foreach (var x in targets) TelegraphMarker2D.Zone(new Vector2(x, floorY), 1.4f, tele + .5f, spore);
+                    BossAudio2D.Play(BossCue2D.Swell);
+                    break;
+                }
+                case MotherAttack2D.RootEruption:
+                {
+                    targets.Add(px);
+                    int extra = IsPhaseTwo ? 3 : 2;
+                    for (int i = 1; targets.Count < 1 + extra && i < 12; i++)
+                    {
+                        float x = px + (i % 2 == 0 ? 1 : -1) * (2.6f + 1.4f * ((i + 1) / 2));
+                        if (x > minX + .7f && x < maxX - .7f && Mathf.Abs(x - transform.position.x) > 1.0f) targets.Add(x);
+                    }
+                    foreach (var x in targets)
+                    {
+                        TelegraphMarker2D.Zone(new Vector2(x, floorY), 1.2f, tele + .25f, new Color(1f, .45f, .55f, .9f));
+                        MotherRootSpike2D.Bulb(new Vector2(x, floorY), tele);
+                    }
+                    BossAudio2D.Play(BossCue2D.Windup);
+                    BossCamera2D.Shake(.05f, tele);
+                    break;
+                }
+                case MotherAttack2D.PetalSweep:
+                {
+                    telegraphSide = px < transform.position.x ? -1f : 1f;
+                    float edge = telegraphSide < 0 ? minX : maxX;
+                    float from = transform.position.x + telegraphSide * .8f;
+                    TelegraphMarker2D.Zone(new Vector2((from + edge) * .5f, floorY), Mathf.Abs(edge - from), tele + .4f, new Color(1f, .8f, .9f, .85f));
+                    BossAudio2D.Play(BossCue2D.Windup);
+                    break;
+                }
+                case MotherAttack2D.ToxicCloud:
+                {
+                    targets.Add(px);
+                    MotherSporeCloud2D.Create(this, new Vector2(px, floorY), tele);
+                    // a light rain keeps the arena alive while the cloud matures
+                    float off = px > transform.position.x ? -4.5f : 4.5f;
+                    float x2 = Mathf.Clamp(px + off, minX + .8f, maxX - .8f);
+                    targets.Add(x2);
+                    TelegraphMarker2D.Zone(new Vector2(x2, floorY), 1.4f, tele + .5f, spore);
+                    BossAudio2D.Play(BossCue2D.Hiss);
+                    break;
+                }
+            }
+            Enter(MotherState2D.Telegraph, tele);
+        }
+
+        private void StartActive()
+        {
+            switch (Attack)
+            {
+                case MotherAttack2D.SporeRain:
+                    for (int i = 0; i < targets.Count; i++) MotherSporeDrop2D.Create(this, targets[i], i * .06f);
+                    BossAudio2D.Play(BossCue2D.Burst);
+                    Enter(MotherState2D.Active, 1.0f);
+                    break;
+                case MotherAttack2D.RootEruption:
+                    for (int i = 0; i < targets.Count; i++) MotherRootSpike2D.Create(this, new Vector2(targets[i], floorY), i == 0 ? 0f : .08f * i);
+                    BossCamera2D.Shake(.16f, .35f);
+                    BossAudio2D.Play(BossCue2D.Impact);
+                    Enter(MotherState2D.Active, 1.0f);
+                    break;
+                case MotherAttack2D.PetalSweep:
+                {
+                    float edge = telegraphSide < 0 ? minX + .3f : maxX - .3f;
+                    MotherPetalSweep2D.Create(this, transform.position.x + telegraphSide * .8f, edge, floorY);
+                    BossAudio2D.Play(BossCue2D.Swoosh);
+                    Enter(MotherState2D.Active, .75f);
+                    break;
+                }
+                case MotherAttack2D.ToxicCloud:
+                    if (targets.Count > 1) MotherSporeDrop2D.Create(this, targets[1], 0f);
+                    Enter(MotherState2D.Active, .7f);
+                    break;
+                default:
+                    Enter(MotherState2D.Active, .3f);
+                    break;
+            }
+        }
+
+        private void OpenWindow()
+        {
+            Attack = MotherAttack2D.None;
+            foreach (var n in nodules) n.SetOpen(true);
+            BossAudio2D.Play(BossCue2D.Chime);
+            Enter(MotherState2D.Vulnerable, IsPhaseTwo ? 2.3f : 2.9f);
+        }
+
+        // ------------------------------------------------------------------ hazards
+        /// <summary>Hurts the active protagonist if its body overlaps the box (centre/size in world units).</summary>
+        internal bool HurtActiveIn(Vector2 center, Vector2 size, int amount)
+        {
+            var a = director != null ? director.Active : null;
+            if (a == null || director.IsDeathSequence) return false;
+            Vector2 feet = a.transform.position;
+            var body = Rect.MinMaxRect(feet.x - .32f, feet.y, feet.x + .32f, feet.y + 1.75f);
+            var box = new Rect(center - size * .5f, size);
+            if (!body.Overlaps(box)) return false;
+            if (!a.TryGetComponent(out CombatHealth2D h)) return false;
+            float side = Mathf.Sign(feet.x - center.x);
+            return h.ApplyDamage(amount, CombatTeam2D.Hostile, new Vector2(side * 3.2f, 3.4f), this);
+        }
+
+        private static void ClearHazards()
+        {
+            foreach (var h in FindObjectsByType<MotherHazard2D>()) if (h != null) Destroy(h.gameObject);
+            foreach (var m in FindObjectsByType<TelegraphMarker2D>()) if (m != null) Destroy(m.gameObject);
+        }
+
+        // ------------------------------------------------------------------ death
+        private void OnDied(CombatHealth2D h)
+        {
+            ClearHazards();
+            StopAllCoroutines();
+            Attack = MotherAttack2D.None;
+            foreach (var n in nodules) n.SetOpen(false);
+            Enter(MotherState2D.Dying, 3.4f);
+            BossCamera2D.Frame(7.2f, .9f);
+            BossCamera2D.Shake(.12f, 1.0f);
+            BossAudio2D.Play(BossCue2D.Death);
+            BossAudio2D.SetCombatMusic(0);
+        }
+
+        private void FinishDeath()
+        {
+            Enter(MotherState2D.Dead, 0f);
+            Seal(false);
+            BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 4f, new Color(.7f, 1f, .9f, .6f), 7f, 1.4f, false);
+            SpawnSprout((Vector2)transform.position + new Vector2(.4f, 0f));
+            StartCoroutine(Farewell());
+        }
+
+        private IEnumerator Farewell()
+        {
+            var renderers = GetComponentsInChildren<SpriteRenderer>();
+            var start = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++) start[i] = renderers[i].color;
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
+            {
+                float a = 1f - t / 1.6f;
+                for (int i = 0; i < renderers.Length; i++)
+                    if (renderers[i] != null) renderers[i].color = new Color(start[i].r, start[i].g, start[i].b, start[i].a * a);
+                yield return null;
+            }
+            foreach (var l in GetComponentsInChildren<Light2D>()) l.enabled = false;
+            BossCamera2D.Release();
+            var lines = new[]
+            {
+                Line("Cero", "Solo queríamos salvar el bosque."),
+                Line("Kael", "Ella también lo protegía."),
+                Line("Cero", "¿Y ahora quién cuidará estas raíces?"),
+                Line("Kael", "Nosotros. Hasta que encuentren su propio equilibrio.")
+            };
+            bool done = false;
+            if (director != null) director.PlayDialogue(lines, () => done = true); else done = true;
+            while (!done) yield return null;
+            GameSession.SetFlag("act2.boss_defeated");
+            GameSession.Save(Id);
+            director?.ShowMessage("Las raíces del trono se relajan. La Membrana de la Elección espera al este.", 4f);
+            Destroy(gameObject, .2f);
+        }
+
+        private static DialogueLine2D Line(string speaker, string text) => new DialogueLine2D { speaker = speaker, text = text };
+
+        private IEnumerator Barks(params (string speaker, string text)[] lines)
+        {
+            foreach (var l in lines)
+            {
+                director?.ShowMessage($"{l.speaker}: «{l.text}»", 2.8f);
+                yield return new WaitForSeconds(2.9f);
+            }
+        }
+
+        // ------------------------------------------------------------------ animation
+        private void Animate(float dt)
+        {
+            float t = Time.time;
+            float breathRate = IsPhaseTwo ? 2.3f : 1.5f;
+            float breath = Mathf.Sin(t * breathRate) + (IsPhaseTwo ? .35f * Mathf.Sin(t * 5.3f) : 0f);
+            bool dying = State == MotherState2D.Dying || State == MotherState2D.Dead;
+            float targetOpen = State == MotherState2D.Dormant ? .55f : State == MotherState2D.Intro ? Mathf.Clamp01(stateTime / Mathf.Max(.1f, stateDuration)) : 1f;
+            float targetLean = State == MotherState2D.Telegraph && Attack == MotherAttack2D.PetalSweep ? telegraphSide * Mathf.Clamp01(stateTime / .4f)
+                : State == MotherState2D.Active && Attack == MotherAttack2D.PetalSweep ? telegraphSide * .4f : 0f;
+            float raise = State == MotherState2D.Telegraph && (Attack == MotherAttack2D.SporeRain || Attack == MotherAttack2D.ToxicCloud) ? 1f : 0f;
+            float exposed = State == MotherState2D.Vulnerable ? 1f : 0f;
+            open = Mathf.MoveTowards(open, targetOpen, dt * 1.2f);
+            lean = Mathf.MoveTowards(lean, targetLean, dt * 3f);
+            droop = Mathf.MoveTowards(droop, dying ? 1f : 0f, dt * .45f);
+            sick = Mathf.MoveTowards(sick, IsPhaseTwo ? 1f : 0f, dt * .5f);
+
+            if (upper != null)
+            {
+                upper.localPosition = new Vector3(lean * .35f, 4.3f + .08f * breath - .35f * exposed - 1.4f * droop, 0f);
+                upper.localRotation = Quaternion.Euler(0f, 0f, -lean * 9f + droop * 6f);
+                float s = 1f + .025f * breath;
+                upper.localScale = new Vector3(s, s, 1f);
+            }
+            for (int i = 0; i < petals.Count; i++)
+            {
+                float side = Mathf.Sign(petalBase[i]);
+                float spread = Mathf.Lerp(.45f, 1f, open) + .12f * exposed + .1f * raise;
+                float angle = petalBase[i] * spread + side * 4f * Mathf.Sin(t * breathRate + i * .7f) - side * 55f * droop;
+                if (State == MotherState2D.Telegraph && Attack == MotherAttack2D.PetalSweep && side == telegraphSide)
+                    angle += side * 14f * Mathf.Clamp01(stateTime / .4f);
+                petals[i].localRotation = Quaternion.Euler(0f, 0f, angle);
+            }
+            if (crown != null)
+            {
+                crown.localRotation = Quaternion.Euler(0f, 0f, 3f * Mathf.Sin(t * .9f) + droop * 25f);
+                float cs = 1f + .12f * raise + .03f * breath;
+                crown.localScale = new Vector3(cs, cs * (1f - .3f * droop), 1f);
+            }
+            for (int i = 0; i < tentacles.Count; i++)
+                tentacles[i].localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 1f : -1f) * (6f * Mathf.Sin(t * 1.8f + i) - 30f * droop));
+            if (rootsT != null)
+            {
+                bool rumble = State == MotherState2D.Telegraph && Attack == MotherAttack2D.RootEruption;
+                rootsT.localPosition = new Vector3(rumble ? Mathf.Sin(t * 60f) * .04f : 0f, 0f, 0f);
+                rootsT.localScale = new Vector3(1f, 1f + .02f * breath - .12f * droop, 1f);
+            }
+            // fase II: infected veins spread through the tissue (tint), the core glow turns sickly green
+            var sickTint = new Color(.78f, 1f, .74f, 1f);
+            for (int i = 0; i < tissue.Count; i++)
+            {
+                if (tissue[i] == null || dying) continue;
+                var b = tissueBase[i];
+                var c = Color.Lerp(b, b * sickTint, sick);
+                c.a = b.a;
+                tissue[i].color = c;
+            }
+            if (coreGlow != null && !dying)
+                coreGlow.color = Color.Lerp(new Color(.45f, 1f, .95f, .3f), new Color(.65f, 1f, .35f, .45f), sick) * new Color(1f, 1f, 1f, .8f + .2f * breath);
+            if (entryVisual != null)
+            {
+                var ec = entryVisual.color;
+                ec.a = Mathf.MoveTowards(ec.a, Sealed ? .95f : 0f, dt * 2f);
+                entryVisual.color = ec;
+            }
+            if (IsPhaseTwo && !dying && Random.value < dt * 3f)
+                BossVfx2D.Sparks((Vector2)transform.position + new Vector2(Random.Range(-3f, 3f), Random.Range(3f, 7.5f)), new Color(.75f, 1f, .4f, .8f), 2);
+        }
+    }
+
+    /// <summary>One of the guardian's three vulnerable organs, covered by a spore bud that opens in the windows.</summary>
+    public sealed class SporeNodule2D : MonoBehaviour, ISwordCuttable2D
+    {
+        public int Index { get; private set; }
+        public int Health { get; private set; }
+        public bool IsOpen { get; private set; }
+        public bool Broken => Health <= 0;
+
+        private SporeMotherBoss2D boss;
+        private SpriteRenderer core, bud, halo;
+        private Light2D glow;
+        private float openT, hitCooldown, deflectCooldown, flash;
+
+        internal static SporeNodule2D Create(SporeMotherBoss2D boss, int index, Transform parent, Vector2 local, string coreArt, string budArt)
+        {
+            var go = new GameObject($"Nodule {index}");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            var n = go.AddComponent<SporeNodule2D>();
+            n.boss = boss;
+            n.Index = index;
+            n.Health = SporeMotherBoss2D.NoduleHealth;
+            n.halo = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, 1.9f, new Color(.4f, 1f, .95f, 0f), 6);
+            n.core = boss.NodulePart(coreArt, go.transform, 1.0f, 7);
+            n.bud = boss.NodulePart(budArt, go.transform, 1.35f, 8);
+            n.glow = WorldPickup2D.AddGlow(go, new Color(.35f, 1f, .95f), 2.2f, 0f);
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = .72f;
+            return n;
+        }
+
+        public void OnSwordCut(MeleeAttack2D attacker, Vector2 direction) => boss.HitNodule(this, 1, attacker);
+
+        internal void SetOpen(bool open, bool instant = false)
+        {
+            if (Broken) open = false;
+            IsOpen = open;
+            if (instant) openT = open ? 1f : 0f;
+            if (open) BossVfx2D.Sparks(transform.position, new Color(.5f, 1f, .95f, .9f), 6);
+        }
+
+        internal bool TryTakeHit(int amount, out int dealt)
+        {
+            dealt = 0;
+            if (hitCooldown > 0f || Broken) return false;
+            hitCooldown = .2f;
+            dealt = Mathf.Min(amount, Health);
+            Health -= dealt;
+            flash = 1f;
+            BossVfx2D.Sparks(transform.position, new Color(.6f, 1f, 1f, 1f), 10);
+            if (Broken)
+            {
+                IsOpen = false;
+                BossVfx2D.Ring(transform.position, new Color(.6f, 1f, .95f, .8f), 2.4f, .5f, true);
+                BossCamera2D.Shake(.1f, .3f);
+            }
+            return dealt > 0;
+        }
+
+        internal void Deflect()
+        {
+            if (deflectCooldown > 0f) return;
+            deflectCooldown = .25f;
+            BossVfx2D.Sparks(transform.position, new Color(1f, .8f, .9f, .7f), 4);
+            BossAudio2D.Play(BossCue2D.Parry);
+        }
+
+        internal void Restore()
+        {
+            Health = SporeMotherBoss2D.NoduleHealth;
+            IsOpen = false;
+            openT = 0f;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            hitCooldown -= dt;
+            deflectCooldown -= dt;
+            flash = Mathf.MoveTowards(flash, 0f, dt * 5f);
+            openT = Mathf.MoveTowards(openT, IsOpen ? 1f : 0f, dt * 4f);
+            float pulse = .5f + .5f * Mathf.Sin(Time.time * (2.4f + Index * .9f));   // three distinct heartbeats
+            bool sick = boss != null && boss.IsPhaseTwo;
+            var live = sick ? new Color(.7f, 1f, .55f, 1f) : Color.white;
+            if (Broken)
+            {
+                core.color = new Color(.35f, .42f, .4f, .9f);
+                core.transform.localScale = Vector3.one * .78f;
+                bud.color = new Color(.55f, .45f, .5f, .75f);
+                bud.transform.localScale = Vector3.one * .9f;
+                halo.color = new Color(0f, 0f, 0f, 0f);
+                if (glow != null) glow.intensity = 0f;
+                return;
+            }
+            core.color = Color.Lerp(new Color(.45f, .6f, .65f, 1f), live, .4f + .6f * openT) + new Color(flash, flash, flash, 0f);
+            core.transform.localScale = Vector3.one * (Mathf.Lerp(.7f, 1f, openT) + .05f * pulse);
+            bud.color = new Color(1f, 1f, 1f, 1f - openT);
+            bud.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.6f, openT);
+            halo.color = (sick ? new Color(.6f, 1f, .4f, 1f) : new Color(.4f, 1f, .95f, 1f)) * new Color(1f, 1f, 1f, (.15f + .45f * openT) * (.6f + .4f * pulse));
+            if (glow != null) glow.intensity = .2f + .9f * openT * (.7f + .3f * pulse);
+        }
+    }
+
+    /// <summary>Base of the guardian's hazards (cleared on reset, phase change and death).</summary>
+    public abstract class MotherHazard2D : MonoBehaviour
+    {
+        protected SporeMotherBoss2D Boss;
+        protected bool HitDone;
+    }
+
+    /// <summary>Spore sac falling along a marked channel; hurts once on its way down or on impact.</summary>
+    public sealed class MotherSporeDrop2D : MotherHazard2D
+    {
+        private float x, delay, age;
+        private SpriteRenderer pod;
+        private const float Fall = .45f, Height = 9.5f;
+
+        public static MotherSporeDrop2D Create(SporeMotherBoss2D boss, float x, float delay)
+        {
+            var go = new GameObject("Spore drop");
+            var d = go.AddComponent<MotherSporeDrop2D>();
+            d.Boss = boss;
+            d.x = x;
+            d.delay = delay;
+            go.transform.position = new Vector3(x, boss.FloorY + Height, 0f);
+            d.pod = go.AddComponent<SpriteRenderer>();
+            var tex = Resources.Load<Texture2D>("Npcs/Village/act2/boss/mother_pod_d");
+            d.pod.sprite = tex != null ? NpcArt2D.Get("Village/act2/boss/mother_pod_d", new Vector2(.5f, .5f), tex.height / .9f) : WorldArt2D.Get("glow_soft");
+            d.pod.sortingOrder = 9;
+            d.pod.enabled = false;
+            return d;
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            if (age < delay) return;
+            pod.enabled = true;
+            float u = Mathf.Clamp01((age - delay) / Fall);
+            float y = Boss.FloorY + Height * (1f - u * u);
+            transform.position = new Vector3(x, y, 0f);
+            if (!HitDone && Boss.HurtActiveIn(new Vector2(x, y), new Vector2(.9f, .9f), SporeMotherBoss2D.ContactDamage)) HitDone = true;
+            if (u < 1f) return;
+            if (!HitDone) Boss.HurtActiveIn(new Vector2(x, Boss.FloorY + 1f), new Vector2(1.3f, 2.1f), SporeMotherBoss2D.ContactDamage);
+            BossVfx2D.Sparks(new Vector2(x, Boss.FloorY + .3f), new Color(1f, .6f, .9f, .9f), 12);
+            BossVfx2D.Ring(new Vector2(x, Boss.FloorY + .4f), new Color(1f, .6f, .85f, .7f), 1.8f, .35f, false);
+            Destroy(gameObject);
+        }
+    }
+
+    /// <summary>A root bursting from a pulsing bulb on the floor; jump or step away and strike after.</summary>
+    public sealed class MotherRootSpike2D : MotherHazard2D
+    {
+        private float delay, age;
+        private Transform spike;
+        private const float Rise = .12f, Hold = .5f, Retract = .28f, SpikeHeight = 2.7f;
+
+        public static void Bulb(Vector2 at, float seconds)
+        {
+            var go = new GameObject("Root bulb");
+            go.transform.position = at + new Vector2(0f, .15f);
+            var b = go.AddComponent<MotherBulb2D>();
+            b.Life = seconds;
+        }
+
+        public static MotherRootSpike2D Create(SporeMotherBoss2D boss, Vector2 at, float delay)
+        {
+            var go = new GameObject("Root spike");
+            go.transform.position = at;
+            var r = go.AddComponent<MotherRootSpike2D>();
+            r.Boss = boss;
+            r.delay = delay;
+            var tex = Resources.Load<Texture2D>("Npcs/Village/act2/boss/mother_tentacle_1");
+            var s = new GameObject("Spike");
+            s.transform.SetParent(go.transform, false);
+            var sr = s.AddComponent<SpriteRenderer>();
+            sr.sprite = tex != null ? NpcArt2D.Get("Village/act2/boss/mother_tentacle_1", new Vector2(.5f, .02f), tex.height / SpikeHeight) : WorldArt2D.Get("glow_soft");
+            sr.sortingOrder = 9;
+            r.spike = s.transform;
+            r.spike.localScale = new Vector3(1f, .02f, 1f);
+            return r;
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float t = age - delay;
+            if (t < 0f) return;
+            float h = t < Rise ? t / Rise : t < Rise + Hold ? 1f : 1f - (t - Rise - Hold) / Retract;
+            spike.localScale = new Vector3(1f, Mathf.Max(.02f, h), 1f);
+            if (t < Rise + .02f && t >= 0f && age - Time.deltaTime - delay < 0f)
+                BossVfx2D.Debris(transform.position, 0, 6);
+            if (!HitDone && h > .55f && t < Rise + Hold)
+                HitDone = Boss.HurtActiveIn((Vector2)transform.position + new Vector2(0f, SpikeHeight * .5f * h), new Vector2(1.0f, SpikeHeight * h), SporeMotherBoss2D.ContactDamage);
+            if (t >= Rise + Hold + Retract) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>Pulsing bulb that announces a root eruption.</summary>
+    public sealed class MotherBulb2D : MotherHazard2D
+    {
+        public float Life = 1f;
+        private float age;
+        private SpriteRenderer sprite;
+
+        private void Start()
+        {
+            sprite = WorldArt2D.CreateSprite("glow_soft", transform, Vector3.zero, .9f, new Color(1f, .45f, .6f, .9f), 9);
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float u = age / Mathf.Max(.1f, Life);
+            float s = .5f + .7f * u + .15f * Mathf.Sin(age * (14f + 20f * u));
+            transform.localScale = new Vector3(s, s * .7f, 1f);
+            if (age >= Life) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>Great petal sweeping low across one side of the throne: jump over it.</summary>
+    public sealed class MotherPetalSweep2D : MotherHazard2D
+    {
+        private float from, to, floorY, age;
+        private const float Duration = .5f;
+
+        public static MotherPetalSweep2D Create(SporeMotherBoss2D boss, float from, float to, float floorY)
+        {
+            var go = new GameObject("Petal sweep");
+            var p = go.AddComponent<MotherPetalSweep2D>();
+            p.Boss = boss;
+            p.from = from;
+            p.to = to;
+            p.floorY = floorY;
+            go.transform.position = new Vector3(from, floorY + .7f, 0f);
+            var tex = Resources.Load<Texture2D>("Npcs/Village/act2/boss/mother_petal_5");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = tex != null ? NpcArt2D.Get("Village/act2/boss/mother_petal_5", new Vector2(.5f, .5f), tex.height / 1.5f) : WorldArt2D.Get("glow_soft");
+            sr.sortingOrder = 9;
+            sr.flipX = to < from;
+            sr.color = new Color(1f, .85f, .95f, 1f);
+            return p;
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float u = Mathf.Clamp01(age / Duration);
+            float x = Mathf.Lerp(from, to, u * (2f - u));
+            transform.position = new Vector3(x, floorY + .7f, 0f);
+            if (!HitDone) HitDone = Boss.HurtActiveIn(new Vector2(x, floorY + .6f), new Vector2(1.6f, 1.2f), SporeMotherBoss2D.ContactDamage);
+            if (Random.value < .5f) BossVfx2D.Sparks(new Vector2(x, floorY + .3f), new Color(1f, .7f, .9f, .7f), 1);
+            if (u >= 1f) Destroy(gameObject, .1f);
+        }
+    }
+
+    /// <summary>A spore that rises, turns green and expands into a lingering toxic cloud. Kael's purifying cut dispels it.</summary>
+    public sealed class MotherSporeCloud2D : MotherHazard2D
+    {
+        public float Radius => radius;
+        private float delay, age, radius, tick, dispel = -1f;
+        private SpriteRenderer cloud, seed;
+        private const float Life = 5.5f, MaxRadius = 1.7f;
+
+        public static MotherSporeCloud2D Create(SporeMotherBoss2D boss, Vector2 floorPoint, float delay)
+        {
+            var existing = FindObjectsByType<MotherSporeCloud2D>();
+            if (existing.Length >= SporeMotherBoss2D.MaxClouds) Destroy(existing[0].gameObject);
+            var go = new GameObject("Toxic spore cloud");
+            go.transform.position = floorPoint + new Vector2(0f, 1.1f);
+            var c = go.AddComponent<MotherSporeCloud2D>();
+            c.Boss = boss;
+            c.delay = delay;
+            c.cloud = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, 1f, new Color(.65f, 1f, .35f, 0f), 9);
+            c.seed = WorldArt2D.CreateSprite("glow_soft", go.transform, new Vector3(0f, -.9f, 0f), .5f, new Color(1f, .6f, .9f, .9f), 10);
+            return c;
+        }
+
+        public void Dispel()
+        {
+            if (dispel >= 0f) return;
+            dispel = 0f;
+            BossVfx2D.Ring(transform.position, new Color(.55f, 1f, 1f, .9f), radius * 2.4f + 1f, .4f, true);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            age += dt;
+            if (dispel >= 0f)
+            {
+                dispel += dt;
+                radius = Mathf.MoveTowards(radius, 0f, dt * 5f);
+                SetSize(radius, .5f * (1f - dispel / .4f));
+                if (dispel >= .4f) Destroy(gameObject);
+                return;
+            }
+            if (age < delay)
+            {
+                // the spore rises and changes colour (pink → green) before it bursts
+                float u = age / delay;
+                seed.transform.localPosition = new Vector3(0f, -.9f + .9f * u, 0f);
+                seed.color = Color.Lerp(new Color(1f, .6f, .9f, .9f), new Color(.7f, 1f, .35f, 1f), u);
+                return;
+            }
+            if (seed != null) { Destroy(seed.gameObject); seed = null; }
+            radius = Mathf.MoveTowards(radius, MaxRadius, dt * 4f);
+            float fade = age > delay + Life - .6f ? Mathf.Clamp01((delay + Life - age) / .6f) : 1f;
+            SetSize(radius, .55f * fade);
+            tick -= dt;
+            if (tick <= 0f && radius > .8f && fade > .3f && Boss.HurtActiveIn(transform.position, new Vector2(radius * 1.5f, radius * 1.5f), SporeMotherBoss2D.ContactDamage))
+                tick = 1.2f;
+            if (Random.value < dt * 6f)
+                BossVfx2D.Sparks((Vector2)transform.position + Random.insideUnitCircle * radius, new Color(.7f, 1f, .4f, .6f), 1);
+            if (age >= delay + Life) Destroy(gameObject);
+        }
+
+        private void SetSize(float r, float alpha)
+        {
+            if (cloud == null) return;
+            float h = Mathf.Max(.01f, cloud.sprite.bounds.size.y);
+            cloud.transform.localScale = Vector3.one * (r * 2.4f / h);
+            cloud.color = new Color(.62f, 1f, .32f, alpha);
+        }
+    }
+}

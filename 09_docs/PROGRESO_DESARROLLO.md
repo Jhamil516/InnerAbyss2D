@@ -16,7 +16,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | Acto | Estado | Notas |
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
-| **II — Bosque Respirante** | 🟡 zonas A, B y C hechas | A01–A04, B01–B06 y C01–C05 jugables (15 de 19 salas). Falta la zona D (jefe y decisión). |
+| **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas y la decisión Regenerar/Contener. Pendientes de pulido: enemigos regionales, música propia, arte en alta resolución. |
 | **III — Ciudad de Carne** | ⬜ | Sin empezar. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Build Windows | ✅ (anterior al Acto II) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Regenerar tras el Acto II. |
@@ -28,6 +28,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | `5fe3fa6` | `recovery/pre-act2` | Acto I completo en contenido |
 | `5329aed` | `recovery/act2-zone-a` | Acto II, zona A (Raíces del Aliento) |
 | `efdde6a` | `recovery/act2-zone-b` | Acto II, zona B (Copas Alveolares) + flor de Luma |
+| `621d5dd` | `recovery/act2-zone-c` | Acto II, zona C (Membranas Marchitas) + arreglo de la entrada al Acto II |
 
 Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`, los paquetes de Editor del usuario (Aura / MCP for Unity / Autopilot: `Packages/manifest.json`, `packages-lock.json`, `Packages/Aura/`, `.Aura/`) y el borrado sin confirmar de los atlas antiguos de piezas de Cero y Kael. Nunca push sin permiso.
 
@@ -65,15 +66,23 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 | A — Raíces del Aliento | A01–A04 | ✅ 🧪 | Panorámica de entrada (escena 01), vejiga respirante (02), corriente de aire `AirCurrent2D` (03), Refugio del Suspiro con santuario-loto (04). |
 | B — Copas Alveolares | B01–B06 | ✅ 🧪 | Tronco (05), doble salto compartido + autoguardado (06), atajo-vejiga A04↔B02, Mirador (07), Puente de Membranas, Cámara del Eco Hueco secreta con núcleo de memoria (08). Flor de Luma (Acto I) y su recuerdo en el Mirador. |
 | C — Membranas Marchitas | C01–C05 | ✅ 🧪 | Linde Marchito (09), foco infectado → **Infiltración** de Cero, gratis y solo en velos marcados (10), estación inmunitaria → **Corte purificador** de Kael, 2 de energía, limpia costras (11), falso «sanar» (12), **puzle de Sincronía** del Pulmón de las Sombras: conducto alto (Cero) + costra (Kael) + F juntos (13), Tejido Silencioso con el eco de Sira (14) y atajo con velo de espada al Mirador. Datos: `author_act2_zone_c.py` (`act2c`). |
-| D — Corazón de Esporas | D01–D04 | ⬜ | Antesala, tres nódulos, **Madre de las Esporas** (2 fases), decisión Regenerar/Contener. |
+| D — Corazón de Esporas | D01–D04 | ✅ 🧪 | Antesala con santuario y escena 15 (01); Cámara del Polen con plataforma que respira, tres corazones que laten a ritmos distintos y punto de control antes del jefe (02); **Trono de la Madre**: jefa `SporeMotherBoss2D` (03); **Membrana de la Elección** `MembraneChoice2D` (04): diálogo y guardado antes de elegir, dos altares (verde = Regenerar/Cero, cian = Contener/Kael) con confirmación, elección única y guardada, cierre del Acto II y apertura del conducto a la Ciudad de Carne (Acto III aún no existe: aviso «en desarrollo»). Datos: `author_act2_zone_d.py` (`act2d`). |
 
-### 5.3 Pendiente del Acto II
+### 5.3 Madre de las Esporas (D03)
+- Rig montado en tiempo de ejecución con 20 piezas recortadas de `ACTO2_Madre_Esporas_Rig_Concept.png` (`Resources/Npcs/Village/act2/boss/`, script `cut_mother.py`): raíces, 4 tentáculos, 6 pétalos, cuerpo, corona, 3 nódulos con su capullo, vainas de esporas. La lámina es de 1536×1024 sin capas: las piezas son de resolución media y no hay estados «quebrados» dibujados (se simulan con color y escala).
+- Ciclo: dormida → despertar (sella el trono y mete al acompañante) → observar → aviso → ataque → **ventana**: los capullos se abren y los nódulos se pueden cortar → observar. Solo los nódulos reciben daño (7 cada uno, 21 en total = barra de vida); un nódulo roto no vuelve; la Sincronía daña al nódulo abierto más cercano y el Corte purificador de Kael hace 2.
+- Ataques, todos avisados: lluvia de esporas por canales marcados (siempre con huecos), raíces que brotan de bulbos (una bajo el jugador), pétalo que barre a ras de suelo (se salta) y, en fase II, nube tóxica que se disipa con el Corte purificador.
+- Fase II al 50 %, una sola vez, con transición invulnerable, tono enfermo y frases de la escena 18. Al morir: raíces y pétalos se relajan sin explosión, queda un brote, escena 19, guardado y se abren las raíces hacia D04.
+- Reinicio completo al reaparecer (no se guarda daño parcial). Pendiente 🧪: equilibrio real (vida, ventanas, daño) en partida humana.
+
+### 5.4 Pendiente del Acto II
 - Enemigos regionales recortados de las láminas (Esporita Errante, Guardián Alveolar, Cazador de Corrientes, Raíz Enferma, Entidad de Esporas).
-- Jefe Madre de las Esporas a partir de su lámina de despiece.
+- Madre de las Esporas: piezas en alta resolución, estados de nódulo quebrado dibujados y sonido propio (ahora usa los sonidos procedurales del Centinela).
 - Música y audio de la región.
 - Formas de roca más anatómicas (ahora parecen losas redondeadas).
 - Zona C: el marchitamiento aún se lee poco (verdes de infección sutiles sobre el mismo lila); necesita su propio tono de terreno y flora enferma.
-- Prueba humana de cada zona.
+- Prueba humana de cada zona y del combate completo.
+- Regenerar la build de Windows con el Acto II.
 
 ## 6. Errores encontrados y corregidos
 
@@ -85,13 +94,15 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 | 2026-11-19 | La corriente no levantaba al personaje | La gravedad superaba la aceleración | La corriente compensa la gravedad |
 | 2026-11-19 | El terreno del Acto II seguía rojo | El tinte por vértices no cambia el tono de una textura roja | Texturas `_act2` por región; bandas partidas por región |
 | **2026-11-20** | **No se podía entrar al Acto II** | Al cruzar la arena tras el Centinela saltaba la pantalla de resultados del Acto I, bloqueaba el control y tenía «MENÚ PRINCIPAL» seleccionado | El cierre del Acto I es un aviso discreto + guardado, sin bloqueo (`Act1GameFlow2D.cs`); tests de regresión (Acto II y jefe) |
+| **2026-11-20** | **Tras la puerta de la arena, un muro invisible frenaba al jugador (x ≈ 90)** | La escena original conservaba el límite «Right boundary» (x 90, 0,6 × 44) del Acto I; el test anterior teletransportaba y no lo detectó | Se desactiva desde los datos del nivel (`geometry.disable`, en `author_act2_zone_a.py`); el test de regresión ahora cruza A01 caminando, sin teletransportes |
 
 ## 7. Cómo validar
 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **29 tests**.
+- Suite actual: **30 tests**.
+- Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
 
@@ -106,3 +117,7 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
+Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-20 — Acto II, zona D
+D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fases con 3 nódulos) y la **Membrana de la Elección**. Acto II completo en contenido. Test nuevo `InnerAbyssAct2ZoneDTests` (combate y elección de principio a fin).

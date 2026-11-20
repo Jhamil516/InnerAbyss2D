@@ -113,19 +113,31 @@ namespace InnerAbyss2D.EditorTests
             cero.TryWarpTo(new Vector2(85.65f, -3.1f));   // just past the arena bounds, the Sentinel stays asleep
             kael.TryWarpTo(new Vector2(88.4f, -3.1f));
             yield return Wait(.3f);
-            // the active protagonist ignores automated input: push it through the doorway physically
-            float walk = 0f;
-            while (cero.transform.position.x < 91.5f && walk < 4f)
+            // walk (no warps) from the arena through the threshold and across the whole A01: the active
+            // protagonist ignores automated input, so it is pushed physically; the push pauses while the
+            // first-breath reveal holds the camera and the body (regression: an invisible «Right boundary»
+            // wall from the original scene stood at x 90 and stopped players right after the door)
+            float walk = 0f, revealSeenAt = -1f, lastX = cero.transform.position.x, stuck = 0f;
+            while (cero.transform.position.x < 104f && walk < 18f)
             {
                 walk += Time.deltaTime;
+                if (Ui.Dialogue.IsOpen) Ui.Dialogue.Skip();
+                if (director.IsLocked)
+                {
+                    if (revealSeenAt < 0f) { revealSeenAt = walk; Capture("act2_a01_reveal"); }
+                    yield return null;
+                    continue;
+                }
                 cero.ApplyImpulseVelocity(new Vector2(6.5f, cero.Velocity.y));
+                // small hops over the root lips, as a player would
+                float x = cero.transform.position.x;
+                stuck = Mathf.Abs(x - lastX) < .002f ? stuck + Time.deltaTime : 0f;
+                lastX = x;
+                if (stuck > .25f && cero.IsGrounded) { cero.ApplyImpulseVelocity(new Vector2(6.5f, 9f)); stuck = 0f; }
                 yield return null;
             }
-            // past the door (x 87.15); the first-breath reveal then takes the camera and holds the body
-            Assert.Greater(cero.transform.position.x, 88.2f, "Cero walks through the opened threshold into the forest | x=" + cero.transform.position.x);
-            yield return Wait(.8f);
-            Capture("act2_a01_reveal");
-            yield return Wait(4.5f);
+            Assert.Greater(cero.transform.position.x, 104f,
+                "Cero walks from the arena across the Umbral del Primer Aliento (no invisible wall) | x=" + cero.transform.position.x);
             Assert.IsTrue(GameSession.HasFlag("act2.entered"), "Act2_Entered persisted by the first-breath reveal");
             Assert.AreEqual("Bosque Respirante", director.Layout.AreaNameAt(cero.transform.position.x), "region name");
             Capture("act2_a01_threshold");

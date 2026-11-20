@@ -28,6 +28,10 @@ for key in ('areas', 'sectors', 'rooms', 'links', 'entries', 'dialogues', 'objec
     d[key] = strip(d.get(key))
 
 # ------------------------------------------------------------------ the Act I arena opens east
+# the original scene ended with an invisible «Right boundary» wall at x = 90 (0.6 x 44 u): the Bosque
+# Respirante continues past it, so its collider is disabled (the carved cave encloses the new region)
+if 'Right boundary' not in g.setdefault('disable', []):
+    g['disable'].append('Right boundary')
 for s in g['solids']:
     if s['x0'] == 85.9 and s['x1'] == 87.1:
         s['bottom'] = 0.95          # the right wall now stands above a 4.1 u passage sealed by a door

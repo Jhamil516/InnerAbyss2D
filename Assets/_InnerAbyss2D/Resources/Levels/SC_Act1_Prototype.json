@@ -47,13 +47,25 @@
    "id": "act2.area.withered",
    "name": "Membranas Marchitas",
    "minX": 178.6,
-   "maxX": 300,
+   "maxX": 229.4,
    "color": "#8FB0A8",
    "rockTint": "#EEF6E4",
    "terrain": "act2",
    "backdropMix": 0.8,
    "tendrils": "#9CC07A",
    "_src": "act2c"
+  },
+  {
+   "id": "act2.area.spores",
+   "name": "Corazón de Esporas",
+   "minX": 229.4,
+   "maxX": 330,
+   "color": "#D88AC0",
+   "rockTint": "#FFEAF4",
+   "terrain": "act2",
+   "backdropMix": 0.85,
+   "tendrils": "#D890C0",
+   "_src": "act2d"
   }
  ],
  "sectors": [
@@ -72,7 +84,7 @@
    "coreId": "act2.core.forest",
    "x": 86,
    "y": -12,
-   "w": 146,
+   "w": 222,
    "h": 56,
    "_src": "act2a"
   }
@@ -891,12 +903,68 @@
    "_src": "act2c"
   },
   {
-   "type": "blocked",
-   "id": "act2.block.d01",
+   "type": "sanctuary",
+   "id": "act2.sanctuary.antechamber",
    "label": "Antesala de las Raíces",
-   "x": 229.0,
+   "x": 237.4,
+   "y": 27.2,
+   "style": "act2/shrine_lotus",
+   "_src": "act2d"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.throne",
+   "x": 256.6,
+   "y": 27.2,
+   "_src": "act2d"
+  },
+  {
+   "type": "node_health",
+   "id": "act2.node.pollen",
+   "x": 245.6,
+   "y": 27.2,
+   "_src": "act2d"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.ridge",
+   "x": 251.1,
+   "y": 31.5,
+   "amount": 2,
+   "_src": "act2d"
+  },
+  {
+   "type": "spore_mother",
+   "id": "act2.boss.spore_mother",
+   "label": "Madre de las Esporas",
+   "x": 270.0,
+   "y": 27.2,
+   "x0": 259.0,
+   "x1": 281.0,
+   "amount": 5,
+   "_src": "act2d"
+  },
+  {
+   "type": "membrane_choice",
+   "id": "act2.choice",
+   "x": 290.0,
+   "y": 27.2,
+   "_src": "act2d"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.choice",
+   "x": 283.6,
+   "y": 27.2,
+   "_src": "act2d"
+  },
+  {
+   "type": "blocked",
+   "id": "act2.block.act3",
+   "label": "Ciudad de Carne",
+   "x": 306.0,
    "y": 28.4,
-   "_src": "act2c"
+   "_src": "act2d"
   }
  ],
  "dialogues": [
@@ -1560,6 +1628,53 @@
     }
    ],
    "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.antechamber",
+   "x": 233.0,
+   "y": 29.0,
+   "w": 1.6,
+   "h": 3.6,
+   "autosave": true,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Esa criatura está causando todo esto?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "O está intentando evitar que empeore."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces quizá podamos pasar sin hacerle daño."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Ojalá."
+    }
+   ],
+   "_src": "act2d"
+  },
+  {
+   "id": "act2.boss_intro_seen",
+   "x": 254.2,
+   "y": 29.0,
+   "w": 1.6,
+   "h": 3.6,
+   "lines": [],
+   "_src": "act2d"
+  },
+  {
+   "id": "act2.act3_threshold",
+   "x": 303.4,
+   "y": 28.8,
+   "w": 1.6,
+   "h": 3.4,
+   "requiresFlag": "act2.complete",
+   "lines": [],
+   "message": "CIUDAD DE CARNE — ACTO III. (En desarrollo: el viaje continúa en la próxima versión.)",
+   "_src": "act2d"
   }
  ],
  "coopPuzzles": [
@@ -1616,7 +1731,8 @@
  "geometry": {
   "disable": [
    "Left boundary",
-   "Act I Death Zone - abyss fall"
+   "Act I Death Zone - abyss fall",
+   "Right boundary"
   ],
   "solids": [
    {
@@ -1866,6 +1982,20 @@
     "top": 18.6,
     "bottom": 15.6,
     "_src": "act2c"
+   },
+   {
+    "x0": 229.4,
+    "x1": 306.0,
+    "top": 27.2,
+    "bottom": 24.6,
+    "_src": "act2d"
+   },
+   {
+    "x0": 306.0,
+    "x1": 307.6,
+    "top": 33.0,
+    "bottom": 24.6,
+    "_src": "act2d"
    }
   ],
   "platforms": [
@@ -2223,6 +2353,20 @@
     "top": 24.2,
     "kind": "branch",
     "_src": "act2c"
+   },
+   {
+    "x0": 249.4,
+    "x1": 252.8,
+    "top": 30.4,
+    "kind": "membrane",
+    "_src": "act2d"
+   },
+   {
+    "x0": 253.4,
+    "x1": 255.4,
+    "top": 28.8,
+    "kind": "nodule",
+    "_src": "act2d"
    }
   ],
   "bridges": [
@@ -3826,6 +3970,304 @@
     "color": "#9AE8C8",
     "speed": 0.5,
     "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_body",
+    "x": 242.0,
+    "y": 27.599999999999998,
+    "h": 5.2,
+    "order": -40,
+    "scale": 1,
+    "color": "#3C2440A8",
+    "_src": "act2d"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_great",
+    "x": 236.0,
+    "y": 30.6,
+    "h": 8.0,
+    "scale": 0.3,
+    "order": -60,
+    "color": "#B48CB0C0",
+    "_src": "act2d"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_a",
+    "x": 262.0,
+    "y": 32.0,
+    "h": 10.0,
+    "scale": 0.26,
+    "order": -62,
+    "color": "#C090B8B0",
+    "_src": "act2d"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_bridge",
+    "x": 290.0,
+    "y": 30.4,
+    "h": 8.0,
+    "scale": 0.3,
+    "order": -61,
+    "color": "#A888B8C0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_nodule_a",
+    "x": 249.0,
+    "y": 31.6,
+    "h": 0.8,
+    "order": -6,
+    "scale": 1,
+    "color": "#B8FFF6",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_nodule_b",
+    "x": 251.1,
+    "y": 32.2,
+    "h": 0.8,
+    "order": -6,
+    "scale": 1,
+    "color": "#C8FFF8",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_nodule_c",
+    "x": 253.2,
+    "y": 31.6,
+    "h": 0.8,
+    "order": -6,
+    "scale": 1,
+    "color": "#B8FFF6",
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 249.0,
+    "y": 32.0,
+    "w": 2.4,
+    "scale": 0.8,
+    "color": "#63DCD8",
+    "speed": 0.7,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 251.1,
+    "y": 32.6,
+    "w": 2.6,
+    "scale": 0.8,
+    "color": "#63DCD8",
+    "speed": 1.0,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 253.2,
+    "y": 32.0,
+    "w": 2.4,
+    "scale": 0.8,
+    "color": "#63DCD8",
+    "speed": 1.35,
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_pod_a",
+    "x": 260.4,
+    "y": 27.2,
+    "h": 1.4,
+    "order": 3,
+    "scale": 1,
+    "color": "#FFD8F0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/boss/mother_pod_c",
+    "x": 279.6,
+    "y": 27.2,
+    "h": 1.2,
+    "order": 3,
+    "scale": -1,
+    "color": "#FFD8F0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 232.0,
+    "y": 27.2,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "color": "#F0C8E8",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_sporeball",
+    "x": 242.4,
+    "y": 27.2,
+    "h": 1.4,
+    "order": 3,
+    "scale": -1,
+    "color": "#FFB8E0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom",
+    "x": 246.0,
+    "y": 27.2,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "color": "#F8C8E8",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 284.6,
+    "y": 27.2,
+    "h": 1.2,
+    "order": 3,
+    "scale": 1,
+    "color": "#E8D8F0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 296.0,
+    "y": 27.2,
+    "h": 1.1,
+    "order": 3,
+    "scale": -1,
+    "color": "#E8C8E0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 240.0,
+    "y": 32.2,
+    "h": 1.6,
+    "order": -20,
+    "color": "#E8C0E0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 257.0,
+    "y": 32.6,
+    "h": 1.5,
+    "order": -20,
+    "color": "#E8C0E0",
+    "_src": "act2d"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 303.0,
+    "y": 30.8,
+    "h": 1.4,
+    "order": -20,
+    "color": "#E8C0E0",
+    "_src": "act2d"
+   },
+   {
+    "type": "motes",
+    "x": 236,
+    "y": 29.5,
+    "w": 13,
+    "h": 5,
+    "count": 14,
+    "color": "#FFD0F0",
+    "order": -3,
+    "_src": "act2d"
+   },
+   {
+    "type": "motes",
+    "x": 251,
+    "y": 30.0,
+    "w": 13,
+    "h": 5,
+    "count": 14,
+    "color": "#FFC8E8",
+    "order": -3,
+    "_src": "act2d"
+   },
+   {
+    "type": "motes",
+    "x": 270,
+    "y": 31.5,
+    "w": 22,
+    "h": 8,
+    "count": 14,
+    "color": "#FFC0E8",
+    "order": -3,
+    "_src": "act2d"
+   },
+   {
+    "type": "motes",
+    "x": 292,
+    "y": 29.5,
+    "w": 16,
+    "h": 5,
+    "count": 14,
+    "color": "#E8D0FF",
+    "order": -3,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 237.4,
+    "y": 29.5,
+    "w": 6,
+    "scale": 0.8,
+    "color": "#F0A0E0",
+    "speed": 0.5,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 270.0,
+    "y": 33.0,
+    "w": 14,
+    "scale": 0.8,
+    "color": "#FF9AD8",
+    "speed": 0.4,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 287.2,
+    "y": 29.4,
+    "w": 5,
+    "scale": 0.8,
+    "color": "#7CF08C",
+    "speed": 0.45,
+    "_src": "act2d"
+   },
+   {
+    "type": "light",
+    "x": 292.8,
+    "y": 29.4,
+    "w": 5,
+    "scale": 0.8,
+    "color": "#63DCD8",
+    "speed": 0.45,
+    "_src": "act2d"
    }
   ],
   "pulses": [
@@ -3943,6 +4385,39 @@
     "leverY": 14.3,
     "label": "Despertar la vejiga del atajo",
     "_src": "act2b"
+   },
+   {
+    "id": "act2.mover.pollen_breath",
+    "x0": 247.6,
+    "y0": 27.599999999999998,
+    "x1": 247.6,
+    "y1": 30.599999999999998,
+    "w": 2.0,
+    "speed": 0.85,
+    "pause": 1.2,
+    "_src": "act2d"
+   },
+   {
+    "id": "act2.mover.throne_left",
+    "x0": 266.4,
+    "y0": 28.2,
+    "x1": 266.4,
+    "y1": 30.2,
+    "w": 2.0,
+    "speed": 0.8,
+    "pause": 1.1,
+    "_src": "act2d"
+   },
+   {
+    "id": "act2.mover.throne_right",
+    "x0": 273.6,
+    "y0": 30.2,
+    "x1": 273.6,
+    "y1": 28.2,
+    "w": 2.0,
+    "speed": 0.8,
+    "pause": 1.1,
+    "_src": "act2d"
    }
   ],
   "gates": [
@@ -4274,6 +4749,46 @@
      "y1": 27.4,
      "round": 0.5,
      "_src": "act2c"
+    },
+    {
+     "x0": 229.2,
+     "x1": 244.2,
+     "y0": 26.8,
+     "y1": 33.0,
+     "round": 2.0,
+     "_src": "act2d"
+    },
+    {
+     "x0": 244.0,
+     "x1": 258.8,
+     "y0": 26.8,
+     "y1": 33.6,
+     "round": 2.2,
+     "_src": "act2d"
+    },
+    {
+     "x0": 258.6,
+     "x1": 281.8,
+     "y0": 26.8,
+     "y1": 37.6,
+     "round": 2.6,
+     "_src": "act2d"
+    },
+    {
+     "x0": 281.6,
+     "x1": 299.6,
+     "y0": 26.8,
+     "y1": 33.4,
+     "round": 2.0,
+     "_src": "act2d"
+    },
+    {
+     "x0": 299.4,
+     "x1": 306.2,
+     "y0": 26.8,
+     "y1": 31.6,
+     "round": 1.2,
+     "_src": "act2d"
     }
    ]
   },
@@ -4317,6 +4832,32 @@
     "label": "Más allá de la barrera algo respira. El Centinela aún custodia el paso.",
     "openMessage": "La barrera se abre: el aire del Bosque Respirante entra en el Mar Carmesí.",
     "_src": "act2a"
+   },
+   {
+    "id": "act2.door.throne_roots",
+    "x": 281.9,
+    "y": 27.2,
+    "w": 1.2,
+    "h": 4.6,
+    "flags": [
+     "act2.boss.spore_mother"
+    ],
+    "label": "Las raíces de la Madre sellan el paso.",
+    "openMessage": "Las raíces se relajan: se abre el camino hacia la Membrana de la Elección.",
+    "_src": "act2d"
+   },
+   {
+    "id": "act2.door.flesh_conduit",
+    "x": 299.0,
+    "y": 27.2,
+    "w": 1.2,
+    "h": 4.6,
+    "flags": [
+     "act2.complete"
+    ],
+    "label": "Tras esta membrana late el conducto hacia la Ciudad de Carne.",
+    "openMessage": "El conducto hacia la Ciudad de Carne se abre.",
+    "_src": "act2d"
    }
   ],
   "currents": [
@@ -4536,6 +5077,23 @@
    "health": 5,
    "zone": 2.6,
    "_src": "act2c"
+  },
+  {
+   "kind": "parasite",
+   "x": 251.0,
+   "y": 31.6,
+   "zone": 2.2,
+   "health": 3,
+   "_src": "act2d"
+  },
+  {
+   "kind": "fragment",
+   "x": 241.6,
+   "y": 27.2,
+   "health": 5,
+   "zone": 2.0,
+   "variant": "agile",
+   "_src": "act2d"
   }
  ],
  "rooms": [
@@ -4894,6 +5452,46 @@
    "y0": 16.0,
    "y1": 24.6,
    "_src": "act2c"
+  },
+  {
+   "id": "d01",
+   "name": "Antesala de las Raíces",
+   "area": "roots",
+   "x0": 229.4,
+   "x1": 244.0,
+   "y0": 26.4,
+   "y1": 33.0,
+   "_src": "act2d"
+  },
+  {
+   "id": "d02",
+   "name": "Cámara del Polen",
+   "area": "roots",
+   "x0": 244.0,
+   "x1": 258.6,
+   "y0": 26.4,
+   "y1": 33.6,
+   "_src": "act2d"
+  },
+  {
+   "id": "d03",
+   "name": "Trono de la Madre",
+   "area": "roots",
+   "x0": 258.6,
+   "x1": 281.6,
+   "y0": 26.4,
+   "y1": 37.6,
+   "_src": "act2d"
+  },
+  {
+   "id": "d04",
+   "name": "Membrana de la Elección",
+   "area": "roots",
+   "x0": 281.6,
+   "x1": 306.0,
+   "y0": 26.4,
+   "y1": 33.4,
+   "_src": "act2d"
   }
  ],
  "links": [
@@ -5158,6 +5756,31 @@
    "kind": "shortcut",
    "requiresFlag": "act2.gate.silent_shortcut",
    "_src": "act2c"
+  },
+  {
+   "a": "c04",
+   "b": "d01",
+   "kind": "path",
+   "_src": "act2d"
+  },
+  {
+   "a": "d01",
+   "b": "d02",
+   "kind": "path",
+   "_src": "act2d"
+  },
+  {
+   "a": "d02",
+   "b": "d03",
+   "kind": "path",
+   "_src": "act2d"
+  },
+  {
+   "a": "d03",
+   "b": "d04",
+   "kind": "path",
+   "requiresFlag": "act2.boss.spore_mother",
+   "_src": "act2d"
   }
  ],
  "objectives": [
@@ -5257,6 +5880,24 @@
    "doneFlag": "act2.synchrony_solved",
    "requires": "act2.mirador",
    "_src": "act2c"
+  },
+  {
+   "id": "act2.obj.mother",
+   "text": "Llega al Trono de la Madre",
+   "x": 259.0,
+   "y": 27.2,
+   "doneFlag": "act2.boss.spore_mother",
+   "requires": "act2.synchrony_solved",
+   "_src": "act2d"
+  },
+  {
+   "id": "act2.obj.choice",
+   "text": "Decide el destino de la membrana",
+   "x": 290.0,
+   "y": 27.2,
+   "doneFlag": "act2.complete",
+   "requires": "act2.boss.spore_mother",
+   "_src": "act2d"
   }
  ]
 }

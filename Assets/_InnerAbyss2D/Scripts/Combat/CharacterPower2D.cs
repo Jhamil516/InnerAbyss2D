@@ -145,6 +145,7 @@ namespace InnerAbyss2D.Gameplay
             WorldArt2D.Flash("ring_cyan", origin, new Color(.75f, 1f, 1f, .9f), 2.2f, .28f);
             foreach (var gate in FindObjectsByType<AbilityGate2D>())
                 gate.TryPurify(origin, 2.6f);
+            SporeMotherBoss2D.Purify(origin, 2.6f);   // open nodules of the Madre de las Esporas, toxic clouds
             foreach (var hit in Physics2D.OverlapBoxAll(origin, new Vector2(2.6f, 2.0f), 0f, hostileLayers))
             {
                 var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;
