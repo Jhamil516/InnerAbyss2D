@@ -67,8 +67,8 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(director.Kael);
             Assert.NotNull(director.Layout, "Act I layout loaded");
             Assert.AreEqual(BalanceConfig.StartingMaxHealth, director.HealthOf(director.Cero).MaximumHealth);
-            Assert.AreEqual(2, Object.FindObjectsByType<Sanctuary2D>().Length, "sanctuaries");
-            Assert.AreEqual(10, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints");
+            Assert.AreEqual(3, Object.FindObjectsByType<Sanctuary2D>().Length, "sanctuaries: awakening, village, deep conduits");
+            Assert.AreEqual(12, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints (incl. the two of the Deep Conduits)");
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
             Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");
@@ -288,8 +288,9 @@ namespace InnerAbyss2D.EditorTests
             // boss animator
             var boss = Object.FindAnyObjectByType<CrimsonSentinelBoss2D>();
             Assert.NotNull(boss, "Crimson Sentinel boss AI installed");
-            Assert.IsTrue(boss.TryGetComponent(out BossRigAnimator2D bossAnim), "boss uses the hierarchical rig");
-            Assert.IsTrue(bossAnim.Rig.IsBuilt && bossAnim.Rig.Renderers.Count >= 12, "rebuilt boss parts");
+            Assert.IsTrue(boss.TryGetComponent(out BossRigAnimator2D bossAnim), "boss animator installed");
+            Assert.IsTrue(bossAnim.IsBuilt, "boss visuals built");
+            if (!bossAnim.UsesConceptArt) Assert.IsTrue(bossAnim.Rig.Renderers.Count >= 12, "rebuilt boss parts (legacy rig)");
             Assert.IsNotNull(bossAnim.CurrentClipName);
             Assert.IsTrue(bossAnim.CurrentClipName.StartsWith("sentinel."), "boss clip playing");
 

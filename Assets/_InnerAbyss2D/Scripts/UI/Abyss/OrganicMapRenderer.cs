@@ -122,6 +122,196 @@ namespace InnerAbyss2D.UI
             return tex;
         }
 
+        /// <summary>
+        /// Ori-style geographic map: the real carved hollows of the cave (CaveTerrain2D), tinted by region
+        /// with a luminous membrane rim, revealed where the player has been (visited rooms and explored
+        /// cells); rooms known through a discovered passage show as a faint silhouette. Rock and the
+        /// unexplored remain dark tissue. Aspect-correct (w : h = world width : height).
+        /// </summary>
+        public static Texture2D BuildGeographic(GameplayDirector2D director, int w, int h, out List<Chamber> chambers)
+        {
+            chambers = new List<Chamber>();
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "Geographic map", wrapMode = TextureWrapMode.Clamp };
+            var px = Background(w, h);
+            var layout = director?.Layout;
+            var map = director?.Map;
+            if (layout?.rooms == null || map == null || !CaveTerrain2D.HasCave) { tex.SetPixels32(px); tex.Apply(); return tex; }
+            var bounds = map.WorldBounds;
+
+            var rooms = layout.rooms;
+            var visitedRoom = new bool[rooms.Length];
+            var knownRoom = new bool[rooms.Length];
+            var byId = new Dictionary<string, int>();
+            for (int i = 0; i < rooms.Length; i++) { visitedRoom[i] = map.IsRoomVisited(rooms[i]); byId[rooms[i].id] = i; }
+            if (layout.links != null)
+                foreach (var l in layout.links)
+                {
+                    if (l.kind == "secret" || !byId.TryGetValue(l.a, out int a) || !byId.TryGetValue(l.b, out int b)) continue;
+                    if (visitedRoom[a] && !visitedRoom[b] && !rooms[b].secret) knownRoom[b] = true;
+                    if (visitedRoom[b] && !visitedRoom[a] && !rooms[a].secret) knownRoom[a] = true;
+                }
+            var cellCache = new Dictionary<Vector2Int, bool>();
+            bool CellVisited(Vector2 world)
+            {
+                var cell = MapGrid.CellOf(world);
+                if (!cellCache.TryGetValue(cell, out bool v)) cellCache[cell] = v = map.IsWorldVisited(world);
+                return v;
+            }
+
+            // classify every pixel: 0 rock/unknown, 1 known (faint), 2 revealed; remember its room for tint
+            var state = new byte[w * h];
+            var tintIndex = new short[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    var world = new Vector2(bounds.xMin + (x + .5f) / w * bounds.width, bounds.yMin + (y + .5f) / h * bounds.height);
+                    if (CaveTerrain2D.IsRock(world)) continue;
+                    int room = -1;
+                    for (int r = 0; r < rooms.Length; r++)
+                    {
+                        var rr = rooms[r].Rect;
+                        if (world.x >= rr.xMin - 1.6f && world.x <= rr.xMax + 1.6f && world.y >= rr.yMin - 1.6f && world.y <= rr.yMax + 1.6f) { room = r; if (visitedRoom[r]) break; }
+                    }
+                    int i = y * w + x;
+                    tintIndex[i] = (short)room;
+                    if ((room >= 0 && visitedRoom[room]) || CellVisited(world)) state[i] = 2;
+                    else if (room >= 0 && knownRoom[room]) state[i] = 1;
+                }
+            PaintGeographic(px, w, h, state, tintIndex, layout, rooms);
+
+            for (int i = 0; i < rooms.Length; i++)
+            {
+                var n0 = map.WorldToNormalized(rooms[i].Rect.min); var n1 = map.WorldToNormalized(rooms[i].Rect.max);
+                chambers.Add(new Chamber
+                {
+                    Room = rooms[i],
+                    Center = new Vector2((n0.x + n1.x) * .5f * w, (n0.y + n1.y) * .5f * h),
+                    Radius = new Vector2(Mathf.Abs(n1.x - n0.x) * .5f * w, Mathf.Abs(n1.y - n0.y) * .5f * h),
+                    Tint = AreaColor(layout, rooms[i]),
+                    Visited = visitedRoom[i],
+                    Seed = 13 + i * 7,
+                });
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return tex;
+        }
+
+        /// <summary>
+        /// Painted cartography (2026-11-16): living rock as dark silhouettes whose walls catch light near
+        /// the hollows, hollows as luminous cavities (bright lips, softer depths, cell texture), and the
+        /// unexplored hidden under a drifting fog that dissolves softly around everything the player has
+        /// seen. Known-but-unvisited chambers glow faintly through the fog.
+        /// </summary>
+        private static void PaintGeographic(Color32[] px, int w, int h, byte[] state, short[] tintIndex, LevelLayout2D layout, LayoutRoom2D[] rooms)
+        {
+            int n = w * h;
+            var hollow = new bool[n];
+            var rock = new bool[n];
+            var unrevealed = new bool[n];
+            for (int i = 0; i < n; i++) { hollow[i] = state[i] != 0; rock[i] = state[i] == 0; unrevealed[i] = state[i] != 2; }
+            float[] hollowDepth = Chamfer(hollow, w, h);    // inside a hollow: px to the nearest rock
+            float[] rockDepth = Chamfer(rock, w, h);        // inside rock: px to the nearest hollow
+            float[] fogDepth = Chamfer(unrevealed, w, h);   // px to the nearest revealed hollow
+            var tints = new Color[rooms.Length];
+            for (int r = 0; r < rooms.Length; r++) tints[r] = AreaColor(layout, rooms[r]);
+
+            Color rockDeep = new Color(.07f, .018f, .035f), rockLit = new Color(.42f, .13f, .19f);
+            Color fogDark = new Color(.045f, .02f, .05f), fogWisp = new Color(.2f, .1f, .17f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    float grain = ValueNoise(x * .11f, y * .11f) * .6f + ValueNoise(x * .37f, y * .37f) * .4f;
+                    Color col;
+                    var tint = tintIndex[i] >= 0 ? tints[tintIndex[i]] : AbyssTheme.Ivory;
+                    if (rock[i])
+                    {
+                        // cave walls lit from the hollow, fading into the dark body of the organism
+                        float wall = Mathf.Exp(-rockDepth[i] / 5f);
+                        float upper = rockDepth[i] < 10f && y + 2 < h && !rock[Mathf.Min(n - 1, i + 2 * w)] ? .25f : 0f;   // overhang rim
+                        col = Color.Lerp(rockDeep, rockLit, wall * (.55f + upper)) * (.85f + grain * .3f);
+                        // nearest tint bleeds into the walls (regions read even in silhouette)
+                        int ti = NearbyTint(tintIndex, w, h, x, y);
+                        if (ti >= 0) col = Color.Lerp(col, tints[ti] * .45f, wall * .35f);
+                    }
+                    else
+                    {
+                        float d = hollowDepth[i];
+                        float cells = Mathf.Pow(1f - Mathf.Abs(ValueNoise(x * .07f + 3f, y * .07f) * 2f - 1f), 7f);
+                        Color lip = Color.Lerp(tint, Color.white, .55f);
+                        Color shallow = Color.Lerp(tint, Color.white, .18f) * .78f;
+                        Color deep = tint * .34f + new Color(.05f, .02f, .03f);
+                        col = d < 1.6f ? lip : Color.Lerp(shallow, deep, Mathf.Clamp01((d - 1.6f) / 11f));
+                        col += tint * cells * .14f;
+                        col *= .92f + grain * .16f;
+                        if (state[i] == 1) col = Color.Lerp(rockDeep, tint * .5f, .3f + (d < 1.6f ? .35f : 0f));   // known: faint silhouette
+                    }
+                    // fog of war: drifting clouds, dissolving within ~16 px around what has been seen
+                    float reveal = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((fogDepth[i] - 3f) / 14f));
+                    if (reveal < 1f)
+                    {
+                        float cloud = ValueNoise(x * .018f + 40f, y * .03f) * .65f + ValueNoise(x * .06f, y * .06f + 9f) * .35f;
+                        Color fog = Color.Lerp(fogDark, fogWisp, Mathf.Pow(cloud, 2.2f));
+                        if (state[i] == 1) fog = Color.Lerp(fog, col, .55f);   // known chambers glimmer through
+                        col = Color.Lerp(fog, col, reveal);
+                    }
+                    col.a = 1f;
+                    px[i] = col;
+                }
+        }
+
+        private static int NearbyTint(short[] tintIndex, int w, int h, int x, int y)
+        {
+            for (int r = 2; r <= 12; r += 5)
+            {
+                if (x + r < w && tintIndex[y * w + x + r] >= 0) return tintIndex[y * w + x + r];
+                if (x - r >= 0 && tintIndex[y * w + x - r] >= 0) return tintIndex[y * w + x - r];
+                if (y + r < h && tintIndex[(y + r) * w + x] >= 0) return tintIndex[(y + r) * w + x];
+                if (y - r >= 0 && tintIndex[(y - r) * w + x] >= 0) return tintIndex[(y - r) * w + x];
+            }
+            return -1;
+        }
+
+        /// <summary>Two-pass chamfer distance (px) from each inside pixel to the nearest outside pixel; 0 outside.</summary>
+        private static float[] Chamfer(bool[] inside, int w, int h)
+        {
+            const float D = 1f, DD = 1.4142f, Far = 1e6f;
+            var d = new float[w * h];
+            for (int i = 0; i < d.Length; i++) d[i] = inside[i] ? Far : 0f;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    if (d[i] == 0f) continue;
+                    float v = d[i];
+                    if (x > 0) v = Mathf.Min(v, d[i - 1] + D);
+                    if (y > 0)
+                    {
+                        v = Mathf.Min(v, d[i - w] + D);
+                        if (x > 0) v = Mathf.Min(v, d[i - w - 1] + DD);
+                        if (x < w - 1) v = Mathf.Min(v, d[i - w + 1] + DD);
+                    }
+                    d[i] = v;
+                }
+            for (int y = h - 1; y >= 0; y--)
+                for (int x = w - 1; x >= 0; x--)
+                {
+                    int i = y * w + x;
+                    if (d[i] == 0f) continue;
+                    float v = d[i];
+                    if (x < w - 1) v = Mathf.Min(v, d[i + 1] + D);
+                    if (y < h - 1)
+                    {
+                        v = Mathf.Min(v, d[i + w] + D);
+                        if (x < w - 1) v = Mathf.Min(v, d[i + w + 1] + DD);
+                        if (x > 0) v = Mathf.Min(v, d[i + w - 1] + DD);
+                    }
+                    d[i] = v;
+                }
+            return d;
+        }
+
         private static Color AreaColor(LevelLayout2D layout, LayoutRoom2D room)
         {
             var hex = layout.AreaColorAt(room.Rect.center.x);

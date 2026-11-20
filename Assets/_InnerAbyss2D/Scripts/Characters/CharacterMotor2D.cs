@@ -35,6 +35,17 @@ namespace InnerAbyss2D.Characters
         [SerializeField, Min(0f)] private float maxFallSpeed = 18f;
         [SerializeField, Min(0f)] private float jumpHeight = 2.5f;
 
+        [Header("Jump feel (forgiving, fluid platforming)")]
+        [Tooltip("Seconds after leaving a ledge during which a jump still counts as grounded.")]
+        [SerializeField, Range(0f, .3f)] private float coyoteTime = .11f;
+        [Tooltip("Seconds a jump pressed just before landing is remembered.")]
+        [SerializeField, Range(0f, .3f)] private float jumpBufferTime = .13f;
+        [Tooltip("Upward speed kept when the jump button is released early (short hop). Full press keeps full height.")]
+        [SerializeField, Range(.1f, 1f)] private float jumpCutMultiplier = .5f;
+        [Tooltip("Gravity multiplier near the apex while the button is held (brief hang for air control).")]
+        [SerializeField, Range(.2f, 1f)] private float apexGravityMultiplier = .65f;
+        [SerializeField, Min(0f)] private float apexSpeedThreshold = 1.4f;
+
         [Header("Dash")]
         [SerializeField, Min(0f)] private float dashSpeed = 12f;
         [SerializeField, Min(0.01f)] private float dashDuration = 0.16f;
@@ -94,6 +105,11 @@ namespace InnerAbyss2D.Characters
         public float JumpHeight => jumpHeight;
         public float MaxSpeed => maxSpeed;
         private bool airDashUsed;
+        private float coyoteRemaining;
+        private float jumpBufferRemaining;
+        private bool jumpFromInput;
+        private bool playerJumpRising;
+        private float playerJumpTime;
 
         private void Awake()
         {
@@ -158,23 +174,37 @@ namespace InnerAbyss2D.Characters
         {
             UpdateDroppedCollision();
             UpdateGrounded();
+            if (isGrounded && body.linearVelocity.y <= .01f) coyoteRemaining = coyoteTime;
+            else coyoteRemaining = Mathf.Max(0f, coyoteRemaining - Time.fixedDeltaTime);
 
             if (dropThroughQueued)
             {
                 dropThroughQueued = false;
+                jumpBufferRemaining = 0f;
                 TryDropThrough();
             }
-            else if (jumpQueued)
+            else if (jumpQueued || jumpBufferRemaining > 0f)
             {
-                jumpQueued = false;
-                if (isGrounded)
+                if (jumpQueued)
+                {
+                    jumpQueued = false;
+                    jumpBufferRemaining = Mathf.Max(jumpBufferTime, Time.fixedDeltaTime * 1.5f);
+                }
+                if (isGrounded || coyoteRemaining > 0f)
                     PerformJump();
                 else if (airJumpsUsed < ExtraAirJumps)
                 {
                     airJumpsUsed++;
                     PerformJump();
                 }
+                else
+                {
+                    jumpBufferRemaining = Mathf.Max(0f, jumpBufferRemaining - Time.fixedDeltaTime);
+                    if (jumpBufferRemaining <= 0f) jumpFromInput = false;
+                }
             }
+
+            UpdateJumpShape();
 
             if (dashQueued)
             {
@@ -286,6 +316,8 @@ namespace InnerAbyss2D.Characters
             receivesInput = enabled;
             moveInput = Vector2.zero;
             jumpQueued = false;
+            jumpBufferRemaining = 0f;
+            playerJumpRising = false;
             dashQueued = false;
             automatedSpeedMultiplier = 1f;
             RefreshInputOwnership();
@@ -318,6 +350,8 @@ namespace InnerAbyss2D.Characters
             moveInput = Vector2.zero;
             dashQueued = false;
             jumpQueued = false;
+            jumpBufferRemaining = 0f;
+            playerJumpRising = false;
             dashRemaining = 0f;
             Physics2D.SyncTransforms();
             UpdateGrounded();
@@ -330,6 +364,7 @@ namespace InnerAbyss2D.Characters
             if (body == null) CacheComponents();
             if (body == null) return;
             dashRemaining = 0f;
+            playerJumpRising = false;
             body.linearVelocity = velocity;
         }
 
@@ -339,6 +374,7 @@ namespace InnerAbyss2D.Characters
             if (body == null) CacheComponents();
             if (body == null || upwardSpeed <= 0f) return;
             dashRemaining = 0f;
+            playerJumpRising = false;
             body.linearVelocity = new Vector2(body.linearVelocity.x, Mathf.Max(body.linearVelocity.y, upwardSpeed));
         }
 
@@ -385,6 +421,8 @@ namespace InnerAbyss2D.Characters
             inputBound = false;
             moveInput = Vector2.zero;
             jumpQueued = false;
+            jumpBufferRemaining = 0f;
+            playerJumpRising = false;
             dashQueued = false;
         }
 
@@ -394,7 +432,10 @@ namespace InnerAbyss2D.Characters
             if (moveAction != null && moveAction.ReadValue<Vector2>().y < -.5f)
                 dropThroughQueued = true;
             else
+            {
                 jumpQueued = true;
+                jumpFromInput = true;
+            }
         }
 
         private void OnDashPerformed(InputAction.CallbackContext context)
@@ -430,6 +471,36 @@ namespace InnerAbyss2D.Characters
             float jumpVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
             body.linearVelocity = new Vector2(body.linearVelocity.x, jumpVelocity);
             isGrounded = false;
+            coyoteRemaining = 0f;
+            jumpBufferRemaining = 0f;
+            playerJumpRising = jumpFromInput && receivesInput;
+            playerJumpTime = 0f;
+            jumpFromInput = false;
+        }
+
+        /// <summary>
+        /// Player jumps only: releasing the button early cuts the rise (short hop) and holding it gives a
+        /// brief low-gravity hang at the apex. A fully held jump keeps the authored jumpHeight, so level
+        /// reachability (tests use jumpHeight) is unchanged; AI/automated jumps are always full ballistic.
+        /// </summary>
+        private void UpdateJumpShape()
+        {
+            float scale = gravityScale;
+            if (playerJumpRising)
+            {
+                bool held = receivesInput && !ControlLocked && jumpAction != null && jumpAction.IsPressed();
+                float vy = body.linearVelocity.y;
+                playerJumpTime += Time.fixedDeltaTime;
+                if (isGrounded && vy <= .01f) playerJumpRising = false;
+                else if (!held && playerJumpTime >= .07f) // a minimum hop even for a single-frame tap
+                {
+                    if (vy > 0f) body.linearVelocity = new Vector2(body.linearVelocity.x, vy * jumpCutMultiplier);
+                    playerJumpRising = false;
+                }
+                else if (Mathf.Abs(vy) < apexSpeedThreshold) scale *= apexGravityMultiplier;
+                else if (vy < -apexSpeedThreshold) playerJumpRising = false;
+            }
+            if (!Mathf.Approximately(body.gravityScale, scale)) body.gravityScale = scale;
         }
 
         private void BeginDash()

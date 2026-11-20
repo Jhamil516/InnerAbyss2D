@@ -61,7 +61,9 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 |---|---|---|---|---|---|
 | F5-01 | Interacci?n contextual y mantener posici?n del compa?ero. | P0 | F2-02 | E funciona en rango; compa?ero mantiene placa/interruptor hasta liberar la orden. | Pendiente |
 | F5-02 | Mecanismos asim?tricos de alteraci?n de Cero y contenci?n de Kael. | P0 | F4-03, F5-01 | Cada mecanismo requiere la capacidad prevista y permite completar la ruta. | Pendiente |
-| F5-03 | Sincron?a para mecanismos dobles y acci?n cooperativa. | P1 | F2-01, F5-01 | F se activa con ambos cerca, tiene feedback/recarga y puede bloquearse en duelo final. | Pendiente |
+| F5-03 | Sincron?a para mecanismos dobles y acci?n cooperativa. | P1 | F2-01, F5-01 | F se activa con ambos cerca, tiene feedback/recarga y puede bloquearse en duelo final. | En progreso |
+
+**F5-03 (2026-11-18):** `Synchrony2D` (F) implementada: se despierta tras `act1.coop.first_steps`, exige ambos a ≤3.2 u y compañero no incapacitado, preparación 0.45 s con animación conjunta `synchrony` de ambos, onda compartida (daño 3 y aturdimiento a enemigos; 2 al jefe sin aturdirlo), abre mecanismos dobles `ISyncTarget2D` (compuerta `kind: "sync"`, esfínter gemelo), recarga visible de 14 s en el HUD (F). Test `InnerAbyssSynchronyTests` en verde (suite 28/28). Mecanismo doble del Acto I: **vesícula gemela** (`sync_node` `act1.sync.vesicle`, `SyncNode2D`) en el segundo escalón de la Escalera de Conductos (x 14.6), justo después de la compuerta cooperativa donde se despierta la Sincronía; libera 3 de Mutágeno (balance propuesto) y su apertura persiste. Arte de transición (saco `deco_sac` con pulso a dos ritmos). Pendiente: bloqueo en el duelo final (Acto IV) y prueba humana en Play Mode.
 
 ## Fase 6 ? Sistemas narrativos y guardado
 

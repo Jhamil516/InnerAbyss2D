@@ -23,6 +23,8 @@ namespace InnerAbyss2D.Gameplay
         [SerializeField, Range(.1f, 1f)] private float companionRecoveryHealthFraction = .5f;
 
         private bool ended;
+        // results shown once; play may continue afterwards ("Seguir explorando"), so deaths must still count
+        private bool resultsShown;
         private Act1Hud2D hud;
         private CombatHealth2D downedCompanion;
         private bool switchingAllowedBeforeDowned = true;
@@ -52,16 +54,19 @@ namespace InnerAbyss2D.Gameplay
 
         public void CompleteLevel()
         {
-            if (ended || !CanExit) return;
-            ended = true;
-            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
+            if (ended || resultsShown || !CanExit) return;
             var director = GameplayDirector2D.Instance;
             if (director != null)
             {
+                // not "ended": the results screen offers to keep exploring, and the death/fall flow must keep working
+                resultsShown = true;
+                Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
                 Core.GameSession.SetFlag("act1.complete");
                 director.RequestResults("La muestra está a salvo y el Centinela Carmesí ha caído. Kael observa la pequeña mancha verde que late junto a Cero; nadie sabe explicarla.");
                 return;
             }
+            ended = true;
+            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
             LockCharacters();
             if (victoryBody != null) victoryBody.text = "La muestra está a salvo y el centinela ha caído. El sendero se abre hacia el interior del organismo.";
             if (victoryPanel != null) victoryPanel.SetActive(true);

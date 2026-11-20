@@ -191,8 +191,11 @@ namespace InnerAbyss2D.EditorTests
             Object.Destroy(enemy.gameObject);
 
             // companion falls into the abyss: discreet rejoin, never a Game Over
-            kael.TryWarpTo(new Vector2(cero.transform.position.x + 1f, -21.6f));
-            yield return WaitRealtime(1.5f);
+            // just above the level's safety-net fall zone (it moved down when the Deep Conduits were added)
+            float abyssY = director.Layout.geometry.killZones != null && director.Layout.geometry.killZones.Length > 0 ? director.Layout.geometry.killZones[0].y + .6f : -21.6f;
+            kael.transform.position = new Vector3(cero.transform.position.x + 1f, abyssY, 0f);
+            kael.GetComponent<Rigidbody2D>().position = kael.transform.position;
+            yield return WaitRealtime(2.5f);
             Assert.IsFalse(director.IsDeathSequence, "a companion fall never ends the run");
             Assert.Less(Vector2.Distance(kael.transform.position, cero.transform.position), 4.5f, "companion rejoined near Cero");
             Assert.AreEqual(1f, follower.RegroupFade, .01f, "the regroup fade completes (no invisible companion)");
@@ -265,6 +268,11 @@ namespace InnerAbyss2D.EditorTests
             {
                 foreach (var s in solids)
                     if (s.R.xMin < x + BW / 2 - .02f && s.R.xMax > x - BW / 2 + .02f && s.R.yMin < y + BH && s.R.yMax > y + .05f) return true;
+                // carved living-rock caves (EdgeCollider walls): sample the body against the rock field
+                if (CaveTerrain2D.HasCave)
+                    for (int ix = -1; ix <= 1; ix++)
+                        for (int iy = 0; iy <= 2; iy++)
+                            if (CaveTerrain2D.IsRock(new Vector2(x + ix * (BW / 2 - .06f), y + .12f + iy * (BH - .2f) / 2f))) return true;
                 return false;
             }
 
@@ -334,6 +342,29 @@ namespace InnerAbyss2D.EditorTests
                 return false;
             }
 
+            /// <summary>Reached points (matching where) from which the goal can no longer be reached, grouped by 1 u cells.</summary>
+            public List<string> DeadEnds(Vector2 goal, System.Func<Vector2, bool> where)
+            {
+                var reverse = new List<List<int>>();
+                for (int i = 0; i < points.Count; i++) reverse.Add(new List<int>());
+                for (int i = 0; i < points.Count; i++) foreach (int j in adjacency[i]) reverse[j].Add(i);
+                var back = new HashSet<int>();
+                var queue = new Queue<int>();
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var q = points[i];
+                    if (Mathf.Abs(q.x - goal.x) <= .9f && goal.y - q.y >= -.3f && goal.y - q.y <= 1.9f && back.Add(i)) queue.Enqueue(i);
+                }
+                while (queue.Count > 0)
+                    foreach (int j in reverse[queue.Dequeue()])
+                        if (back.Add(j)) queue.Enqueue(j);
+                var cells = new SortedSet<string>();
+                foreach (int i in seen)
+                    if (!back.Contains(i) && where(points[i]))
+                        cells.Add($"({Mathf.Round(points[i].x):0},{points[i].y:0.0})");
+                return new List<string>(cells);
+            }
+
             public int CountReached(System.Func<Vector2, bool> where)
             {
                 int n = 0;
@@ -385,6 +416,39 @@ namespace InnerAbyss2D.EditorTests
             Armed();
             foreach (var gate in Object.FindObjectsByType<AbilityGate2D>()) if (gate.Kind == "veil") gate.Open(false);
             yield return null;
+
+            // story progression through the Deep Conduits (GDD v4.0 / Act I script scenes 12-19):
+            // Daren opens the hatch; the Barrier sphincter only opens once the conduit's flow is restored
+            {
+                var cero = director.Cero;
+                float gravity = Mathf.Abs(Physics2D.gravity.y) * cero.GetComponent<Rigidbody2D>().gravityScale;
+                Vector2 heartValve = new Vector2(92.6f, -31f);
+                Vector2 boss = new Vector2(director.Layout.boss.x, director.Layout.boss.y);
+                var sealedReach = new Reach(gravity, cero.JumpHeight, cero.MaxSpeed, CollectBoxes(false), movers);
+                sealedReach.Flood(spawn);
+                Assert.IsFalse(sealedReach.Reachable(new Vector2(34.5f, -27f)), "the Deep Conduits stay sealed until Daren opens the hatch");
+                Assert.IsFalse(sealedReach.Reachable(boss), "the Barrier sphincter seals the way to the Sentinel");
+                GameSession.SetFlag("act1.npc.daren");
+                yield return new WaitForSeconds(1.3f);   // hatch opening animation
+                var conduitReach = new Reach(gravity, cero.JumpHeight, cero.MaxSpeed, CollectBoxes(false), movers);
+                conduitReach.Flood(spawn);
+                Assert.IsTrue(conduitReach.Reachable(heartValve), "after Daren, the heart of the conduit (cooperative valve) is reachable");
+                Assert.IsFalse(conduitReach.Reachable(boss), "the Sentinel still waits behind the sphincter until the flow returns");
+                GameSession.SetFlag("act1.conduits.flow_restored");
+                yield return new WaitForSeconds(1.3f);   // sphincter opening animation
+
+                // no dead ends: from anywhere in Act I the player can reach (pits, conduits, ledges), the village is reachable
+                // again (objective "Vuelve a la aldea"), for both protagonists
+                Vector2 village = new Vector2(50f, -3.15f);
+                foreach (var who in new[] { director.Kael, director.Cero })
+                {
+                    string name = who == director.Kael ? "Kael" : "Cero";
+                    var everywhere = new Reach(Mathf.Abs(Physics2D.gravity.y) * who.GetComponent<Rigidbody2D>().gravityScale, who.JumpHeight, who.MaxSpeed, CollectBoxes(false), movers);
+                    everywhere.Flood(spawn);
+                    var stuck = everywhere.DeadEnds(village, p => true);   // the whole Act I: no pit without a way out
+                    Assert.IsEmpty(stuck, $"{name}: dead ends (no way back to the village): {string.Join("; ", stuck)}");
+                }
+            }
             var gated = new HashSet<string> { "act1.mutagen.sealed_pocket", "act1.mutagen.calcified", "act1.mutagen.high_niche" };
             foreach (var who in new[] { director.Kael, director.Cero })
             {

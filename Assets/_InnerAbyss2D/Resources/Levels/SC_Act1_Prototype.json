@@ -38,9 +38,9 @@
    "name": "Mar Carmesí",
    "coreId": "act1.core.crimson",
    "x": -68.5,
-   "y": -16,
-   "w": 160,
-   "h": 31
+   "y": -36,
+   "w": 167,
+   "h": 51
   }
  ],
  "entries": [
@@ -55,8 +55,9 @@
    "type": "sanctuary",
    "id": "act1.sanctuary.village",
    "label": "Santuario del Flujo",
-   "x": 50.4,
-   "y": -3.15
+   "x": 48.6,
+   "y": -3.15,
+   "style": "shrine_petals"
   },
   {
    "type": "checkpoint",
@@ -95,6 +96,14 @@
    "x": 8.7,
    "y": 0.55,
    "amount": 1
+  },
+  {
+   "type": "sync_node",
+   "id": "act1.sync.vesicle",
+   "label": "Vesícula gemela",
+   "x": 14.6,
+   "y": -1.0,
+   "amount": 3
   },
   {
    "type": "mutagen",
@@ -213,18 +222,30 @@
    "lines": [
     {
      "speaker": "Luma",
-     "text": "¡Kael, trajiste a alguien nuevo! Tiene un brillo verde… nunca había visto uno así."
+     "text": "¡Kael! ¿Trajiste a alguien nuevo?"
     },
     {
-     "speaker": "Cero",
-     "text": "Me llamo Cero. Kael me encontró entre los pliegues."
+     "speaker": "Kael",
+     "text": "Lo encontré en las cavidades. Se llama Cero."
     },
     {
      "speaker": "Luma",
-     "text": "Entonces eres de los nuestros. El Flujo nos lleva a todos."
+     "text": "¡Qué nombre tan raro!"
+    },
+    {
+     "speaker": "Cero",
+     "text": "Es el único que recuerdo."
+    },
+    {
+     "speaker": "Luma",
+     "text": "Entonces tendrás que conocer el Puente de Venas. ¡Es el mejor lugar para ver el flujo!"
+    },
+    {
+     "speaker": "Luma",
+     "text": "Y yo te mostraré los nombres de todo lo demás."
     }
    ],
-   "repeat": "Que el Flujo te lleve lejos, Cero."
+   "repeat": "¿Ya viste las flores que brillan junto a mi casa? Se llaman lumenes. Como yo... casi."
   },
   {
    "type": "npc",
@@ -236,15 +257,23 @@
    "lines": [
     {
      "speaker": "Orven",
-     "text": "Hace mucho que el pulso no latía tan rápido. Algo nuevo llegó al Mar Carmesí."
-    },
-    {
-     "speaker": "Kael",
-     "text": "Solo es Cero, anciano. Está aprendiendo a caminar."
+     "text": "Explora y aprende. No todo se consigue peleando."
     },
     {
      "speaker": "Orven",
-     "text": "Lo sé. Por eso lo digo con cariño."
+     "text": "Todo ser cambia para sobrevivir."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Incluso yo?"
+    },
+    {
+     "speaker": "Orven",
+     "text": "Especialmente alguien que todavía está descubriéndose."
+    },
+    {
+     "speaker": "Orven",
+     "text": "Descansa en el santuario cuando lo necesites. El Mutágeno que encuentres te ayudará a adaptarte."
     }
    ],
    "repeat": "Escucha el pulso, pequeño. Siempre dice la verdad."
@@ -259,7 +288,27 @@
    "lines": [
     {
      "speaker": "Sira",
-     "text": "Desde la plaza alta se ve todo el Flujo. Los Núcleos de Memoria guardan el contorno de cada sector: con dos Fragmentos, el de la aldea despertará."
+     "text": "Los conductos llevan más historias de las que imaginamos."
+    },
+    {
+     "speaker": "Sira",
+     "text": "El flujo está cambiando."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Eso es malo?"
+    },
+    {
+     "speaker": "Sira",
+     "text": "No todos los cambios son malos. Pero algunos dejan huellas."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Huellas?"
+    },
+    {
+     "speaker": "Sira",
+     "text": "Recuerdos que el propio organismo conserva. Los Núcleos de Memoria guardan el contorno de cada sector: con dos Fragmentos, el de la aldea despertará."
     },
     {
      "speaker": "Sira",
@@ -278,14 +327,42 @@
    "lines": [
     {
      "speaker": "Daren",
-     "text": "La Barrera Carmesí se selló con la alarma. Sin la muestra del conducto alto, nadie pasa."
+     "text": "Kael. Tenemos problemas en los conductos."
+    },
+    {
+     "speaker": "Kael",
+     "text": "¿Otra vez el flujo?"
     },
     {
      "speaker": "Daren",
-     "text": "Y el Centinela no deja acercarse a nadie. Kael, bloquea sus golpes; tú, Cero, apártate a tiempo."
+     "text": "Esta vez es diferente. Algo está bloqueando la barrera."
+    },
+    {
+     "speaker": "Daren",
+     "text": "¿Y él?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Está conmigo."
+    },
+    {
+     "speaker": "Daren",
+     "text": "Entonces es responsabilidad tuya."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo sé."
+    },
+    {
+     "speaker": "Daren",
+     "text": "El esfínter de la barrera no se abrirá sin flujo. Los Conductos Profundos empiezan bajo la Cueva Inferior: abriré su compuerta."
+    },
+    {
+     "speaker": "Daren",
+     "text": "Si vas a acompañarlo, tendrás que aprender por dónde se puede pasar."
     }
    ],
-   "repeat": "Recupera la muestra y derrota al Centinela. Entonces la barrera cederá."
+   "repeat": "La compuerta de la Cueva Inferior ya está abierta. Restableced el flujo en el corazón del conducto."
   },
   {
    "type": "blocked",
@@ -315,8 +392,8 @@
   {
    "type": "mutagen",
    "id": "act1.mutagen.shaft",
-   "x": -52.3,
-   "y": 6.7,
+   "x": -50.6,
+   "y": 4.95,
    "amount": 1
   },
   {
@@ -488,6 +565,57 @@
    "type": "node_health",
    "x": -1.0,
    "y": -12.0
+  },
+  {
+   "type": "checkpoint",
+   "id": "act1.cp.throat",
+   "x": 34.5,
+   "y": -27.0
+  },
+  {
+   "type": "mutagen",
+   "id": "act1.mutagen.throat",
+   "x": 30.3,
+   "y": -19.6,
+   "amount": 1
+  },
+  {
+   "type": "memory",
+   "id": "act1.memory.wound",
+   "x": 50.2,
+   "y": -25.1
+  },
+  {
+   "type": "sanctuary",
+   "id": "act1.sanctuary.conduits",
+   "label": "Santuario del Conducto",
+   "x": 62.6,
+   "y": -31.0
+  },
+  {
+   "type": "mutagen",
+   "id": "act1.mutagen.conduit_high",
+   "x": 76.3,
+   "y": -14.6,
+   "amount": 2
+  },
+  {
+   "type": "node_health",
+   "x": 79.5,
+   "y": -17.2
+  },
+  {
+   "type": "mutagen",
+   "id": "act1.mutagen.heart",
+   "x": 95.0,
+   "y": -31.0,
+   "amount": 1
+  },
+  {
+   "type": "checkpoint",
+   "id": "act1.cp.heart",
+   "x": 81.5,
+   "y": -31.0
   }
  ],
  "dialogues": [
@@ -499,32 +627,40 @@
    "h": 5.0,
    "lines": [
     {
+     "speaker": "Cero",
+     "text": "¿Quién eres?"
+    },
+    {
      "speaker": "Kael",
-     "text": "¡Eh! Tranquilo… Has salido de las cavidades tú solo. Estás temblando. Toma mi mano."
+     "text": "Primero dime tú qué haces aquí."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Tranquilo. Ya pasó."
     },
     {
      "speaker": "Cero",
-     "text": "Gracias… Creo que me llamo Cero. No recuerdo nada más."
+     "text": "No sé cómo llegué aquí. Creo que me llamo Cero… no recuerdo nada más."
     },
     {
      "speaker": "Kael",
-     "text": "Yo soy Kael. Protejo este lugar. Quédate cerca: el Mar Carmesí no es amable con los que van solos."
-    },
-    {
-     "speaker": "Kael",
-     "text": "Toma. Es la hermana de mi espada: juntas responden mejor."
+     "text": "Yo soy Kael. Entonces será mejor que no sigas solo."
     },
     {
      "speaker": "Cero",
-     "text": "¿Una espada… para mí?"
+     "text": "¿Por qué me la das?"
     },
     {
      "speaker": "Kael",
-     "text": "Golpea con J o clic. Mantén arriba o abajo para cambiar el ángulo. Con K, yo bloqueo; tú esquivas."
+     "text": "Porque quizá la necesites. Y porque confío en lo que acabas de hacer."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No quiero fallarte."
     },
     {
      "speaker": "Kael",
-     "text": "Si me necesitas, cambia con Tab. Y Q despierta lo que llevas dentro."
+     "text": "Entonces aprende a usarla. Yo estaré aquí."
     }
    ],
    "sequence": "sister_sword"
@@ -537,16 +673,24 @@
    "h": 5.0,
    "lines": [
     {
+     "speaker": "Cero",
+     "text": "¿Qué hay allí?"
+    },
+    {
      "speaker": "Kael",
-     "text": "Esta es la Aldea del Flujo. En el santuario podrás descansar y guardar el viaje (E)."
+     "text": "Un lugar al que podemos volver."
     },
     {
      "speaker": "Cero",
-     "text": "Hay tanta vida aquí… ¿Siempre ha sido así?"
+     "text": "¿Es tu hogar?"
     },
     {
      "speaker": "Kael",
-     "text": "Siempre. Por eso la protejo."
+     "text": "Uno de ellos."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Esta es la Aldea del Flujo. En el santuario podrás descansar y guardar el viaje (E)."
     }
    ]
   },
@@ -576,11 +720,11 @@
    "lines": [
     {
      "speaker": "Cero",
-     "text": "…Calor. Un latido muy lejos. ¿Dónde estoy?"
+     "text": "¿Dónde… estoy?"
     },
     {
      "speaker": "Cero",
-     "text": "Mis manos… responden. Puedo moverme. (A/D para caminar, Espacio para saltar, Shift para el impulso)"
+     "text": "Todo… está latiendo."
     },
     {
      "speaker": "Cero",
@@ -591,11 +735,15 @@
   },
   {
    "id": "act1.dialogue.shaft",
-   "x": -55.0,
-   "y": 0.5,
+   "x": -48.6,
+   "y": -1.6,
    "w": 3.0,
-   "h": 4.0,
+   "h": 3.0,
    "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Parece un camino… pero está vivo."
+    },
     {
      "speaker": "Cero",
      "text": "Las membranas suben como escalones. Quizá arriba haya algo… o una salida más corta hacia la luz."
@@ -612,7 +760,86 @@
    "focusX": -36.0,
    "focusY": 12.0,
    "zoom": 7.2,
-   "lines": []
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Cuánto se extiende este lugar?"
+    }
+   ]
+  },
+  {
+   "id": "act1.dialogue.conduits_enter",
+   "x": 33.0,
+   "y": -25.0,
+   "w": 3.0,
+   "h": 4.0,
+   "requiresFlag": "act1.npc.daren",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Aquí abajo todo late más despacio..."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Es el flujo. Algo lo está frenando. No te separes."
+    }
+   ]
+  },
+  {
+   "id": "act1.dialogue.wounded_membrane",
+   "x": 46.0,
+   "y": -25.0,
+   "w": 2.4,
+   "h": 4.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Esta membrana está apagada..."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Parece que está mejor..."
+    }
+   ]
+  },
+  {
+   "id": "act1.dialogue.conduit_heart",
+   "x": 82.5,
+   "y": -29.0,
+   "w": 3.0,
+   "h": 4.0,
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Ahí está: el corazón del conducto. Uno sostiene la placa, el otro abre la válvula."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Juntos, entonces."
+    }
+   ]
+  },
+  {
+   "id": "act1.dialogue.village_return",
+   "x": 50.0,
+   "y": -1.5,
+   "w": 4.0,
+   "h": 5.0,
+   "requiresFlag": "act1.conduits.flow_restored",
+   "lines": [
+    {
+     "speaker": "Luma",
+     "text": "¡Las luces volvieron!"
+    },
+    {
+     "speaker": "Daren",
+     "text": "Buen trabajo. Pero la barrera principal sigue bloqueada."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces iremos hasta el final."
+    }
+   ]
   }
  ],
  "coopPuzzles": [
@@ -635,6 +862,16 @@
    "gateHeight": 10.5,
    "valveX": 78.3,
    "valveY": -3.15
+  },
+  {
+   "id": "act1.conduits.flow_restored",
+   "plateX": 84.0,
+   "plateY": -31.0,
+   "gateX": 89.2,
+   "gateY": -31.0,
+   "gateHeight": 7.0,
+   "valveX": 92.6,
+   "valveY": -31.0
   }
  ],
  "boss": {
@@ -673,6 +910,12 @@
     "x1": -44,
     "top": -3.15,
     "bottom": -7.0
+   },
+   {
+    "x0": -47.6,
+    "x1": -45.6,
+    "top": -1.3,
+    "bottom": -3.15
    },
    {
     "x0": -44,
@@ -735,12 +978,6 @@
     "bottom": -14.5
    },
    {
-    "x0": 25.6,
-    "x1": 35,
-    "top": -12.0,
-    "bottom": -14.5
-   },
-   {
     "x0": -28,
     "x1": -26,
     "top": -7.0,
@@ -775,43 +1012,74 @@
     "x1": 87.1,
     "top": 9.0,
     "bottom": -5.2
+   },
+   {
+    "x0": 27.2,
+    "x1": 35,
+    "top": -12.0,
+    "bottom": -14.5
+   },
+   {
+    "x0": 21.5,
+    "x1": 56.0,
+    "top": -27.0,
+    "bottom": -30.0
+   },
+   {
+    "x0": 58.6,
+    "x1": 97.0,
+    "top": -31.0,
+    "bottom": -34.0
+   },
+   {
+    "x0": 59.0,
+    "x1": 63.4,
+    "top": -17.5,
+    "bottom": -18.6
+   },
+   {
+    "x0": 69.8,
+    "x1": 74.2,
+    "top": -16.6,
+    "bottom": -17.8
+   },
+   {
+    "x0": 76.6,
+    "x1": 81.2,
+    "top": -17.2,
+    "bottom": -18.4
    }
   ],
   "platforms": [
    {
-    "x0": -58.2,
-    "x1": -55.6,
-    "top": -1.2
+    "x0": -52.1,
+    "x1": -49.3,
+    "top": 0.55,
+    "kind": "membrane"
    },
    {
-    "x0": -53.2,
-    "x1": -50.6,
-    "top": 0.6
+    "x0": -47.5,
+    "x1": -44.7,
+    "top": 2.4,
+    "kind": "membrane"
    },
    {
-    "x0": -58.6,
-    "x1": -56.0,
-    "top": 2.4
+    "x0": -52.1,
+    "x1": -49.3,
+    "top": 4.25,
+    "kind": "membrane"
    },
    {
-    "x0": -53.6,
-    "x1": -51.0,
-    "top": 4.2
-   },
-   {
-    "x0": -53.4,
-    "x1": -51.2,
-    "top": 6.0
+    "x0": -47.6,
+    "x1": -42.8,
+    "top": 6.0,
+    "kind": "membrane"
    },
    {
     "x0": -50.4,
     "x1": -47.8,
-    "top": 7.0
-   },
-   {
-    "x0": -45.4,
-    "x1": -42.8,
-    "top": 6.0
+    "top": 7.0,
+    "kind": "membrane"
    },
    {
     "x0": -40.2,
@@ -912,6 +1180,56 @@
     "x0": 82.6,
     "x1": 84.2,
     "top": -1.35
+   },
+   {
+    "x0": 48.8,
+    "x1": 51.6,
+    "top": -25.1
+   },
+   {
+    "x0": 59.2,
+    "x1": 61.4,
+    "top": -29.0
+   },
+   {
+    "x0": 75.4,
+    "x1": 77.2,
+    "top": -14.6
+   },
+   {
+    "x0": 24.6,
+    "x1": 27.6,
+    "top": -13.9
+   },
+   {
+    "x0": 25.9,
+    "x1": 28.9,
+    "top": -15.8
+   },
+   {
+    "x0": 24.8,
+    "x1": 27.8,
+    "top": -17.7
+   },
+   {
+    "x0": 28.8,
+    "x1": 31.8,
+    "top": -19.6
+   },
+   {
+    "x0": 24.8,
+    "x1": 27.8,
+    "top": -21.5
+   },
+   {
+    "x0": 28.8,
+    "x1": 31.8,
+    "top": -23.4
+   },
+   {
+    "x0": 24.8,
+    "x1": 27.8,
+    "top": -25.3
    }
   ],
   "bridges": [
@@ -926,6 +1244,24 @@
    }
   ],
   "decor": [
+   {
+    "type": "light",
+    "x": -61.0,
+    "y": -1.6,
+    "w": 3.2,
+    "scale": 0.55,
+    "color": "#70FFD8",
+    "speed": 0.75
+   },
+   {
+    "type": "light",
+    "x": -48.2,
+    "y": 6.5,
+    "w": 4.0,
+    "scale": 0.6,
+    "color": "#FFD8C0",
+    "speed": 0.5
+   },
    {
     "type": "light",
     "x": -62.5,
@@ -1057,32 +1393,111 @@
     "speed": 1.5
    },
    {
-    "type": "hut",
-    "x": 51.2,
-    "y": -1.95,
+    "type": "piece",
+    "style": "home_pod",
+    "x": 51.9,
+    "y": -3.15,
     "h": 2.4,
     "order": -12
    },
    {
-    "type": "hut",
-    "x": 54.4,
-    "y": -2.0,
+    "type": "piece",
+    "style": "home_leaf",
+    "x": 55.2,
+    "y": -3.2,
+    "h": 2.5,
+    "order": -12
+   },
+   {
+    "type": "piece",
+    "style": "home_leaf",
+    "x": 58.6,
+    "y": -3.15,
     "h": 2.3,
+    "scale": -1,
+    "color": "#F4DCE2",
     "order": -12
    },
    {
-    "type": "hut",
-    "x": 57.8,
-    "y": -1.95,
-    "h": 2.4,
+    "type": "piece",
+    "style": "home_pod",
+    "x": 50.6,
+    "y": 2.4,
+    "h": 1.7,
+    "scale": -1,
+    "color": "#F6E2EA",
     "order": -12
    },
    {
-    "type": "hut",
-    "x": 50.2,
-    "y": 3.55,
-    "h": 2.0,
-    "order": -12
+    "type": "piece",
+    "style": "heart_tree",
+    "x": 54.7,
+    "y": -3.3,
+    "h": 6.6,
+    "color": "#E6CCD6",
+    "order": -26
+   },
+   {
+    "type": "piece",
+    "style": "banner",
+    "x": 49.5,
+    "y": 2.12,
+    "h": 1.2,
+    "order": -8
+   },
+   {
+    "type": "piece",
+    "style": "banner",
+    "x": 52.0,
+    "y": 2.12,
+    "h": 1.1,
+    "scale": -1,
+    "order": -8
+   },
+   {
+    "type": "piece",
+    "style": "mushroom_glow",
+    "x": 46.2,
+    "y": -3.15,
+    "h": 0.7,
+    "order": 2
+   },
+   {
+    "type": "piece",
+    "style": "mushroom_glow",
+    "x": 57.1,
+    "y": -3.15,
+    "h": 0.6,
+    "scale": -1,
+    "order": 2
+   },
+   {
+    "type": "piece",
+    "style": "mushroom_glow",
+    "x": 60.4,
+    "y": -3.15,
+    "h": 0.85,
+    "order": 2
+   },
+   {
+    "type": "landmark",
+    "style": "far_plaza",
+    "x": 54.5,
+    "y": 2.6,
+    "h": 6.2,
+    "scale": 0.45,
+    "order": -28,
+    "color": "#C4A9C6B4"
+   },
+   {
+    "type": "landmark",
+    "style": "far_terraces",
+    "x": 47.4,
+    "y": 1.6,
+    "h": 4.6,
+    "scale": 0.45,
+    "order": -29,
+    "color": "#B79CBBA8"
    },
    {
     "type": "lantern",
@@ -1391,10 +1806,10 @@
    {
     "type": "conduit",
     "x": -58,
-    "y": 5.5,
+    "y": 10.2,
     "w": 16,
     "h": 0.9,
-    "rot": 62,
+    "rot": 12,
     "order": -45,
     "color": "#9A5A6A"
    },
@@ -1447,6 +1862,183 @@
     "rot": -55,
     "order": -45,
     "color": "#8A5060"
+   },
+   {
+    "type": "light",
+    "x": 30.0,
+    "y": -21.0,
+    "w": 5.0,
+    "scale": 0.8,
+    "color": "#FF7A88",
+    "speed": 0.7
+   },
+   {
+    "type": "light",
+    "x": 47.0,
+    "y": -24.0,
+    "w": 4.0,
+    "scale": 0.9,
+    "color": "#7FFFD0",
+    "speed": 0.9
+   },
+   {
+    "type": "light",
+    "x": 62.0,
+    "y": -29.0,
+    "w": 4.5,
+    "scale": 1.0,
+    "color": "#FFC88A",
+    "speed": 0.6
+   },
+   {
+    "type": "light",
+    "x": 88.0,
+    "y": -27.0,
+    "w": 6.0,
+    "scale": 1.1,
+    "color": "#FF5060",
+    "speed": 1.2
+   },
+   {
+    "type": "motes",
+    "x": 40.0,
+    "y": -23.0,
+    "w": 22.0,
+    "h": 6.0,
+    "count": 18,
+    "color": "#FFB0B8",
+    "order": -9
+   },
+   {
+    "type": "motes",
+    "x": 78.0,
+    "y": -26.0,
+    "w": 30.0,
+    "h": 10.0,
+    "count": 22,
+    "color": "#FF8090",
+    "order": -9
+   },
+   {
+    "type": "drips",
+    "x": 52.0,
+    "y": -20.0,
+    "w": 10.0,
+    "h": 6.0,
+    "count": 8,
+    "color": "#FF90A0",
+    "order": -9
+   },
+   {
+    "type": "sac",
+    "x": 36.0,
+    "y": -25.8,
+    "h": 1.4,
+    "order": -12,
+    "speed": 1.0
+   },
+   {
+    "type": "sac",
+    "x": 93.5,
+    "y": -29.6,
+    "h": 1.8,
+    "order": -12,
+    "speed": 1.3
+   },
+   {
+    "type": "tendrils",
+    "x": 44.0,
+    "y": -21.5,
+    "h": 1.6,
+    "order": -11,
+    "speed": 0.8,
+    "color": "#C77A86"
+   },
+   {
+    "type": "conduit",
+    "x": 86.0,
+    "y": -22.0,
+    "w": 14.0,
+    "h": 0.9,
+    "order": -14,
+    "color": "#FF6070"
+   },
+   {
+    "type": "flowers",
+    "x": 50.4,
+    "y": -3.15,
+    "w": 1.6,
+    "h": 0.75,
+    "count": 6,
+    "color": "#A8FFE6",
+    "order": 6,
+    "speed": 0.9,
+    "scale": 1.0
+   },
+   {
+    "type": "flowers",
+    "x": 49.6,
+    "y": 2.4,
+    "w": 1.0,
+    "h": 0.55,
+    "count": 4,
+    "color": "#FFC4E8",
+    "order": 6,
+    "speed": 0.8,
+    "scale": 0.8
+   },
+   {
+    "type": "conduit",
+    "x": 54.0,
+    "y": 6.2,
+    "w": 13.0,
+    "h": 0.75,
+    "order": -14,
+    "color": "#FFC88A"
+   },
+   {
+    "type": "lantern",
+    "x": 49.2,
+    "y": 2.9,
+    "h": 1.2,
+    "order": -9,
+    "speed": 1.0
+   },
+   {
+    "type": "lantern",
+    "x": 58.8,
+    "y": 3.6,
+    "h": 1.3,
+    "order": -9,
+    "speed": 0.9
+   },
+   {
+    "type": "light",
+    "x": 54.0,
+    "y": -0.5,
+    "w": 7.5,
+    "scale": 0.9,
+    "color": "#FFC88A",
+    "speed": 0.5
+   },
+   {
+    "type": "mites",
+    "x": 54.0,
+    "y": -1.0,
+    "w": 10.0,
+    "h": 3.0,
+    "count": 10,
+    "color": "#FFE6B0",
+    "order": 7
+   },
+   {
+    "type": "shaft",
+    "x": 51.0,
+    "y": 5.2,
+    "w": 2.2,
+    "h": 6.0,
+    "rot": -8,
+    "color": "#B8FFF0"
    }
   ],
   "pulses": [
@@ -1465,6 +2057,22 @@
     "on": 2.6,
     "off": 1.3,
     "phase": 1.9
+   },
+   {
+    "x0": 64.3,
+    "x1": 65.9,
+    "top": -17.3,
+    "on": 2.4,
+    "off": 1.4,
+    "phase": 0.0
+   },
+   {
+    "x0": 67.0,
+    "x1": 68.6,
+    "top": -17.0,
+    "on": 2.4,
+    "off": 1.4,
+    "phase": 1.3
    }
   ],
   "movers": [
@@ -1501,6 +2109,16 @@
     "leverX": 22.4,
     "leverY": -12.0,
     "label": "Despertar la vejiga elevadora"
+   },
+   {
+    "id": "act1.mover.conduit_bladder",
+    "x0": 57.3,
+    "y0": -27.0,
+    "x1": 57.3,
+    "y1": -17.5,
+    "w": 2.0,
+    "speed": 2.2,
+    "pause": 1.4
    }
   ],
   "gates": [
@@ -1544,18 +2162,143 @@
     "x0": 13.0,
     "x1": 19.0,
     "y": -13.2
+   },
+   {
+    "x0": 70.5,
+    "x1": 72.5,
+    "y": -31.0
    }
   ],
   "killZones": [
    {
     "x0": -75,
-    "x1": 96,
-    "y": -22
+    "x1": 100,
+    "y": -44
    }
   ],
   "restyleMaxX": 10.0,
+  "cave": {
+   "enabled": true,
+   "headroom": 3.9,
+   "pad": 1.0,
+   "maxGap": 7,
+   "pocket": 1.4,
+   "dropWidth": 1.1,
+   "maxDrop": 9,
+   "flyerZone": 0.5,
+   "wobble": 1.3,
+   "cell": 0.25,
+   "margin": 7,
+   "fills": [
+    {
+     "x0": -55.5,
+     "x1": -51.6,
+     "y0": -0.4,
+     "y1": 8.0
+    },
+    {
+     "x0": -45.0,
+     "x1": -41.0,
+     "y0": 1.0,
+     "y1": 5.8
+    }
+   ],
+   "carves": [
+    {
+     "x0": -66.5,
+     "x1": -52.0,
+     "y0": -3.3,
+     "y1": 3.4,
+     "round": 2.6
+    },
+    {
+     "x0": -51.6,
+     "x1": -45.0,
+     "y0": -3.3,
+     "y1": 9.0,
+     "round": 1.2
+    },
+    {
+     "x0": -66.0,
+     "x1": -44.0,
+     "y0": 7.9,
+     "y1": 12.4,
+     "round": 2.0,
+     "floorFlat": false
+    },
+    {
+     "x0": -8.5,
+     "x1": 10.0,
+     "y0": -3.3,
+     "y1": 3.0,
+     "round": 1.8
+    },
+    {
+     "x0": 47.5,
+     "x1": 60.5,
+     "y0": -3.3,
+     "y1": 7.2,
+     "round": 2.4
+    },
+    {
+     "x0": 76.4,
+     "x1": 89.6,
+     "y0": -3.3,
+     "y1": 6.4,
+     "round": 2.2
+    },
+    {
+     "x0": 80.5,
+     "x1": 96.5,
+     "y0": -31.3,
+     "y1": -21.5,
+     "round": 2.4
+    },
+    {
+     "x0": 42.5,
+     "x1": 54.5,
+     "y0": -27.3,
+     "y1": -20.5,
+     "round": 2.0
+    },
+    {
+     "x0": 23.0,
+     "x1": 33.5,
+     "y0": -27.3,
+     "y1": -12.4,
+     "round": 1.6,
+     "floorFlat": true
+    }
+   ]
+  },
   "chamberAreas": [
    "awakening"
+  ],
+  "doors": [
+   {
+    "id": "act1.door.conduit_hatch",
+    "x": 26.4,
+    "y": -12.0,
+    "w": 1.6,
+    "horizontal": true,
+    "flags": [
+     "act1.npc.daren"
+    ],
+    "label": "Una compuerta orgánica sellada. Quizá alguien en la aldea sepa qué hay debajo.",
+    "openMessage": "La compuerta de los Conductos Profundos se abre."
+   },
+   {
+    "id": "act1.door.barrier_sphincter",
+    "x": 60.3,
+    "y": -3.15,
+    "w": 1.3,
+    "h": 13.0,
+    "flags": [
+     "act1.conduits.flow_restored"
+    ],
+    "label": "Esfínter sellado: el flujo no llega hasta la barrera. Daren sabrá qué ocurre.",
+    "openMessage": "El flujo vuelve a la Barrera: el esfínter se abre."
+   }
   ]
  },
  "enemies": [
@@ -1568,9 +2311,9 @@
   },
   {
    "kind": "parasite",
-   "x": -52.0,
-   "y": 3.2,
-   "zone": 3.6,
+   "x": -48.3,
+   "y": 3.4,
+   "zone": 2.4,
    "health": 3
   },
   {
@@ -1603,7 +2346,7 @@
   {
    "kind": "spore",
    "x": 42.5,
-   "y": 11.0,
+   "y": 8.85,
    "zone": 3.5,
    "health": 4
   },
@@ -1630,7 +2373,7 @@
   {
    "kind": "macrophage",
    "x": 22.0,
-   "y": -10.4,
+   "y": -11.75,
    "zone": 4.0,
    "health": 5
   },
@@ -1640,6 +2383,52 @@
    "y": -2.9,
    "health": 4,
    "variant": "agile"
+  },
+  {
+   "kind": "parasite",
+   "x": 46.5,
+   "y": -23.0,
+   "zone": 2.6,
+   "health": 3
+  },
+  {
+   "kind": "fragment",
+   "x": 39.0,
+   "y": -27.0,
+   "health": 4
+  },
+  {
+   "kind": "spore",
+   "x": 72.6,
+   "y": -16.6,
+   "zone": 3.0,
+   "health": 4
+  },
+  {
+   "kind": "fragment",
+   "x": 66.0,
+   "y": -31.0,
+   "health": 4
+  },
+  {
+   "kind": "fragment",
+   "x": 68.5,
+   "y": -31.0,
+   "health": 5,
+   "variant": "agile"
+  },
+  {
+   "kind": "immune",
+   "x": 75.5,
+   "y": -31.0,
+   "health": 6
+  },
+  {
+   "kind": "macrophage",
+   "x": 86.0,
+   "y": -31.0,
+   "zone": 4.0,
+   "health": 6
   }
  ],
  "rooms": [
@@ -1788,6 +2577,60 @@
    "x1": 33,
    "y0": -14.5,
    "y1": -3.9
+  },
+  {
+   "id": "dc_throat",
+   "name": "Garganta del Conducto",
+   "area": "conduits",
+   "x0": 22.0,
+   "x1": 42.0,
+   "y0": -30.0,
+   "y1": -13.0
+  },
+  {
+   "id": "dc_wound",
+   "name": "Membrana Herida",
+   "area": "conduits",
+   "x0": 42.0,
+   "x1": 55.0,
+   "y0": -30.0,
+   "y1": -20.0
+  },
+  {
+   "id": "dc_lift",
+   "name": "Pozo de la Vejiga",
+   "area": "conduits",
+   "x0": 55.0,
+   "x1": 59.0,
+   "y0": -34.0,
+   "y1": -14.0
+  },
+  {
+   "id": "dc_upper",
+   "name": "Galería de Pulsos",
+   "area": "conduits",
+   "x0": 59.0,
+   "x1": 82.0,
+   "y0": -20.0,
+   "y1": -12.5
+  },
+  {
+   "id": "dc_lower",
+   "name": "Paso Inmunitario",
+   "area": "conduits",
+   "x0": 59.0,
+   "x1": 80.0,
+   "y0": -34.0,
+   "y1": -26.0
+  },
+  {
+   "id": "dc_heart",
+   "name": "Corazón del Conducto",
+   "area": "conduits",
+   "x0": 80.0,
+   "x1": 97.0,
+   "y0": -34.0,
+   "y1": -20.0
   }
  ],
  "links": [
@@ -1906,6 +2749,114 @@
    "b": "calcified",
    "kind": "secret",
    "requiresFlag": "act1.gate.calcified_cyst"
+  },
+  {
+   "a": "lower",
+   "b": "dc_throat",
+   "kind": "vertical",
+   "requiresFlag": "act1.npc.daren"
+  },
+  {
+   "a": "dc_throat",
+   "b": "dc_wound",
+   "kind": "path"
+  },
+  {
+   "a": "dc_wound",
+   "b": "dc_lift",
+   "kind": "path"
+  },
+  {
+   "a": "dc_lift",
+   "b": "dc_upper",
+   "kind": "vertical"
+  },
+  {
+   "a": "dc_lift",
+   "b": "dc_lower",
+   "kind": "vertical"
+  },
+  {
+   "a": "dc_upper",
+   "b": "dc_heart",
+   "kind": "path"
+  },
+  {
+   "a": "dc_lower",
+   "b": "dc_heart",
+   "kind": "path"
+  }
+ ],
+ "objectives": [
+  {
+   "id": "act1.obj.rise",
+   "text": "Explora las cavidades y asciende por el Pozo",
+   "x": -49.2,
+   "y": 8.6,
+   "doneFlag": "act1.reveal.heart"
+  },
+  {
+   "id": "act1.obj.fold",
+   "text": "Sigue el pulso hacia el Pliegue del Encuentro",
+   "x": -3.6,
+   "y": -3.15,
+   "doneFlag": "CeroHasSisterSword"
+  },
+  {
+   "id": "act1.obj.village",
+   "text": "Llega a la Aldea del Flujo con Kael",
+   "x": 48.8,
+   "y": -3.15,
+   "doneFlag": "act1.dialogue.village",
+   "requires": "CeroHasSisterSword"
+  },
+  {
+   "id": "act1.obj.daren",
+   "text": "Habla con Daren en la aldea",
+   "x": 56.8,
+   "y": -3.15,
+   "doneFlag": "act1.npc.daren",
+   "requires": "act1.dialogue.village"
+  },
+  {
+   "id": "act1.obj.descend",
+   "text": "Desciende a los Conductos Profundos por la Cueva Inferior",
+   "x": 26.4,
+   "y": -12.0,
+   "doneFlag": "act1.dialogue.conduits_enter",
+   "requires": "act1.npc.daren"
+  },
+  {
+   "id": "act1.obj.heart",
+   "text": "Restablece el flujo en el Corazón del Conducto",
+   "x": 92.6,
+   "y": -31.0,
+   "doneFlag": "act1.conduits.flow_restored",
+   "requires": "act1.npc.daren"
+  },
+  {
+   "id": "act1.obj.return",
+   "text": "Vuelve a la aldea",
+   "x": 50.0,
+   "y": -3.15,
+   "doneFlag": "act1.dialogue.village_return",
+   "requires": "act1.conduits.flow_restored"
+  },
+  {
+   "id": "act1.obj.barrier",
+   "text": "Estabiliza la Barrera Carmesí",
+   "x": 71.0,
+   "y": -3.15,
+   "doneFlag": "act1.barrier.stabilized",
+   "requires": "act1.conduits.flow_restored"
+  },
+  {
+   "id": "act1.obj.sentinel",
+   "text": "Enfréntate al Centinela Carmesí",
+   "x": 82.6,
+   "y": -3.15,
+   "doneFlag": "act1.boss.crimson_sentinel",
+   "requires": "act1.barrier.stabilized"
   }
  ]
 }

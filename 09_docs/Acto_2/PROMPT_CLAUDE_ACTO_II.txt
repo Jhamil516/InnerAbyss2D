@@ -1,0 +1,11 @@
+Claude, vamos a desarrollar el Acto II: Bosque Respirante para INNER ABYSS 2D en Unity 6000.5.5f1, con URP 17.6.0. Responde en español.
+
+Lee íntegramente `INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md` y contrástalo con el GDD v4.0 y el código real ANTES de modificar nada. Conserva el canon aprobado; el GDD manda ante cualquier conflicto. Las cuatro imágenes adjuntas son referencias visuales, NO sprites individuales ya transparentes, NO PSD y NO mapas métricos exactos.
+
+Objetivo: 19 habitaciones nuevas interconectadas, 4 zonas, 45–60 minutos aspiracionales SIN relleno, profundidad ilustrada y terrenos pulmonares orgánicos, amistad Cero/Kael, doble salto de ambos, Infiltración, Corte purificador, Sincronía, enemigos regionales, jefe Madre de las Esporas (tres nódulos, dos fases) y decisión Regenerar/Contener que no cambia los dos finales principales.
+
+Primera tarea: audita estado real y crea una rama/punto de recuperación. Prepara la topología y luego IMPLEMENTA un vertical slice de A01–A04; prueba compilación, Play Mode y visuales reales ANTES de propagar el estilo al resto. Posteriormente sigue por zonas B/C/D y completa guion con disparadores, cámaras, animaciones, audios, estados guardados y persistencia.
+
+No sustituyas gameplay funcional por placeholders ni conviertas el nuevo mapa en barras rectas teñidas. No declares listos para rig los dibujos separados que solo aparecen dentro de una lámina: prepara PNG individuales con alpha y articulaciones pintadas, o registra con honestidad la dependencia de arte. Mantén el estilo original de Cero y Kael. Evita alterar el Acto I salvo nuevos accesos y compatibilidad.
+
+Registra commits, pruebas y capturas reales por incremento, separa «hecho», «probado automáticamente», «validado visualmente» y «pendiente». No hagas push ni borres guardados existentes sin permiso. Implementa contenido, no solo documentación.

@@ -1,0 +1,41 @@
+---
+name: enemy-boss-animation
+description: Create or polish INNER ABYSS enemies and bosses — WarpSprite2D mesh-deformation profiles (enemy_profiles.json), enemy clips (enemy_clips.json), EnemyFactory2D/EnemyAnimator2D, the Crimson Sentinel cutout rig and sentinel_clips.json, telegraphs and readability. Use for enemigos, jefe, parásitos, centinela, ataques enemigos.
+---
+# Enemies and bosses (INNER ABYSS)
+
+## Two animation systems
+1. **Regular enemies — mesh warp** (`Scripts/Enemies/WarpSprite2D.cs`, `EnemyAnimator2D.cs`, `EnemyArt2D.cs`, `EnemyFactory2D.cs`, `WaveEnemy2D.cs`, `SentinelEnemy2D.cs`):
+   - `Resources/Enemies/enemy_profiles.json` → `profiles.<id>`: `sprite` (Resources/Enemies name or "" to reuse prefab sprite), `cols/rows` mesh grid, `worldHeight`, `deformers[]` with `type` `bend | wave | inflate`, a `channel` name, a UV region (`u0 u1 v0 v1`, origin bottom-left, `feather`) and a pivot (`pu pv`) or `radius` / `freq speed tipRamp`.
+   - `Resources/Enemies/enemy_clips.json` → clips named `<profile>.<state>` (e.g. `fragment.idle`). Channels = deformer channels plus `_x _y` (units, +x = backward for left-facing art), `_rot`, `_sx _sy` (added to scale 1), `_fade` (0..1). Same key/interp semantics as character clips (values replace base, smoothstep).
+2. **Boss — cutout rig** (`CrimsonSentinelBoss2D.cs`, `BossRigAnimator2D.cs`, `BossVfx2D.cs`, `BossAudio2D.cs`, `BossArena2D.cs`, `BossOrb2D.cs`): `Resources/Characters/CrimsonSentinel_rig.json` + parts + `Resources/Enemies/sentinel_clips.json`. Use the `cutout-animation` tool to preview: `python -I .claude/skills/cutout-animation/tools/rig_preview.py CrimsonSentinel <clip> --height 5 --half-width 4 --ppu 60 --out <scratchpad>/boss`.
+
+All clip files are loaded together by `CutoutClipLibrary2D` — clip names must be globally unique.
+
+## Concept-sheet art pipeline (2026-11-15)
+Current enemies and the Crimson Sentinel use art cut out of the user's Act I concept sheets (`09_docs/references/acto1_conceptos_2026-11-15/`) into `Resources/Enemies/v2/` (`fragment, macrophage, immune, immune_shield, parasite, spore, sentinel, sentinel_core`).
+- Cut-out tool: `tools/cut_creature.py` runs with the isolated venv `C:/Users/jf745/.innerabyss_tools/venv` (free `rembg` + IS-Net/U2-Net models; not a project dependency): `<venv>/Scripts/python.exe .claude/skills/enemy-boss-animation/tools/cut_creature.py <crop.png> <out.png> isnet-general-use <eraseTop> <eraseBottom>`. It removes the trapped dark matte between translucent blades. Paint labels/mushrooms with background colour in the crop first; mirror a symmetric half when the sheet overlaps it (the Immune Sentinel's right wing hides behind its shield). Pad 4 px, then `make_normals.py --round 0.5 --strength 2.0`.
+- Profiles: `facesRight` mirrors right-facing art once (gameplay assumes left-facing art), `anchor: feet|center` seats it on the body collider, `tipFromStart` waves appendages trailing behind the head. Previous looks kept as `*_v1`, `parasite_jelly` (rope tentacles), `parasite_flat`.
+- GDD v4.0 §11.1 behaviour: Macrophage is a ground hunter, Spore Entity a rooted turret (spores from the canopy), only the Parasite flies (`WaveEnemy2D.IsAerial`).
+- Boss: `BossRigAnimator2D` concept mode (shell + exposed-core warp meshes cross-faded in phase II, procedural pose per `AnimationState`, telegraph tint, core light); the 12-part cutout rig stays as fallback when the v2 textures are absent. Hurtbox 1.6 x 3.3 u for the ~4.4 u body.
+- These are concept paintings in 3/4 view, not layered production art: legs/blades deform by mesh warp, not articulated parts. Final lateral art with separable parts is still a production need (GDD §11.2).
+
+## Visibility, depth and grounding (learned 2026-11-15)
+- Layout-placed enemies are created by `EnemyFactory2D` with **no prefab sprite**. A profile with `"sprite": ""` must define `spawnSprite` (Resources/Enemies path), `spawnScale`, `spawnY` (match the wave prefab's `Visual` transform and the factory collider centre) or the enemy is invisible except for its health bar. `EnemyAnimator2D` logs a warning when this happens.
+- Depth: every enemy/rig texture has a generated `<name>_n.png` normal map (`python -I .claude/skills/character-rig/tools/make_normals.py <png|folder> --round 0.6` for big single-image enemies, `--strength 1.8` for character parts). `NormalMapImportRules.cs` imports them; `WarpSprite2D` (needs mesh tangents), `EnemyArt2D` and `CutoutRig2D` bind them as `_NormalMap`; `DepthLighting2D` adds a grazing key light and enables normal shading on local Light2Ds. New enemy art = generate its `_n.png` too.
+- `ContactShadow2D` grounds actors; attach it for any new actor type.
+- Ground enemies must call `WaveEnemy2D.CanAdvance(dir, ahead)` before any horizontal motion (patrol, chase, back-step, hop-lunge): no ledge/wall probing = enemies fall off platforms.
+- Regression test: `Editor/Tests/InnerAbyssEnemyBehaviourTests.cs` (visibility, falls, jitter, territory, depth setup; close-up captures with `INNER_ABYSS_CAPTURE_DIR`). Report: `Logs/InnerAbyss_EnemyDiagnostics.txt`.
+
+## Design rules
+- Every attack: readable telegraph (pose + color/VFX + audio) → active → recovery window the player can punish. Keep telegraph time ≥ what the state machine expects; read the state machine before retiming.
+- Silhouette distinct from Cero/Kael and from the background (biological palette: crimson tissue vs jade protagonists). Check on dark and light zones.
+- Deformation must stay organic (no tearing/inverted triangles): keep bend angles and inflate amounts modest, feather regions.
+- Balance values (HP, damage, speed) live in `BalanceConfig`/component fields and are design proposals in the GDD — don't change them inside an animation task.
+- VFX must never hide hitboxes or hurt performance (pool, short lifetimes).
+
+## Workflow
+1. Read the enemy's script + profile + clips; grep clip names used from code before renaming.
+2. Edit JSON minimally; validate it parses with Python `json.load`.
+3. For new enemy sprites: real alpha, left-facing (existing convention), placed in `Resources/Enemies/`; let Unity create the `.meta`.
+4. Validate with `unity-validate` (tests include `InnerAbyssBossTests` and can write in-engine captures with `INNER_ABYSS_CAPTURE_DIR`). User Game View is the visual approval.

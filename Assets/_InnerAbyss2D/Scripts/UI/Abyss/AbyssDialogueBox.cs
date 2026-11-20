@@ -54,14 +54,17 @@ namespace InnerAbyss2D.UI
             speaker.text = who.ToUpperInvariant();
             bool kael = who.StartsWith("Kael", StringComparison.OrdinalIgnoreCase);
             bool cero = who.StartsWith("Cero", StringComparison.OrdinalIgnoreCase);
-            portrait.gameObject.SetActive(kael || cero);
-            frame.gameObject.SetActive(true);
-            if (kael || cero)
+            // protagonists use their UI portraits; NPCs a head-and-shoulders cut of their illustrated art
+            // (Resources/Npcs/<Name>/portrait.png). A speaker without a portrait shows no empty frame.
+            Sprite face = kael ? AbyssTheme.Sprite("portrait_kael") : cero ? AbyssTheme.Sprite("portrait_cero") : NpcPortrait(who);
+            portrait.gameObject.SetActive(face != null);
+            frame.gameObject.SetActive(face != null);
+            if (face != null)
             {
-                portrait.sprite = AbyssTheme.Sprite(kael ? "portrait_kael" : "portrait_cero");
-                frame.sprite = AbyssTheme.Sprite(kael ? "frame_portrait_kael" : "frame_portrait_cero");
+                portrait.sprite = face;
+                portrait.preserveAspect = true;
+                frame.sprite = AbyssTheme.Sprite(cero ? "frame_portrait_cero" : "frame_portrait_kael");
             }
-            else frame.sprite = AbyssTheme.Sprite("frame_power_cero");
             speaker.color = kael ? AbyssTheme.KaelAccent : cero ? AbyssTheme.CeroAccent : AbyssTheme.Ivory;
             body.text = line.text;
             body.fontSize = 30f * AccessibilitySettings.TextScale;
@@ -71,6 +74,22 @@ namespace InnerAbyss2D.UI
             typing = DOTween.To(() => body.maxVisibleCharacters, v => body.maxVisibleCharacters = v, total, Mathf.Clamp(total * .022f, .2f, 2.5f))
                 .SetEase(Ease.Linear).SetUpdate(true);
             hint.text = index < lines.Length - 1 ? "E · continuar" : "E · cerrar";
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> npcPortraits =
+            new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        /// <summary>Portrait of a village NPC by speaker name (null when the speaker has none).</summary>
+        public static Sprite NpcPortrait(string speakerName)
+        {
+            if (string.IsNullOrEmpty(speakerName)) return null;
+            string key = speakerName.Trim();
+            if (npcPortraits.TryGetValue(key, out var cached) && cached != null) return cached;
+            var tex = Resources.Load<Texture2D>("Npcs/" + key + "/portrait");
+            Sprite sprite = tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f) : null;
+            if (sprite != null) sprite.name = key + " portrait";
+            npcPortraits[key] = sprite;
+            return sprite;
         }
 
         /// <summary>Ends the whole conversation immediately (skip / automated tests).</summary>

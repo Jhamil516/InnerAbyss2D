@@ -52,6 +52,9 @@ namespace InnerAbyss2D.Characters
         private readonly List<string> boneOrder = new List<string>();
 
         public IReadOnlyList<SpriteRenderer> Renderers => renderers;
+        /// <summary>Parts built with a normal map (lit with volume by 2D lights).</summary>
+        public int NormalMappedParts => normalMappedParts;
+        private int normalMappedParts;
         public IEnumerable<string> BoneNames => boneOrder;
 
         public Transform Bone(string boneName) => bones.TryGetValue(boneName, out var t) ? t : null;
@@ -115,8 +118,14 @@ namespace InnerAbyss2D.Characters
                     Debug.LogWarning($"[CutoutRig2D] Missing part texture {kind}/{b.sprite}.");
                     continue;
                 }
+                // Optional generated normal map (<part>_n.png): 2D lights then shade the part with volume.
+                var normal = Resources.Load<Texture2D>($"Characters/{kind}/{b.sprite}_n");
+                var secondary = normal != null
+                    ? new[] { new SecondarySpriteTexture { name = "_NormalMap", texture = normal } }
+                    : System.Array.Empty<SecondarySpriteTexture>();
                 var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                    new Vector2(b.pivot[0], b.pivot[1]), def.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                    new Vector2(b.pivot[0], b.pivot[1]), def.pixelsPerUnit, 0, SpriteMeshType.FullRect, Vector4.zero, false, secondary);
+                if (normal != null) normalMappedParts++;
                 sprite.name = $"{kind}_{b.sprite}";
                 var visual = new GameObject(b.sprite);
                 visual.transform.SetParent(bone, false);

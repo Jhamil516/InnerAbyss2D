@@ -27,20 +27,15 @@ namespace InnerAbyss2D.Gameplay
             canStrikeNow = false;
             if (director == null || director.IsLocked || director.Companion == null) return null;
             if (!director.Companion.TryGetComponent(out MeleeAttack2D melee) || !melee.WeaponAvailable) return null;
-            if (Time.time >= hostilesRefreshTime)
-            {
-                hostilesRefreshTime = Time.time + .5f;
-                hostiles.Clear();
-                foreach (var h in Object.FindObjectsByType<CombatHealth2D>())
-                    if (h.Team == CombatTeam2D.Hostile && h.GetComponent<BossEncounter2D>() == null) hostiles.Add(h);
-            }
+            RefreshHostiles();
             CombatHealth2D best = null;
             float bestDistance = float.MaxValue;
             foreach (var h in hostiles)
             {
                 if (h == null || h.IsDead) continue;
                 Vector2 p = h.transform.position;
-                if (Vector2.Distance(p, active) > 4.5f) continue;   // only fights the player is part of
+                // fights the player is part of, or an enemy right on top of the companion (self-defence)
+                if (Vector2.Distance(p, active) > 4.5f && Vector2.Distance(p, companion) > 2.2f) continue;
                 float d = Vector2.Distance(p, companion);
                 if (d > 7f || Mathf.Abs(p.y - companion.y) > 1.6f || d >= bestDistance) continue;
                 best = h;
@@ -69,6 +64,39 @@ namespace InnerAbyss2D.Gameplay
             bossPosition = boss.transform.position;
             bossVulnerable = boss.TryGetComponent(out CrimsonSentinelBoss2D ai) && ai.DebugState == "Stunned";
             return true;
+        }
+
+        private void RefreshHostiles()
+        {
+            if (Time.time < hostilesRefreshTime) return;
+            hostilesRefreshTime = Time.time + .5f;
+            hostiles.Clear();
+            foreach (var h in Object.FindObjectsByType<CombatHealth2D>())
+                if (h.Team == CombatTeam2D.Hostile && h.GetComponent<BossEncounter2D>() == null) hostiles.Add(h);
+        }
+
+        public bool ThreatNear(Vector2 companion, float radius, out Vector2 threatPosition)
+        {
+            threatPosition = default;
+            if (director == null || director.IsLocked) return false;
+            RefreshHostiles();
+            foreach (var h in hostiles)
+            {
+                if (h == null || h.IsDead || !h.TryGetComponent(out WaveEnemy2D enemy) || !enemy.IsTelegraphing) continue;
+                Vector2 p = h.transform.position;
+                if (Mathf.Abs(p.y - companion.y) > 1.6f || Vector2.Distance(p, companion) > radius) continue;
+                threatPosition = p;
+                return true;
+            }
+            return false;
+        }
+
+        public void Gesture(GameObject companion, string clip)
+        {
+            if (companion == null || director == null || director.IsLocked) return;
+            if (!companion.TryGetComponent(out CutoutAnimator2D anim)) return;
+            string now = anim.CurrentClipName;
+            if (now == "idle" || now == "idle_alert") anim.Play(clip, .2f);
         }
 
         public bool TrySwing(GameObject companion) =>

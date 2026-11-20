@@ -151,6 +151,7 @@ namespace InnerAbyss2D.Gameplay
 
             PrepareProtagonist(Cero, data.ceroHealth);
             PrepareProtagonist(Kael, data.kaelHealth);
+            if (Cero != null && Kael != null) Synchrony2D.Install(this, Cero.GameplayActions);
             // The protagonists never block each other: the companion can pass the player and never
             // ends up standing on top of them.
             if (Cero != null && Kael != null)
@@ -198,6 +199,8 @@ namespace InnerAbyss2D.Gameplay
             if (Switcher != null) Switcher.ActiveCharacterChanged += OnActiveChanged;
 
             UpdateDrawOrder();
+            DepthLighting2D.Install();
+            ObjectiveGuide2D.Ensure();
             UiFactory?.Invoke(this);
             if (UiFactory == null) Debug.LogWarning("[GameplayDirector2D] No UI factory registered; themed UI unavailable.");
         }
@@ -579,6 +582,9 @@ namespace InnerAbyss2D.Gameplay
         {
             get
             {
+                // story route from the level data first (where to go now), legacy controller otherwise
+                var story = StoryObjectives2D.Current(Layout);
+                if (story != null) return story.text;
                 var objectives = FindAnyObjectByType<Act1ObjectiveController2D>();
                 return objectives != null ? objectives.CurrentObjective : null;
             }

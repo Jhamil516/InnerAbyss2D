@@ -105,6 +105,7 @@ namespace InnerAbyss2D.EditorTests
                     c.renderMode = RenderMode.ScreenSpaceCamera;
                     c.worldCamera = cam;
                     c.planeDistance = 1f;
+                    c.sortingLayerName = "UI";   // as an overlay: above every world sorting layer
                     changed.Add(c);
                 }
             Canvas.ForceUpdateCanvases();
@@ -128,7 +129,15 @@ namespace InnerAbyss2D.EditorTests
             var kael = director.Kael;
             var ceroHealth = director.HealthOf(cero);
             var kaelHealth = director.HealthOf(kael);
-            Capture("boss_00_idle_before");
+            // the camera is still with the protagonists far from the arena: frame the dormant Sentinel
+            var bossCam = Camera.main;
+            if (bossCam != null)
+            {
+                var camPos = bossCam.transform.position;
+                bossCam.transform.position = new Vector3(boss.transform.position.x - 1.5f, boss.transform.position.y + 1.2f, camPos.z);
+                Capture("boss_00_idle_before");
+                bossCam.transform.position = camPos;
+            }
 
             // 1. presentation -------------------------------------------------------------------
             cero.TryWarpTo(new Vector2(79.6f, -3.1f));
@@ -305,15 +314,38 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsFalse(director.IsDeathSequence);
 
             // 9. both protagonists can hurt it; defeat opens the barrier and saves ----------------
-            yield return WaitUntil(() => !boss.Invulnerable, 3f);
+            // Two independent gates block damage: the boss state (intro/transition/dying) and the
+            // health component's hit i-frames. The AI companion may strike the boss in a safe window
+            // just before this check, so wait for BOTH before each blade (the old version only waited
+            // for the state and failed intermittently when Kael's assist hit had just landed).
+            System.Func<bool> canTakeHit = () => !boss.Invulnerable && !encounter.Health.IsInvulnerable;
+            string Diagnose() => $"state={boss.State} healthIFrames={encounter.Health.IsInvulnerable} hp={encounter.Health.CurrentHealth} companion={follower.State}";
+            // The companion's assist strikes during the 6 s fight leave the boss with an unpredictable amount
+            // of health (sometimes 2): the blade checks below must not kill it before the finishing blow.
+            // Start this step from full health (no grace i-frames) so it is deterministic.
+            Assert.IsTrue(encounter != null && boss != null && !encounter.Health.IsDead, "the boss survives the free AI run: the companion never wins alone");
+            yield return WaitUntil(() => !boss.Invulnerable, 4f);
+            encounter.Health.RestoreTo(encounter.Health.MaximumHealth, 0f);
+            yield return WaitUntil(canTakeHit, 4f);
             int hpA = encounter.Health.CurrentHealth;
-            encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
-            yield return WaitRealtime(.3f);
-            encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, kael.GetComponent<MeleeAttack2D>());
-            Assert.Less(encounter.Health.CurrentHealth, hpA, "Cero's and Kael's blades both damage the Sentinel");
-            yield return WaitRealtime(.6f);   // the Sentinel's brief hit invulnerability
-            yield return WaitUntil(() => !boss.Invulnerable, 3f);
-            encounter.Health.ApplyDamage(99, CombatTeam2D.Protagonists);
+            bool ceroHit = encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.IsTrue(ceroHit, "Cero's blade damages the Sentinel | " + Diagnose());
+            yield return WaitUntil(canTakeHit, 4f);
+            int hpB = encounter.Health.CurrentHealth;
+            bool kaelHit = encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, kael.GetComponent<MeleeAttack2D>());
+            Assert.IsTrue(kaelHit, "Kael's blade damages the Sentinel | " + Diagnose());
+            Assert.Less(encounter.Health.CurrentHealth, hpB, "Kael's hit lowered health");
+            Assert.Less(hpB, hpA, "Cero's hit lowered health");
+            // GDD §11.2: the AI companion never wins the fight on its own
+            if (director.Active != kael)
+            {
+                yield return WaitUntil(canTakeHit, 4f);
+                encounter.Health.RestoreTo(1, 0f);
+                encounter.Health.ApplyDamage(5, CombatTeam2D.Protagonists, Vector2.zero, kael.GetComponent<MeleeAttack2D>());
+                Assert.IsFalse(encounter.Health.IsDead, "the inactive companion cannot land the killing blow | " + Diagnose());
+            }
+            yield return WaitUntil(canTakeHit, 4f);   // state gate + hit i-frames (same race as above)
+            Assert.IsTrue(encounter.Health.ApplyDamage(99, CombatTeam2D.Protagonists), "finishing blow lands | " + Diagnose());
             Assert.AreEqual(BossState2D.Dying, boss.State, "defeat animation | " + boss.History);
             yield return WaitRealtime(1.2f);
             Capture("boss_11_dying");
@@ -327,6 +359,30 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(SaveSystem.Exists(SaveSystem.DebugSlot) && SaveSystem.Read(SaveSystem.DebugSlot).flags.Contains("act1.boss.crimson_sentinel"), "the victory is saved");
             foreach (var puzzle in Object.FindObjectsByType<CoopBarrierPuzzle2D>()) Assert.IsTrue(puzzle.IsOpen, "the vital barrier stays open");
             yield return WaitRealtime(4f);   // reaction dialogue
+
+            // 10. results → "Seguir explorando": dying afterwards still runs the death sequence
+            // (regression 2026-11-16: the active protagonist kept moving in the death pose)
+            var flow = Object.FindAnyObjectByType<Act1GameFlow2D>();
+            var objectives = Object.FindAnyObjectByType<Act1ObjectiveController2D>();
+            Assert.NotNull(flow, "Act I game flow present");
+            Assert.NotNull(objectives, "Act I objectives present");
+            objectives.RegisterSample();
+            objectives.RegisterEnemyDefeated();
+            flow.CompleteLevel();
+            yield return WaitRealtime(.3f);
+            Assert.IsTrue(director.IsLocked, "results screen locks play");
+            director.Unlock("results");   // the "SEGUIR EXPLORANDO" button
+            yield return WaitRealtime(.3f);
+            var activeHealth = director.HealthOf(director.Active);
+            activeHealth.ClearInvulnerability();
+            activeHealth.ApplyDamage(999, CombatTeam2D.Hostile);
+            yield return WaitRealtime(.3f);
+            Assert.IsTrue(activeHealth.IsDead);
+            Assert.IsTrue(director.IsDeathSequence, "death after the results still starts the death sequence");
+            Assert.IsTrue(director.IsLocked, "a dead protagonist cannot be controlled");
+            director.RespawnAtCheckpoint();
+            yield return WaitRealtime(.3f);
+            Assert.IsFalse(activeHealth.IsDead, "respawn revives");
 
             yield return new ExitPlayMode();
             SaveSystem.RootOverride = null;
@@ -396,7 +452,7 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitRealtime(1f);
             var director = GameplayDirector2D.Instance;
             Capture("world_00_capsule_gameplay");
-            foreach (var spot in new[] { new Vector2(-55f, 4.3f), new Vector2(-45f, 6.1f), new Vector2(-37f, -6.9f), new Vector2(-20f, -3.1f), new Vector2(-6f, -11.9f), new Vector2(-14f, 8.3f), new Vector2(15f, -11.9f) })
+            foreach (var spot in new[] { new Vector2(-50.6f, 0.7f), new Vector2(-45f, 6.1f), new Vector2(-37f, -6.9f), new Vector2(-20f, -3.1f), new Vector2(-6f, -11.9f), new Vector2(-14f, 8.3f), new Vector2(15f, -11.9f) })
             {
                 director.Cero.TryWarpTo(spot);
                 yield return WaitRealtime(1.6f);

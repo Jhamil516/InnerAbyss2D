@@ -22,6 +22,10 @@ namespace InnerAbyss2D.Characters
         bool TrySwing(GameObject companion);
         /// <summary>The moving platform (lift) a collider belongs to, if any.</summary>
         bool TryGetMover(Collider2D collider, out Vector2 center, out float halfWidth, out float surfaceY);
+        /// <summary>An enemy within radius of the companion is winding up an attack (step out of it).</summary>
+        bool ThreatNear(Vector2 companion, float radius, out Vector2 threatPosition);
+        /// <summary>Plays a short idle gesture (look_around...) when the companion's body is free.</summary>
+        void Gesture(GameObject companion, string clip);
     }
 
     /// <summary>
@@ -100,6 +104,9 @@ namespace InnerAbyss2D.Characters
         private bool targetWasGrounded = true;
         private bool following;
         private int jumpAttempts;
+        // liveliness: idle gestures, glances, evading telegraphed attacks
+        private float idleTime, nextGestureAt = 4f, glanceTimer, evadeTimer;
+        private int evadeDir;
 
         // hold / command
         private bool holdActive;
@@ -232,6 +239,7 @@ namespace InnerAbyss2D.Characters
             }
 
             if (holdActive) { UpdateHold(dt); return; }
+            if (UpdateEvade(dt)) return;
             if (Context != null && Context.TryGetBossShelter(out float aMin, out float aMax, out Vector2 boss, out bool vulnerable))
             {
                 UpdateShelter(dt, aMin, aMax, boss, vulnerable);
@@ -257,14 +265,18 @@ namespace InnerAbyss2D.Characters
             if (!following)
             {
                 Idle(CompanionFollowState.Wait);
-                if (Mathf.Abs(target.x - me.x) > .3f) motor.FaceDirection(target.x > me.x ? 1 : -1);
+                UpdateIdleLife(dt, target, me);
                 TrailPruneReached();
                 return;
             }
+            idleTime = 0f;
+            glanceTimer = 0f;
 
             // natural spacing: stand behind the target relative to its movement (or keep our side)
             int side = targetSpeed > .5f ? -(int)Mathf.Sign(targetMotor.Velocity.x) : (me.x >= target.x ? 1 : -1);
-            Vector2 goal = new Vector2(target.x + side * desiredDistance, target.y);
+            // lead slightly with the target's motion so the companion travels with it instead of lagging
+            float lead = sameLevel ? Mathf.Clamp(targetMotor.Velocity.x * .22f, -1.2f, 1.2f) : 0f;
+            Vector2 goal = new Vector2(target.x + side * desiredDistance + lead, target.y);
             float speed = separation > 6f ? catchUpSpeedMultiplier : separation < 2.6f ? 1f : 1.12f;
             NavigateTowards(goal, target, speed, dt, CompanionFollowState.Follow);
         }
@@ -403,7 +415,15 @@ namespace InnerAbyss2D.Characters
             }
             blockedTimer = Mathf.Max(0f, blockedTimer - dt);
 
-            motor.SetAutomatedInput(dir, false, speed);
+            // arrive smoothly (no full-speed stop-start) but keep pace with a moving target
+            float input = dir;
+            if (!viaTrail && grounded && movingState == CompanionFollowState.Follow && Mathf.Abs(dy) < .7f)
+            {
+                float arrive = Mathf.Clamp(Mathf.Abs(dx) / 1.4f, .3f, 1f);
+                float match = Mathf.Abs(targetMotor.Velocity.x) / Mathf.Max(.1f, motor.MaxSpeed) + .1f;
+                input = dir * Mathf.Max(arrive, Mathf.Min(1f, match));
+            }
+            motor.SetAutomatedInput(input, false, speed);
             if (grounded) SetState(movingState);
             if (viaTrail) TrailPruneReached();
             TrackProgress(dir != 0, dt);
@@ -663,6 +683,55 @@ namespace InnerAbyss2D.Characters
                 motor.FaceDirection(boss.x > me.x ? 1 : -1);
             }
             SetState(CompanionFollowState.Shelter);
+        }
+
+        /// <summary>
+        /// Steps back out of a telegraphed enemy attack (windup) instead of standing in it, then resumes.
+        /// Only on the ground, only toward safe floor.
+        /// </summary>
+        private bool UpdateEvade(float dt)
+        {
+            if (evadeTimer > 0f)
+            {
+                evadeTimer -= dt;
+                if (motor.IsGrounded && HasGroundAhead(evadeDir, ledgeProbeDistance) && !HasObstacleAhead(evadeDir))
+                {
+                    motor.SetAutomatedInput(evadeDir, false, 1.15f);
+                    SetState(CompanionFollowState.AvoidHazard);
+                    return true;
+                }
+                evadeTimer = 0f;
+            }
+            if (Context == null || !motor.IsGrounded || !Context.ThreatNear(body.position, 1.9f, out var threat)) return false;
+            evadeDir = body.position.x >= threat.x ? 1 : -1;
+            if (!HasGroundAhead(evadeDir, ledgeProbeDistance) || HasObstacleAhead(evadeDir)) return false;
+            evadeTimer = .38f;
+            motor.FaceDirection(-evadeDir);
+            return UpdateEvade(0f);
+        }
+
+        /// <summary>
+        /// Waiting is not standing frozen: the companion glances around, looks back at the protagonist,
+        /// shifts its weight a step, and now and then plays a look-around gesture.
+        /// </summary>
+        private void UpdateIdleLife(float dt, Vector2 target, Vector2 me)
+        {
+            idleTime += dt;
+            if (glanceTimer > 0f)
+            {
+                glanceTimer -= dt;
+                return;   // keeps looking the other way for a moment
+            }
+            if (Mathf.Abs(target.x - me.x) > .3f) motor.FaceDirection(target.x > me.x ? 1 : -1);
+            if (idleTime < nextGestureAt) return;
+            nextGestureAt = idleTime + UnityEngine.Random.Range(4.5f, 9f);
+            float roll = UnityEngine.Random.value;
+            if (roll < .45f) Context?.Gesture(gameObject, "look_around");
+            else if (roll < .8f)
+            {
+                glanceTimer = UnityEngine.Random.Range(1f, 1.8f);
+                motor.FaceDirection(target.x > me.x ? -1 : 1);   // glance away, at the cavern
+            }
         }
 
         private bool TryAssist(float dt)

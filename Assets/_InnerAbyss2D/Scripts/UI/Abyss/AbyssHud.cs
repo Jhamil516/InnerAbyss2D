@@ -18,7 +18,7 @@ namespace InnerAbyss2D.UI
     public sealed class AbyssHud : MonoBehaviour
     {
         private GameplayDirector2D director;
-        private CanvasGroup statusGroup, bossGroup, mutagenGroup, toastGroup, promptGroup, bannerGroup;
+        private CanvasGroup cinematicGroup, statusGroup, bossGroup, mutagenGroup, toastGroup, promptGroup, bannerGroup;
 
         // active
         private Image activePortrait, activeFrame;
@@ -38,6 +38,9 @@ namespace InnerAbyss2D.UI
         private readonly Image[] slotIcons = new Image[3];
         private readonly Image[] slotFrames = new Image[3];
         private readonly Image[] slotLocks = new Image[3];
+        // Sincronía (F): shown only once awakened
+        private CanvasGroup syncGroup;
+        private Image syncIcon, syncCooldown;
         // boss
         private Image bossFill;
         private TextMeshProUGUI bossName;
@@ -54,6 +57,8 @@ namespace InnerAbyss2D.UI
             var root = AbyssTheme.Stretch("HUD", canvas);
             var hud = root.gameObject.AddComponent<AbyssHud>();
             hud.director = director;
+            hud.cinematicGroup = root.gameObject.AddComponent<CanvasGroup>();
+            hud.cinematicGroup.alpha = PrologueCinematic2D.IsRunning ? 0f : 1f;
             hud.Build(root);
             hud.Bind();
             return hud;
@@ -112,6 +117,17 @@ namespace InnerAbyss2D.UI
                 AbyssTheme.TextAt("Key", badge.transform, (i + 1).ToString(), 17, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(32, 26), TextAlignmentOptions.Center);
             }
 
+            // ---- Sincronía (F), after the power slots
+            syncGroup = Group("Synchrony", s);
+            var syncPos = new Vector2(486, 104);
+            AbyssTheme.Image("Synchrony frame", syncGroup.transform, "orb_empty", bl, syncPos, new Vector2(74, 74));
+            syncIcon = AbyssTheme.Image("Synchrony icon", syncGroup.transform, "ring_power_fill", bl, syncPos, new Vector2(52, 52), AbyssTheme.Energy);
+            syncCooldown = AbyssTheme.Image("Synchrony cooldown", syncGroup.transform, "orb_empty", bl, syncPos, new Vector2(70, 70), new Color(0, 0, 0, .62f));
+            syncCooldown.type = Image.Type.Filled; syncCooldown.fillMethod = Image.FillMethod.Radial360; syncCooldown.fillOrigin = 2; syncCooldown.fillClockwise = false;
+            var f = AbyssTheme.Image("F badge", syncGroup.transform, "key_badge", bl, syncPos + new Vector2(0, -48), new Vector2(32, 30));
+            AbyssTheme.TextAt("F", f.transform, "F", 17, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(32, 26), TextAlignmentOptions.Center);
+            syncGroup.alpha = 0f;
+
             // ---- boss (bottom-center)
             bossGroup = Group("Boss", root);
             var bc = new Vector2(.5f, 0f);
@@ -157,6 +173,7 @@ namespace InnerAbyss2D.UI
             director.InteractionPromptChanged += OnPrompt;
             director.LinkChannelProgress += OnLinkChannel;
             director.PlayerRespawned += Ping;
+            if (Synchrony2D.Instance != null) Synchrony2D.Instance.Rejected += OnSyncRejected;
             GameSession.MutagenChanged += OnMutagenChanged;
             GameSession.ResourcesChanged += Ping;
             foreach (var motor in new[] { director.Cero, director.Kael })
@@ -177,16 +194,36 @@ namespace InnerAbyss2D.UI
                 director.LinkChannelProgress -= OnLinkChannel;
                 director.PlayerRespawned -= Ping;
             }
+            if (Synchrony2D.Instance != null) Synchrony2D.Instance.Rejected -= OnSyncRejected;
             GameSession.MutagenChanged -= OnMutagenChanged;
             GameSession.ResourcesChanged -= Ping;
         }
 
         private void Ping() => activityUntil = Time.unscaledTime + 6f;
 
+        private void OnSyncRejected(string text) => ShowToast(text, 2f);
+
+        private void RefreshSynchrony()
+        {
+            var sync = Synchrony2D.Instance;
+            bool shown = sync != null && sync.IsUnlocked;
+            syncGroup.alpha = Mathf.MoveTowards(syncGroup.alpha, shown ? 1f : 0f, Time.unscaledDeltaTime * 2f);
+            if (!shown) return;
+            bool ready = sync.CooldownNormalized <= 0f && sync.PartnersInRange && !sync.IsPerforming;
+            syncCooldown.fillAmount = sync.CooldownNormalized;
+            // breathes softly when both are together and it is ready
+            float glow = ready ? .8f + .2f * Mathf.Sin(Time.unscaledTime * 4f) : .35f;
+            var c = AbyssTheme.Energy; c.a = glow;
+            syncIcon.color = c;
+        }
+
         // ------------------------------------------------------------------ update
         private void Update()
         {
             if (director == null) return;
+            cinematicGroup.alpha = PrologueCinematic2D.IsRunning
+                ? 0f
+                : Mathf.MoveTowards(cinematicGroup.alpha, 1f, Time.unscaledDeltaTime);
             var active = director.Active;
             if (active != lastActive)
             {
@@ -197,6 +234,7 @@ namespace InnerAbyss2D.UI
             RefreshOrbs();
             RefreshCompanion();
             RefreshPowers();
+            RefreshSynchrony();
             RefreshBoss();
             RefreshArea();
             if (objectiveText != null) objectiveText.text = director.CurrentObjective ?? string.Empty;
