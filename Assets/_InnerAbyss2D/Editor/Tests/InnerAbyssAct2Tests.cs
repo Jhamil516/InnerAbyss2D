@@ -95,6 +95,20 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(1.2f);
             Assert.IsTrue(door.IsOpen, "the Sentinel's defeat opens the way east");
 
+            // 1b. regression: completing Act I (sample + Sentinel) on the arena's exit must not stop the player
+            // (it used to open a full-screen «Act I results» with MENÚ PRINCIPAL selected, sending players to the menu)
+            var objectives = Object.FindAnyObjectByType<Act1ObjectiveController2D>();
+            Assert.NotNull(objectives);
+            objectives.RegisterSample();
+            objectives.RegisterEnemyDefeated();
+            var flow = Object.FindAnyObjectByType<Act1GameFlow2D>();
+            Assert.IsTrue(flow.CanExit);
+            flow.CompleteLevel();
+            yield return Wait(.3f);
+            Assert.IsTrue(GameSession.HasFlag("act1.complete"), "Act I is recorded as complete");
+            Assert.IsFalse(director.IsLocked, "completing Act I never locks the protagonists");
+            Assert.IsFalse(Ui.Results.IsOpen, "no blocking results screen between Act I and Act II");
+
             // 2. walking from the arena into A01 triggers the first-breath reveal once
             cero.TryWarpTo(new Vector2(85.65f, -3.1f));   // just past the arena bounds, the Sentinel stays asleep
             kael.TryWarpTo(new Vector2(88.4f, -3.1f));
@@ -219,6 +233,104 @@ namespace InnerAbyss2D.EditorTests
             kael.TryWarpTo(new Vector2(51.2f, -3.1f));
             yield return Wait(1.6f);
             Assert.IsTrue(GameSession.HasFlag("act1.quest.luma_flower.done"), "Luma thanks Cero for the flower");
+
+            // ---------------------------------------------------------------- zone C: Membranas Marchitas
+            GameSession.SetFlag(Synchrony2D.UnlockFlag);
+            // 11. C01: first withering
+            cero.TryWarpTo(new Vector2(181.6f, 27.3f));
+            kael.TryWarpTo(new Vector2(180.2f, 27.3f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.HasFlag("act2.dialogue.withered"), "Act2_InfectionFound");
+            Assert.AreEqual("Membranas Marchitas", director.Layout.AreaNameAt(183f), "the withered region has its own name");
+            Capture("act2_c01_withered");
+
+            // 12. C02: the infected focus awakens Infiltración; only Cero passes the emerald veil
+            AbilityGate2D Gate(string id) { foreach (var g in Object.FindObjectsByType<AbilityGate2D>()) if (g.Id == id) return g; return null; }
+            var emerald = Gate("act2.gate.emerald_veil");
+            Assert.NotNull(emerald);
+            Assert.IsFalse(emerald.IsOpen);
+            cero.TryWarpTo(new Vector2(195.6f, 27.3f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.IsPowerUnlocked(PowerIds.CeroInfiltration), "Power_Cero_Infiltration");
+            director.Switcher.SetActiveCharacter(kael);
+            yield return Wait(.2f);
+            kael.TryWarpTo(new Vector2(199.4f, 27.3f));
+            for (float t = 0f; t < .6f; t += Time.deltaTime) { kael.ApplyImpulseVelocity(new Vector2(4f, kael.Velocity.y)); yield return null; }
+            Assert.IsFalse(emerald.IsOpen, "Kael cannot infiltrate the veil");
+            director.Switcher.SetActiveCharacter(cero);
+            yield return Wait(.2f);
+            cero.TryWarpTo(new Vector2(199.4f, 27.3f));
+            for (float t = 0f; t < .6f && !emerald.IsOpen; t += Time.deltaTime) { cero.ApplyImpulseVelocity(new Vector2(4f, cero.Velocity.y)); yield return null; }
+            Assert.IsTrue(emerald.IsOpen, "Cero infiltrates the emerald veil");
+            Capture("act2_c02_veil");
+
+            // 13. C03: the immune station awakens the Corte purificador; Kael cleans the crust (2 energy)
+            cero.TryWarpTo(new Vector2(207.8f, 27.3f));
+            kael.TryWarpTo(new Vector2(206.6f, 27.3f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.IsPowerUnlocked(PowerIds.KaelPurifyingCut), "Power_Kael_PurifyingSlash");
+            cero.TryWarpTo(new Vector2(210.6f, 27.3f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.HasFlag("act2.dialogue.false_healing"), "Act2_FirstFalseHealingSeen");
+            var crust = Gate("act2.gate.intervention_crust");
+            director.Switcher.SetActiveCharacter(kael);
+            yield return Wait(.2f);
+            var kaelPower = kael.GetComponent<CharacterPower2D>();
+            var loadout = kael.GetComponent<PowerLoadout2D>();
+            Assert.IsTrue(loadout.TrySelect(1), "Kael equips the Corte purificador");
+            kael.TryWarpTo(new Vector2(212.4f, 27.3f));
+            kael.FaceDirection(1);
+            GameSession.RestoreEnergyFull();
+            yield return Wait(.2f);
+            int energyBefore = GameSession.Energy;
+            Assert.IsTrue(kaelPower.TryActivate(), "the cut fires");
+            Assert.AreEqual(energyBefore - BalanceConfig.PurifyingCutEnergyCost, GameSession.Energy, "it costs 2 shared energy");
+            Assert.IsTrue(crust.IsOpen, "the purifying cut dissolves the infected crust");
+            Capture("act2_c03_purify");
+
+            // 14. C04: Sincronía puzzle — high conduit (Cero), floor crust (Kael), then F together
+            var sphincter = Gate("act2.gate.twin_sphincter");
+            var sync = Synchrony2D.Instance;
+            director.Switcher.SetActiveCharacter(cero);
+            yield return Wait(.2f);
+            cero.TryWarpTo(new Vector2(225.4f, 27.3f));
+            kael.TryWarpTo(new Vector2(224.4f, 27.3f));
+            yield return Wait(.3f);
+            sync.ResetCooldown();
+            Assert.IsTrue(sync.TryPerform());
+            yield return Wait(1.0f);
+            Assert.IsFalse(sphincter.IsOpen, "the twin sphincter waits for both tasks");
+            cero.TryWarpTo(new Vector2(219.4f, 30.7f));
+            for (float t = 0f; t < .8f && !Gate("act2.gate.shadow_veil").IsOpen; t += Time.deltaTime) { cero.ApplyImpulseVelocity(new Vector2(4f, cero.Velocity.y)); yield return null; }
+            Assert.IsTrue(Gate("act2.gate.shadow_veil").IsOpen, "Cero infiltrates the high conduit");
+            director.Switcher.SetActiveCharacter(kael);
+            yield return Wait(.6f);
+            kael.TryWarpTo(new Vector2(222.2f, 27.3f));
+            kael.FaceDirection(1);
+            GameSession.RestoreEnergyFull();
+            yield return Wait(4.2f);   // power cooldown
+            Assert.IsTrue(kaelPower.TryActivate());
+            Assert.IsTrue(Gate("act2.gate.shadow_crust").IsOpen, "Kael purifies the floor crust");
+            director.Switcher.SetActiveCharacter(cero);
+            yield return Wait(.2f);
+            cero.TryWarpTo(new Vector2(225.4f, 27.3f));
+            kael.TryWarpTo(new Vector2(224.4f, 27.3f));
+            yield return Wait(.3f);
+            sync.ResetCooldown();
+            Assert.IsTrue(sync.TryPerform());
+            yield return Wait(1.0f);
+            Assert.IsTrue(sphincter.IsOpen, "both tasks done: the Synchrony opens the twin sphincter");
+            Capture("act2_c04_synchrony");
+            cero.TryWarpTo(new Vector2(228.2f, 27.3f));
+            yield return Wait(1.6f);
+            Assert.IsTrue(GameSession.HasFlag("act2.synchrony_solved"), "Act2_SynchronySolved");
+
+            // 15. C05: the silent tissue below, Sira's echo
+            cero.TryWarpTo(new Vector2(200.0f, 18.7f));
+            kael.TryWarpTo(new Vector2(198.8f, 18.7f));
+            yield return Wait(1.4f);
+            Assert.IsTrue(GameSession.HasFlag("act2.dialogue.silent_echo"), "Sira's echo in the Tejido Silencioso");
+            Capture("act2_c05_silent");
             yield return new ExitPlayMode();
         }
     }

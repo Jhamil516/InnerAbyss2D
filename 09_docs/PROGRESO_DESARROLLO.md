@@ -1,0 +1,108 @@
+# INNER ABYSS 2D — Progreso de desarrollo
+
+**Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
+
+**Última actualización:** 2026-11-20
+**Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
+**Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
+**Entrega:** 3 de diciembre de 2026
+
+Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana en Play Mode · 🟡 en curso · ⬜ pendiente · 🔴 bloqueado
+
+---
+
+## 1. Estado general por actos
+
+| Acto | Estado | Notas |
+|---|---|---|
+| **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
+| **II — Bosque Respirante** | 🟡 zonas A, B y C hechas | A01–A04, B01–B06 y C01–C05 jugables (15 de 19 salas). Falta la zona D (jefe y decisión). |
+| **III — Ciudad de Carne** | ⬜ | Sin empezar. |
+| **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
+| Build Windows | ✅ (anterior al Acto II) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Regenerar tras el Acto II. |
+
+## 2. Puntos de recuperación (commits y etiquetas)
+
+| Commit | Etiqueta | Contenido |
+|---|---|---|
+| `5fe3fa6` | `recovery/pre-act2` | Acto I completo en contenido |
+| `5329aed` | `recovery/act2-zone-a` | Acto II, zona A (Raíces del Aliento) |
+| `efdde6a` | `recovery/act2-zone-b` | Acto II, zona B (Copas Alveolares) + flor de Luma |
+
+Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`, los paquetes de Editor del usuario (Aura / MCP for Unity / Autopilot: `Packages/manifest.json`, `packages-lock.json`, `Packages/Aura/`, `.Aura/`) y el borrado sin confirmar de los atlas antiguos de piezas de Cero y Kael. Nunca push sin permiso.
+
+## 3. Decisiones del usuario
+
+| Fecha | Decisión |
+|---|---|
+| 2026-11-17 | El checkout principal es la versión final; se edita desde la terminal. |
+| 2026-11-18 | Diálogos del prólogo según el GDD §5; P8 sin «late como yo». Aldea recompuesta con piezas recortadas de sus imágenes. Play arranca siempre desde el menú. Carpetas reorganizadas y archivado lo no usado (sin borrar). |
+| 2026-11-18 | Sincronía (F); mecanismo doble del Acto I elegido por Claude: vesícula gemela en la Escalera de Conductos. |
+| 2026-11-19 | Acto II como **ampliación de `SC_Act1_Prototype`** (no escena nueva). Arte de enemigos **recortado de las láminas**. **Crear** la misión opcional de la flor de Luma. Alcance del Acto II **completo por fases**. Un commit por fase con su aprobación. |
+
+## 4. Acto I — resumen de lo hecho
+
+- **Animación estilo Ori** (carrera, arranque, salto, ápice, caída; variantes `kael.*`), coyote time y buffer de salto.
+- **Sincronía (F)** — `Scripts/Combat/Synchrony2D.cs`: se despierta tras `act1.coop.first_steps`; onda conjunta (daño y aturdimiento; el jefe no se aturde), recarga de 14 s con indicador en el HUD; mecanismos dobles `ISyncTarget2D` (vesícula gemela `SyncNode2D`, compuerta `sync`).
+- **Aldea del Flujo** con piezas de las imágenes del usuario (`VillagePiece2D`, `Resources/Npcs/Village/`), santuario de pétalos, retratos de NPC en los diálogos.
+- **Diálogos del GDD** en el prólogo P1–P8.
+- **Enemigos**: ya no se atascan (reubican su territorio) ni caen sin fin.
+- **Editor**: Play arranca en `SC_Boot` (`Editor/Tools/PlayFromMenu.cs`); scripts ordenados por dominio.
+- Pendiente 🧪: partida humana completa, cronometrar, aprobar arte (zonas oscuras, muros de la arena, vesícula), altura de la repisa de Kael.
+
+## 5. Acto II — Bosque Respirante
+
+### 5.1 Cómo está construido
+- Dentro de `SC_Act1_Prototype`, al este de la arena (x > 87). Tras el Centinela se abre la puerta `act2.door.breath_threshold`.
+- Datos generados por scripts **idempotentes** en `.claude/skills/level-authoring/tools/`: `author_act2_zone_a.py` (etiqueta `_src: act2a`), `author_act2_zone_b.py` (`act2b`), etc. Se ejecutan en orden A → B → C… sobre `Resources/Levels/SC_Act1_Prototype.json`.
+- Color propio de la región: texturas `World/Terrain/*_act2.png` (lila pulmón), elegidas por área (`terrain: "act2"`); fondo velado (`backdropMix`), zarcillos lilas (`tendrils`).
+- Kit de arte del Acto II: 44 piezas recortadas de la lámina del chat (`Resources/Npcs/Village/act2/`), **baja resolución** → solo fondos y planos medios. 🔴 Falta la lámina original en alta resolución.
+
+### 5.2 Zonas
+
+| Zona | Salas | Estado | Contenido |
+|---|---|---|---|
+| A — Raíces del Aliento | A01–A04 | ✅ 🧪 | Panorámica de entrada (escena 01), vejiga respirante (02), corriente de aire `AirCurrent2D` (03), Refugio del Suspiro con santuario-loto (04). |
+| B — Copas Alveolares | B01–B06 | ✅ 🧪 | Tronco (05), doble salto compartido + autoguardado (06), atajo-vejiga A04↔B02, Mirador (07), Puente de Membranas, Cámara del Eco Hueco secreta con núcleo de memoria (08). Flor de Luma (Acto I) y su recuerdo en el Mirador. |
+| C — Membranas Marchitas | C01–C05 | ✅ 🧪 | Linde Marchito (09), foco infectado → **Infiltración** de Cero, gratis y solo en velos marcados (10), estación inmunitaria → **Corte purificador** de Kael, 2 de energía, limpia costras (11), falso «sanar» (12), **puzle de Sincronía** del Pulmón de las Sombras: conducto alto (Cero) + costra (Kael) + F juntos (13), Tejido Silencioso con el eco de Sira (14) y atajo con velo de espada al Mirador. Datos: `author_act2_zone_c.py` (`act2c`). |
+| D — Corazón de Esporas | D01–D04 | ⬜ | Antesala, tres nódulos, **Madre de las Esporas** (2 fases), decisión Regenerar/Contener. |
+
+### 5.3 Pendiente del Acto II
+- Enemigos regionales recortados de las láminas (Esporita Errante, Guardián Alveolar, Cazador de Corrientes, Raíz Enferma, Entidad de Esporas).
+- Jefe Madre de las Esporas a partir de su lámina de despiece.
+- Música y audio de la región.
+- Formas de roca más anatómicas (ahora parecen losas redondeadas).
+- Zona C: el marchitamiento aún se lee poco (verdes de infección sutiles sobre el mismo lila); necesita su propio tono de terreno y flora enferma.
+- Prueba humana de cada zona.
+
+## 6. Errores encontrados y corregidos
+
+| Fecha | Síntoma | Causa | Arreglo |
+|---|---|---|---|
+| 2026-11-17 | Costura horizontal en el fondo de la arena | La capa de primer plano repetía su textura al alejar la cámara | Se escala entera (`DeepBackdrop2D.cs`) |
+| 2026-11-18 | Retrato negro al hablar con NPC | Solo Cero y Kael tenían retrato | Retratos recortados de las fichas |
+| 2026-11-18 | Enemigos atascados o cayendo sin fin | Patrulla sin vuelta posible; zonas mortales solo para protagonistas | Reubicar territorio; muerte al caer |
+| 2026-11-19 | La corriente no levantaba al personaje | La gravedad superaba la aceleración | La corriente compensa la gravedad |
+| 2026-11-19 | El terreno del Acto II seguía rojo | El tinte por vértices no cambia el tono de una textura roja | Texturas `_act2` por región; bandas partidas por región |
+| **2026-11-20** | **No se podía entrar al Acto II** | Al cruzar la arena tras el Centinela saltaba la pantalla de resultados del Acto I, bloqueaba el control y tenía «MENÚ PRINCIPAL» seleccionado | El cierre del Acto I es un aviso discreto + guardado, sin bloqueo (`Act1GameFlow2D.cs`); tests de regresión (Acto II y jefe) |
+
+## 7. Cómo validar
+
+- **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
+- **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
+- **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
+- Suite actual: **29 tests**.
+
+## 8. Bitácora de sesiones
+
+### 2026-11-17 — Revisión inicial
+Revisión del proyecto; arreglos visuales (arena, aldea, captura del jefe); animaciones estilo Ori.
+
+### 2026-11-18 — Acto I cerrado en contenido
+Retratos NPC, enemigos, Play desde el menú, carpetas, Sincronía + vesícula gemela, aldea ilustrada, diálogos GDD, build Windows. Commit `5fe3fa6`.
+
+### 2026-11-19 — Acto II, zona A
+Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `5329aed`.
+
+### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
+B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.

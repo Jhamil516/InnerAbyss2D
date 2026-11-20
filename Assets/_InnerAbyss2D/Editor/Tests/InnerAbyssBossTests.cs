@@ -370,9 +370,9 @@ namespace InnerAbyss2D.EditorTests
             objectives.RegisterEnemyDefeated();
             flow.CompleteLevel();
             yield return WaitRealtime(.3f);
-            Assert.IsTrue(director.IsLocked, "results screen locks play");
-            director.Unlock("results");   // the "SEGUIR EXPLORANDO" button
-            yield return WaitRealtime(.3f);
+            // GDD P8: the Act I closes quietly and the way east into the Act II stays open (no blocking screen)
+            Assert.IsFalse(director.IsLocked, "completing Act I never locks play");
+            Assert.IsTrue(GameSession.HasFlag("act1.complete"), "Act I recorded as complete");
             var activeHealth = director.HealthOf(director.Active);
             activeHealth.ClearInvulnerability();
             activeHealth.ApplyDamage(999, CombatTeam2D.Hostile);

@@ -58,11 +58,14 @@ namespace InnerAbyss2D.Gameplay
             var director = GameplayDirector2D.Instance;
             if (director != null)
             {
-                // not "ended": the results screen offers to keep exploring, and the death/fall flow must keep working
+                // GDD v4 §5 P8: the Act I closes on a small unease, not on an abrupt «act completed» screen.
+                // The way east into the Bosque Respirante stays open: no lock, no menu, just a quiet milestone.
                 resultsShown = true;
                 Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Victory);
                 Core.GameSession.SetFlag("act1.complete");
-                director.RequestResults("La muestra está a salvo y el Centinela Carmesí ha caído. Kael observa la pequeña mancha verde que late junto a Cero; nadie sabe explicarla.");
+                director.SnapshotHealthToSave();
+                Core.GameSession.Save("act1.complete");
+                director.ShowMessage("ACTO I · MAR CARMESÍ — EL DESPERTAR. El aire del Bosque Respirante llega desde el este.", 4.5f);
                 return;
             }
             ended = true;

@@ -190,7 +190,7 @@ namespace InnerAbyss2D.Gameplay
             var glowColor = gate.Kind == "dense" ? new Color(.7f, .45f, 1f) : gate.Kind == "cyst" ? new Color(1f, .85f, .7f)
                 : gate.Kind == "sync" ? new Color(.7f, 1f, 1f) : new Color(.45f, 1f, .65f);
             WorldPickup2D.AddGlow(go, glowColor, Mathf.Max(2f, def.h * .7f), .45f);
-            if (gate.IsOpen || gate.RequirementMet()) gate.Open(false);
+            if (gate.IsOpen || (!gate.OpensByAction && gate.RequirementMet())) gate.Open(false);
             GameSession.ProgressChanged += gate.OnProgress;
             return gate;
         }
@@ -199,7 +199,36 @@ namespace InnerAbyss2D.Gameplay
 
         private void OnProgress()
         {
-            if (wall != null && wall.enabled && Kind != "veil" && RequirementMet()) Open(true);
+            // velos densos, quistes y esfínteres gemelos se abren por una acción en el sitio, no solos
+            if (wall != null && wall.enabled && !OpensByAction && RequirementMet()) Open(true);
+        }
+
+        /// <summary>Dense veils (Infiltración), crusts (Corte purificador) and twin sphincters (Sincronía) need an action on the spot.</summary>
+        private bool OpensByAction => Kind == "veil" || Kind == "dense" || Kind == "cyst" || Kind == "sync";
+
+        /// <summary>All "&amp;"-separated flags/powers in <c>requires</c> exist (twin sphincters wait for both tasks).</summary>
+        private bool AllRequirementsMet()
+        {
+            if (string.IsNullOrEmpty(requires)) return true;
+            foreach (var part in requires.Split('&'))
+            {
+                string r = part.Trim();
+                if (r.Length == 0) continue;
+                bool ok = r.StartsWith("power:") ? GameSession.IsPowerUnlocked(r.Substring(6))
+                        : r.StartsWith("flag:") ? GameSession.HasFlag(r.Substring(5)) : GameSession.HasFlag(r);
+                if (!ok) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Corte purificador: a crust (kind «cyst») within range of the slash dissolves for good.</summary>
+        public bool TryPurify(Vector2 origin, float range)
+        {
+            if (Kind != "cyst" || wall == null || !wall.enabled) return false;
+            if (Vector2.Distance(wall.bounds.ClosestPoint(origin), origin) > range) return false;
+            Open(true);
+            GameplayDirector2D.Instance?.ShowMessage("El corte purificador disuelve la costra infectada.", 2.6f);
+            return true;
         }
 
         private bool RequirementMet()
@@ -220,6 +249,11 @@ namespace InnerAbyss2D.Gameplay
         public bool TrySynchronize(Vector2 origin)
         {
             if (Kind != "sync" || wall == null || !wall.enabled) return false;
+            if (!AllRequirementsMet())
+            {
+                GameplayDirector2D.Instance?.ShowMessage(!string.IsNullOrEmpty(hint) ? hint : "El esfínter gemelo aún late débil.", 3.5f);
+                return false;
+            }
             Open(true);
             GameplayDirector2D.Instance?.ShowMessage("El esfínter gemelo responde a los dos pulsos y se abre.", 3f);
             return true;
@@ -253,15 +287,28 @@ namespace InnerAbyss2D.Gameplay
 
         private void OnCollisionStay2D(Collision2D collision)
         {
-            if (hintCooldown > 0f || wall == null || !wall.enabled) return;
+            if (wall == null || !wall.enabled) return;
             var director = GameplayDirector2D.Instance;
             if (director == null || !director.IsActiveProtagonist(collision.collider)) return;
+            // Infiltración: only Cero, and only once awake, dissolves into green filaments and passes the veil
+            if (Kind == "dense" && director.Active == director.Cero && GameSession.IsPowerUnlocked(PowerIds.CeroInfiltration))
+            {
+                WorldArt2D.Flash("ring_green", director.Cero.transform.position + Vector3.up * .8f, new Color(.6f, 1f, .7f, .95f), 2.4f, .4f);
+                Open(true);
+                director.ShowMessage("Cero se disuelve en filamentos verdes y atraviesa el velo.", 2.6f);
+                return;
+            }
+            if (hintCooldown > 0f) return;
             hintCooldown = 6f;
             string text = !string.IsNullOrEmpty(hint) ? hint
                 : Kind == "veil" ? (director.Active == director.Cero && !director.CeroArmed
                     ? "Un velo de zarcillos firmes. Una hoja podría cortarlo."
                     : "Un velo de zarcillos: córtalo con la espada.")
-                : Kind == "dense" ? "Una membrana densa y porosa. Todavía no puedes atravesarla."
+                : Kind == "dense" ? (GameSession.IsPowerUnlocked(PowerIds.CeroInfiltration)
+                    ? "Un velo infectado: solo Cero puede infiltrarse en él."
+                    : "Una membrana densa y porosa. Todavía no puedes atravesarla.")
+                : Kind == "cyst" && GameSession.IsPowerUnlocked(PowerIds.KaelPurifyingCut)
+                    ? "Costra infectada: Kael puede limpiarla con el Corte purificador (2 · Q)."
                 : Kind == "sync" ? (GameSession.HasFlag(Synchrony2D.UnlockFlag)
                     ? "Un esfínter que late a dos ritmos: sincronizaos a su lado (F)."
                     : "Un esfínter que late a dos ritmos, como si esperara a dos.")

@@ -17,6 +17,8 @@ namespace InnerAbyss2D.Core
         public const float EnergyPerPreciseEvade = .5f;
 
         public const int PowerEnergyCost = 1;
+        /// <summary>Corte purificador de Kael (GDD v4 §10.3: coste orientativo 2). La Infiltración no cuesta energía.</summary>
+        public const int PurifyingCutEnergyCost = 2;
         public const int InfectiousLinkEnergyCost = 1;
         public const float InfectiousLinkHoldSeconds = 1f;
 

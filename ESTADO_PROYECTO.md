@@ -168,3 +168,12 @@ Carpetas `Scripts/AI`, `Scripts/Combat`, `Scripts/Interaction`, `Scripts/Narrati
 **Evidencia:** `check_compile_errors` → sin errores. Capturas de Game View: cápsula cerrada sin Cero ni HUD (`C:/Users/jf745/AppData/Local/AuraForUnity/CapturedImages/38d5a7323b390025/4fa50be5-e14d-459b-aa7b-95e351cb1f9a.jpeg`), cápsula abierta con Cero y sin HUD (`C:/Users/jf745/AppData/Local/AuraForUnity/CapturedImages/38d5a7323b390025/f23849d9-57d5-4f88-a3d9-4917edc17c27.jpeg`). Sin errores en la consulta de Console tras Play.
 **Pendientes abiertos:** la toma de viaje todavía muestra plataformas (`C:/Users/jf745/AppData/Local/AuraForUnity/CapturedImages/38d5a7323b390025/d46c04dc-e7f9-4f6b-8fe2-1f8212c3e07b.jpeg`); nueva prueba de omisión, restauración gradual de HUD y controles tras los cambios, recorrido completo y aprobación visual humana. La verificación automática no produjo informe y cambió la escena activa; se reabrió `SC_Act1_Prototype` antes de la prueba directa.
 **Errores encontrados:** verificación automatizada inconclusa; no se ha demostrado el bloque completo.
+
+### 2026-11-20 — Claude Code (seguimiento Actos I–II)
+**Hecho:** Acto I cerrado en contenido; Acto II zonas A y B; arreglado el bloqueo al entrar al Acto II. El seguimiento detallado vive ahora en `09_docs/PROGRESO_DESARROLLO.md`.
+**Creados:** `09_docs/PROGRESO_DESARROLLO.md` — estado por actos, commits/etiquetas, decisiones del usuario, errores corregidos y cómo validar.
+**Modificados:** `Assets/_InnerAbyss2D/Scripts/Gameplay/Act1GameFlow2D.cs` — el cierre del Acto I ya no abre la pantalla de resultados que bloqueaba el paso al Acto II.
+**Evidencia:** `InnerAbyssAct2Tests` en verde en batchmode (incluye la regresión); commits `5fe3fa6`, `5329aed`, `efdde6a`.
+**Pendientes abiertos:** prueba humana Actos I–II; zona C y D del Acto II; enemigos regionales; arte del Acto II en alta resolución.
+**Errores encontrados:** pantalla de resultados del Acto I con «MENÚ PRINCIPAL» por defecto bloqueaba el paso al este; reemplazada por un aviso discreto.
+

@@ -95,7 +95,15 @@ namespace InnerAbyss2D.Gameplay
             if (motor == null || !motor.ReceivesInput || motor.ControlLocked || identity == null) return false;
             if (TryGetComponent(out PowerLoadout2D loadout) && loadout.SelectedPowerId != PowerId)
             {
-                ActivationRejected?.Invoke($"{PowerIds.DisplayName(loadout.SelectedPowerId)} aún no ha despertado.");
+                string selected = loadout.SelectedPowerId;
+                bool awake = !GameSession.HasSession || GameSession.IsPowerUnlocked(selected);
+                if (selected == PowerIds.KaelPurifyingCut && identity.Id == CharacterId.Kael && awake) return TryPurifyingCut();
+                if (selected == PowerIds.CeroInfiltration && identity.Id == CharacterId.Cero && awake)
+                {
+                    ActivationRejected?.Invoke("La Infiltración actúa sola: acércate a un velo infectado marcado.");
+                    return false;
+                }
+                ActivationRejected?.Invoke($"{PowerIds.DisplayName(selected)} aún no ha despertado.");
                 return false;
             }
             if (GameSession.HasSession && !GameSession.IsPowerUnlocked(PowerId))
@@ -113,6 +121,36 @@ namespace InnerAbyss2D.Gameplay
             Activated?.Invoke();
             if (identity.Id == CharacterId.Cero) TriggerPulse();
             else TriggerWard();
+            return true;
+        }
+
+        /// <summary>
+        /// Corte purificador (Kael, Acto II): a controlled cyan slash in front that cleans infected crusts
+        /// (gates of kind «cyst») and hurts the enemies it crosses. Costs 2 shared energy; shares the
+        /// power cooldown. It does not break every wall nor every creature: only what it reaches in front.
+        /// </summary>
+        public bool TryPurifyingCut()
+        {
+            if (cooldownRemaining > 0f) return false;
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.PurifyingCutEnergyCost))
+            {
+                ActivationRejected?.Invoke("Energía insuficiente para el Corte purificador.");
+                return false;
+            }
+            cooldownRemaining = cooldown;
+            int facing = motor.FacingDirection == 0 ? 1 : motor.FacingDirection;
+            Vector2 origin = (Vector2)transform.position + new Vector2(facing * 1.1f, .9f);
+            if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_fwd", .04f);
+            WorldArt2D.Flash("shield_arc", origin, new Color(.55f, 1f, 1f, 1f), 2.8f, .32f);
+            WorldArt2D.Flash("ring_cyan", origin, new Color(.75f, 1f, 1f, .9f), 2.2f, .28f);
+            foreach (var gate in FindObjectsByType<AbilityGate2D>())
+                gate.TryPurify(origin, 2.6f);
+            foreach (var hit in Physics2D.OverlapBoxAll(origin, new Vector2(2.6f, 2.0f), 0f, hostileLayers))
+            {
+                var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;
+                if (health == null || health.Team != CombatTeam2D.Hostile || health.IsDead) continue;
+                health.ApplyDamage(2, CombatTeam2D.Protagonists, new Vector2(facing * 2.6f, .6f), this);
+            }
             return true;
         }
 

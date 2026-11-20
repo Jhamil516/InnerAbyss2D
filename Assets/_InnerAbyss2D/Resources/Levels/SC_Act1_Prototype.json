@@ -35,13 +35,25 @@
    "id": "act2.area.roots",
    "name": "Bosque Respirante",
    "minX": 87,
-   "maxX": 300,
+   "maxX": 178.6,
    "color": "#8C86E0",
    "rockTint": "#F4EEFF",
    "terrain": "act2",
    "backdropMix": 0.85,
    "tendrils": "#A88AD8",
    "_src": "act2a"
+  },
+  {
+   "id": "act2.area.withered",
+   "name": "Membranas Marchitas",
+   "minX": 178.6,
+   "maxX": 300,
+   "color": "#8FB0A8",
+   "rockTint": "#EEF6E4",
+   "terrain": "act2",
+   "backdropMix": 0.8,
+   "tendrils": "#9CC07A",
+   "_src": "act2c"
   }
  ],
  "sectors": [
@@ -60,7 +72,7 @@
    "coreId": "act2.core.forest",
    "x": 86,
    "y": -12,
-   "w": 100,
+   "w": 146,
    "h": 56,
    "_src": "act2a"
   }
@@ -819,6 +831,72 @@
    "y": 7.9,
    "style": "act2/flora_leaf",
    "_src": "act2b"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.withered",
+   "x": 180.4,
+   "y": 27.2,
+   "_src": "act2c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.intervention",
+   "x": 207.0,
+   "y": 27.2,
+   "_src": "act2c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.silent",
+   "x": 199.0,
+   "y": 18.6,
+   "_src": "act2c"
+  },
+  {
+   "type": "node_energy",
+   "id": "act2.node.intervention",
+   "x": 211.6,
+   "y": 27.2,
+   "_src": "act2c"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.conduit",
+   "x": 222.2,
+   "y": 31.8,
+   "amount": 2,
+   "_src": "act2c"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.silent",
+   "x": 186.0,
+   "y": 19.8,
+   "amount": 2,
+   "_src": "act2c"
+  },
+  {
+   "type": "node_health",
+   "id": "act2.node.silent",
+   "x": 212.0,
+   "y": 18.6,
+   "_src": "act2c"
+  },
+  {
+   "type": "capacity_health",
+   "id": "act2.capacity.silent",
+   "x": 214.6,
+   "y": 19.9,
+   "_src": "act2c"
+  },
+  {
+   "type": "blocked",
+   "id": "act2.block.d01",
+   "label": "Antesala de las Raíces",
+   "x": 229.0,
+   "y": 28.4,
+   "_src": "act2c"
   }
  ],
  "dialogues": [
@@ -1317,6 +1395,171 @@
     }
    ],
    "_src": "act2b"
+  },
+  {
+   "id": "act2.dialogue.withered",
+   "x": 181.6,
+   "y": 29.0,
+   "w": 1.6,
+   "h": 3.6,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Las membranas están apagándose."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No había visto este patrón."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Podemos arreglarlo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Primero debemos entender qué está ocurriendo."
+    }
+   ],
+   "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.focus",
+   "x": 195.6,
+   "y": 29.0,
+   "w": 1.8,
+   "h": 3.6,
+   "unlockPower": "cero.infiltration",
+   "autosave": true,
+   "message": "Infiltración despertada: Cero atraviesa los velos infectados marcados al tocarlos.",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Siento que puedo pasar... como si el tejido me reconociera."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No me gusta cómo responde a ti."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Pero puede ayudarnos a llegar al otro lado."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Úsalo con cuidado."
+    }
+   ],
+   "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.intervention",
+   "x": 207.8,
+   "y": 29.0,
+   "w": 1.6,
+   "h": 3.6,
+   "unlockPower": "kael.purifying_cut",
+   "autosave": true,
+   "message": "Corte purificador despertado: Kael (2 y Q) limpia costras infectadas. Cuesta 2 de energía.",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Estas defensas responden a nuestra presencia."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Tu espada está brillando."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Es una intervención. Debería neutralizar barreras enfermas."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces tú puedes abrir un camino y yo otro."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Mientras recordemos para qué lo hacemos."
+    }
+   ],
+   "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.false_healing",
+   "x": 210.6,
+   "y": 29.0,
+   "w": 1.6,
+   "h": 3.6,
+   "requiresFlag": "act2.dialogue.intervention",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Mira, recuperó el color."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Durante un momento, sí..."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Tal vez pueda ayudar de verdad."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No lo sabemos aún. No te apresures."
+    }
+   ],
+   "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.synchrony",
+   "x": 228.2,
+   "y": 29.0,
+   "w": 1.2,
+   "h": 3.6,
+   "grantFlag": "act2.synchrony_solved",
+   "autosave": true,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¡Lo hicimos al mismo tiempo!"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Porque sabía dónde estarías."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Confías tanto en mí?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Más de lo que debería... según Daren."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces habrá que demostrarle que se equivoca."
+    }
+   ],
+   "_src": "act2c"
+  },
+  {
+   "id": "act2.dialogue.silent_echo",
+   "x": 200.0,
+   "y": 20.4,
+   "w": 2.0,
+   "h": 3.4,
+   "lines": [
+    {
+     "speaker": "Sira",
+     "text": "Algunas heridas no aparecen donde comenzó el daño."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Sira? ...No. Es solo el eco de este tejido."
+    }
+   ],
+   "_src": "act2c"
   }
  ],
  "coopPuzzles": [
@@ -1602,6 +1845,27 @@
     "top": 35.0,
     "bottom": 34.2,
     "_src": "act2b"
+   },
+   {
+    "x0": 178.6,
+    "x1": 204.0,
+    "top": 27.2,
+    "bottom": 24.6,
+    "_src": "act2c"
+   },
+   {
+    "x0": 205.8,
+    "x1": 229.4,
+    "top": 27.2,
+    "bottom": 24.6,
+    "_src": "act2c"
+   },
+   {
+    "x0": 172.4,
+    "x1": 216.0,
+    "top": 18.6,
+    "bottom": 15.6,
+    "_src": "act2c"
    }
   ],
   "platforms": [
@@ -1931,6 +2195,34 @@
     "top": 35.0,
     "kind": "membrane",
     "_src": "act2b"
+   },
+   {
+    "x0": 217.2,
+    "x1": 220.4,
+    "top": 30.6,
+    "kind": "membrane",
+    "_src": "act2c"
+   },
+   {
+    "x0": 220.8,
+    "x1": 223.2,
+    "top": 30.6,
+    "kind": "nodule",
+    "_src": "act2c"
+   },
+   {
+    "x0": 206.2,
+    "x1": 208.6,
+    "top": 21.4,
+    "kind": "nodule",
+    "_src": "act2c"
+   },
+   {
+    "x0": 203.2,
+    "x1": 205.5,
+    "top": 24.2,
+    "kind": "branch",
+    "_src": "act2c"
    }
   ],
   "bridges": [
@@ -3277,6 +3569,263 @@
     "color": "#E0C8FF",
     "speed": 0.45,
     "_src": "act2b"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_a",
+    "x": 186.0,
+    "y": 30.5,
+    "h": 9.0,
+    "scale": 0.3,
+    "order": -60,
+    "color": "#9DB49CC0",
+    "_src": "act2c"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_bridge",
+    "x": 201.0,
+    "y": 30.0,
+    "h": 7.0,
+    "scale": 0.34,
+    "order": -61,
+    "color": "#94A8A0C0",
+    "_src": "act2c"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_great",
+    "x": 214.0,
+    "y": 31.0,
+    "h": 9.0,
+    "scale": 0.3,
+    "order": -62,
+    "color": "#8CA49CC0",
+    "_src": "act2c"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_b",
+    "x": 205.0,
+    "y": 22.0,
+    "h": 8.0,
+    "scale": 0.34,
+    "order": -60,
+    "color": "#9AAEA8C0",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 182.6,
+    "y": 27.2,
+    "h": 1.1,
+    "order": 3,
+    "scale": 1,
+    "color": "#D8F0B8",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_crystal",
+    "x": 189.5,
+    "y": 27.2,
+    "h": 1.0,
+    "order": 3,
+    "scale": -1,
+    "color": "#C8F0A0",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_sporeball",
+    "x": 195.6,
+    "y": 27.2,
+    "h": 1.6,
+    "order": 3,
+    "scale": 1,
+    "color": "#B8FF80",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 207.6,
+    "y": 27.2,
+    "h": 1.8,
+    "order": 3,
+    "scale": -1,
+    "color": "#B8F6FF",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 210.4,
+    "y": 27.2,
+    "h": 1.1,
+    "order": 3,
+    "scale": 1,
+    "color": "#D0F0B0",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 218.4,
+    "y": 27.2,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "color": "#C0F890",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushrooms_blue",
+    "x": 180.0,
+    "y": 18.6,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "color": "#D0F0C0",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom",
+    "x": 207.0,
+    "y": 18.6,
+    "h": 1.2,
+    "order": 3,
+    "scale": -1,
+    "color": "#C8E8A8",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 184.0,
+    "y": 30.4,
+    "h": 1.7,
+    "order": -20,
+    "color": "#C8E0A8",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 198.0,
+    "y": 30.0,
+    "h": 1.6,
+    "order": -20,
+    "color": "#C8E0A8",
+    "_src": "act2c"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_b",
+    "x": 219.0,
+    "y": 30.2,
+    "h": 1.5,
+    "order": -20,
+    "color": "#C8E0A8",
+    "_src": "act2c"
+   },
+   {
+    "type": "motes",
+    "x": 185,
+    "y": 29.5,
+    "w": 13,
+    "h": 5,
+    "count": 12,
+    "color": "#D8FFB0",
+    "order": -3,
+    "_src": "act2c"
+   },
+   {
+    "type": "motes",
+    "x": 199,
+    "y": 29.5,
+    "w": 12,
+    "h": 5,
+    "count": 12,
+    "color": "#C8FF90",
+    "order": -3,
+    "_src": "act2c"
+   },
+   {
+    "type": "motes",
+    "x": 212,
+    "y": 29.5,
+    "w": 12,
+    "h": 5,
+    "count": 12,
+    "color": "#B8FFF0",
+    "order": -3,
+    "_src": "act2c"
+   },
+   {
+    "type": "motes",
+    "x": 222,
+    "y": 29.5,
+    "w": 12,
+    "h": 5,
+    "count": 12,
+    "color": "#D8FFB0",
+    "order": -3,
+    "_src": "act2c"
+   },
+   {
+    "type": "motes",
+    "x": 194,
+    "y": 21.0,
+    "w": 40,
+    "h": 5,
+    "count": 12,
+    "color": "#E0FFD0",
+    "order": -3,
+    "_src": "act2c"
+   },
+   {
+    "type": "light",
+    "x": 195.6,
+    "y": 29.5,
+    "w": 5,
+    "scale": 0.7,
+    "color": "#A4EC60",
+    "speed": 0.5,
+    "_src": "act2c"
+   },
+   {
+    "type": "light",
+    "x": 207.6,
+    "y": 29.5,
+    "w": 5,
+    "scale": 0.7,
+    "color": "#63DCD8",
+    "speed": 0.5,
+    "_src": "act2c"
+   },
+   {
+    "type": "light",
+    "x": 222.0,
+    "y": 29.5,
+    "w": 8,
+    "scale": 0.7,
+    "color": "#A4EC60",
+    "speed": 0.5,
+    "_src": "act2c"
+   },
+   {
+    "type": "light",
+    "x": 200.0,
+    "y": 20.5,
+    "w": 10,
+    "scale": 0.7,
+    "color": "#9AE8C8",
+    "speed": 0.5,
+    "_src": "act2c"
    }
   ],
   "pulses": [
@@ -3430,6 +3979,62 @@
     "h": 3.6,
     "w": 0.8,
     "requires": "power:kael.purifying_cut"
+   },
+   {
+    "id": "act2.gate.emerald_veil",
+    "kind": "dense",
+    "x": 200.5,
+    "y": 27.2,
+    "h": 4.8,
+    "w": 1.0,
+    "_src": "act2c"
+   },
+   {
+    "id": "act2.gate.intervention_crust",
+    "kind": "cyst",
+    "x": 214.0,
+    "y": 27.2,
+    "h": 4.8,
+    "w": 0.9,
+    "_src": "act2c"
+   },
+   {
+    "id": "act2.gate.shadow_veil",
+    "kind": "dense",
+    "x": 220.6,
+    "y": 30.6,
+    "h": 1.6,
+    "w": 0.8,
+    "_src": "act2c"
+   },
+   {
+    "id": "act2.gate.shadow_crust",
+    "kind": "cyst",
+    "x": 223.6,
+    "y": 27.2,
+    "h": 4.8,
+    "w": 0.9,
+    "_src": "act2c"
+   },
+   {
+    "id": "act2.gate.twin_sphincter",
+    "kind": "sync",
+    "x": 226.8,
+    "y": 27.2,
+    "h": 4.8,
+    "w": 1.0,
+    "requires": "act2.gate.shadow_veil&act2.gate.shadow_crust",
+    "hint": "El esfínter gemelo late débil: Cero debe infiltrar el conducto alto y Kael purificar la costra.",
+    "_src": "act2c"
+   },
+   {
+    "id": "act2.gate.silent_shortcut",
+    "kind": "veil",
+    "x": 176.0,
+    "y": 18.6,
+    "h": 4.6,
+    "w": 0.8,
+    "_src": "act2c"
    }
   ],
   "acid": [
@@ -3637,6 +4242,38 @@
      "y1": 40.5,
      "round": 2.4,
      "_src": "act2b"
+    },
+    {
+     "x0": 178.6,
+     "x1": 205.8,
+     "y0": 26.8,
+     "y1": 32.2,
+     "round": 1.8,
+     "_src": "act2c"
+    },
+    {
+     "x0": 205.8,
+     "x1": 229.4,
+     "y0": 26.8,
+     "y1": 32.2,
+     "round": 1.6,
+     "_src": "act2c"
+    },
+    {
+     "x0": 172.2,
+     "x1": 216.2,
+     "y0": 18.4,
+     "y1": 23.6,
+     "round": 1.8,
+     "_src": "act2c"
+    },
+    {
+     "x0": 203.0,
+     "x1": 206.0,
+     "y0": 23.4,
+     "y1": 27.4,
+     "round": 0.5,
+     "_src": "act2c"
     }
    ]
   },
@@ -3874,6 +4511,31 @@
    "zone": 2.2,
    "health": 3,
    "_src": "act2b"
+  },
+  {
+   "kind": "fragment",
+   "x": 187.4,
+   "y": 27.2,
+   "health": 5,
+   "zone": 2.6,
+   "variant": "agile",
+   "_src": "act2c"
+  },
+  {
+   "kind": "parasite",
+   "x": 211.0,
+   "y": 30.0,
+   "zone": 2.0,
+   "health": 3,
+   "_src": "act2c"
+  },
+  {
+   "kind": "fragment",
+   "x": 193.0,
+   "y": 18.6,
+   "health": 5,
+   "zone": 2.6,
+   "_src": "act2c"
   }
  ],
  "rooms": [
@@ -4182,6 +4844,56 @@
    "y0": 34.2,
    "y1": 40.5,
    "_src": "act2b"
+  },
+  {
+   "id": "c01",
+   "name": "Linde Marchito",
+   "area": "roots",
+   "x0": 178.6,
+   "x1": 192.0,
+   "y0": 26.4,
+   "y1": 32.4,
+   "_src": "act2c"
+  },
+  {
+   "id": "c02",
+   "name": "Velo Esmeralda",
+   "area": "roots",
+   "x0": 192.0,
+   "x1": 205.8,
+   "y0": 26.4,
+   "y1": 32.2,
+   "_src": "act2c"
+  },
+  {
+   "id": "c03",
+   "name": "Puesto de Intervención",
+   "area": "roots",
+   "x0": 205.8,
+   "x1": 216.0,
+   "y0": 26.4,
+   "y1": 32.2,
+   "_src": "act2c"
+  },
+  {
+   "id": "c04",
+   "name": "Pulmón de las Sombras",
+   "area": "roots",
+   "x0": 216.0,
+   "x1": 229.0,
+   "y0": 26.4,
+   "y1": 32.2,
+   "_src": "act2c"
+  },
+  {
+   "id": "c05",
+   "name": "Tejido Silencioso",
+   "area": "roots",
+   "x0": 172.4,
+   "x1": 216.0,
+   "y0": 16.0,
+   "y1": 24.6,
+   "_src": "act2c"
   }
  ],
  "links": [
@@ -4409,6 +5121,43 @@
    "b": "b06",
    "kind": "secret",
    "_src": "act2b"
+  },
+  {
+   "a": "b05",
+   "b": "c01",
+   "kind": "path",
+   "_src": "act2c"
+  },
+  {
+   "a": "c01",
+   "b": "c02",
+   "kind": "path",
+   "_src": "act2c"
+  },
+  {
+   "a": "c02",
+   "b": "c03",
+   "kind": "path",
+   "_src": "act2c"
+  },
+  {
+   "a": "c03",
+   "b": "c04",
+   "kind": "path",
+   "_src": "act2c"
+  },
+  {
+   "a": "c02",
+   "b": "c05",
+   "kind": "vertical",
+   "_src": "act2c"
+  },
+  {
+   "a": "c05",
+   "b": "b04",
+   "kind": "shortcut",
+   "requiresFlag": "act2.gate.silent_shortcut",
+   "_src": "act2c"
   }
  ],
  "objectives": [
@@ -4499,6 +5248,15 @@
    "doneFlag": "ability.double_jump",
    "requires": "act2.rest.first",
    "_src": "act2b"
+  },
+  {
+   "id": "act2.obj.withered",
+   "text": "Atraviesa las Membranas Marchitas",
+   "x": 226.8,
+   "y": 27.2,
+   "doneFlag": "act2.synchrony_solved",
+   "requires": "act2.mirador",
+   "_src": "act2c"
   }
  ]
 }
