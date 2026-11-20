@@ -46,6 +46,17 @@ namespace InnerAbyss2D.Gameplay
     public static class CaveTerrain2D
     {
         private const int ChunkCells = 48;
+
+        /// <summary>Per-region rock tint (area "rockTint"; Bosque Respirante lilac), blended at borders.</summary>
+        private static LevelLayout2D tintLayout;
+        private static Color RegionTint(Vector2 p) => tintLayout != null ? tintLayout.RockTintAt(p.x) : Color.white;
+
+        /// <summary>Ceiling tendrils take the region colour (area "tendrils"), crimson by default.</summary>
+        private static string TendrilColor(float x)
+        {
+            var area = tintLayout != null ? tintLayout.AreaAt(x) : null;
+            return area != null && !string.IsNullOrEmpty(area.tendrils) ? area.tendrils : "#C77A86";
+        }
         private const int RockOrder = -4, GlowOrder = -3, RimOrder = -2;
 
         private enum Kind { Box, Capsule }
@@ -85,6 +96,7 @@ namespace InnerAbyss2D.Gameplay
 
         public static GameObject Build(GeoCave2D cave, IList<LayoutRoom2D> rooms, LevelLayout2D layout, Transform parent)
         {
+            tintLayout = layout;
             field = null;
             if (cave == null || !cave.enabled) return null;
             var shapes = new List<Shape>();
@@ -421,7 +433,7 @@ namespace InnerAbyss2D.Gameplay
                                 uvs.Add(p / 5.5f);
                                 // lit flesh at the surface falling into deep shadow inside the mass
                                 float v = Mathf.Lerp(1f, .14f, Mathf.Clamp01(d / 2.2f));
-                                colors.Add(new Color(v, v * .95f, v * .97f, 1f));
+                                colors.Add(new Color(v, v * .95f, v * .97f, 1f) * RegionTint(p));
                             }
                             for (int k = 1; k < poly.Count - 1; k++) tris.AddRange(new[] { baseIndex, baseIndex + k + 1, baseIndex + k });
                         }
@@ -430,7 +442,11 @@ namespace InnerAbyss2D.Gameplay
                     go.transform.SetParent(root, false);
                     var mf = go.AddComponent<MeshFilter>();
                     var mr = go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = material;
+                    // the rock takes the texture set of the region its chunk sits in (Bosque Respirante: lilac)
+                    float chunkX = origin.x + (ci + ChunkCells * .5f) * cell;
+                    OrganicTerrain2D.Variant = tintLayout != null ? tintLayout.TerrainVariantAt(chunkX) : null;
+                    mr.sharedMaterial = string.IsNullOrEmpty(OrganicTerrain2D.Variant) ? material : OrganicTerrain2D.Mat("mass");
+                    OrganicTerrain2D.Variant = null;
                     mr.sortingOrder = RockOrder;
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     var mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -544,8 +560,8 @@ namespace InnerAbyss2D.Gameplay
                                     Sample(f, nx, ny, origin, cell, p + Vector2.up * e) - Sample(f, nx, ny, origin, cell, p - Vector2.up * e));
                 intoRock[i] = g.sqrMagnitude > 1e-8f ? g.normalized : Vector2.down;
             }
-            Band(root, "Cave glow", OrganicTerrain2D.Mat("surface_glow"), GlowOrder, loop, intoRock, 0f, 1.05f, true);
-            Band(root, "Cave flesh lip", OrganicTerrain2D.Mat("flesh_rim"), RimOrder, loop, intoRock, .06f, .32f, false);
+            Band(root, "Cave glow", "surface_glow", GlowOrder, loop, intoRock, 0f, 1.05f, true);
+            Band(root, "Cave flesh lip", "flesh_rim", RimOrder, loop, intoRock, .06f, .32f, false);
 
             float run = 0f;
             for (int i = 1; i < n; i++)
@@ -555,56 +571,92 @@ namespace InnerAbyss2D.Gameplay
                 run = 0f;
                 int seed = Mathf.Abs(Mathf.RoundToInt(loop[i].x * 13f + loop[i].y * 7f));
                 if (seed % 3 == 0) continue;
-                var d = new GeoDecor2D { type = "tendrils", x = loop[i].x, y = loop[i].y - .55f, h = 1.1f + (seed % 5) * .12f, order = RimOrder + 1, speed = .6f + (seed % 4) * .15f, color = "#C77A86" };
+                var d = new GeoDecor2D { type = "tendrils", x = loop[i].x, y = loop[i].y - .55f, h = 1.1f + (seed % 5) * .12f, order = RimOrder + 1, speed = .6f + (seed % 4) * .15f, color = TendrilColor(loop[i].x) };
                 LevelGeometry2D.Decor(d, root);
             }
         }
 
-        private static void Band(Transform root, string name, Material material, int order, List<Vector2> loop, Vector2[] intoRock,
+        /// <summary>
+        /// Lit surface band along a cave contour. The band is split wherever the region's texture set
+        /// changes (Mar Carmesí / Bosque Respirante), sharing the boundary point so the strip stays continuous.
+        /// </summary>
+        private static void Band(Transform root, string name, string texture, int order, List<Vector2> loop, Vector2[] intoRock,
             float outward, float depth, bool shadeByFacing)
         {
+            int n = loop.Count;
+            if (n < 2) return;
             var verts = new List<Vector3>();
             var uvs = new List<Vector2>();
             var colors = new List<Color>();
             var tris = new List<int>();
+            string segVariant = null;
             float length = 0f;
-            int n = loop.Count;
-            for (int i = 0; i <= n; i++)
+            int part = 0;
+
+            void AddPoint(int k, float len)
             {
-                int k = i % n;
-                if (i > 0) length += Vector2.Distance(loop[k], loop[(i - 1) % n]);
                 Vector2 p = loop[k], into = intoRock[k];
                 verts.Add(p - into * outward);
                 verts.Add(p + into * depth);
-                float u = length / 3.2f;
+                float u = len / 3.2f;
                 uvs.Add(new Vector2(u, 1f));
                 uvs.Add(new Vector2(u, 0f));
                 // floors (rock below) catch the light; ceilings and overhangs stay dim
                 float facing = Mathf.Clamp01(-into.y * .5f + .5f);
                 float lit = shadeByFacing ? Mathf.Lerp(.4f, 1f, facing) : Mathf.Lerp(.68f, 1f, facing);
-                var col = new Color(lit, lit, lit, 1f);
+                var col = new Color(lit, lit, lit, 1f) * RegionTint(p);
                 colors.Add(col);
                 colors.Add(col);
-                if (i > 0)
+                int count = verts.Count / 2;
+                if (count > 1)
                 {
-                    int b = i * 2;
+                    int b = (count - 1) * 2;
                     tris.AddRange(new[] { b - 2, b, b - 1, b - 1, b, b + 1, b - 2, b - 1, b, b - 1, b + 1, b });
                 }
             }
-            var go = new GameObject(name);
-            go.transform.SetParent(root, false);
-            var mf = go.AddComponent<MeshFilter>();
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = material;
-            mr.sortingOrder = order;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-            mesh.SetVertices(verts);
-            mesh.SetUVs(0, uvs);
-            mesh.SetColors(colors);
-            mesh.SetTriangles(tris, 0);
-            mesh.RecalculateBounds();
-            mf.sharedMesh = mesh;
+
+            void Flush()
+            {
+                if (tris.Count > 0)
+                {
+                    OrganicTerrain2D.Variant = segVariant;
+                    var material = OrganicTerrain2D.Mat(texture);
+                    OrganicTerrain2D.Variant = null;
+                    var go = new GameObject(part == 0 ? name : $"{name} ({part})");
+                    go.transform.SetParent(root, false);
+                    var mf = go.AddComponent<MeshFilter>();
+                    var mr = go.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = material;
+                    mr.sortingOrder = order;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var mesh = new Mesh { name = go.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    mesh.SetVertices(verts);
+                    mesh.SetUVs(0, uvs);
+                    mesh.SetColors(colors);
+                    mesh.SetTriangles(tris, 0);
+                    mesh.RecalculateBounds();
+                    mf.sharedMesh = mesh;
+                    part++;
+                }
+                verts.Clear(); uvs.Clear(); colors.Clear(); tris.Clear();
+            }
+
+            for (int i = 0; i <= n; i++)
+            {
+                int k = i % n;
+                if (i > 0) length += Vector2.Distance(loop[k], loop[(i - 1) % n]);
+                string variant = tintLayout != null ? tintLayout.TerrainVariantAt(loop[k].x) : null;
+                if (i == 0) segVariant = variant;
+                else if (variant != segVariant)
+                {
+                    // close this region's strip at the boundary and start the next one from the same point
+                    AddPoint(k, length);
+                    Flush();
+                    segVariant = variant;
+                }
+                AddPoint(k, length);
+            }
+            Flush();
         }
     }
 

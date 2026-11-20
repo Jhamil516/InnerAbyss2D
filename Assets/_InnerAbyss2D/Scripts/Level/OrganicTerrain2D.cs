@@ -22,17 +22,36 @@ namespace InnerAbyss2D.Gameplay
         private const float MassTile = 5.5f, RimTile = 3.2f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { materials.Clear(); noduleSprite = null; }
+        private static void ResetStatics() { materials.Clear(); variantExists.Clear(); Variant = null; noduleSprite = null; }
+
+        /// <summary>
+        /// Region texture set (e.g. "_act2" for the Bosque Respirante): while set, Mat() prefers
+        /// "&lt;texture&gt;&lt;Variant&gt;" when that file exists, so the same terrain language takes the region's colours.
+        /// </summary>
+        internal static string Variant;
+        private static readonly Dictionary<string, bool> variantExists = new Dictionary<string, bool>();
 
         internal static Material Mat(string texture)
         {
-            if (materials.TryGetValue(texture, out var m) && m != null) return m;
-            var tex = Resources.Load<Texture2D>("World/Terrain/" + texture);
+            if (!string.IsNullOrEmpty(Variant))
+            {
+                string file = texture + Variant;
+                if (!variantExists.TryGetValue(file, out bool exists))
+                    variantExists[file] = exists = Resources.Load<Texture2D>("World/Terrain/" + file) != null;
+                if (exists) return MatFile(file, texture);
+            }
+            return MatFile(texture, texture);
+        }
+
+        private static Material MatFile(string file, string texture)
+        {
+            if (materials.TryGetValue(file, out var m) && m != null) return m;
+            var tex = Resources.Load<Texture2D>("World/Terrain/" + file);
             Material source = null;
             foreach (var r in Object.FindObjectsByType<SpriteRenderer>())
                 if (r.sharedMaterial != null && r.sharedMaterial.shader != null && r.sharedMaterial.shader.name.Contains("Sprite")) { source = r.sharedMaterial; break; }
             m = source != null ? new Material(source) : new Material(Shader.Find("Sprites/Default"));
-            m.name = "Organic " + texture;
+            m.name = "Organic " + file;
             if (tex != null)
             {
                 tex.wrapModeU = TextureWrapMode.Repeat;
@@ -40,7 +59,7 @@ namespace InnerAbyss2D.Gameplay
                 tex.wrapModeV = texture == "mass" || texture == "cavity" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 m.mainTexture = tex;
             }
-            materials[texture] = m;
+            materials[file] = m;
             return m;
         }
 

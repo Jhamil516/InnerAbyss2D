@@ -19,6 +19,8 @@ namespace InnerAbyss2D.EditorTests
     /// </summary>
     public sealed class InnerAbyssAct1IntegrationTests
     {
+        /// <summary>The Act I map ends at the arena's eastern door; beyond it lies the Bosque Respirante.</summary>
+        private const float Act1EastEdge = 86f;
         private static string tempRoot;
         private static AbyssUiRoot Ui => Object.FindAnyObjectByType<AbyssUiRoot>();
 
@@ -455,12 +457,16 @@ namespace InnerAbyss2D.EditorTests
                 var reach = new Reach(Mathf.Abs(Physics2D.gravity.y) * who.GetComponent<Rigidbody2D>().gravityScale, who.JumpHeight, who.MaxSpeed, CollectBoxes(false), movers);
                 reach.Flood(spawn);
                 string name = who == director.Kael ? "Kael" : "Cero";
+                // Act I only: the Bosque Respirante (x > 86) opens after the Sentinel and has its own test
                 foreach (var cp in Object.FindObjectsByType<Checkpoint2D>())
-                    Assert.IsTrue(reach.Reachable(cp.transform.position), $"{name} reaches checkpoint at {cp.transform.position}");
+                    if (cp.transform.position.x < Act1EastEdge)
+                        Assert.IsTrue(reach.Reachable(cp.transform.position), $"{name} reaches checkpoint at {cp.transform.position}");
                 foreach (var s in Object.FindObjectsByType<Sanctuary2D>())
-                    Assert.IsTrue(reach.Reachable(s.transform.position), $"{name} reaches sanctuary {s.Id}");
+                    if (s.transform.position.x < Act1EastEdge)
+                        Assert.IsTrue(reach.Reachable(s.transform.position), $"{name} reaches sanctuary {s.Id}");
                 foreach (var pickup in Object.FindObjectsByType<CollectiblePickup2D>())
                 {
+                    if (pickup.transform.position.x >= Act1EastEdge) continue;
                     bool expected = !gated.Contains(pickup.PersistentId);
                     Assert.AreEqual(expected, reach.Reachable(pickup.transform.position),
                         $"{name}: {pickup.PersistentId} at {pickup.transform.position} should be {(expected ? "reachable" : "out of reach until a future ability")}");

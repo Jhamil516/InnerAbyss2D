@@ -56,9 +56,13 @@ namespace InnerAbyss2D.Gameplay
             // Trim very tall boundary walls so the map focuses on the playable band.
             if (director != null && director.Layout != null && director.Layout.sectors != null && director.Layout.sectors.Length > 0)
             {
-                var s = director.Layout.sectors[0];
-                bounds = Rect.MinMaxRect(Mathf.Max(bounds.xMin, s.x), Mathf.Max(bounds.yMin, s.y),
-                    Mathf.Min(bounds.xMax, s.x + s.w), Mathf.Min(bounds.yMax, s.y + s.h));
+                // the playable band is the union of every sector (Mar Carmesí, Bosque Respirante...)
+                var s0 = director.Layout.sectors[0];
+                Rect band = new Rect(s0.x, s0.y, s0.w, s0.h);
+                foreach (var s in director.Layout.sectors)
+                    band = Rect.MinMaxRect(Mathf.Min(band.xMin, s.x), Mathf.Min(band.yMin, s.y), Mathf.Max(band.xMax, s.x + s.w), Mathf.Max(band.yMax, s.y + s.h));
+                bounds = Rect.MinMaxRect(Mathf.Max(bounds.xMin, band.xMin), Mathf.Max(bounds.yMin, band.yMin),
+                    Mathf.Min(bounds.xMax, band.xMax), Mathf.Min(bounds.yMax, band.yMax));
             }
             WorldBounds = bounds;
             width = Mathf.Clamp(Mathf.CeilToInt(bounds.width * PixelsPerUnit), 16, 2048);

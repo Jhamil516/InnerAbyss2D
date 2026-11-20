@@ -67,8 +67,12 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(director.Kael);
             Assert.NotNull(director.Layout, "Act I layout loaded");
             Assert.AreEqual(BalanceConfig.StartingMaxHealth, director.HealthOf(director.Cero).MaximumHealth);
-            Assert.AreEqual(3, Object.FindObjectsByType<Sanctuary2D>().Length, "sanctuaries: awakening, village, deep conduits");
-            Assert.AreEqual(12, Object.FindObjectsByType<Checkpoint2D>().Length, "checkpoints (incl. the two of the Deep Conduits)");
+            int act1Sanctuaries = 0;
+            foreach (var s in Object.FindObjectsByType<Sanctuary2D>()) if (s.transform.position.x < 86f) act1Sanctuaries++;
+            Assert.AreEqual(3, act1Sanctuaries, "Act I sanctuaries: awakening, village, deep conduits");
+            int act1Checkpoints = 0;
+            foreach (var cp in Object.FindObjectsByType<Checkpoint2D>()) if (cp.transform.position.x < 86f) act1Checkpoints++;
+            Assert.AreEqual(12, act1Checkpoints, "Act I checkpoints (incl. the two of the Deep Conduits)");
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
             Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");

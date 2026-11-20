@@ -45,7 +45,10 @@ namespace InnerAbyss2D.Gameplay
             {
                 var hex = director.Layout.AreaColorAt(c.x);
                 if (!string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var col))
-                    target = Color.Lerp(new Color(.5f, .4f, .44f, 1f), col, .45f);
+                {
+                    float mix = director.Layout.AreaAt(c.x)?.backdropMix ?? 0f;
+                    target = Color.Lerp(new Color(.5f, .4f, .44f, 1f), col, mix > 0f ? mix : .45f);
+                }
             }
             layer.color = Color.Lerp(layer.color, target, Time.deltaTime * 1.5f);
         }
@@ -127,7 +130,11 @@ namespace InnerAbyss2D.Gameplay
             {
                 var hex = director.Layout.AreaColorAt(c.x);
                 if (!string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var col))
-                    areaTint = Color.Lerp(areaTint, Color.Lerp(Color.white, col, .3f), Time.deltaTime * 1.2f);
+                {
+                    // each region can veil the crimson planes more strongly (Bosque Respirante: airy lilac-blue)
+                    float mix = director.Layout.AreaAt(c.x)?.backdropMix ?? 0f;
+                    areaTint = Color.Lerp(areaTint, Color.Lerp(Color.white, col, mix > 0f ? mix : .3f), Time.deltaTime * 1.2f);
+                }
             }
             float ortho = cam.orthographic ? cam.orthographicSize : 5f;
             foreach (var p in planes)

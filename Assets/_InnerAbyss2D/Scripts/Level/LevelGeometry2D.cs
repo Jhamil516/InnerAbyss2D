@@ -46,6 +46,7 @@ namespace InnerAbyss2D.Gameplay
         public GeoMover2D[] movers;
         public GeoGate2D[] gates;
         public GeoPulse2D[] pulses;
+        public GeoCurrent2D[] currents;   // Acto II air currents
         public GeoKill2D[] killZones;
         public GeoKill2D[] acid;        // permanent acid channels (x0..x1 at ground y)
         public bool backdrop = true;
@@ -110,6 +111,7 @@ namespace InnerAbyss2D.Gameplay
         public static void Build(GeoSet2D set, Transform root, LevelLayout2D layout)
         {
             if (set == null) return;
+            tintLayout = layout;
             if (set.disable != null)
                 foreach (var name in set.disable)
                 {
@@ -148,6 +150,7 @@ namespace InnerAbyss2D.Gameplay
             if (set.movers != null) foreach (var m in set.movers) MovingPlatform2D.Create(m, root);
             if (set.gates != null) foreach (var g in set.gates) AbilityGate2D.Create(g, root);
             if (set.pulses != null) foreach (var p in set.pulses) PulseMembrane2D.Create(p, root);
+            if (set.currents != null) foreach (var c in set.currents) AirCurrent2D.Create(c, root);
             if (set.killZones != null) foreach (var k in set.killZones) KillZone(k, root);
             if (set.acid != null)
                 foreach (var a in set.acid)
@@ -177,7 +180,9 @@ namespace InnerAbyss2D.Gameplay
             if (!visual) return go;
             // living-tissue mesh (thin slabs and ceilings get hanging lobes underneath)
             int seed = Mathf.Abs(Mathf.RoundToInt(s.x0 * 7f + s.top * 13f)) % 997;
+            OrganicTerrain2D.Variant = tintLayout != null ? tintLayout.TerrainVariantAt((s.x0 + s.x1) * .5f) : null;
             OrganicTerrain2D.BuildSolid(go.transform, Mathf.Min(s.x0, s.x1), Mathf.Max(s.x0, s.x1), Mathf.Max(s.top, s.bottom), Mathf.Min(s.top, s.bottom), seed, h < 2.6f);
+            OrganicTerrain2D.Variant = null;
             return go;
         }
 
@@ -267,8 +272,35 @@ namespace InnerAbyss2D.Gameplay
             effector.useOneWay = true;
             effector.surfaceArc = 160f;
             int seed = Mathf.Abs(Mathf.RoundToInt(x0 * 11f + top * 17f)) % 997;
+            OrganicTerrain2D.Variant = tintLayout != null ? tintLayout.TerrainVariantAt((x0 + x1) * .5f) : null;
             OrganicTerrain2D.BuildSurface(go.transform, Mathf.Min(x0, x1), Mathf.Max(x0, x1), top, seed, kind, supports);
+            OrganicTerrain2D.Variant = null;
+            ApplyRegionTint(go, (x0 + x1) * .5f);
             return go;
+        }
+
+        /// <summary>Region colour of the level being built (area rockTint), applied to generated surfaces.</summary>
+        private static LevelLayout2D tintLayout;
+
+        /// <summary>
+        /// Tints the generated meshes and sprites under <paramref name="go"/> with the region's rock tint
+        /// (Bosque Respirante: lung lilac). The Mar Carmesí has no tint, so Act I is untouched.
+        /// </summary>
+        public static void ApplyRegionTint(GameObject go, float x)
+        {
+            if (tintLayout == null || go == null) return;
+            Color tint = tintLayout.RockTintAt(x);
+            if (tint == Color.white) return;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var cols = mesh.colors;
+                if (cols == null || cols.Length != mesh.vertexCount) { cols = new Color[mesh.vertexCount]; for (int i = 0; i < cols.Length; i++) cols[i] = Color.white; }
+                for (int i = 0; i < cols.Length; i++) cols[i] *= tint;
+                mesh.colors = cols;
+            }
+            foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>(true)) sr.color *= tint;
         }
 
         private static Color ParseColor(string hex, Color fallback) =>

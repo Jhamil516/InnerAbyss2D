@@ -28,8 +28,20 @@
    "id": "act1.area.barrier",
    "name": "Barrera Carmesí",
    "minX": 60,
-   "maxX": 95,
+   "maxX": 87,
    "color": "#FF4050"
+  },
+  {
+   "id": "act2.area.roots",
+   "name": "Raíces del Aliento",
+   "minX": 87,
+   "maxX": 300,
+   "color": "#8C86E0",
+   "rockTint": "#F4EEFF",
+   "terrain": "act2",
+   "backdropMix": 0.85,
+   "tendrils": "#A88AD8",
+   "_src": "act2a"
   }
  ],
  "sectors": [
@@ -41,6 +53,16 @@
    "y": -36,
    "w": 167,
    "h": 51
+  },
+  {
+   "id": "act2.sector.forest",
+   "name": "Bosque Respirante",
+   "coreId": "act2.core.forest",
+   "x": 86,
+   "y": -12,
+   "w": 70,
+   "h": 34,
+   "_src": "act2a"
   }
  ],
  "entries": [
@@ -616,6 +638,91 @@
    "id": "act1.cp.heart",
    "x": 81.5,
    "y": -31.0
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.threshold",
+   "x": 90.0,
+   "y": -3.15,
+   "_src": "act2a"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act2.cp.nest",
+   "x": 124.9,
+   "y": -3.15,
+   "_src": "act2a"
+  },
+  {
+   "type": "sanctuary",
+   "id": "act2.sanctuary.breath",
+   "label": "Refugio del Suspiro",
+   "x": 141.0,
+   "y": -3.15,
+   "style": "act2/shrine_lotus",
+   "_src": "act2a"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.threshold",
+   "x": 103.4,
+   "y": 7.4,
+   "amount": 2,
+   "_src": "act2a"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.garden",
+   "x": 118.8,
+   "y": 6.4,
+   "amount": 1,
+   "_src": "act2a"
+  },
+  {
+   "type": "mutagen",
+   "id": "act2.mutagen.nest",
+   "x": 122.8,
+   "y": 13.0,
+   "amount": 2,
+   "_src": "act2a"
+  },
+  {
+   "type": "memory",
+   "id": "act2.memory.mirador",
+   "x": 146.4,
+   "y": 4.6,
+   "_src": "act2a"
+  },
+  {
+   "type": "node_health",
+   "id": "act2.node.garden",
+   "x": 116.0,
+   "y": -5.0,
+   "_src": "act2a"
+  },
+  {
+   "type": "blocked",
+   "id": "act2.block.c02",
+   "label": "Velo Esmeralda (Infiltración)",
+   "x": 116.0,
+   "y": -5.6,
+   "_src": "act2a"
+  },
+  {
+   "type": "blocked",
+   "id": "act2.block.b01",
+   "label": "Tronco de los Ecos",
+   "x": 131.4,
+   "y": 15.4,
+   "_src": "act2a"
+  },
+  {
+   "type": "blocked",
+   "id": "act2.block.b02",
+   "label": "Atajo hacia las Copas Alveolares",
+   "x": 149.6,
+   "y": -1.6,
+   "_src": "act2a"
   }
  ],
  "dialogues": [
@@ -840,6 +947,119 @@
      "text": "Entonces iremos hasta el final."
     }
    ]
+  },
+  {
+   "id": "act2.entered",
+   "sequence": "reveal",
+   "x": 90.6,
+   "y": -1.5,
+   "w": 2.0,
+   "h": 5.0,
+   "focusX": 99.0,
+   "focusY": 4.6,
+   "zoom": 7.6,
+   "requiresFlag": "act1.boss.crimson_sentinel",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Después del Mar Carmesí viene el Bosque Respirante. Escucha."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿El viento?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "El aliento. Aquí cada rama respira con el organismo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces el bosque está vivo de otra manera."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Y también puede enfermar."
+    }
+   ],
+   "_src": "act2a"
+  },
+  {
+   "id": "act2.dialogue.breathing",
+   "x": 107.6,
+   "y": -1.5,
+   "w": 2.0,
+   "h": 5.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¡Está subiendo! ¿Siempre se mueve?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Sigue el ritmo. No pelees contra él."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Fácil decirlo cuando ya sabes cómo respira."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces aprendamos su ritmo juntos."
+    }
+   ],
+   "_src": "act2a"
+  },
+  {
+   "id": "act2.dialogue.current",
+   "x": 125.0,
+   "y": -1.5,
+   "w": 1.4,
+   "h": 5.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Y si el aire nos lleva demasiado alto?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Mantén la calma. La corriente también te dejará bajar."
+    }
+   ],
+   "_src": "act2a"
+  },
+  {
+   "id": "act2.rest.first",
+   "x": 139.4,
+   "y": -1.5,
+   "w": 2.0,
+   "h": 5.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Parece que todo este mundo tiene un lugar para descansar."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Incluso los guardianes necesitan hacerlo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No parece que tú descanses mucho."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Desde que te conocí, menos."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Eso fue un cumplido, ¿verdad?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Todavía no estoy seguro."
+    }
+   ],
+   "_src": "act2a"
   }
  ],
  "coopPuzzles": [
@@ -1011,7 +1231,7 @@
     "x0": 85.9,
     "x1": 87.1,
     "top": 9.0,
-    "bottom": -5.2
+    "bottom": 0.95
    },
    {
     "x0": 27.2,
@@ -1048,6 +1268,34 @@
     "x1": 81.2,
     "top": -17.2,
     "bottom": -18.4
+   },
+   {
+    "x0": 86.4,
+    "x1": 114,
+    "top": -3.15,
+    "bottom": -8,
+    "_src": "act2a"
+   },
+   {
+    "x0": 114,
+    "x1": 118,
+    "top": -5.6,
+    "bottom": -8,
+    "_src": "act2a"
+   },
+   {
+    "x0": 118,
+    "x1": 150,
+    "top": -3.15,
+    "bottom": -8,
+    "_src": "act2a"
+   },
+   {
+    "x0": 150,
+    "x1": 151.4,
+    "top": 14,
+    "bottom": -8,
+    "_src": "act2a"
    }
   ],
   "platforms": [
@@ -1230,6 +1478,62 @@
     "x0": 24.8,
     "x1": 27.8,
     "top": -25.3
+   },
+   {
+    "x0": 92.0,
+    "x1": 95.4,
+    "top": 0.7,
+    "kind": "membrane",
+    "_src": "act2a"
+   },
+   {
+    "x0": 97.6,
+    "x1": 101.0,
+    "top": 3.5,
+    "kind": "branch",
+    "_src": "act2a"
+   },
+   {
+    "x0": 102.0,
+    "x1": 104.8,
+    "top": 6.3,
+    "kind": "nodule",
+    "_src": "act2a"
+   },
+   {
+    "x0": 111.6,
+    "x1": 115.6,
+    "top": 3.7,
+    "kind": "membrane",
+    "_src": "act2a"
+   },
+   {
+    "x0": 117.0,
+    "x1": 120.6,
+    "top": 5.3,
+    "kind": "branch",
+    "_src": "act2a"
+   },
+   {
+    "x0": 121.4,
+    "x1": 124.2,
+    "top": 11.9,
+    "kind": "nodule",
+    "_src": "act2a"
+   },
+   {
+    "x0": 128.9,
+    "x1": 131.8,
+    "top": 14.3,
+    "kind": "branch",
+    "_src": "act2a"
+   },
+   {
+    "x0": 144.0,
+    "x1": 148.8,
+    "top": 3.4,
+    "kind": "branch",
+    "_src": "act2a"
    }
   ],
   "bridges": [
@@ -2039,6 +2343,284 @@
     "h": 6.0,
     "rot": -8,
     "color": "#B8FFF0"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_a",
+    "x": 95.5,
+    "y": 3.6,
+    "h": 10.0,
+    "scale": 0.32,
+    "order": -60,
+    "color": "#A792C8C8",
+    "_src": "act2a"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_bridge_big",
+    "x": 113.5,
+    "y": 5.0,
+    "h": 6.4,
+    "scale": 0.38,
+    "order": -61,
+    "color": "#A792C8C8",
+    "_src": "act2a"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/arch_great",
+    "x": 128.5,
+    "y": 8.5,
+    "h": 9.0,
+    "scale": 0.3,
+    "order": -62,
+    "color": "#A792C8C8",
+    "_src": "act2a"
+   },
+   {
+    "type": "landmark",
+    "style": "act2/tree_crystal_b",
+    "x": 144.5,
+    "y": 4.6,
+    "h": 10.0,
+    "scale": 0.32,
+    "order": -60,
+    "color": "#A792C8C8",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_crystal",
+    "x": 89.4,
+    "y": -3.15,
+    "h": 1.3,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 99.2,
+    "y": -3.15,
+    "h": 1.4,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom_glow",
+    "x": 104.6,
+    "y": -3.15,
+    "h": 1.1,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushrooms_blue",
+    "x": 110.6,
+    "y": -3.15,
+    "h": 0.9,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 119.6,
+    "y": -3.15,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 123.0,
+    "y": -3.15,
+    "h": 0.9,
+    "order": 3,
+    "scale": -1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_sporeball",
+    "x": 133.6,
+    "y": -3.15,
+    "h": 1.0,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 137.2,
+    "y": -3.15,
+    "h": 1.2,
+    "order": 3,
+    "scale": -1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom",
+    "x": 148.4,
+    "y": -3.15,
+    "h": 1.2,
+    "order": 3,
+    "scale": 1,
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 95.0,
+    "y": 7.4,
+    "h": 1.8,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 115.0,
+    "y": 5.6,
+    "h": 1.6,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_b",
+    "x": 140.4,
+    "y": 6.6,
+    "h": 1.7,
+    "order": -20,
+    "color": "#E8D4F0",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/column_a",
+    "x": 124.9,
+    "y": -3.35,
+    "h": 13.0,
+    "order": -30,
+    "color": "#9C86B8",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/column_b",
+    "x": 131.7,
+    "y": -3.35,
+    "h": 13.0,
+    "order": -30,
+    "color": "#9C86B8",
+    "_src": "act2a"
+   },
+   {
+    "type": "piece",
+    "style": "act2/pod_cave_b",
+    "x": 141.0,
+    "y": -3.4,
+    "h": 5.2,
+    "order": -28,
+    "color": "#B8A6D0",
+    "_src": "act2a"
+   },
+   {
+    "type": "motes",
+    "x": 96,
+    "y": 2,
+    "w": 18,
+    "h": 9,
+    "count": 12,
+    "color": "#B8FFF6",
+    "order": -3,
+    "_src": "act2a"
+   },
+   {
+    "type": "motes",
+    "x": 115,
+    "y": 1,
+    "w": 18,
+    "h": 9,
+    "count": 12,
+    "color": "#FFD0E8",
+    "order": -3,
+    "_src": "act2a"
+   },
+   {
+    "type": "motes",
+    "x": 128,
+    "y": 7,
+    "w": 6,
+    "h": 18,
+    "count": 12,
+    "color": "#B8FFF6",
+    "order": -3,
+    "_src": "act2a"
+   },
+   {
+    "type": "motes",
+    "x": 141,
+    "y": 1,
+    "w": 18,
+    "h": 8,
+    "count": 12,
+    "color": "#FFE0F0",
+    "order": -3,
+    "_src": "act2a"
+   },
+   {
+    "type": "light",
+    "x": 96,
+    "y": 2.5,
+    "w": 9,
+    "scale": 0.7,
+    "color": "#9EE8FF",
+    "speed": 0.45,
+    "_src": "act2a"
+   },
+   {
+    "type": "light",
+    "x": 115,
+    "y": 1.5,
+    "w": 8,
+    "scale": 0.7,
+    "color": "#FFB8DA",
+    "speed": 0.45,
+    "_src": "act2a"
+   },
+   {
+    "type": "light",
+    "x": 128,
+    "y": 6,
+    "w": 5,
+    "scale": 0.7,
+    "color": "#A0FFF0",
+    "speed": 0.45,
+    "_src": "act2a"
+   },
+   {
+    "type": "light",
+    "x": 141,
+    "y": 0.5,
+    "w": 7,
+    "scale": 0.7,
+    "color": "#FFD8F0",
+    "speed": 0.45,
+    "_src": "act2a"
    }
   ],
   "pulses": [
@@ -2119,6 +2701,17 @@
     "w": 2.0,
     "speed": 2.2,
     "pause": 1.4
+   },
+   {
+    "id": "act2.mover.breath_bladder",
+    "x0": 108.6,
+    "y0": -1.2,
+    "x1": 108.6,
+    "y1": 2.9,
+    "w": 2.2,
+    "speed": 0.9,
+    "pause": 1.3,
+    "_src": "act2a"
    }
   ],
   "gates": [
@@ -2174,6 +2767,12 @@
     "x0": -75,
     "x1": 100,
     "y": -44
+   },
+   {
+    "x0": 86,
+    "x1": 160,
+    "y": -20,
+    "_src": "act2a"
    }
   ],
   "restyleMaxX": 10.0,
@@ -2268,6 +2867,38 @@
      "y1": -12.4,
      "round": 1.6,
      "floorFlat": true
+    },
+    {
+     "x0": 87.4,
+     "x1": 105.6,
+     "y0": -3.3,
+     "y1": 9.6,
+     "round": 3.0,
+     "_src": "act2a"
+    },
+    {
+     "x0": 105.6,
+     "x1": 124.4,
+     "y0": -6.0,
+     "y1": 7.9,
+     "round": 2.6,
+     "_src": "act2a"
+    },
+    {
+     "x0": 124.4,
+     "x1": 132.2,
+     "y0": -3.3,
+     "y1": 17.4,
+     "round": 1.8,
+     "_src": "act2a"
+    },
+    {
+     "x0": 132.2,
+     "x1": 150.0,
+     "y0": -3.3,
+     "y1": 8.4,
+     "round": 2.6,
+     "_src": "act2a"
     }
    ]
   },
@@ -2298,6 +2929,31 @@
     ],
     "label": "Esfínter sellado: el flujo no llega hasta la barrera. Daren sabrá qué ocurre.",
     "openMessage": "El flujo vuelve a la Barrera: el esfínter se abre."
+   },
+   {
+    "id": "act2.door.breath_threshold",
+    "x": 86.5,
+    "y": -3.15,
+    "w": 1.3,
+    "h": 4.1,
+    "flags": [
+     "act1.boss.crimson_sentinel"
+    ],
+    "label": "Más allá de la barrera algo respira. El Centinela aún custodia el paso.",
+    "openMessage": "La barrera se abre: el aire del Bosque Respirante entra en el Mar Carmesí.",
+    "_src": "act2a"
+   }
+  ],
+  "currents": [
+   {
+    "id": "act2.current.nest",
+    "x0": 125.8,
+    "x1": 128.6,
+    "y0": -3.1,
+    "y1": 15.6,
+    "lift": 6.8,
+    "descend": -1.6,
+    "_src": "act2a"
    }
   ]
  },
@@ -2429,6 +3085,22 @@
    "y": -31.0,
    "zone": 4.0,
    "health": 6
+  },
+  {
+   "kind": "fragment",
+   "x": 121.5,
+   "y": -3.15,
+   "health": 4,
+   "zone": 2.4,
+   "_src": "act2a"
+  },
+  {
+   "kind": "parasite",
+   "x": 130.2,
+   "y": 8.6,
+   "zone": 2.2,
+   "health": 3,
+   "_src": "act2a"
   }
  ],
  "rooms": [
@@ -2631,6 +3303,46 @@
    "x1": 97.0,
    "y0": -34.0,
    "y1": -20.0
+  },
+  {
+   "id": "a01",
+   "name": "Umbral del Primer Aliento",
+   "area": "roots",
+   "x0": 87.1,
+   "x1": 106,
+   "y0": -4,
+   "y1": 10,
+   "_src": "act2a"
+  },
+  {
+   "id": "a02",
+   "name": "Jardín Bronquial",
+   "area": "roots",
+   "x0": 106,
+   "x1": 124.5,
+   "y0": -7,
+   "y1": 8,
+   "_src": "act2a"
+  },
+  {
+   "id": "a03",
+   "name": "Nido de Corrientes",
+   "area": "roots",
+   "x0": 124.5,
+   "x1": 132,
+   "y0": -4,
+   "y1": 17.5,
+   "_src": "act2a"
+  },
+  {
+   "id": "a04",
+   "name": "Refugio del Suspiro",
+   "area": "roots",
+   "x0": 132,
+   "x1": 150,
+   "y0": -4,
+   "y1": 8.5,
+   "_src": "act2a"
   }
  ],
  "links": [
@@ -2785,6 +3497,30 @@
    "a": "dc_lower",
    "b": "dc_heart",
    "kind": "path"
+  },
+  {
+   "a": "arena",
+   "b": "a01",
+   "kind": "path",
+   "_src": "act2a"
+  },
+  {
+   "a": "a01",
+   "b": "a02",
+   "kind": "path",
+   "_src": "act2a"
+  },
+  {
+   "a": "a02",
+   "b": "a03",
+   "kind": "path",
+   "_src": "act2a"
+  },
+  {
+   "a": "a03",
+   "b": "a04",
+   "kind": "path",
+   "_src": "act2a"
   }
  ],
  "objectives": [
@@ -2857,6 +3593,15 @@
    "y": -3.15,
    "doneFlag": "act1.boss.crimson_sentinel",
    "requires": "act1.barrier.stabilized"
+  },
+  {
+   "id": "act2.obj.roots",
+   "text": "Explora las Raíces del Aliento",
+   "x": 141.0,
+   "y": -3.15,
+   "doneFlag": "act2.rest.first",
+   "requires": "act1.boss.crimson_sentinel",
+   "_src": "act2a"
   }
  ]
 }

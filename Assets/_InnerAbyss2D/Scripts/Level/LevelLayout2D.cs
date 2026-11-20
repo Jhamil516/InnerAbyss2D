@@ -26,6 +26,10 @@ namespace InnerAbyss2D.Gameplay
         public float minX;
         public float maxX;
         public string color;   // map / backdrop tint of the region
+        public string rockTint; // living-rock tint of the region (multiplies the cave colours); none = Mar Carmesí
+        public string terrain;  // terrain texture set of the region (e.g. "act2" -> World/Terrain/mass_act2...); none = Mar Carmesí
+        public float backdropMix; // how strongly the region colour tints the distant backdrop (0 = default .3/.45)
+        public string tendrils;   // colour of the tendrils hanging from the region's cave ceilings (none = crimson)
     }
 
     [Serializable]
@@ -158,6 +162,42 @@ namespace InnerAbyss2D.Gameplay
                 Debug.LogError($"[LevelLayout2D] Invalid layout for {sceneName}: {exception.Message}");
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Living-rock tint at x: the rockTint of the area that contains x (white where none), cross-faded
+        /// over 6 units at area borders so the Mar Carmesí melts into the next region instead of a cut.
+        /// </summary>
+        public Color RockTintAt(float x)
+        {
+            if (areas == null) return Color.white;
+            const float blend = 3f;
+            Color sum = Color.black; float weight = 0f;
+            foreach (var area in areas)
+            {
+                float w = Mathf.Clamp01((Mathf.Min(x - area.minX, area.maxX - x) + blend) / (2f * blend));
+                if (w <= 0f) continue;
+                Color c = !string.IsNullOrEmpty(area.rockTint) && ColorUtility.TryParseHtmlString(area.rockTint, out var t) ? t : Color.white;
+                sum += c * w; weight += w;
+            }
+            return weight > 0f ? sum / weight : Color.white;
+        }
+
+        /// <summary>Texture-set suffix of the region at x ("_act2"), or null for the Mar Carmesí set.</summary>
+        public string TerrainVariantAt(float x)
+        {
+            if (areas == null) return null;
+            foreach (var area in areas)
+                if (x >= area.minX && x < area.maxX) return string.IsNullOrEmpty(area.terrain) ? null : "_" + area.terrain;
+            return null;
+        }
+
+        /// <summary>The area containing x (null outside every area).</summary>
+        public LayoutArea2D AreaAt(float x)
+        {
+            if (areas == null) return null;
+            foreach (var area in areas) if (x >= area.minX && x < area.maxX) return area;
+            return null;
         }
 
         public string AreaColorAt(float x)

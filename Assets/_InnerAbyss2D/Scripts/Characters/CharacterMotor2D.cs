@@ -331,6 +331,13 @@ namespace InnerAbyss2D.Characters
             if (requestJump && isGrounded) jumpQueued = true;
         }
 
+        /// <summary>Automated vertical intent (AI / scripted): e.g. hold down to sink inside an air current.</summary>
+        public void SetAutomatedVertical(float vertical)
+        {
+            if (receivesInput) return;
+            moveInput = new Vector2(moveInput.x, Mathf.Clamp(vertical, -1f, 1f));
+        }
+
         /// <summary>Turns the character without moving it (scripted scenes, AI waiting).</summary>
         public void FaceDirection(int direction)
         {
@@ -366,6 +373,24 @@ namespace InnerAbyss2D.Characters
             dashRemaining = 0f;
             playerJumpRising = false;
             body.linearVelocity = velocity;
+        }
+
+        /// <summary>Current move input (player or automated), e.g. to read "hold down" inside an air current.</summary>
+        public Vector2 MoveInput => moveInput;
+
+        /// <summary>
+        /// Air current (Acto II): eases the vertical speed toward <paramref name="targetVy"/> while inside the
+        /// column, keeping horizontal control. A dash is never interrupted.
+        /// </summary>
+        public void ApplyAirCurrent(float targetVy, float acceleration, float dt)
+        {
+            if (body == null) CacheComponents();
+            if (body == null || dashRemaining > 0f) return;
+            var v = body.linearVelocity;
+            // the column holds the body against its own gravity, then eases it toward the current's speed
+            v.y += Mathf.Abs(Physics2D.gravity.y) * body.gravityScale * dt;
+            v.y = Mathf.MoveTowards(v.y, targetVy, acceleration * dt);
+            body.linearVelocity = v;
         }
 
         /// <summary>Sets an upward velocity (e.g. down-strike rebound) without touching horizontal control.</summary>
