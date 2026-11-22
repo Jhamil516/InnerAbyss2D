@@ -31,6 +31,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | `efdde6a` | `recovery/act2-zone-b` | Acto II, zona B (Copas Alveolares) + flor de Luma |
 | `621d5dd` | `recovery/act2-zone-c` | Acto II, zona C (Membranas Marchitas) + arreglo de la entrada al Acto II |
 | `05637ad` | `recovery/act2-zone-d` | Acto II, zona D (Madre de las Esporas, Membrana de la Elección) + muro invisible de x 90 retirado |
+| `0298f1f` | `recovery/act2-bugfix` | Bestiario del Acto II, director de música, arreglos de bugs reportados (puertas, límites del mundo, control al morir, jefes que persiguen) |
 
 Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`, los paquetes de Editor del usuario (Aura / MCP for Unity / Autopilot: `Packages/manifest.json`, `packages-lock.json`, `Packages/Aura/`, `.Aura/`) y el borrado sin confirmar de los atlas antiguos de piezas de Cero y Kael. Nunca push sin permiso.
 
