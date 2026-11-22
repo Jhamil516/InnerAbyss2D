@@ -171,8 +171,9 @@ namespace InnerAbyss2D.Gameplay
 
         private void Start()
         {
-            // sealed up to the ceiling: a gate must be opened (cut, purified, infiltrated, synchronised), never jumped
-            if (wall != null && wall.enabled)
+            // sealed up to the ceiling: a gate must be opened (cut, purified, infiltrated, synchronised), never jumped.
+            // Floor plates and anchors are not passages through a wall: nothing to seal above them.
+            if (wall != null && wall.enabled && Kind != "fracture" && Kind != "anchor")
             {
                 var tint = Kind == "dense" ? new Color(.8f, .6f, 1f, .8f) : Kind == "cyst" ? new Color(1f, .9f, .78f, .8f)
                     : Kind == "sync" ? new Color(1f, .8f, .72f, .8f) : new Color(.6f, 1f, .72f, .8f);
@@ -193,14 +194,19 @@ namespace InnerAbyss2D.Gameplay
             gate.hint = def.hint;
             gate.wall = go.AddComponent<BoxCollider2D>();
             gate.wall.size = new Vector2(def.w, def.h);
-            string sprite = gate.Kind == "dense" || gate.Kind == "sync" ? "gate_dense" : gate.Kind == "cyst" ? "gate_cyst" : "gate_veil";
+            string sprite = gate.Kind == "dense" || gate.Kind == "sync" ? "gate_dense" : gate.Kind == "cyst" || gate.Kind == "fragile" ? "gate_cyst"
+                : gate.Kind == "fracture" ? "tile_crust" : gate.Kind == "anchor" ? "node_energy" : "gate_veil";
             gate.visual = WorldArt2D.CreateSprite(sprite, go.transform, Vector3.zero, def.h + .2f, Color.white, 2);
             float widthScale = (def.w + (gate.Kind == "veil" ? .5f : .3f)) / Mathf.Max(.01f, gate.visual.sprite.bounds.size.x * gate.visual.transform.localScale.x);
             var s = gate.visual.transform.localScale;
             gate.visual.transform.localScale = new Vector3(s.x * widthScale, s.y, 1f);
             if (gate.Kind == "sync") gate.visual.color = new Color(1f, .78f, .7f);   // warm twin pulse, not the violet of Infiltración
+            if (gate.Kind == "fragile") gate.visual.color = new Color(1f, .7f, .82f);  // brittle pink tissue (Ruptura)
+            if (gate.Kind == "fracture") gate.visual.color = new Color(.85f, .95f, 1f); // cracked floor plate (Impacto)
+            if (gate.Kind == "anchor") gate.visual.color = new Color(.55f, 1f, 1f);     // dormant containment anchor (Impacto)
             var glowColor = gate.Kind == "dense" ? new Color(.7f, .45f, 1f) : gate.Kind == "cyst" ? new Color(1f, .85f, .7f)
-                : gate.Kind == "sync" ? new Color(.7f, 1f, 1f) : new Color(.45f, 1f, .65f);
+                : gate.Kind == "sync" || gate.Kind == "fracture" || gate.Kind == "anchor" ? new Color(.7f, 1f, 1f)
+                : gate.Kind == "fragile" ? new Color(.65f, 1f, .5f) : new Color(.45f, 1f, .65f);
             WorldPickup2D.AddGlow(go, glowColor, Mathf.Max(2f, def.h * .7f), .45f);
             if (gate.IsOpen || (!gate.OpensByAction && gate.RequirementMet())) gate.Open(false);
             GameSession.ProgressChanged += gate.OnProgress;
@@ -216,7 +222,28 @@ namespace InnerAbyss2D.Gameplay
         }
 
         /// <summary>Dense veils (Infiltración), crusts (Corte purificador) and twin sphincters (Sincronía) need an action on the spot.</summary>
-        private bool OpensByAction => Kind == "veil" || Kind == "dense" || Kind == "cyst" || Kind == "sync";
+        private bool OpensByAction => Kind == "veil" || Kind == "dense" || Kind == "cyst" || Kind == "sync"
+                                      || Kind == "fragile" || Kind == "fracture" || Kind == "anchor";
+
+        /// <summary>Ruptura orgánica (Cero): fragile tissue within range bursts open for good.</summary>
+        public bool TryRupture(Vector2 origin, float range)
+        {
+            if (Kind != "fragile" || wall == null || !wall.enabled) return false;
+            if (Vector2.Distance(wall.bounds.ClosestPoint(origin), origin) > range) return false;
+            Open(true);
+            GameplayDirector2D.Instance?.ShowMessage("La Ruptura revienta el tejido frágil. El paso queda abierto... y el tejido, herido.", 3f);
+            return true;
+        }
+
+        /// <summary>Impacto de contención (Kael): fracturable floors give way; containment anchors wake.</summary>
+        public bool TryImpact(Vector2 origin, float range)
+        {
+            if ((Kind != "fracture" && Kind != "anchor") || wall == null || !wall.enabled) return false;
+            if (Vector2.Distance(wall.bounds.ClosestPoint(origin), origin) > range) return false;
+            Open(true);
+            GameplayDirector2D.Instance?.ShowMessage(Kind == "fracture" ? "El Impacto quiebra la placa: el suelo cede." : "El anclaje de contención despierta.", 2.6f);
+            return true;
+        }
 
         /// <summary>All "&amp;"-separated flags/powers in <c>requires</c> exist (twin sphincters wait for both tasks).</summary>
         private bool AllRequirementsMet()
@@ -322,6 +349,15 @@ namespace InnerAbyss2D.Gameplay
                     : "Una membrana densa y porosa. Todavía no puedes atravesarla.")
                 : Kind == "cyst" && GameSession.IsPowerUnlocked(PowerIds.KaelPurifyingCut)
                     ? "Costra infectada: Kael puede limpiarla con el Corte purificador (2 · Q)."
+                : Kind == "fragile" ? (GameSession.IsPowerUnlocked(PowerIds.CeroRupture)
+                    ? "Tejido frágil y tenso: la Ruptura orgánica de Cero lo abriría (3)."
+                    : "Un tejido frágil, tenso como una ampolla. Algo dentro de Cero responde a él.")
+                : Kind == "fracture" ? (GameSession.IsPowerUnlocked(PowerIds.KaelContainmentImpact)
+                    ? "Una placa agrietada: el Impacto de contención de Kael la quebraría (3)."
+                    : "Una placa del suelo agrietada. Haría falta un golpe muy firme desde arriba.")
+                : Kind == "anchor" ? (GameSession.IsPowerUnlocked(PowerIds.KaelContainmentImpact)
+                    ? "Un anclaje de contención dormido: despiértalo con el Impacto de Kael (3)."
+                    : "Un anclaje antiguo de contención. No responde a la espada.")
                 : Kind == "sync" ? (GameSession.HasFlag(Synchrony2D.UnlockFlag)
                     ? "Un esfínter que late a dos ritmos: sincronizaos a su lado (F)."
                     : "Un esfínter que late a dos ritmos, como si esperara a dos.")

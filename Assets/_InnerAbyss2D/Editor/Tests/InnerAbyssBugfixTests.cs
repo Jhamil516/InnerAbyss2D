@@ -136,7 +136,7 @@ namespace InnerAbyss2D.EditorTests
             foreach (var gate in Object.FindObjectsByType<AbilityGate2D>())
             {
                 var box = gate.GetComponent<BoxCollider2D>();
-                if (box == null || !box.enabled) continue;
+                if (box == null || !box.enabled || gate.Kind == "fracture" || gate.Kind == "anchor") continue;   // floor plates / anchors are not wall passages
                 Assert.IsTrue(SealedToCeiling(box), "gate " + gate.Id + " is sealed up to the ceiling | top=" + box.bounds.max.y + " gap=" + PassageSeal2D.CeilingGap(box));
                 checkedPassages++;
             }

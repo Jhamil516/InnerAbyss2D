@@ -98,6 +98,8 @@ namespace InnerAbyss2D.Gameplay
                 string selected = loadout.SelectedPowerId;
                 bool awake = !GameSession.HasSession || GameSession.IsPowerUnlocked(selected);
                 if (selected == PowerIds.KaelPurifyingCut && identity.Id == CharacterId.Kael && awake) return TryPurifyingCut();
+                if (selected == PowerIds.CeroRupture && identity.Id == CharacterId.Cero && awake) return TryOrganicRupture();
+                if (selected == PowerIds.KaelContainmentImpact && identity.Id == CharacterId.Kael && awake) return TryContainmentImpact();
                 if (selected == PowerIds.CeroInfiltration && identity.Id == CharacterId.Cero && awake)
                 {
                     ActivationRejected?.Invoke("La Infiltración actúa sola: acércate a un velo infectado marcado.");
@@ -154,6 +156,116 @@ namespace InnerAbyss2D.Gameplay
                 health.ApplyDamage(2, CombatTeam2D.Protagonists, new Vector2(facing * 2.6f, .6f), this);
             }
             return true;
+        }
+
+        // ------------------------------------------------------------------ Acto III
+        public const float RuptureCharge = .38f, RuptureRadius = 2.7f;
+        public const float ImpactRadius = 2.5f;
+        /// <summary>True while a Ruptura is charging or a Containment Impact is falling (tests, HUD).</summary>
+        public bool IsCasting { get; private set; }
+
+        /// <summary>
+        /// Ruptura orgánica (Cero, Acto III · C16): a short charge (green veins gather in the body) and a burst
+        /// around him that breaks fragile tissue (gates of kind «fragile»), hurts and throws back the creatures it
+        /// reaches, and leaves a small green mark on the tissue: it opens the way, and it damages. Costs 2 energy.
+        /// </summary>
+        public bool TryOrganicRupture()
+        {
+            if (cooldownRemaining > 0f || IsCasting) return false;
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.RuptureEnergyCost))
+            {
+                ActivationRejected?.Invoke("Energía insuficiente para la Ruptura orgánica.");
+                return false;
+            }
+            cooldownRemaining = cooldown;
+            Activated?.Invoke();
+            StartCoroutine(RuptureRoutine());
+            return true;
+        }
+
+        private System.Collections.IEnumerator RuptureRoutine()
+        {
+            IsCasting = true;
+            if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_fwd", .06f);
+            var charge = WorldArt2D.CreateSprite("glow_soft", transform, new Vector3(0f, .9f, 0f), .6f, new Color(.55f, 1f, .45f, .9f), 30);
+            float t = 0f;
+            while (t < RuptureCharge)
+            {
+                t += Time.deltaTime;
+                float u = t / RuptureCharge;
+                charge.transform.localScale = Vector3.one * (.4f + 2.2f * u) / Mathf.Max(.01f, charge.sprite.bounds.size.y);
+                charge.color = new Color(.55f, 1f, .45f, .5f + .45f * u);
+                yield return null;
+            }
+            Destroy(charge.gameObject);
+            Vector2 origin = (Vector2)transform.position + Vector2.up * .8f;
+            WorldArt2D.Flash("ring_green", origin, new Color(.6f, 1f, .5f, 1f), RuptureRadius * 2.2f, .42f);
+            WorldArt2D.Flash("glow_soft", origin, new Color(.75f, 1f, .55f, .9f), RuptureRadius * 1.6f, .3f);
+            BossCamera2D.Shake(.18f, .25f);
+            foreach (var gate in FindObjectsByType<AbilityGate2D>()) gate.TryRupture(origin, RuptureRadius);
+            foreach (var hit in Physics2D.OverlapCircleAll(origin, RuptureRadius, hostileLayers))
+            {
+                var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;
+                if (health == null || health.Team != CombatTeam2D.Hostile || health.IsDead) continue;
+                Vector2 push = ((Vector2)health.transform.position - origin).normalized * 4f + Vector2.up * 1.6f;
+                health.ApplyDamage(3, CombatTeam2D.Protagonists, push, this);
+            }
+            // the mark it leaves: a small green stain on the tissue under Cero (it opened the way, and it hurt it)
+            var floor = Physics2D.Raycast((Vector2)transform.position + Vector2.up * .3f, Vector2.down, 2f, 1 << LevelGeometry2D.GroundLayer);
+            if (floor.collider != null)
+            {
+                var stain = WorldArt2D.CreateSprite("glow_soft", null, Vector3.zero, .55f, new Color(.62f, .95f, .38f, .75f), -4);
+                stain.transform.position = new Vector3(floor.point.x, floor.point.y + .04f, 0f);
+                stain.transform.localScale = new Vector3(stain.transform.localScale.x * 3.2f, stain.transform.localScale.y * .5f, 1f);
+                stain.name = "Rupture mark";
+            }
+            IsCasting = false;
+        }
+
+        /// <summary>
+        /// Impacto de contención (Kael, Acto III · C17): from the air Kael dives straight down; on the ground he
+        /// strikes it. The cyan shock pushes creatures away (and hurts them), breaks fracturable floors (gates of
+        /// kind «fracture») and wakes containment anchors (kind «anchor») without harming healthy tissue. Costs 2 energy.
+        /// </summary>
+        public bool TryContainmentImpact()
+        {
+            if (cooldownRemaining > 0f || IsCasting) return false;
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.ContainmentImpactEnergyCost))
+            {
+                ActivationRejected?.Invoke("Energía insuficiente para el Impacto de contención.");
+                return false;
+            }
+            cooldownRemaining = cooldown;
+            Activated?.Invoke();
+            StartCoroutine(ImpactRoutine());
+            return true;
+        }
+
+        private System.Collections.IEnumerator ImpactRoutine()
+        {
+            IsCasting = true;
+            if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_down", .04f);
+            float fall = 0f;
+            while (!motor.IsGrounded && fall < 1.4f)
+            {
+                fall += Time.deltaTime;
+                motor.ApplyImpulseVelocity(new Vector2(0f, -17f));
+                yield return null;
+            }
+            Vector2 origin = (Vector2)transform.position + Vector2.up * .2f;
+            WorldArt2D.Flash("ring_cyan", origin + Vector2.up * .3f, new Color(.55f, 1f, 1f, 1f), ImpactRadius * 2.2f, .38f);
+            WorldArt2D.Flash("shield_arc", origin + Vector2.up * .5f, new Color(.7f, 1f, 1f, .9f), ImpactRadius * 1.4f, .3f);
+            BossCamera2D.Shake(.25f, .28f);
+            foreach (var gate in FindObjectsByType<AbilityGate2D>()) gate.TryImpact(origin, ImpactRadius);
+            foreach (var hit in Physics2D.OverlapCircleAll(origin + Vector2.up * .6f, ImpactRadius, hostileLayers))
+            {
+                var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;
+                if (health == null || health.Team != CombatTeam2D.Hostile || health.IsDead) continue;
+                float side = Mathf.Sign(health.transform.position.x - origin.x);
+                health.ApplyDamage(2, CombatTeam2D.Protagonists, new Vector2(side * 6.5f, 3f), this);
+                if (health.TryGetComponent(out IStaggerable2D stagger)) stagger.Stagger(.8f);
+            }
+            IsCasting = false;
         }
 
         private void TriggerPulse()

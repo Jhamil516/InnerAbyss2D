@@ -351,5 +351,175 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsFalse(director.IsDeathSequence);
             yield return new ExitPlayMode();
         }
+
+        private static AbilityGate2D Gate(string id)
+        {
+            foreach (var g in Object.FindObjectsByType<AbilityGate2D>()) if (g.Id == id) return g;
+            return null;
+        }
+
+        private static IEnumerator Push(CharacterMotor2D m, float vx, float seconds, System.Func<bool> until)
+        {
+            for (float t = 0f; t < seconds && (until == null || !until()); t += Time.deltaTime)
+            {
+                m.ApplyImpulseVelocity(new Vector2(vx, m.Velocity.y));
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Act3_Labs_C12toC17_Abilities()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct3_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadCity(true);
+            GameSession.SetFlag("A3_ClinicVisited");
+            GameSession.SetFlag("A3_FirstSickCitizenSeen");
+            var cero = director.Cero;
+            var kael = director.Kael;
+            var switcher = director.Switcher;
+            const float F12 = 17.6f, FP = 13.6f, FJ = 21.6f, F14 = 39.8f, F16 = 11.6f, F17 = 21.6f;
+            foreach (var id in new[] { "a3c12", "a3c13", "a3c14", "a3c15", "a3c16", "a3c17" })
+                Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == id), "room " + id);
+            Assert.AreEqual("Laboratorios Sepultados", director.Layout.AreaNameAt(440f));
+
+            // 1. C12 (escena 09): Cero infiltrates the lower veil; the maintenance route runs above it
+            yield return Visit(cero, kael, new Vector2(412.0f, 29.5f), "act3_c12_from_clinic");
+            switcher.SetActiveCharacter(cero);
+            cero.TryWarpTo(new Vector2(432.8f, F12 + .1f));
+            kael.TryWarpTo(new Vector2(431.6f, F12 + .1f));
+            yield return WaitFor(() => GameSession.HasFlag("A3_LabEntranceOpen"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_LabEntranceOpen"), "escena 09 · A3_LabEntranceOpen");
+            yield return WaitFor(() => !director.IsLocked, 3f);
+            yield return Push(cero, 4f, 1.0f, () => Gate("act3.gate.lab_veil").IsOpen);
+            Assert.IsTrue(Gate("act3.gate.lab_veil").IsOpen, "Cero infiltrates the sealed descent");
+            yield return Visit(cero, kael, new Vector2(426.0f, 29.7f), "act3_c12_maintenance");
+            yield return Visit(cero, kael, new Vector2(428.0f, F12 + .1f), "act3_c12_descent");
+
+            // 2. C13 (escena 10): Sincronía puzzle — sample veil (Cero), pressure valve (Kael), then both at the sphincter
+            var sync = Synchrony2D.Instance;
+            var sphincter = Gate("act3.gate.sample_sphincter");
+            Assert.NotNull(sphincter);
+            cero.TryWarpTo(new Vector2(444.4f, FJ + .1f));
+            kael.TryWarpTo(new Vector2(443.2f, FJ + .1f));
+            yield return Wait(.4f);
+            sync.ResetCooldown();
+            Assert.IsTrue(sync.TryPerform());
+            yield return Wait(1.0f);
+            Assert.IsFalse(sphincter.IsOpen, "the sample sphincter waits for both tasks");
+            cero.TryWarpTo(new Vector2(442.6f, FP + .1f));
+            yield return Push(cero, -4f, 1.0f, () => Gate("act3.gate.sample_veil").IsOpen);
+            Assert.IsTrue(Gate("act3.gate.sample_veil").IsOpen, "Cero infiltrates the sample veil");
+            yield return Visit(cero, kael, new Vector2(441.6f, FP + .1f), "act3_c13_pit_bottom");
+            FlowValve2D valve = null;
+            foreach (var v in Object.FindObjectsByType<FlowValve2D>()) if (v.Id == "act3.valve.pressure") valve = v;
+            Assert.NotNull(valve);
+            switcher.SetActiveCharacter(kael);
+            yield return Wait(.3f);
+            kael.TryWarpTo(new Vector2(438.0f, 29.5f));
+            yield return Wait(.3f);
+            valve.Interact(kael);
+            Assert.IsTrue(GameSession.HasFlag("act3.valve.pressure"), "Kael contains the pressure");
+            switcher.SetActiveCharacter(cero);
+            yield return Wait(.2f);
+            cero.TryWarpTo(new Vector2(444.4f, FJ + .1f));
+            kael.TryWarpTo(new Vector2(443.2f, FJ + .1f));
+            yield return Wait(.4f);
+            sync.ResetCooldown();
+            Assert.IsTrue(sync.TryPerform());
+            yield return Wait(1.0f);
+            Assert.IsTrue(sphincter.IsOpen, "both tasks done: the Synchrony opens the sample sphincter");
+            Capture("act3_c13_sphincter");
+
+            // 3. C14 (escena 11): the archive fragments, never the full truth
+            yield return Visit(cero, kael, new Vector2(444.0f, F14 + .1f), "act3_c14_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_ArchiveFragmentsRead"), 3f);
+            Assert.IsTrue(GameSession.HasFlag("A3_ArchiveFragmentsRead"), "escena 11 · A3_ArchiveFragmentsRead");
+            Assert.IsFalse(GameSession.HasFlag("A3_OriginRevealed"), "the origin is not revealed before the Guardian");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            yield return Visit(cero, kael, new Vector2(450.0f, F14 + .1f), "act3_c14_archive");
+
+            // 4. C15 (escena 12): triple jump — beyond a double jump from the balcony, within a triple
+            Assert.AreEqual(1, cero.ExtraAirJumps, "double jump before the tower");
+            yield return Visit(cero, kael, new Vector2(427.6f, 50.0f), "act3_c15_balcony_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("ability.triple_jump"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("CeroTripleJumpUnlocked") && GameSession.HasFlag("ability.triple_jump"), "escena 12 · triple jump");
+            yield return WaitFor(() => !director.IsLocked, 3f);
+            yield return Wait(.3f);
+            Assert.AreEqual(2, cero.ExtraAirJumps, "Cero now jumps three times");
+            Assert.AreEqual(1, kael.ExtraAirJumps, "Kael keeps his double jump");
+            yield return Visit(cero, kael, new Vector2(416.0f, 56.6f), "act3_c15_high_ledge");
+            yield return Visit(cero, kael, new Vector2(398.0f, 56.6f), "act3_c15_lab_corridor");
+
+            // 5. C17 (escena 14): Kael's Containment Impact — the plate gives way, the anchor opens the archive hatch
+            switcher.SetActiveCharacter(kael);
+            yield return Wait(.3f);
+            kael.TryWarpTo(new Vector2(466.6f, F17 + .1f));
+            cero.TryWarpTo(new Vector2(465.2f, F17 + .1f));
+            yield return WaitFor(() => GameSession.IsPowerUnlocked(PowerIds.KaelContainmentImpact), 4f);
+            Assert.IsTrue(GameSession.IsPowerUnlocked(PowerIds.KaelContainmentImpact), "escena 14 · Impacto de contención");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            var kaelPower = kael.GetComponent<CharacterPower2D>();
+            var kaelLoadout = kael.GetComponent<PowerLoadout2D>();
+            Assert.IsTrue(kaelLoadout.TrySelect(2), "Kael equips the Impacto de contención");
+            kael.GetComponent<CombatHealth2D>().GrantInvulnerability(30f);
+            cero.GetComponent<CombatHealth2D>().GrantInvulnerability(30f);
+            kael.TryWarpTo(new Vector2(477.2f, F17 + 1.6f));   // in the air: it dives down onto the anchor
+            GameSession.RestoreEnergyFull();
+            yield return null;
+            Assert.IsTrue(kaelPower.TryActivate(), "the impact fires");
+            yield return WaitFor(() => !kaelPower.IsCasting, 2f);
+            Assert.IsTrue(GameSession.HasFlag("act3.anchor.intervention"), "the impact wakes the containment anchor");
+            FlowDoor2D hatch = null;
+            foreach (var door in Object.FindObjectsByType<FlowDoor2D>()) if (door.Id == "act3.door.archive_hatch") hatch = door;
+            yield return WaitFor(() => hatch != null && hatch.IsOpen, 2f);
+            Assert.IsTrue(hatch.IsOpen, "… and the archive hatch opens (loop C14↔C17)");
+            Capture("act3_c17_anchor");
+            kael.TryWarpTo(new Vector2(470.0f, F17 + .1f));
+            GameSession.RestoreEnergyFull();
+            yield return Wait(4.2f);   // power cooldown
+            Assert.IsTrue(kaelPower.TryActivate(), "a second impact on the cracked plate");
+            yield return WaitFor(() => !kaelPower.IsCasting, 2f);
+            Assert.IsTrue(Gate("act3.gate.intervention_plate").IsOpen, "the plate gives way");
+            yield return WaitFor(() => kael.transform.position.y < 13.0f, 3f);
+            Assert.Less(kael.transform.position.y, 13.0f, "Kael drops through the broken floor into the Cámara de Ruptura | y=" + kael.transform.position.y);
+
+            // 6. C16 (escena 13): Cero's Organic Rupture — the focus wall bursts, the mark it leaves, the shortcut to the pit
+            switcher.SetActiveCharacter(cero);
+            yield return Wait(.3f);
+            cero.TryWarpTo(new Vector2(473.0f, F16 + .1f));
+            kael.TryWarpTo(new Vector2(471.6f, F16 + .1f));
+            yield return WaitFor(() => GameSession.IsPowerUnlocked(PowerIds.CeroRupture), 4f);
+            Assert.IsTrue(GameSession.IsPowerUnlocked(PowerIds.CeroRupture), "escena 13 · Ruptura orgánica");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            var ceroPower = cero.GetComponent<CharacterPower2D>();
+            Assert.IsTrue(cero.GetComponent<PowerLoadout2D>().TrySelect(2), "Cero equips the Ruptura orgánica");
+            cero.TryWarpTo(new Vector2(475.6f, F16 + .1f));
+            GameSession.RestoreEnergyFull();
+            yield return Wait(.2f);
+            int energy = GameSession.Energy;
+            Assert.IsTrue(ceroPower.TryActivate(), "the rupture charges");
+            Assert.AreEqual(energy - BalanceConfig.RuptureEnergyCost, GameSession.Energy, "it costs 2 energy");
+            Assert.IsFalse(Gate("act3.gate.focus_fragile").IsOpen, "nothing breaks during the charge");
+            yield return WaitFor(() => !ceroPower.IsCasting, 2f);
+            Assert.IsTrue(Gate("act3.gate.focus_fragile").IsOpen, "the burst breaks the fragile tissue");
+            Assert.NotNull(GameObject.Find("Rupture mark"), "and leaves a small green mark");
+            yield return WaitFor(() => GameSession.HasFlag("act3.dialogue.rupture_mark"), 3f);
+            Assert.IsTrue(GameSession.HasFlag("act3.dialogue.rupture_mark"), "«Abrió el paso... — Y dañó el tejido.»");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            yield return Wait(.6f);
+            Capture("act3_c16_rupture");
+            cero.TryWarpTo(new Vector2(448.6f, FP + .1f));
+            GameSession.RestoreEnergyFull();
+            yield return Wait(4.2f);
+            Assert.IsTrue(ceroPower.TryActivate());
+            yield return WaitFor(() => !ceroPower.IsCasting, 2f);
+            Assert.IsTrue(Gate("act3.gate.sample_fragile").IsOpen, "the fragile divider opens the shortcut back to the pit (loop C12↔C16)");
+            yield return Visit(cero, kael, new Vector2(462.0f, F16 + .1f), "act3_c16_chamber");
+            yield return Visit(cero, kael, new Vector2(462.0f, F17 + .1f), "act3_c17_room");
+            Assert.IsFalse(director.IsDeathSequence);
+            Assert.IsTrue(GameSession.Save("labs"), "the abilities save");
+            yield return new ExitPlayMode();
+        }
     }
 }

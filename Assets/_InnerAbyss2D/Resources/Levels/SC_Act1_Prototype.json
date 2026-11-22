@@ -83,13 +83,25 @@
    "id": "act3.area.districts",
    "name": "Distritos Orgánicos",
    "minX": 347.0,
-   "maxX": 460.0,
+   "maxX": 414.0,
    "color": "#E8B98C",
    "rockTint": "#FFEADF",
    "terrain": "act3",
    "backdropMix": 0.75,
    "tendrils": "#D27A80",
    "_src": "act3a"
+  },
+  {
+   "id": "act3.area.labs",
+   "name": "Laboratorios Sepultados",
+   "minX": 414.0,
+   "maxX": 520.0,
+   "color": "#63D3D6",
+   "rockTint": "#E6ECFF",
+   "terrain": "act3",
+   "backdropMix": 0.7,
+   "tendrils": "#8361B6",
+   "_src": "act3c"
   }
  ],
  "sectors": [
@@ -117,9 +129,9 @@
    "name": "Ciudad de Carne",
    "coreId": "act3.core.city",
    "x": 306,
-   "y": 10,
-   "w": 110,
-   "h": 51,
+   "y": 7,
+   "w": 178,
+   "h": 63,
    "_src": "act3a"
   }
  ],
@@ -1264,22 +1276,6 @@
    "_src": "act3b"
   },
   {
-   "type": "blocked",
-   "id": "act3.block.c12",
-   "label": "C12 · Descenso Sellado",
-   "x": 413.0,
-   "y": 30.4,
-   "_src": "act3b"
-  },
-  {
-   "type": "blocked",
-   "id": "act3.block.c15",
-   "label": "C15 · Torre de la División (laboratorio sellado)",
-   "x": 397.6,
-   "y": 57.0,
-   "_src": "act3b"
-  },
-  {
    "type": "npc",
    "id": "act3.npc.porter_c",
    "label": "Portador del Barrio",
@@ -1430,6 +1426,96 @@
    ],
    "repeat": "...",
    "_src": "act3b"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.descent",
+   "x": 430.6,
+   "y": 17.6,
+   "_src": "act3c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.pit",
+   "x": 433.8,
+   "y": 29.4,
+   "_src": "act3c"
+  },
+  {
+   "type": "sanctuary",
+   "id": "act3.sanctuary.archive",
+   "label": "Archivo de Contención",
+   "x": 437.4,
+   "y": 39.8,
+   "style": "shrine_petals",
+   "_src": "act3c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.tower",
+   "x": 416.4,
+   "y": 39.8,
+   "_src": "act3c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.rupture",
+   "x": 459.0,
+   "y": 11.6,
+   "_src": "act3c"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.intervention",
+   "x": 461.4,
+   "y": 21.6,
+   "_src": "act3c"
+  },
+  {
+   "type": "mutagen",
+   "id": "act3.mutagen.sample",
+   "x": 437.6,
+   "y": 14.2,
+   "amount": 2,
+   "_src": "act3c"
+  },
+  {
+   "type": "capacity_energy",
+   "id": "act3.capacity.tower",
+   "x": 428.4,
+   "y": 63.0,
+   "_src": "act3c"
+  },
+  {
+   "type": "mutagen",
+   "id": "act3.mutagen.focus",
+   "x": 479.0,
+   "y": 12.2,
+   "amount": 3,
+   "_src": "act3c"
+  },
+  {
+   "type": "node_health",
+   "id": "act3.node.archive",
+   "x": 452.0,
+   "y": 39.8,
+   "_src": "act3c"
+  },
+  {
+   "type": "blocked",
+   "id": "act3.block.c18",
+   "label": "C18 · Conducto de las Tres Llaves",
+   "x": 433.0,
+   "y": 60.0,
+   "_src": "act3c"
+  },
+  {
+   "type": "blocked",
+   "id": "act3.block.c18b",
+   "label": "C18 · Conducto de las Tres Llaves",
+   "x": 463.0,
+   "y": 40.6,
+   "_src": "act3c"
   }
  ],
  "dialogues": [
@@ -2358,6 +2444,184 @@
     }
    ],
    "_src": "act3b"
+  },
+  {
+   "id": "A3_LabEntranceOpen",
+   "x": 432.8,
+   "y": 19.4,
+   "w": 1.6,
+   "h": 3.4,
+   "autosave": true,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "La membrana me deja pasar."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Es extraño. Ten cuidado."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Hay una ruta de mantenimiento por arriba. Nos vemos al otro lado."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "act3.dialogue.samples",
+   "x": 434.6,
+   "y": 31.0,
+   "w": 1.6,
+   "h": 3.4,
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Una válvula contiene la presión del canal; el velo del fondo guarda las muestras."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces cada uno a lo suyo... y luego juntos."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "A3_ArchiveFragmentsRead",
+   "x": 444.0,
+   "y": 41.6,
+   "w": 1.6,
+   "h": 3.4,
+   "autosave": true,
+   "lines": [
+    {
+     "speaker": "Registro",
+     "text": "«...Proyecto C-0... muestra de intervención...»"
+    },
+    {
+     "speaker": "Registro",
+     "text": "«...agente sintético... respuesta inmunológica...»"
+    },
+    {
+     "speaker": "Cero",
+     "text": "C... cero... ¿será una coincidencia?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "No saltemos a conclusiones."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces encontraremos el registro completo."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "CeroTripleJumpUnlocked",
+   "x": 427.6,
+   "y": 51.6,
+   "w": 1.6,
+   "h": 3.4,
+   "autosave": true,
+   "grantFlag": "ability.triple_jump",
+   "message": "TRIPLE SALTO — Cero puede saltar una vez más en el aire.",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "El aire aquí... me empuja hacia arriba."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No sabía que podías hacer eso."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Yo tampoco."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "CeroOrganicRuptureUnlocked",
+   "x": 473.0,
+   "y": 13.4,
+   "w": 1.6,
+   "h": 3.4,
+   "autosave": true,
+   "unlockPower": "cero.rupture",
+   "message": "RUPTURA ORGÁNICA — Cero (3): carga y estalla; rompe el tejido frágil. Cuesta 2 de energía.",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Este foco... reacciona a mí."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Cero, apártate de él."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No. Me está enseñando algo."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "act3.dialogue.rupture_mark",
+   "x": 476.2,
+   "y": 13.4,
+   "w": 1.6,
+   "h": 3.4,
+   "requiresFlag": "act3.gate.focus_fragile",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Abrió el paso..."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Y dañó el tejido."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Puedo aprender a controlarlo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Eso espero."
+    }
+   ],
+   "_src": "act3c"
+  },
+  {
+   "id": "KaelContainmentImpactUnlocked",
+   "x": 466.6,
+   "y": 23.4,
+   "w": 1.6,
+   "h": 3.4,
+   "autosave": true,
+   "unlockPower": "kael.containment_impact",
+   "message": "IMPACTO DE CONTENCIÓN — Kael (3): golpe descendente; quiebra placas y despierta anclajes. Cuesta 2 de energía.",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Este sistema de defensa... me reconoce."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Contener también puede abrir caminos."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces seguimos necesitándonos."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Eso nunca estuvo en duda."
+    }
+   ],
+   "_src": "act3c"
   }
  ],
  "coopPuzzles": [
@@ -2835,13 +3099,6 @@
     "_src": "act3b"
    },
    {
-    "x0": 410.0,
-    "x1": 412.0,
-    "top": 60.0,
-    "bottom": 37.8,
-    "_src": "act3b"
-   },
-   {
     "x0": 371.0,
     "x1": 373.0,
     "top": 60.0,
@@ -2853,13 +3110,6 @@
     "x1": 412.0,
     "top": 60.0,
     "bottom": 58.6,
-    "_src": "act3b"
-   },
-   {
-    "x0": 414.0,
-    "x1": 416.0,
-    "top": 36.8,
-    "bottom": 29.4,
     "_src": "act3b"
    },
    {
@@ -2882,6 +3132,209 @@
     "top": 56.4,
     "bottom": 55.4,
     "_src": "act3b"
+   },
+   {
+    "x0": 416.0,
+    "x1": 420.0,
+    "top": 29.4,
+    "bottom": 17.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 420.0,
+    "x1": 436.0,
+    "top": 17.6,
+    "bottom": 9.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 412.0,
+    "x1": 432.0,
+    "top": 39.8,
+    "bottom": 33.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 432.0,
+    "x1": 440.0,
+    "top": 29.4,
+    "bottom": 28.4,
+    "_src": "act3c"
+   },
+   {
+    "x0": 436.0,
+    "x1": 456.0,
+    "top": 13.6,
+    "bottom": 9.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 432.0,
+    "x1": 446.0,
+    "top": 39.8,
+    "bottom": 33.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 446.0,
+    "x1": 447.2,
+    "top": 21.6,
+    "bottom": 16.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 446.0,
+    "x1": 447.2,
+    "top": 37.8,
+    "bottom": 26.4,
+    "_src": "act3c"
+   },
+   {
+    "x0": 442.0,
+    "x1": 446.0,
+    "top": 21.6,
+    "bottom": 20.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 447.2,
+    "x1": 456.0,
+    "top": 21.6,
+    "bottom": 20.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 436.0,
+    "x1": 441.0,
+    "top": 16.0,
+    "bottom": 15.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 432.0,
+    "x1": 448.6,
+    "top": 39.8,
+    "bottom": 37.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 455.0,
+    "x1": 457.9,
+    "top": 39.8,
+    "bottom": 37.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 460.1,
+    "x1": 462.0,
+    "top": 39.8,
+    "bottom": 37.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 434.0,
+    "x1": 462.0,
+    "top": 48.0,
+    "bottom": 46.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 462.0,
+    "x1": 464.0,
+    "top": 48.0,
+    "bottom": 37.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 456.0,
+    "x1": 457.9,
+    "top": 37.8,
+    "bottom": 29.4,
+    "_src": "act3c"
+   },
+   {
+    "x0": 460.1,
+    "x1": 482.0,
+    "top": 37.8,
+    "bottom": 29.4,
+    "_src": "act3c"
+   },
+   {
+    "x0": 456.0,
+    "x1": 468.5,
+    "top": 21.6,
+    "bottom": 19.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 471.5,
+    "x1": 480.0,
+    "top": 21.6,
+    "bottom": 19.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 480.0,
+    "x1": 482.0,
+    "top": 37.8,
+    "bottom": 9.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 456.0,
+    "x1": 480.0,
+    "top": 11.6,
+    "bottom": 9.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 410.0,
+    "x1": 412.0,
+    "top": 55.4,
+    "bottom": 37.8,
+    "_src": "act3c"
+   },
+   {
+    "x0": 401.0,
+    "x1": 418.0,
+    "top": 56.4,
+    "bottom": 55.4,
+    "_src": "act3c"
+   },
+   {
+    "x0": 410.0,
+    "x1": 412.0,
+    "top": 68.0,
+    "bottom": 60.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 432.0,
+    "x1": 434.0,
+    "top": 68.0,
+    "bottom": 46.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 410.0,
+    "x1": 434.0,
+    "top": 68.0,
+    "bottom": 66.6,
+    "_src": "act3c"
+   },
+   {
+    "x0": 424.0,
+    "x1": 431.0,
+    "top": 49.8,
+    "bottom": 49.0,
+    "_src": "act3c"
+   },
+   {
+    "x0": 425.4,
+    "x1": 431.0,
+    "top": 62.4,
+    "bottom": 61.6,
+    "_src": "act3c"
    }
   ],
   "platforms": [
@@ -3526,6 +3979,195 @@
     "top": 47.8,
     "kind": "membrane",
     "_src": "act3b"
+   },
+   {
+    "x0": 420.4,
+    "x1": 422.4,
+    "top": 27.2,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 423.0,
+    "x1": 425.0,
+    "top": 25.2,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 426.0,
+    "x1": 428.0,
+    "top": 23.2,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 429.0,
+    "x1": 431.0,
+    "top": 21.2,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 423.0,
+    "x1": 426.0,
+    "top": 29.6,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 428.0,
+    "x1": 431.0,
+    "top": 29.6,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 441.0,
+    "x1": 443.0,
+    "top": 25.4,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 437.0,
+    "x1": 439.0,
+    "top": 21.4,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 438.6,
+    "x1": 440.8,
+    "top": 17.4,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 441.0,
+    "x1": 442.4,
+    "top": 19.4,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 452.0,
+    "x1": 454.4,
+    "top": 23.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 449.0,
+    "x1": 451.4,
+    "top": 25.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 452.0,
+    "x1": 454.4,
+    "top": 27.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 449.0,
+    "x1": 451.4,
+    "top": 29.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 452.0,
+    "x1": 454.4,
+    "top": 31.8,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 449.0,
+    "x1": 451.4,
+    "top": 33.8,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 452.0,
+    "x1": 454.4,
+    "top": 35.8,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 449.0,
+    "x1": 451.4,
+    "top": 37.6,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 448.6,
+    "x1": 455.0,
+    "top": 39.8,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 458.1,
+    "x1": 459.9,
+    "top": 31.2,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 458.1,
+    "x1": 459.9,
+    "top": 33.2,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 458.1,
+    "x1": 459.9,
+    "top": 35.2,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 458.1,
+    "x1": 459.9,
+    "top": 37.2,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 414.0,
+    "x1": 417.0,
+    "top": 41.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 419.0,
+    "x1": 422.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "_src": "act3c"
+   },
+   {
+    "x0": 424.0,
+    "x1": 427.0,
+    "top": 45.8,
+    "kind": "nodule",
+    "_src": "act3c"
+   },
+   {
+    "x0": 420.0,
+    "x1": 423.0,
+    "top": 47.8,
+    "kind": "membrane",
+    "_src": "act3c"
    }
   ],
   "bridges": [
@@ -6533,6 +7175,417 @@
     "color": "#D8FFF8",
     "order": -3,
     "_src": "act3b"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 424.0,
+    "y": 17.6,
+    "h": 1.8,
+    "order": -8,
+    "scale": 1,
+    "color": "#D8FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/crystal_cluster",
+    "x": 433.6,
+    "y": 17.6,
+    "h": 1.0,
+    "order": -4,
+    "scale": -1,
+    "color": "#E8FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 437.6,
+    "y": 13.6,
+    "h": 1.4,
+    "order": -9,
+    "scale": 1,
+    "color": "#E0FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 452.0,
+    "y": 13.6,
+    "h": 1.6,
+    "order": -8,
+    "scale": -1,
+    "color": "#D0FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 440.0,
+    "y": 39.8,
+    "h": 2.6,
+    "order": -14,
+    "scale": 1,
+    "color": "#C8F4FF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 448.4,
+    "y": 39.8,
+    "h": 1.7,
+    "order": -8,
+    "scale": 1,
+    "color": "#E8FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 456.4,
+    "y": 39.8,
+    "h": 2.4,
+    "order": -14,
+    "scale": -1,
+    "color": "#C8F4FF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_violet",
+    "x": 434.6,
+    "y": 39.8,
+    "h": 2.0,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_violet",
+    "x": 416.0,
+    "y": 39.8,
+    "h": 1.8,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/crystal_cluster",
+    "x": 429.6,
+    "y": 49.8,
+    "h": 1.1,
+    "order": -4,
+    "scale": -1,
+    "color": "#E8FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/crystal_cluster",
+    "x": 474.0,
+    "y": 11.6,
+    "h": 1.4,
+    "order": -4,
+    "scale": 1,
+    "color": "#C8FFB0",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 476.4,
+    "y": 11.6,
+    "h": 1.7,
+    "order": -9,
+    "scale": -1,
+    "color": "#C8FFB8",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 466.0,
+    "y": 21.6,
+    "h": 2.4,
+    "order": -14,
+    "scale": 1,
+    "color": "#D0F0FF",
+    "_src": "act3c"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 476.0,
+    "y": 21.6,
+    "h": 1.5,
+    "order": -8,
+    "scale": -1,
+    "color": "#E0FFFF",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 423.4,
+    "y": 33.0,
+    "h": 3.6499999999999986,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 425.6,
+    "y": 33.0,
+    "h": 3.6499999999999986,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 428.4,
+    "y": 33.0,
+    "h": 3.6499999999999986,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 430.6,
+    "y": 33.0,
+    "h": 3.6499999999999986,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 419.4,
+    "y": 49.0,
+    "h": 5.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 421.6,
+    "y": 49.0,
+    "h": 5.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 420.4,
+    "y": 49.0,
+    "h": 1.4500000000000028,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 422.6,
+    "y": 49.0,
+    "h": 1.4500000000000028,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 414.4,
+    "y": 49.0,
+    "h": 7.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 416.6,
+    "y": 49.0,
+    "h": 7.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 424.4,
+    "y": 49.0,
+    "h": 3.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "cord",
+    "x": 426.6,
+    "y": 49.0,
+    "h": 3.450000000000003,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8C78B8",
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 474.0,
+    "y": 14.0,
+    "w": 5,
+    "scale": 0.8,
+    "color": "#A7DB69",
+    "speed": 0.9,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 426.0,
+    "y": 22.0,
+    "w": 14,
+    "scale": 0.8,
+    "color": "#63D3D6",
+    "speed": 0.4,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 442.0,
+    "y": 20.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#8361B6",
+    "speed": 0.45,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 447.0,
+    "y": 42.4,
+    "w": 22,
+    "scale": 0.8,
+    "color": "#63D3D6",
+    "speed": 0.35,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 422.0,
+    "y": 52.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#8361B6",
+    "speed": 0.4,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 466.0,
+    "y": 24.6,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#63D3D6",
+    "speed": 0.45,
+    "_src": "act3c"
+   },
+   {
+    "type": "light",
+    "x": 465.0,
+    "y": 14.6,
+    "w": 24,
+    "scale": 0.8,
+    "color": "#A7DB69",
+    "speed": 0.35,
+    "_src": "act3c"
+   },
+   {
+    "type": "motes",
+    "x": 426,
+    "y": 24,
+    "w": 20,
+    "h": 10,
+    "count": 16,
+    "color": "#C8F0FF",
+    "order": -3,
+    "_src": "act3c"
+   },
+   {
+    "type": "motes",
+    "x": 446,
+    "y": 26,
+    "w": 20,
+    "h": 22,
+    "count": 16,
+    "color": "#D8D0FF",
+    "order": -3,
+    "_src": "act3c"
+   },
+   {
+    "type": "motes",
+    "x": 447,
+    "y": 43,
+    "w": 30,
+    "h": 5,
+    "count": 16,
+    "color": "#C8F8FF",
+    "order": -3,
+    "_src": "act3c"
+   },
+   {
+    "type": "motes",
+    "x": 422,
+    "y": 53,
+    "w": 20,
+    "h": 26,
+    "count": 16,
+    "color": "#D8C8FF",
+    "order": -3,
+    "_src": "act3c"
+   },
+   {
+    "type": "motes",
+    "x": 464,
+    "y": 16,
+    "w": 32,
+    "h": 8,
+    "count": 16,
+    "color": "#D8FFC8",
+    "order": -3,
+    "_src": "act3c"
    }
   ],
   "pulses": [
@@ -6844,6 +7897,71 @@
     "h": 4.6,
     "w": 0.8,
     "_src": "act2c"
+   },
+   {
+    "id": "act3.gate.lab_veil",
+    "kind": "dense",
+    "x": 435.0,
+    "y": 17.6,
+    "h": 3.6,
+    "w": 1.0,
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.gate.sample_veil",
+    "kind": "dense",
+    "x": 440.6,
+    "y": 13.6,
+    "h": 2.0,
+    "w": 0.8,
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.gate.sample_sphincter",
+    "kind": "sync",
+    "x": 446.6,
+    "y": 21.6,
+    "h": 4.8,
+    "w": 1.2,
+    "requires": "act3.gate.sample_veil&act3.valve.pressure",
+    "hint": "El esfínter de muestras late a dos ritmos: Cero debe infiltrar el velo del fondo y Kael contener la presión de la válvula.",
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.gate.sample_fragile",
+    "kind": "fragile",
+    "x": 446.6,
+    "y": 13.6,
+    "h": 3.0,
+    "w": 1.2,
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.gate.focus_fragile",
+    "kind": "fragile",
+    "x": 477.4,
+    "y": 11.6,
+    "h": 3.2,
+    "w": 1.0,
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.gate.intervention_plate",
+    "kind": "fracture",
+    "x": 470.0,
+    "y": 20.8,
+    "h": 0.8,
+    "w": 3.0,
+    "_src": "act3c"
+   },
+   {
+    "id": "act3.anchor.intervention",
+    "kind": "anchor",
+    "x": 478.6,
+    "y": 21.6,
+    "h": 1.2,
+    "w": 0.8,
+    "_src": "act3c"
    }
   ],
   "acid": [
@@ -7231,6 +8349,54 @@
      "y1": 36.8,
      "round": 1.8,
      "_src": "act3b"
+    },
+    {
+     "x0": 416.0,
+     "x1": 436.2,
+     "y0": 17.8,
+     "y1": 33.0,
+     "round": 1.6,
+     "_src": "act3c"
+    },
+    {
+     "x0": 436.0,
+     "x1": 456.2,
+     "y0": 13.8,
+     "y1": 33.0,
+     "round": 1.4,
+     "_src": "act3c"
+    },
+    {
+     "x0": 432.0,
+     "x1": 462.2,
+     "y0": 40.0,
+     "y1": 46.0,
+     "round": 1.6,
+     "_src": "act3c"
+    },
+    {
+     "x0": 412.0,
+     "x1": 432.2,
+     "y0": 40.0,
+     "y1": 66.6,
+     "round": 2.4,
+     "_src": "act3c"
+    },
+    {
+     "x0": 447.2,
+     "x1": 480.2,
+     "y0": 11.8,
+     "y1": 20.8,
+     "round": 1.4,
+     "_src": "act3c"
+    },
+    {
+     "x0": 456.0,
+     "x1": 480.2,
+     "y0": 21.8,
+     "y1": 29.4,
+     "round": 1.4,
+     "_src": "act3c"
     }
    ]
   },
@@ -7326,6 +8492,19 @@
     "label": "Una escotilla del canal. Se acciona desde abajo.",
     "openMessage": "La escotilla se abre: el canal conecta con el Ascensor Arterial.",
     "_src": "act3b"
+   },
+   {
+    "id": "act3.door.archive_hatch",
+    "x": 459.0,
+    "y": 39.8,
+    "w": 2.2,
+    "horizontal": true,
+    "flags": [
+     "act3.anchor.intervention"
+    ],
+    "label": "Una escotilla sellada por un anclaje de contención.",
+    "openMessage": "El anclaje despierta: la escotilla entre la Sala de Intervenciones y el Archivo se abre.",
+    "_src": "act3c"
    }
   ],
   "currents": [
@@ -7366,6 +8545,14 @@
     "label": "Abrir la escotilla del canal",
     "message": "El canal empuja la escotilla hacia arriba: atajo al Ascensor Arterial.",
     "_src": "act3b"
+   },
+   {
+    "id": "act3.valve.pressure",
+    "x": 438.6,
+    "y": 29.4,
+    "label": "Contener la presión del canal de muestras",
+    "message": "La presión se contiene. El esfínter de muestras late un poco más fuerte.",
+    "_src": "act3c"
    }
   ]
  },
@@ -7685,6 +8872,42 @@
    "health": 4,
    "zone": 1.6,
    "_src": "act3b"
+  },
+  {
+   "kind": "fragment",
+   "profile": "a3_fragment",
+   "x": 466.0,
+   "y": 11.6,
+   "health": 4,
+   "zone": 2.2,
+   "_src": "act3c"
+  },
+  {
+   "kind": "fragment",
+   "profile": "a3_blade",
+   "variant": "agile",
+   "x": 444.0,
+   "y": 39.8,
+   "health": 5,
+   "zone": 2.4,
+   "_src": "act3c"
+  },
+  {
+   "kind": "immune",
+   "profile": "a3_patroller",
+   "x": 464.4,
+   "y": 21.6,
+   "health": 7,
+   "zone": 2.0,
+   "_src": "act3c"
+  },
+  {
+   "kind": "parasite",
+   "x": 426.0,
+   "y": 22.4,
+   "zone": 2.4,
+   "health": 3,
+   "_src": "act3c"
   }
  ],
  "rooms": [
@@ -8193,6 +9416,66 @@
    "y0": 28.8,
    "y1": 36.8,
    "_src": "act3b"
+  },
+  {
+   "id": "a3c12",
+   "name": "C12 · Descenso Sellado",
+   "area": "city",
+   "x0": 416.0,
+   "x1": 436.0,
+   "y0": 17.0,
+   "y1": 33.0,
+   "_src": "act3c"
+  },
+  {
+   "id": "a3c13",
+   "name": "C13 · Foso de las Muestras",
+   "area": "city",
+   "x0": 436.0,
+   "x1": 456.0,
+   "y0": 13.0,
+   "y1": 37.8,
+   "_src": "act3c"
+  },
+  {
+   "id": "a3c14",
+   "name": "C14 · Archivo de Contención",
+   "area": "city",
+   "x0": 432.0,
+   "x1": 462.0,
+   "y0": 39.6,
+   "y1": 46.0,
+   "_src": "act3c"
+  },
+  {
+   "id": "a3c15",
+   "name": "C15 · Torre de la División",
+   "area": "city",
+   "x0": 401.0,
+   "x1": 432.0,
+   "y0": 39.6,
+   "y1": 66.6,
+   "_src": "act3c"
+  },
+  {
+   "id": "a3c16",
+   "name": "C16 · Cámara de Ruptura",
+   "area": "city",
+   "x0": 447.2,
+   "x1": 480.0,
+   "y0": 11.0,
+   "y1": 20.8,
+   "_src": "act3c"
+  },
+  {
+   "id": "a3c17",
+   "name": "C17 · Sala de Intervenciones",
+   "area": "city",
+   "x0": 456.0,
+   "x1": 480.0,
+   "y0": 21.0,
+   "y1": 29.4,
+   "_src": "act3c"
   }
  ],
  "links": [
@@ -8593,6 +9876,73 @@
    "kind": "shortcut",
    "requiresFlag": "act3.valve.canal",
    "_src": "act3b"
+  },
+  {
+   "a": "a3c11",
+   "b": "a3c12",
+   "kind": "path",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c12",
+   "b": "a3c13",
+   "kind": "path",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c13",
+   "b": "a3c14",
+   "kind": "vertical",
+   "requiresFlag": "act3.gate.sample_sphincter",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c13",
+   "b": "a3c17",
+   "kind": "path",
+   "requiresFlag": "act3.gate.sample_sphincter",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c13",
+   "b": "a3c16",
+   "kind": "path",
+   "requiresFlag": "act3.gate.sample_sphincter",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c14",
+   "b": "a3c15",
+   "kind": "path",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c09",
+   "b": "a3c15",
+   "kind": "shortcut",
+   "requiresFlag": "ability.triple_jump",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c16",
+   "b": "a3c17",
+   "kind": "shortcut",
+   "requiresFlag": "act3.gate.intervention_plate",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c14",
+   "b": "a3c17",
+   "kind": "shortcut",
+   "requiresFlag": "act3.anchor.intervention",
+   "_src": "act3c"
+  },
+  {
+   "a": "a3c12",
+   "b": "a3c16",
+   "kind": "shortcut",
+   "requiresFlag": "act3.gate.sample_fragile",
+   "_src": "act3c"
   }
  ],
  "objectives": [
@@ -8737,6 +10087,33 @@
    "doneFlag": "A3_ClinicVisited",
    "requires": "A3_CityHubVisited",
    "_src": "act3b"
+  },
+  {
+   "id": "act3.obj.labs",
+   "text": "Busca los laboratorios bajo la ciudad",
+   "x": 432.8,
+   "y": 17.6,
+   "doneFlag": "A3_LabEntranceOpen",
+   "requires": "A3_ClinicVisited",
+   "_src": "act3c"
+  },
+  {
+   "id": "act3.obj.samples",
+   "text": "Abre el esfínter del Foso de las Muestras juntos",
+   "x": 446.6,
+   "y": 21.6,
+   "doneFlag": "act3.gate.sample_sphincter",
+   "requires": "A3_LabEntranceOpen",
+   "_src": "act3c"
+  },
+  {
+   "id": "act3.obj.archive",
+   "text": "Lee los registros del Archivo de Contención",
+   "x": 444.0,
+   "y": 39.8,
+   "doneFlag": "A3_ArchiveFragmentsRead",
+   "requires": "act3.gate.sample_sphincter",
+   "_src": "act3c"
   }
  ]
 }

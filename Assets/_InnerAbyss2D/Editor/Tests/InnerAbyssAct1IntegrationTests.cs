@@ -393,7 +393,7 @@ namespace InnerAbyss2D.EditorTests
             return boxes;
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // floods the reachable space of the whole map (Acts I–III): several minutes in batchmode
         public IEnumerator Act1_NoImpossibleMandatoryJumpsAndSecretsNeedFutureAbilities()
         {
             tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssPlay5_" + System.Guid.NewGuid().ToString("N"));

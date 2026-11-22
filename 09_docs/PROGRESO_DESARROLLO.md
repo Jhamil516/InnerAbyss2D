@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
-| **III — Ciudad de Carne** | 🟡 incrementos 1–2 · 🧪 | 11 de 25 salas (C01–C11): Puertas de la Ciudad y Distritos Orgánicos, escenas 01–08, enemigos E31–E33. Siguiente: Laboratorios Sepultados (C12–C17) con triple salto, Ruptura orgánica e Impacto de contención. |
+| **III — Ciudad de Carne** | 🟡 incrementos 1–3 · 🧪 | 17 de 25 salas (C01–C17): Puertas, Distritos y Laboratorios Sepultados; escenas 01–14; enemigos E31–E33; triple salto, Ruptura orgánica e Impacto de contención. Siguiente: Umbral de los Registros (C18–C21) con el Guardián del Umbral. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
@@ -31,6 +31,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | `efdde6a` | `recovery/act2-zone-b` | Acto II, zona B (Copas Alveolares) + flor de Luma |
 | `621d5dd` | `recovery/act2-zone-c` | Acto II, zona C (Membranas Marchitas) + arreglo de la entrada al Acto II |
 | `05637ad` | `recovery/act2-zone-d` | Acto II, zona D (Madre de las Esporas, Membrana de la Elección) + muro invisible de x 90 retirado |
+| `27ce77d` | `recovery/act3-districts` | Acto III, salas C01–C11 (incrementos 1 y 2) |
 | `0298f1f` | `recovery/act2-bugfix` | Bestiario del Acto II, director de música, arreglos de bugs reportados (puertas, límites del mundo, control al morir, jefes que persiguen) |
 
 Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`, los paquetes de Editor del usuario (Aura / MCP for Unity / Autopilot: `Packages/manifest.json`, `packages-lock.json`, `Packages/Aura/`, `.Aura/`) y el borrado sin confirmar de los atlas antiguos de piezas de Cero y Kael. Nunca push sin permiso.
@@ -112,6 +113,13 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Decorado:** nuevo tipo `cord` (cordón fino de ancho fijo) para colgar las membranas de la bóveda; los zarcillos escalaban también en ancho y tapaban la sala.
 - **Datos:** `author_act3_zone_b.py` (`act3b`), después de `author_act3_zone_a.py`.
 
+### Incremento 3 — C12–C17 (2026-11-22)
+- **Salas:** C12 Descenso Sellado (velo inferior que Cero infiltra y ruta de mantenimiento por arriba, escena 09) · C13 Foso de las Muestras (puzle de Sincronía: Cero infiltra el velo de muestras, Kael contiene la presión con la válvula, ambos abren el esfínter; detrás, el cruce del laboratorio, escena 10) · C14 Archivo de Contención (fragmentos «Proyecto C-0», sin revelar la verdad, escena 11; santuario) · C15 Torre de la División (triple salto, escena 12; la cornisa alta lleva al laboratorio sellado de C09) · C16 Cámara de Ruptura (Ruptura orgánica, escena 13; el tejido frágil abre un atajo al foso) · C17 Sala de Intervenciones (Impacto de contención, escena 14; la placa fracturable cae a C16 y el anclaje abre la escotilla hacia el archivo).
+- **Habilidades:** `ability.triple_jump` (Cero: 2 saltos extra; Kael conserva el doble). **Ruptura orgánica** (Cero, tecla 3, 2 de energía): carga de 0,38 s, estallido de radio 2,7 que rompe compuertas `fragile`, daña y empuja, y deja una marca verde. **Impacto de contención** (Kael, tecla 3, 2 de energía): picado si está en el aire, onda de radio 2,5 que quiebra placas `fracture`, despierta anclajes `anchor`, daña, empuja y aturde.
+- **Sin bloqueos:** cada sala de habilidad se alcanza sin las otras dos; el laboratorio sellado de C09 queda fuera del doble salto y dentro del triple (comprobado con la altura de salto real). Las placas y anclajes no se sellan hasta el techo (no son pasos en un muro).
+- **Datos:** `author_act3_zone_c.py` (`act3c`), después de A y B; abre la pared este de la enfermería y la de C09 a la altura del laboratorio.
+- **Pendiente de pulido:** parte alta de la Torre y Sala de Intervenciones algo vacías y oscuras; animación propia para la carga de la Ruptura.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -135,7 +143,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **34 tests** (`InnerAbyssAct3Tests` con dos casos: C01–C06 y C07–C11).
+- Suite actual: **35 tests** (`InnerAbyssAct3Tests` con tres casos: C01–C06, C07–C11 y C12–C17 con habilidades).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
@@ -152,6 +160,9 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
 Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-22 — Acto III, incremento 3
+Laboratorios Sepultados C12–C17, triple salto, Ruptura orgánica e Impacto de contención, compuertas frágiles, placas fracturables y anclajes.
 
 ### 2026-11-22 — Acto III, incremento 1
 Salas C01–C06 de la Ciudad de Carne, habitantes ilustrados, terreno y música de la región. Con el visto bueno del usuario, incremento 2: C07–C11 y enemigos E31–E33.
