@@ -31,6 +31,68 @@ namespace InnerAbyss2D.Gameplay
     }
 
     /// <summary>
+    /// A sealed passage (story door, ability gate) must be sealed up to the ceiling: otherwise a jump, a double jump
+    /// or a moving platform carries the protagonist over it. When the level has built all of its tissue, the blocking
+    /// collider grows upward until it meets the first solid ceiling above (one-way membranes and moving platforms do
+    /// not count: they can be crossed from below), and a hanging tendril curtain shows the sealed upper part.
+    /// </summary>
+    public static class PassageSeal2D
+    {
+        public const float MaxReach = 18f;
+        private static readonly RaycastHit2D[] hits = new RaycastHit2D[16];
+
+        /// <summary>Distance from the top of the wall to the ceiling above it (MaxReach when the sky is open).</summary>
+        public static float CeilingGap(BoxCollider2D wall)
+        {
+            var b = wall.bounds;
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(1 << LevelGeometry2D.GroundLayer);
+            float gap = 0f;
+            foreach (float u in new[] { -.4f, 0f, .4f })
+            {
+                var origin = new Vector2(b.center.x + b.size.x * u, b.max.y + .02f);
+                int n = Physics2D.Raycast(origin, Vector2.up, filter, hits, MaxReach);
+                float ray = MaxReach;
+                for (int i = 0; i < n; i++)
+                {
+                    var c = hits[i].collider;
+                    if (c == null || c == wall || c.usedByEffector) continue;
+                    if (c.attachedRigidbody != null && c.attachedRigidbody.bodyType != RigidbodyType2D.Static) continue;
+                    if (c.GetComponentInParent<MovingPlatform2D>() != null || c.GetComponentInParent<CharacterMotor2D>() != null) continue;
+                    if (c.GetComponent<FlowDoor2D>() != null || c.GetComponent<AbilityGate2D>() != null) continue;
+                    ray = Mathf.Min(ray, hits[i].distance);
+                }
+                gap = Mathf.Max(gap, ray);
+            }
+            return gap;
+        }
+
+        /// <summary>Grows the wall to the ceiling. Returns the curtain shown over the added part (null when none was needed).</summary>
+        public static SpriteRenderer Seal(BoxCollider2D wall, Color tint)
+        {
+            if (wall == null || !wall.enabled) return null;
+            Physics2D.SyncTransforms();
+            float top = wall.bounds.max.y;
+            float gap = CeilingGap(wall);
+            if (gap < .15f) return null;
+            float add = gap + .15f;   // sink a little into the ceiling: no slit to squeeze through
+            Vector3 ls = wall.transform.lossyScale;
+            float sx = Mathf.Max(.0001f, Mathf.Abs(ls.x)), sy = Mathf.Max(.0001f, Mathf.Abs(ls.y));
+            wall.size = new Vector2(wall.size.x, wall.size.y + add / sy);
+            wall.offset = new Vector2(wall.offset.x, wall.offset.y + add * .5f / sy);
+            Physics2D.SyncTransforms();
+
+            var curtain = WorldArt2D.CreateSprite("deco_tendrils", wall.transform, Vector3.zero, add, tint, 1);
+            curtain.name = "Sealed upper passage";
+            var size = curtain.sprite.bounds.size;
+            float width = Mathf.Max(.9f, wall.bounds.size.x * 1.25f);
+            curtain.transform.localScale = new Vector3(width / Mathf.Max(.01f, size.x) / sx, add / Mathf.Max(.01f, size.y) / sy, 1f);
+            curtain.transform.position = new Vector3(wall.bounds.center.x, top + add * .5f, 0f);
+            return curtain;
+        }
+    }
+
+    /// <summary>
     /// Living door of the Mar Carmesí: two fleshy lobes sealing a passage. Persistent: it opens (with a
     /// retracting animation) the moment its flags exist and stays open on reload. While sealed it tells
     /// the player what it is waiting for. The blocking collider is a plain BoxCollider2D on the ground
@@ -46,6 +108,13 @@ namespace InnerAbyss2D.Gameplay
         private SpriteRenderer seam;
         private float openT = -1f, poll;
         private bool hinted;
+        private SpriteRenderer upperSeal;
+
+        private void Start()
+        {
+            // vertical doors close the whole passage up to the ceiling (hatches lie in a floor: nothing to jump over)
+            if (!IsOpen && def != null && !def.horizontal) upperSeal = PassageSeal2D.Seal(wall, new Color(.95f, .55f, .6f, .85f));
+        }
 
         public static FlowDoor2D Create(GeoDoor2D d, Transform root)
         {
@@ -112,6 +181,12 @@ namespace InnerAbyss2D.Gameplay
         private void ApplyOpen(float u)
         {
             float k = 1f - Mathf.SmoothStep(0f, 1f, u);
+            if (upperSeal != null)
+            {
+                var sc = upperSeal.color;
+                upperSeal.color = new Color(sc.r, sc.g, sc.b, .85f * k);
+                upperSeal.enabled = k > .01f;
+            }
             Vector3 axisA = def.horizontal ? Vector3.left : Vector3.up;
             float along = def.horizontal ? def.w : def.h;
             lobeA.localPosition = axisA * along * (.25f + .3f * (1f - k));

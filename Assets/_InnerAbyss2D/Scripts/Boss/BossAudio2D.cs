@@ -42,6 +42,9 @@ namespace InnerAbyss2D.Gameplay
         }
 
         /// <summary>0 = exploration ambience, 1 = phase I loop, 2 = phase II loop.</summary>
+        /// <summary>True while a licensed track plays (MusicDirector2D): the procedural loops stay silent.</summary>
+        public static bool ExternalMusic { get; set; }
+
         public static void SetCombatMusic(int level)
         {
             Ensure();
@@ -97,10 +100,10 @@ namespace InnerAbyss2D.Gameplay
             // crossfade the combat loops and duck the exploration ambience
             float target = musicLevel == 0 ? 0f : 1f;
             musicWeight = Mathf.MoveTowards(musicWeight, target, Time.unscaledDeltaTime / 1.5f);
-            float baseVol = musicA.GetComponent<AudioBusSource>() != null ? AudioSettingsStore.Music * .55f : .55f;
+            float baseVol = ExternalMusic ? 0f : musicA.GetComponent<AudioBusSource>() != null ? AudioSettingsStore.Music * .55f : .55f;
             SetLoop(musicA, musicLevel == 1 ? musicWeight * baseVol : Mathf.MoveTowards(musicA.volume, 0f, Time.unscaledDeltaTime * .5f));
             SetLoop(musicB, musicLevel == 2 ? musicWeight * baseVol : Mathf.MoveTowards(musicB.volume, 0f, Time.unscaledDeltaTime * .5f));
-            Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(1f - musicWeight * .85f);
+            if (!ExternalMusic) Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(1f - musicWeight * .85f);
         }
 
         private static void SetLoop(AudioSource s, float volume)

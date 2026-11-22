@@ -166,7 +166,19 @@ namespace InnerAbyss2D.Gameplay
         private SpriteRenderer visual;
         private float hintCooldown;
         private float dissolve = -1f;
+        private SpriteRenderer upperSeal;
         public bool IsOpen => GameSession.HasFlag(Id);
+
+        private void Start()
+        {
+            // sealed up to the ceiling: a gate must be opened (cut, purified, infiltrated, synchronised), never jumped
+            if (wall != null && wall.enabled)
+            {
+                var tint = Kind == "dense" ? new Color(.8f, .6f, 1f, .8f) : Kind == "cyst" ? new Color(1f, .9f, .78f, .8f)
+                    : Kind == "sync" ? new Color(1f, .8f, .72f, .8f) : new Color(.6f, 1f, .72f, .8f);
+                upperSeal = PassageSeal2D.Seal(wall, tint);
+            }
+        }
 
         public static AbilityGate2D Create(GeoGate2D def, Transform root)
         {
@@ -264,6 +276,7 @@ namespace InnerAbyss2D.Gameplay
         {
             GameSession.SetFlag(Id);
             if (wall != null) wall.enabled = false;
+            if (upperSeal != null) upperSeal.enabled = false;
             if (!animate)
             {
                 if (visual != null) visual.enabled = false;

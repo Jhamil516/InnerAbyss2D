@@ -281,6 +281,8 @@ namespace InnerAbyss2D.Gameplay
         {
             if (GameSession.HasSession && Time.timeScale > 0f) GameSession.Data.playTimeSeconds += Time.unscaledDeltaTime;
             TrackSafeGround();
+            WatchActiveDowned();
+            WatchWorldBounds();
             UpdatePrompt();
             EnforceCompanionHold();
         }
@@ -378,6 +380,92 @@ namespace InnerAbyss2D.Gameplay
             DeathStarted?.Invoke();
         }
 
+        /// <summary>
+        /// Safety net: if the active protagonist is downed by any path that did not raise the death flow (health set
+        /// to zero by a script, an event subscribed too late), the death sequence still starts and control stops.
+        /// </summary>
+        private void WatchActiveDowned()
+        {
+            if (IsDeathSequence) return;
+            var active = Active;
+            if (active == null || !active.IsDowned) return;
+            HandleActiveDeath();
+        }
+
+        private Rect worldBounds;
+        private bool worldBoundsReady;
+        private float outOfBoundsTimer;
+
+        /// <summary>The playable world (every room of the layout); outside it the protagonist is returned to safe ground.</summary>
+        public Rect WorldBounds
+        {
+            get
+            {
+                if (!worldBoundsReady && Layout?.rooms != null && Layout.rooms.Length > 0)
+                {
+                    float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
+                    foreach (var r in Layout.rooms)
+                    {
+                        x0 = Mathf.Min(x0, Mathf.Min(r.x0, r.x1)); x1 = Mathf.Max(x1, Mathf.Max(r.x0, r.x1));
+                        y0 = Mathf.Min(y0, Mathf.Min(r.y0, r.y1)); y1 = Mathf.Max(y1, Mathf.Max(r.y0, r.y1));
+                    }
+                    worldBounds = Rect.MinMaxRect(x0, y0, x1, y1);
+                    worldBoundsReady = true;
+                }
+                return worldBounds;
+            }
+        }
+
+        /// <summary>True when the point lies in (or just around) any room of the layout. Margins keep jumps, ledges and
+        /// the doorways between rooms legal; a body standing on top of the world's outer tissue is outside.</summary>
+        public bool InsideAnyRoom(Vector2 p)
+        {
+            if (Layout?.rooms == null || Layout.rooms.Length == 0) return true;
+            foreach (var r in Layout.rooms)
+            {
+                var rect = r.Rect;
+                if (p.x >= rect.xMin - 1.6f && p.x <= rect.xMax + 1.6f && p.y >= rect.yMin - 1.5f && p.y <= rect.yMax + 4.5f) return true;
+            }
+            return false;
+        }
+
+        private float companionOutTimer;
+
+        private void WatchWorldBounds()
+        {
+            if (IsDeathSequence || Layout?.rooms == null || Layout.rooms.Length == 0) return;
+            var b = WorldBounds;
+            foreach (var motor in new[] { Cero, Kael })
+            {
+                if (motor == null) continue;
+                Vector2 p = motor.transform.position;
+                // far outside the map: immediate; outside every room (on top of the outer tissue, inside a wall): after a beat.
+                // The abyss below the map keeps its own fall zones, so falling is never treated here.
+                bool far = p.x < b.xMin - 2.5f || p.x > b.xMax + 2.5f || p.y > b.yMax + 9f || p.y < b.yMin - 16f;
+                // a falling body belongs to the abyss fall zones (they hurt and return); here only bodies at rest
+                bool falling = motor.Velocity.y < -.5f && !motor.IsGrounded;
+                bool outside = far || (!falling && !InsideAnyRoom(p));
+                if (motor != Active)
+                {
+                    companionOutTimer = outside ? companionOutTimer + Time.deltaTime : 0f;
+                    if (companionOutTimer > 1.2f && Active != null && !CompanionHeld && InsideAnyRoom(Active.transform.position))
+                    {
+                        companionOutTimer = 0f;
+                        motor.TryWarpTo((Vector2)Active.transform.position + Vector2.up * .1f);
+                    }
+                    continue;
+                }
+                if (!outside) { outOfBoundsTimer = 0f; continue; }
+                outOfBoundsTimer += Time.deltaTime;
+                if (outOfBoundsTimer < (far ? .25f : 1.2f)) continue;
+                outOfBoundsTimer = 0f;
+                Vector2 target = safeGround.Count > 0 ? safeGround.Peek() : GameSession.RetryCheckpoint.valid ? GameSession.RetryCheckpoint.position : sceneStart;
+                motor.TryWarpTo(target);
+                if (motor.TryGetComponent(out Rigidbody2D rb)) rb.linearVelocity = Vector2.zero;
+                ShowMessage("El organismo te devuelve al último tejido firme.", 2f);
+            }
+        }
+
         /// <summary>Respawns both protagonists at the retry checkpoint without reloading the scene.</summary>
         public void RespawnAtCheckpoint()
         {
@@ -435,7 +523,7 @@ namespace InnerAbyss2D.Gameplay
             Vector2 p = active.transform.position;
             bool left = Physics2D.Raycast(p + new Vector2(-.45f, .2f), Vector2.down, 1.2f).collider != null;
             bool right = Physics2D.Raycast(p + new Vector2(.45f, .2f), Vector2.down, 1.2f).collider != null;
-            if (!left || !right) return;
+            if (!left || !right || !InsideAnyRoom(p)) return;
             safeGround.Enqueue(p);
             while (safeGround.Count > 3) safeGround.Dequeue();
         }

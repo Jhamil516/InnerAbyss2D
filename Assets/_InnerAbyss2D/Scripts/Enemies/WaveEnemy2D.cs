@@ -98,6 +98,8 @@ namespace InnerAbyss2D.Gameplay
             {
                 case "armored": speedScale = .85f; telegraphScale = 1.3f; cooldownScale = 1.1f; recoverScale = 1.3f; break;
                 case "agile": speedScale = 1.22f; telegraphScale = .9f; cooldownScale = .78f; recoverScale = .9f; break;
+                // Acto II · Cazador de Corrientes: faster dives, but a longer, readable wind-up and a longer recovery
+                case "hunter": speedScale = 1.4f; telegraphScale = 1.2f; cooldownScale = .95f; recoverScale = 1.25f; break;
                 default: speedScale = telegraphScale = cooldownScale = recoverScale = 1f; break;
             }
         }

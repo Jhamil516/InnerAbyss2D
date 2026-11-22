@@ -90,8 +90,12 @@ namespace InnerAbyss2D.Characters
         public Vector2 Velocity => body != null ? body.linearVelocity : Vector2.zero;
         public InputActionAsset GameplayActions => gameplayActions;
 
-        /// <summary>When true, player input is ignored (dialogue, pause, death sequence).</summary>
-        public bool ControlLocked { get; set; }
+        /// <summary>When true, player input is ignored (dialogue, pause, death sequence). A downed character is always locked.</summary>
+        public bool ControlLocked { get => controlLocked || IsDowned; set => controlLocked = value; }
+        private bool controlLocked;
+        private InnerAbyss2D.Gameplay.CombatHealth2D ownHealth;
+        /// <summary>True while this character's health is at zero (downed): no movement, jumps, dashes, attacks or powers.</summary>
+        public bool IsDowned => ownHealth != null && ownHealth.IsDead;
         /// <summary>Extra jumps allowed in the air (Act II double jump = 1, Cero Act III triple = 2).</summary>
         public int ExtraAirJumps { get; set; }
         /// <summary>Upgrade multipliers for the dash (Mutagen tree).</summary>
@@ -172,6 +176,15 @@ namespace InnerAbyss2D.Characters
 
         private void FixedUpdate()
         {
+            if (IsDowned)
+            {
+                // a downed body never acts on input that was queued before the blow (buffered jump, dash, drop)
+                jumpQueued = false;
+                jumpBufferRemaining = 0f;
+                dashQueued = false;
+                dropThroughQueued = false;
+                moveInput = Vector2.zero;
+            }
             UpdateDroppedCollision();
             UpdateGrounded();
             if (isGrounded && body.linearVelocity.y <= .01f) coyoteRemaining = coyoteTime;
@@ -240,6 +253,7 @@ namespace InnerAbyss2D.Characters
         {
             body = GetComponent<Rigidbody2D>();
             bodyCollider = GetComponent<Collider2D>();
+            ownHealth = GetComponent<InnerAbyss2D.Gameplay.CombatHealth2D>();
         }
 
         private void ConfigureBody()

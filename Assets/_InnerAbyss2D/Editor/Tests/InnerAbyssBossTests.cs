@@ -121,7 +121,8 @@ namespace InnerAbyss2D.EditorTests
             yield return new EnterPlayMode();
             yield return LoadArmedAct1();
             var director = GameplayDirector2D.Instance;
-            var encounter = Object.FindAnyObjectByType<BossEncounter2D>();
+            BossEncounter2D encounter = null;   // Act II adds the Madre de las Esporas: pick the Sentinel
+            foreach (var be in Object.FindObjectsByType<BossEncounter2D>()) if (be.GetComponent<CrimsonSentinelBoss2D>() != null) encounter = be;
             var boss = encounter.GetComponent<CrimsonSentinelBoss2D>();
             var rigAnim = boss.GetComponent<BossRigAnimator2D>();
             Assert.NotNull(boss); Assert.NotNull(rigAnim);
@@ -231,6 +232,19 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual(jumpX, boss.transform.position.x, .8f, "lands on the marked spot");
             yield return WaitUntil(() => boss.State != BossState2D.Recovery, 3f);
 
+            // 4b. the Sentinel hunts: the landing marker follows a protagonist who moves during the wind-up
+            yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate || boss.State == BossState2D.Approach, 3f);
+            boss.ForceAttack(SentinelAttack2D.Jump);
+            float firstAim = boss.JumpTarget.x;
+            float centre = (encounter.ArenaMinX + encounter.ArenaMaxX) * .5f;
+            float movedTo = Mathf.Clamp(firstAim > centre ? firstAim - 3f : firstAim + 3f, encounter.ArenaMinX + 1.5f, encounter.ArenaMaxX - 1.5f);
+            cero.TryWarpTo(new Vector2(movedTo, -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            Assert.Less(Mathf.Abs(boss.JumpTarget.x - movedTo), Mathf.Abs(firstAim - movedTo) - 1f,
+                "the jump re-aims at the protagonist during the wind-up | first=" + firstAim + " final=" + boss.JumpTarget.x + " protagonist=" + movedTo);
+            yield return WaitUntil(() => boss.State == BossState2D.Recovery, 3f);
+            yield return WaitUntil(() => boss.State != BossState2D.Recovery, 3f);
+
             // 5. defensive burst is announced ----------------------------------------------------
             boss.ForceAttack(SentinelAttack2D.Burst);
             Assert.AreEqual(BossState2D.Telegraph, boss.State, "burst has a wind-up");
@@ -262,7 +276,8 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitUntil(() => boss.State == BossState2D.Idle || boss.State == BossState2D.Evaluate || boss.State == BossState2D.Approach, 3f);
             boss.ForceAttack(SentinelAttack2D.Orbs);
             yield return WaitUntil(() => Object.FindObjectsByType<BossOrb2D>().Length > 0, 2f);
-            Assert.AreEqual(3, Object.FindObjectsByType<BossOrb2D>().Length, "three readable orbs | " + boss.DebugState + $" engaged={encounter.Engaged} cero={cero.transform.position} hp={ceroHealth.CurrentHealth} dead={ceroHealth.IsDead} boss={boss.transform.position} death={director.IsDeathSequence} active={director.Active?.name} | {boss.History}");
+            Assert.AreEqual(5, boss.OrbCount, "phase II brackets the protagonist with five orbs");
+            Assert.AreEqual(boss.OrbCount, Object.FindObjectsByType<BossOrb2D>().Length, "every marked orb is launched | " + boss.DebugState + $" engaged={encounter.Engaged} cero={cero.transform.position} hp={ceroHealth.CurrentHealth} dead={ceroHealth.IsDead} boss={boss.transform.position} death={director.IsDeathSequence} active={director.Active?.name} | {boss.History}");
             yield return WaitRealtime(.3f);
             Capture("boss_10_orbs");
             yield return WaitUntil(() => Object.FindObjectsByType<BossOrb2D>().Length == 0, 4f);

@@ -16,10 +16,11 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | Acto | Estado | Notas |
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
-| **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas y la decisión Regenerar/Contener. Pendientes de pulido: enemigos regionales, música propia, arte en alta resolución. |
+| **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ⬜ | Sin empezar. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
-| Build Windows | ✅ (anterior al Acto II) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Regenerar tras el Acto II. |
+| Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
+| Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
 
@@ -76,14 +77,18 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 - Fase II al 50 %, una sola vez, con transición invulnerable, tono enfermo y frases de la escena 18. Al morir: raíces y pétalos se relajan sin explosión, queda un brote, escena 19, guardado y se abren las raíces hacia D04.
 - Reinicio completo al reaparecer (no se guarda daño parcial). Pendiente 🧪: equilibrio real (vida, ventanas, daño) en partida humana.
 
-### 5.4 Pendiente del Acto II
-- Enemigos regionales recortados de las láminas (Esporita Errante, Guardián Alveolar, Cazador de Corrientes, Raíz Enferma, Entidad de Esporas).
-- Madre de las Esporas: piezas en alta resolución, estados de nódulo quebrado dibujados y sonido propio (ahora usa los sonidos procedurales del Centinela).
-- Música y audio de la región.
+### 5.4 Bestiario regional (guion §6)
+- Arte recortado de `ACTO2_Referencia_Bestiario.png` (rembg, `cut_creature.py`) en `Resources/Enemies/act2/` con mapas normales. Cada criatura reutiliza la IA probada de una especie del Acto I y sus animaciones (`clips` en `enemy_profiles.json`, perfiles `a2_*`); el campo `profile` del nivel elige el aspecto.
+- Esporita Errante = «Espora Saltarina» (IA de parásito) · Cazador de Corrientes = «Infección Volátil» (parásito, variante nueva `hunter`: picado más rápido con aviso y recuperación más largos) · Guardián Alveolar = «Guardiana Alveolar» (IA inmunológica con escudo de pétalo) · Entidad de Esporas = «Espora Explosiva» (torreta enraizada) · Rastreador Fúngico (cazador de suelo) · Hongo Veloz = fragmento regional. El Fragmento del Acto I se mantiene en A02 como vínculo visual.
+- **Raíz Enferma** (`DiseasedRoot2D`, entrada `diseased_root`): peligro fijo que avisa (bulbo verde y carril marcado), brota, se mantiene y se retira; un tajo durante el brote la retira antes; el Corte purificador de Kael la seca para siempre (guardado). 4 raíces en C01, C03, C05 y D02.
+- Colocación: `author_act2_enemies.py` (`act2e`), se ejecuta después de A → B → C → D. A01 queda sin enemigos nuevos (es la llegada tranquila).
+
+### 5.5 Pendiente del Acto II
+- Madre de las Esporas y bestiario: piezas en alta resolución (las láminas son de 1536×1024), estados de nódulo quebrado dibujados, efectos de sonido propios.
+- Rig por piezas de los enemigos regionales (ahora una sola imagen deformada por malla, como los del Acto I).
 - Formas de roca más anatómicas (ahora parecen losas redondeadas).
 - Zona C: el marchitamiento aún se lee poco (verdes de infección sutiles sobre el mismo lila); necesita su propio tono de terreno y flora enferma.
 - Prueba humana de cada zona y del combate completo.
-- Regenerar la build de Windows con el Acto II.
 
 ## 6. Errores encontrados y corregidos
 
@@ -96,13 +101,19 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 | 2026-11-19 | El terreno del Acto II seguía rojo | El tinte por vértices no cambia el tono de una textura roja | Texturas `_act2` por región; bandas partidas por región |
 | **2026-11-20** | **No se podía entrar al Acto II** | Al cruzar la arena tras el Centinela saltaba la pantalla de resultados del Acto I, bloqueaba el control y tenía «MENÚ PRINCIPAL» seleccionado | El cierre del Acto I es un aviso discreto + guardado, sin bloqueo (`Act1GameFlow2D.cs`); tests de regresión (Acto II y jefe) |
 | **2026-11-20** | **Tras la puerta de la arena, un muro invisible frenaba al jugador (x ≈ 90)** | La escena original conservaba el límite «Right boundary» (x 90, 0,6 × 44) del Acto I; el test anterior teletransportaba y no lo detectó | Se desactiva desde los datos del nivel (`geometry.disable`, en `author_act2_zone_a.py`); el test de regresión ahora cruza A01 caminando, sin teletransportes |
+| **2026-11-21** | **Las puertas y compuertas se podían saltar por encima** | Su muro tenía altura fija y no llegaba al techo | Al cargar, el muro crece hasta el primer techo sólido (`PassageSeal2D` en `FlowMechanisms2D.cs`); cortina de zarcillos visible en la parte añadida. También las entradas selladas de las dos arenas de jefe |
+| **2026-11-21** | **Se podía salir del mundo** | Sin límites en los extremos (p. ej. el muro final de D04 solo llegaba a y 33) | Paredes invisibles en los extremos del mapa, techo y red de caída bajo todo (`LevelGeometry2D.WorldEdges`); vigilancia en `GameplayDirector2D`: fuera de todas las salas → vuelve al último suelo firme |
+| **2026-11-21** | **Muerto, se seguía controlando al personaje con la pose de muerte** | Cambiar de personaje no comprobaba si el otro estaba caído (y terminar un diálogo reactivaba el cambio) | Un personaje caído siempre tiene el control bloqueado (`CharacterMotor2D.IsDowned`); no se puede cambiar a un cuerpo caído; vigilancia que inicia la secuencia de muerte si hiciera falta |
+| **2026-11-21** | **Jefes fáciles que atacaban puntos fijos** | Centinela: puntería fijada al empezar el aviso. Madre: ciclo de ataques fijo | Centinela: re-apunta durante el aviso y bloquea al final, predice el movimiento, orbes al suelo del jugador (también en repisas), combos en fase II, menos espera; vida 18 → 22. Madre: elige el ataque según dónde estás y nunca repite, esporas que te siguen, raíces que persiguen, nueva **ráfaga de esporas** dirigida, doble barrido en fase II, ventanas más cortas |
+| 2026-11-21 | El cuerpo caído se hundía en el suelo | La pose final de `death` bajaba 0,25 u además de girar | Pose elevada en `abyss_clips.json` |
+| 2026-11-21 | Recuadros alrededor de los nódulos de la Madre | Las vainas `mother_pod_*.png` tenían fondo opaco y trozos vecinos | Recortadas de nuevo (solo la vaina, sin halo) |
 
 ## 7. Cómo validar
 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **30 tests**.
+- Suite actual: **32 tests** (nuevo `InnerAbyssBugfixTests`).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
@@ -119,6 +130,12 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
 Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-21 — Corrección de bugs reportados
+Puertas selladas hasta el techo, límites del mundo, control bloqueado al morir, jefes que persiguen al jugador; además pose de muerte y vainas de la Madre. Test de regresión `InnerAbyssBugfixTests`; el test del jefe comprueba que el salto re-apunta.
+
+### 2026-11-20 — Bestiario del Acto II, música, build
+Bestiario regional (5 criaturas nuevas en escena, aspecto regional para 9 existentes y 4 Raíces Enfermas), director de música por contexto con créditos CC0, build de Windows. Tests: nuevo `InnerAbyssAct2BestiaryTests`; los tests que buscaban «el» jefe ahora eligen el Centinela.
 
 ### 2026-11-20 — Acto II, zona D
 D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fases con 3 nódulos) y la **Membrana de la Elección**. Acto II completo en contenido. Test nuevo `InnerAbyssAct2ZoneDTests` (combate y elección de principio a fin).

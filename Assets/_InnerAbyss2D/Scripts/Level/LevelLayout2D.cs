@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root
         public string id;
         public string label;
         public float x;
@@ -116,7 +116,8 @@ namespace InnerAbyss2D.Gameplay
         public float zone = 6f; // flying enemies stay inside this radius around their home
         public int health = 5;
         public string requiresFlag; // appears only once the story reaches this flag (e.g. after the sword)
-        public string variant;      // armored | agile (regional behaviour of the same species)
+        public string variant;      // armored | agile | hunter (regional behaviour of the same species)
+        public string profile;      // regional look (enemy_profiles.json, e.g. a2_sporeling); empty = the species' default
     }
 
     [Serializable]
@@ -324,6 +325,7 @@ namespace InnerAbyss2D.Gameplay
             Vector2 at = EnemyWaveSpawner2D.SafeSpawnPoint(new Vector2(e.x, e.y), kind == WaveEnemyKind2D.FloatingParasite);
             var enemy = EnemyFactory2D.Spawn(kind, at, e.zone, e.health);
             if (!string.IsNullOrEmpty(e.variant)) enemy.SetVariant(e.variant);
+            if (!string.IsNullOrEmpty(e.profile)) enemy.AnimationProfile = e.profile;
             return enemy;
         }
 
@@ -345,6 +347,7 @@ namespace InnerAbyss2D.Gameplay
                 case "story": return StoryPickup2D.Create(e.id, p, e.label, e.style);
                 case "spore_mother": return SporeMotherBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
                 case "membrane_choice": return MembraneChoice2D.Create(p);
+                case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
                 case "npc":
                     ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(e.color) ? "#FFD9C8" : e.color, out var tint);
                     return NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat);

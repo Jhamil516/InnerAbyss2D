@@ -146,6 +146,7 @@ namespace InnerAbyss2D.Gameplay
             foreach (var gate in FindObjectsByType<AbilityGate2D>())
                 gate.TryPurify(origin, 2.6f);
             SporeMotherBoss2D.Purify(origin, 2.6f);   // open nodules of the Madre de las Esporas, toxic clouds
+            DiseasedRoot2D.PurifyAll(origin, 2.6f);   // Raíces Enfermas wither for good
             foreach (var hit in Physics2D.OverlapBoxAll(origin, new Vector2(2.6f, 2.0f), 0f, hostileLayers))
             {
                 var health = hit != null ? hit.GetComponentInParent<CombatHealth2D>() : null;

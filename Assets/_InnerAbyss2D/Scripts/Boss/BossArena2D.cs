@@ -87,8 +87,12 @@ namespace InnerAbyss2D.Gameplay
             if (placeholder != null && placeholder.TryGetComponent(out SpriteRenderer flat)) flat.enabled = false;
         }
 
+        private SpriteRenderer upperSeal;
+        private bool upperSealBuilt;
+
         private void Update()
         {
+            if (upperSeal != null) upperSeal.enabled = entryWall != null && entryWall.enabled;
             float target = sealedIn ? .9f : 0f;
             entryAlpha = Mathf.MoveTowards(entryAlpha, target, Time.deltaTime * 2.5f);
             if (entryVisual != null) entryVisual.color = new Color(1f, .5f, .55f, entryAlpha);
@@ -114,6 +118,8 @@ namespace InnerAbyss2D.Gameplay
             if (sealedIn) return;
             sealedIn = true;
             entryWall.enabled = true;
+            // the sealed arena cannot be left over the membrane either: it reaches the ceiling
+            if (!upperSealBuilt) { upperSealBuilt = true; upperSeal = PassageSeal2D.Seal(entryWall, new Color(1f, .55f, .6f, .8f)); }
             // the companion must never be locked out: discreet regroup inside the arena if needed
             var companion = director != null ? director.Companion : null;
             if (companion != null && companion.transform.position.x < minX + .4f && companion.TryGetComponent(out CompanionFollower2D follower) && follower.enabled)

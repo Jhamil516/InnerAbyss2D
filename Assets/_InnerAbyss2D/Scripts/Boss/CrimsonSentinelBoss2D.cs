@@ -26,7 +26,10 @@ namespace InnerAbyss2D.Gameplay
     /// pressured, and in phase II arcing organic orbs that leave a capped number of temporary acid
     /// puddles. Damage only happens inside each attack's active window; every attack is announced
     /// by a wind-up pose, a floor marker, light and sound. Selection uses distance, position,
-    /// cooldowns and a repetition penalty — never the player's input.
+    /// cooldowns and a repetition penalty — never the player's input. The Sentinel hunts the protagonist:
+    /// during each wind-up its jump, orbs, slam and charge keep re-aiming at where the protagonist is
+    /// going (the marker moves with it) and lock only for the last instant, so standing still or
+    /// hiding on a ledge is never safe; in phase II it chains a slam into a follow-up.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrimsonSentinelBoss2D : MonoBehaviour, IBossPhases2D, IAnimatedEnemy2D, IStaggerable2D, IDamageModifier2D
@@ -53,7 +56,15 @@ namespace InnerAbyss2D.Gameplay
         private bool hitDone;
         private float attackTime;
         private Vector2 jumpTarget;
-        private readonly float[] orbTargets = new float[3];
+        private readonly float[] orbTargets = new float[5];
+        private readonly TelegraphMarker2D[] orbMarkers = new TelegraphMarker2D[5];
+        private int orbCount = 3;
+        private float orbY;
+        private TelegraphMarker2D aimMarker;      // jump landing / slam / charge lane marker that follows the aim
+        private SentinelAttack2D comboNext = SentinelAttack2D.None;
+        /// <summary>Last aim of the current attack's wind-up lock (tests/diagnostics).</summary>
+        public const float AimLockSeconds = .18f;
+        public int OrbCount => orbCount;
         private readonly Dictionary<SentinelAttack2D, float> cooldownUntil = new Dictionary<SentinelAttack2D, float>();
         private SentinelAttack2D last, beforeLast;
         private bool introFull;
@@ -204,6 +215,7 @@ namespace InnerAbyss2D.Gameplay
         {
             if (Invulnerable || State == BossState2D.Stunned || attack == SentinelAttack2D.None) return;
             introDone = true;
+            comboNext = SentinelAttack2D.None;
             cooldownUntil.Remove(attack);
             FaceTarget();
             StartTelegraph(attack);
@@ -377,7 +389,7 @@ namespace InnerAbyss2D.Gameplay
                 case BossState2D.Approach:
                     Face(dx);
                     approachTime += dt;
-                    float speed = Enraged ? 2.6f : 2f;
+                    float speed = Enraged ? 3.3f : 2.6f;
                     body.linearVelocity = new Vector2(facing * speed, body.linearVelocity.y);
                     if (StepTimer(ref stepTimer, Enraged ? .4f : .55f, dt)) { BossAudio2D.Play(BossCue2D.Step); BossVfx2D.Dust((Vector2)transform.position + new Vector2(-facing * .3f, .05f), 3, .6f); BossCamera2D.Shake(.05f, .12f); }
                     if (dist < 2.6f || approachTime > 1.4f || OutsideArena(facing)) Enter(BossState2D.Evaluate, 0f);
@@ -391,7 +403,7 @@ namespace InnerAbyss2D.Gameplay
                     break;
                 case BossState2D.Recovery:
                     body.linearVelocity = new Vector2(body.linearVelocity.x * .85f, body.linearVelocity.y);
-                    if (done) Enter(BossState2D.Idle, Enraged ? .2f : .35f);
+                    if (done) Enter(BossState2D.Idle, Enraged ? .12f : .25f);
                     break;
                 case BossState2D.Stunned:
                     body.linearVelocity = new Vector2(body.linearVelocity.x * .9f, body.linearVelocity.y);
@@ -428,6 +440,13 @@ namespace InnerAbyss2D.Gameplay
             Face(dx);
             if (!AutoAttacks) { Enter(BossState2D.Idle, .3f); return; }
             float dy = target.transform.position.y - transform.position.y;
+            // phase II combo: a slam is followed at once by the chained attack (still telegraphed)
+            if (comboNext != SentinelAttack2D.None)
+            {
+                var next = comboNext;
+                comboNext = SentinelAttack2D.None;
+                if (Ready(next)) { StartTelegraph(next); return; }
+            }
             // reactive rule first: crowded or pressured → defensive burst (announced)
             if (Ready(SentinelAttack2D.Burst) && (crowdTimer > 1.3f || recentHits >= 4))
             {
@@ -446,7 +465,8 @@ namespace InnerAbyss2D.Gameplay
             float lane = LaneLength(facing);
             Consider(SentinelAttack2D.Charge, dist >= 3.4f && dist <= 11.5f && Mathf.Abs(dy) < 1.3f && lane > 3.5f ? 2.4f + (dist > 6f ? 1f : 0f) : 0f);
             Consider(SentinelAttack2D.Jump, dist >= 2.4f || dy > 1f ? 2f + (dy > 1f ? 1.6f : 0f) : 0f);
-            if (Enraged) Consider(SentinelAttack2D.Orbs, dist >= 3f ? 2.3f : 0f);
+            // orbs answer a protagonist out of reach on a ledge in any phase, and pressure at range in phase II
+            Consider(SentinelAttack2D.Orbs, dy > 1.3f ? 3.4f : Enraged && dist >= 3f ? 2.3f : 0f);
             if (scores.Count == 0)
             {
                 if (dist > 2.6f && !OutsideArena(facing)) { approachTime = 0f; Enter(BossState2D.Approach, 0f); }
@@ -497,22 +517,21 @@ namespace InnerAbyss2D.Gameplay
             switch (a)
             {
                 case SentinelAttack2D.Slam:
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * 1.5f, groundY), 3.2f, duration, new Color(1f, .3f, .32f, .55f));
+                    aimMarker = TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * 1.5f, groundY), 3.2f, duration, new Color(1f, .3f, .32f, .55f));
                     BossAudio2D.Play(BossCue2D.Windup);
                     break;
                 case SentinelAttack2D.Charge:
                 {
                     float length = Mathf.Min(LaneLength(facing), ChargeSpeed * ChargeMaxTime);
-                    TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * length * .5f, groundY), length, duration + .3f, new Color(1f, .45f, .3f, .45f));
+                    aimMarker = TelegraphMarker2D.Zone(new Vector2(transform.position.x + facing * length * .5f, groundY), length, duration + .3f, new Color(1f, .45f, .3f, .45f));
                     BossAudio2D.Play(BossCue2D.Growl);
                     break;
                 }
                 case SentinelAttack2D.Jump:
                 {
-                    float tx = target != null ? target.transform.position.x : transform.position.x;
-                    tx = Mathf.Clamp(tx, ArenaMinX + 1.4f, ArenaMaxX - 1.4f);
+                    float tx = target != null ? PredictX(target, duration * .5f, 1.4f) : transform.position.x;
                     jumpTarget = new Vector2(tx, groundY);
-                    TelegraphMarker2D.Zone(jumpTarget, 3.6f, duration + JumpAirTime, new Color(1f, .3f, .32f, .55f));
+                    aimMarker = TelegraphMarker2D.Zone(jumpTarget, 3.6f, duration + JumpAirTime, new Color(1f, .3f, .32f, .55f));
                     BossAudio2D.Play(BossCue2D.Windup);
                     break;
                 }
@@ -523,12 +542,13 @@ namespace InnerAbyss2D.Gameplay
                     break;
                 case SentinelAttack2D.Orbs:
                 {
-                    float tx = target != null ? target.transform.position.x : transform.position.x + facing * 4f;
-                    for (int i = 0; i < 3; i++)
-                    {
-                        orbTargets[i] = Mathf.Clamp(tx + (i - 1) * 1.9f, ArenaMinX + .8f, ArenaMaxX - .8f);
-                        TelegraphMarker2D.Zone(new Vector2(orbTargets[i], groundY), 1.3f, duration + 1.15f, new Color(.7f, 1f, .45f, .5f));
-                    }
+                    // three orbs (five in phase II) bracket where the protagonist is heading, on the floor it stands on
+                    orbCount = Enraged ? 5 : 3;
+                    float tx = target != null ? PredictX(target, duration + 1.15f, .8f) : transform.position.x + facing * 4f;
+                    orbY = target != null ? Mathf.Max(groundY, target.transform.position.y + .05f) : groundY;
+                    AimOrbs(tx);
+                    for (int i = 0; i < orbCount; i++)
+                        orbMarkers[i] = TelegraphMarker2D.Zone(new Vector2(orbTargets[i], orbY), 1.3f, duration + 1.15f, new Color(.7f, 1f, .45f, .5f));
                     BossAudio2D.Play(BossCue2D.Charge);
                     break;
                 }
@@ -537,9 +557,70 @@ namespace InnerAbyss2D.Gameplay
             Enter(BossState2D.Telegraph, duration);
         }
 
+        private float PredictX(CharacterMotor2D target, float seconds, float margin)
+        {
+            float vx = Mathf.Clamp(target.Velocity.x, -7f, 7f);
+            float x = target.transform.position.x + vx * seconds * .7f;
+            return Mathf.Clamp(x, ArenaMinX + margin, ArenaMaxX - margin);
+        }
+
+        private void AimOrbs(float centre)
+        {
+            float spacing = orbCount > 3 ? 1.7f : 1.9f;
+            for (int i = 0; i < orbCount; i++)
+                orbTargets[i] = Mathf.Clamp(centre + (i - (orbCount - 1) * .5f) * spacing, ArenaMinX + .8f, ArenaMaxX - .8f);
+        }
+
+        /// <summary>
+        /// The wind-up keeps tracking the protagonist (the marker moves with the aim) and locks for the last
+        /// <see cref="AimLockSeconds"/>: readable, but never a fixed spot to stand beside.
+        /// </summary>
+        private void TrackDuringTelegraph(CharacterMotor2D target, float dx)
+        {
+            if (target == null) return;
+            float left = stateDuration - stateTime;
+            if (left <= AimLockSeconds) return;
+            float dt = Time.fixedDeltaTime;
+            switch (Attack)
+            {
+                case SentinelAttack2D.Jump:
+                    jumpTarget.x = Mathf.MoveTowards(jumpTarget.x, PredictX(target, left + JumpAirTime * .5f, 1.4f), 11f * dt);
+                    if (aimMarker != null) aimMarker.transform.position = new Vector3(jumpTarget.x, aimMarker.transform.position.y, 0f);
+                    break;
+                case SentinelAttack2D.Orbs:
+                {
+                    float centre = Mathf.Lerp(orbTargets[(orbCount - 1) / 2], PredictX(target, left + 1.15f, .8f), 6f * dt);
+                    orbY = Mathf.Lerp(orbY, Mathf.Max(transform.position.y + .05f, target.transform.position.y + .05f), 6f * dt);
+                    AimOrbs(centre);
+                    for (int i = 0; i < orbCount; i++)
+                        if (orbMarkers[i] != null) orbMarkers[i].transform.position = new Vector3(orbTargets[i], orbY + .12f, 0f);
+                    break;
+                }
+                case SentinelAttack2D.Slam:
+                case SentinelAttack2D.Charge:
+                    // the protagonist slipped behind it early in the wind-up: it turns (and its marker with it)
+                    if (stateTime < stateDuration * .55f && Mathf.Abs(dx) > .6f && Mathf.Sign(dx) != facing)
+                    {
+                        Face(dx);
+                        if (aimMarker != null)
+                        {
+                            var p = aimMarker.transform.position;
+                            float off = p.x - transform.position.x;
+                            aimMarker.transform.position = new Vector3(transform.position.x - off, p.y, 0f);
+                            if (Attack == SentinelAttack2D.Charge)
+                            {
+                                float length = Mathf.Min(LaneLength(facing), ChargeSpeed * ChargeMaxTime);
+                                aimMarker.transform.position = new Vector3(transform.position.x + facing * length * .5f, p.y, 0f);
+                            }
+                        }
+                    }
+                    break;
+            }
+        }
+
         private void UpdateTelegraph(CharacterMotor2D target, float dx, bool done)
         {
-            // direction is locked when the wind-up starts: no tracking during the tell
+            TrackDuringTelegraph(target, dx);
             switch (Attack)
             {
                 case SentinelAttack2D.Charge:
@@ -560,7 +641,7 @@ namespace InnerAbyss2D.Gameplay
                 case SentinelAttack2D.Charge: BossAudio2D.Play(BossCue2D.Roar, .1f); break;
                 case SentinelAttack2D.Jump: Launch(); break;
                 case SentinelAttack2D.Burst: DoBurst(); break;
-                case SentinelAttack2D.Orbs: for (int i = 0; i < 3; i++) LaunchOrb(orbTargets[i], i * .06f); BossAudio2D.Play(BossCue2D.Orb); break;
+                case SentinelAttack2D.Orbs: for (int i = 0; i < orbCount; i++) LaunchOrb(orbTargets[i], i * .06f); BossAudio2D.Play(BossCue2D.Orb); break;
             }
         }
 
@@ -572,7 +653,16 @@ namespace InnerAbyss2D.Gameplay
                 case SentinelAttack2D.Burst:
                 case SentinelAttack2D.Orbs:
                     body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                    if (attackTime >= .42f) EndAttack(Attack == SentinelAttack2D.Slam ? (Enraged ? .75f : .95f) : .8f);
+                    if (attackTime >= .42f)
+                    {
+                        // phase II: half of the slams chain straight into a jump or a charge (each still announced)
+                        if (Attack == SentinelAttack2D.Slam && Enraged && UnityEngine.Random.value < .5f)
+                        {
+                            comboNext = UnityEngine.Random.value < .5f ? SentinelAttack2D.Jump : SentinelAttack2D.Charge;
+                            EndAttack(.32f);
+                        }
+                        else EndAttack(Attack == SentinelAttack2D.Slam ? (Enraged ? .6f : .8f) : .65f);
+                    }
                     break;
                 case SentinelAttack2D.Charge:
                     if (AttackStage == "wall") return;
@@ -616,7 +706,7 @@ namespace InnerAbyss2D.Gameplay
                         BossAudio2D.Play(BossCue2D.Impact);
                         AttackMoment?.Invoke(Attack, "land");
                         if (Enraged && CountPuddles() < MaxPuddles - 1) { SpawnPuddle(p + Vector2.right * 2.2f); SpawnPuddle(p + Vector2.left * 2.2f); }
-                        EndAttack(Enraged ? .85f : 1.05f);   // heavy landing: punish window
+                        EndAttack(Enraged ? .7f : .9f);   // heavy landing: punish window
                     }
                     else if (attackTime > 3f) EndAttack(.5f);   // safety: never stuck airborne
                     break;
@@ -633,7 +723,7 @@ namespace InnerAbyss2D.Gameplay
                 SentinelAttack2D.Burst => 7f,
                 SentinelAttack2D.Orbs => 5f,
                 _ => 1f
-            } * (Enraged ? .8f : 1f);
+            } * (Enraged ? .65f : .85f);
             if (Attack == SentinelAttack2D.Burst) { crowdTimer = 0f; recentHits = 0; }
             Enter(BossState2D.Recovery, recovery);
         }
@@ -757,7 +847,7 @@ namespace InnerAbyss2D.Gameplay
             var go = new GameObject("Crimson Sentinel orb");
             go.transform.position = transform.position + new Vector3(facing * .6f, 2.3f, 0f);
             var orb = go.AddComponent<BossOrb2D>();
-            orb.Launch(this, new Vector2(targetX, transform.position.y), 1.15f - delay);
+            orb.Launch(this, new Vector2(targetX, Attack == SentinelAttack2D.Orbs ? orbY : transform.position.y), 1.15f - delay);
         }
 
         internal int CountPuddles()

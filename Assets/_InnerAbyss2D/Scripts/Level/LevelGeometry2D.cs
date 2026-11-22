@@ -152,6 +152,7 @@ namespace InnerAbyss2D.Gameplay
             if (set.pulses != null) foreach (var p in set.pulses) PulseMembrane2D.Create(p, root);
             if (set.currents != null) foreach (var c in set.currents) AirCurrent2D.Create(c, root);
             if (set.killZones != null) foreach (var k in set.killZones) KillZone(k, root);
+            WorldEdges(layout, root);
             if (set.acid != null)
                 foreach (var a in set.acid)
                     for (float x = Mathf.Min(a.x0, a.x1) + .8f; x <= Mathf.Max(a.x0, a.x1) - .6f; x += 1.4f)
@@ -240,6 +241,39 @@ namespace InnerAbyss2D.Gameplay
                 if (box.usedByEffector) OrganicTerrain2D.BuildSurface(holder, b.min.x, b.max.x, b.max.y, seed, SurfaceKind2D.Auto, true);
                 else { UnityEngine.Object.Destroy(holder.gameObject); masses.Add(Rect.MinMaxRect(b.min.x, Mathf.Min(b.min.y, b.max.y - 2.4f), b.max.x, b.max.y)); }
             }
+        }
+
+        /// <summary>
+        /// Invisible walls at both ends of the map (outside every room) and an abyss net under all of it: nothing can
+        /// walk or fall out of the world. The rooms of the layout define the playable extent.
+        /// </summary>
+        private static void WorldEdges(LevelLayout2D layout, Transform root)
+        {
+            if (layout?.rooms == null || layout.rooms.Length == 0) return;
+            float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue;
+            foreach (var r in layout.rooms)
+            {
+                var rect = r.Rect;
+                x0 = Mathf.Min(x0, rect.xMin); x1 = Mathf.Max(x1, rect.xMax);
+                y0 = Mathf.Min(y0, rect.yMin); y1 = Mathf.Max(y1, rect.yMax);
+            }
+            var edges = new GameObject("World edges").transform;
+            edges.SetParent(root, false);
+            float bottom = y0 - 24f, top = y1 + 14f;
+            foreach (var (name, cx) in new[] { ("World edge (west)", x0 - 1.6f), ("World edge (east)", x1 + 1.6f) })
+            {
+                var go = new GameObject(name);
+                go.layer = GroundLayer;
+                go.transform.SetParent(edges, false);
+                go.transform.position = new Vector3(cx, (bottom + top) * .5f, 0f);
+                go.AddComponent<BoxCollider2D>().size = new Vector2(2f, top - bottom);
+            }
+            var sky = new GameObject("World edge (sky)");
+            sky.layer = GroundLayer;
+            sky.transform.SetParent(edges, false);
+            sky.transform.position = new Vector3((x0 + x1) * .5f, top + .5f, 0f);
+            sky.AddComponent<BoxCollider2D>().size = new Vector2(x1 - x0 + 6f, 1f);
+            KillZone(new GeoKill2D { x0 = x0 - 4f, x1 = x1 + 4f, y = y0 - 12f }, edges);
         }
 
         /// <summary>Safety net under the whole map: a fall here returns the protagonist to safe ground.</summary>

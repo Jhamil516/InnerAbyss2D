@@ -156,7 +156,8 @@ namespace InnerAbyss2D.EditorTests
             Assert.GreaterOrEqual(Object.FindObjectsByType<TelegraphMarker2D>().Length, 4, "the spore channels are marked on the floor");
             Capture("act2_d03_spore_telegraph");
             yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
-            Assert.AreEqual(MotherState2D.Vulnerable, boss.State, boss.History);
+            Assert.AreEqual(MotherState2D.Vulnerable, boss.State, boss.History + " | engaged=" + encounter.Engaged + " locked=" + director.IsLocked
+                + " death=" + director.IsDeathSequence + " cero=" + cero.transform.position + " hp=" + cero.GetComponent<CombatHealth2D>().CurrentHealth);
             foreach (var n in boss.Nodules) Assert.IsTrue(n.IsOpen, "every bud opens in the window");
             Capture("act2_d03_window");
 

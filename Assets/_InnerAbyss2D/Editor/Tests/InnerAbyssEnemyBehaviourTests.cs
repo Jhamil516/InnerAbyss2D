@@ -234,7 +234,7 @@ namespace InnerAbyss2D.EditorTests
             // 0c) camera regression: standing in the Heart of the Conduit, right under the Sentinel's arena,
             // must not wake the boss nor pull the camera up toward it (bug reported 2026-11-15)
             {
-                var encounter = Object.FindAnyObjectByType<BossEncounter2D>();
+                var encounter = System.Array.Find(Object.FindObjectsByType<BossEncounter2D>(), b => b.GetComponent<CrimsonSentinelBoss2D>() != null);
                 var camTarget = Object.FindAnyObjectByType<Characters.CharacterCameraTarget2D>();
                 var body = cero.GetComponent<Rigidbody2D>();
                 Vector2 under = EnemyWaveSpawner2D.SafeSpawnPoint(new Vector2(83f, -31f), false);

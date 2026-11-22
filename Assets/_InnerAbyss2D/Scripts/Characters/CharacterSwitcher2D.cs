@@ -67,6 +67,8 @@ namespace InnerAbyss2D.Characters
             if (!switchingAllowed || cero == null || kael == null) return false;
 
             CharacterMotor2D next = activeCharacter == cero ? kael : cero;
+            // never hand control to a downed body, and a downed active character waits for the death sequence
+            if (next.IsDowned || (activeCharacter != null && activeCharacter.IsDowned)) return false;
             SetActiveCharacter(next);
             return true;
         }

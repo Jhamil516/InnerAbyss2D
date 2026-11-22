@@ -76,10 +76,10 @@ namespace InnerAbyss2D.EditorTests
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
             Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");
-            var boss = Object.FindAnyObjectByType<BossEncounter2D>();
+            var boss = System.Array.Find(Object.FindObjectsByType<BossEncounter2D>(), b => b.GetComponent<CrimsonSentinelBoss2D>() != null);
             Assert.NotNull(boss, "Centinela Carmesí wrapped as boss");
             Assert.AreEqual(82.6f, boss.transform.position.x, .6f, "boss relocated to its arena");
-            Assert.AreEqual(18, boss.Health.MaximumHealth);
+            Assert.AreEqual(22, boss.Health.MaximumHealth, "Centinela: 22 (raised from 18 on 2026-11-21, it hunts the protagonist now)");
             Assert.IsTrue(director.Cero.TryGetComponent(out ProtagonistDefense2D _));
             Assert.IsTrue(director.Kael.TryGetComponent(out PowerLoadout2D _));
             foreach (var m in new[] { director.Cero, director.Kael })

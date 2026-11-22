@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 namespace InnerAbyss2D.Gameplay
 {
     public enum MotherState2D { Dormant, Intro, Observe, Telegraph, Active, Vulnerable, PhaseShift, Dying, Dead }
-    public enum MotherAttack2D { None, SporeRain, RootEruption, PetalSweep, ToxicCloud }
+    public enum MotherAttack2D { None, SporeRain, RootEruption, PetalSweep, ToxicCloud, SporeVolley }
 
     /// <summary>
     /// Madre de las Esporas (Acto II, D03 · Trono de la Madre): an anchored guardian of the lung, not a villain.
@@ -20,6 +20,11 @@ namespace InnerAbyss2D.Gameplay
     /// window in which the buds open and the three nodules (left, right, lower) can be cut. The nodules are the only
     /// damageable parts: their pooled health is the boss bar, a broken nodule stays broken, and the fight resets
     /// completely when the protagonists respawn (no partial damage is ever saved).
+    /// She hunts the protagonist, not fixed spots: the next attack is chosen from where the protagonist stands
+    /// (close, far, up on a ledge) and never repeats twice in a row; the spore rain adds pods that hover over the
+    /// protagonist and follow them before dropping, the root eruption sends follow-up roots that chase their
+    /// current position, the volley fires aimed spores at them, and in phase II the petal sweeps both sides.
+    /// Every one of those follow-ups still shows a bulb, a hovering pod or a marker before it can hurt.
     /// </summary>
     public sealed class SporeMotherBoss2D : MonoBehaviour, IBossPhases2D, IDamageModifier2D
     {
@@ -73,8 +78,8 @@ namespace InnerAbyss2D.Gameplay
         private float telegraphSide;
         private readonly List<float> targets = new List<float>();
 
-        private static readonly MotherAttack2D[] PhaseOneCycle = { MotherAttack2D.SporeRain, MotherAttack2D.RootEruption, MotherAttack2D.PetalSweep };
-        private static readonly MotherAttack2D[] PhaseTwoCycle = { MotherAttack2D.RootEruption, MotherAttack2D.SporeRain, MotherAttack2D.ToxicCloud, MotherAttack2D.PetalSweep };
+        private MotherAttack2D lastAttack = MotherAttack2D.None;
+        private readonly List<(MotherAttack2D attack, float weight)> options = new List<(MotherAttack2D, float)>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Instance = null;
@@ -208,10 +213,16 @@ namespace InnerAbyss2D.Gameplay
             entryVisual = WorldArt2D.CreateSprite("membrane_gate", gate.transform, Vector3.zero, 7f, new Color(.85f, .62f, 1f, 0f), 2);
         }
 
+        private SpriteRenderer upperSeal;
+        private bool upperSealBuilt;
+
         private void Seal(bool sealedIn)
         {
             if (entryWall == null) return;
             entryWall.enabled = sealedIn;
+            // the throne cannot be left over the root curtain: it reaches the ceiling while sealed
+            if (sealedIn && !upperSealBuilt) { upperSealBuilt = true; upperSeal = PassageSeal2D.Seal(entryWall, new Color(.85f, .62f, 1f, .8f)); }
+            if (upperSeal != null) upperSeal.enabled = sealedIn;
             KeepCompanionInside();
         }
 
@@ -388,7 +399,7 @@ namespace InnerAbyss2D.Gameplay
                     {
                         foreach (var n in nodules) n.SetOpen(false);
                         BossAudio2D.Play(BossCue2D.Growl);
-                        Enter(MotherState2D.Observe, IsPhaseTwo ? .9f : 1.5f);
+                        Enter(MotherState2D.Observe, IsPhaseTwo ? .65f : 1.1f);
                     }
                     break;
                 case MotherState2D.PhaseShift:
@@ -414,13 +425,52 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        /// <summary>Weighted choice from where the protagonist stands; the same attack never comes twice in a row.</summary>
         private MotherAttack2D NextAttack()
         {
-            var cycle = IsPhaseTwo ? PhaseTwoCycle : PhaseOneCycle;
-            var a = cycle[attackCursor % cycle.Length];
             attackCursor++;
-            return a;
+            var a = director != null ? director.Active : null;
+            float d = Mathf.Abs(TargetX() - transform.position.x);
+            bool near = d < 3.6f;
+            bool high = a != null && a.transform.position.y > floorY + 1.6f;
+            options.Clear();
+            options.Add((MotherAttack2D.SporeRain, near ? 1.4f : 2.4f));
+            options.Add((MotherAttack2D.RootEruption, high ? .6f : near ? 2.4f : 2f));
+            options.Add((MotherAttack2D.PetalSweep, high ? .4f : near ? 3f : .8f));
+            options.Add((MotherAttack2D.SporeVolley, high ? 3.6f : near ? .8f : 2.6f));
+            if (IsPhaseTwo) options.Add((MotherAttack2D.ToxicCloud, near ? 1.4f : 2.2f));
+            float total = 0f;
+            foreach (var o in options) if (o.attack != lastAttack) total += o.weight;
+            float roll = Random.value * total;
+            foreach (var o in options)
+            {
+                if (o.attack == lastAttack) continue;
+                roll -= o.weight;
+                if (roll <= 0f) return o.attack;
+            }
+            return options[0].attack != lastAttack ? options[0].attack : options[1].attack;
         }
+
+        /// <summary>Where the active protagonist will be in <paramref name="lead"/> seconds (clamped inside the throne).</summary>
+        internal float AimX(float lead)
+        {
+            var a = director != null ? director.Active : null;
+            if (a == null) return transform.position.x;
+            float x = a.transform.position.x + Mathf.Clamp(a.Velocity.x, -7f, 7f) * lead * .7f;
+            return Mathf.Clamp(x, minX + .8f, maxX - .8f);
+        }
+
+        /// <summary>Centre of the active protagonist's body (aimed spores).</summary>
+        internal Vector2 AimBody(float lead)
+        {
+            var a = director != null ? director.Active : null;
+            if (a == null) return (Vector2)transform.position + Vector2.up;
+            Vector2 v = a.Velocity;
+            v.x = Mathf.Clamp(v.x, -7f, 7f); v.y = Mathf.Clamp(v.y, -6f, 6f);
+            return (Vector2)a.transform.position + Vector2.up * .9f + v * lead * .6f;
+        }
+
+        internal Vector2 CrownPoint => crown != null ? (Vector2)crown.position + Vector2.up * .6f : (Vector2)transform.position + Vector2.up * 6f;
 
         private float TargetX()
         {
@@ -431,18 +481,20 @@ namespace InnerAbyss2D.Gameplay
         private void StartTelegraph(MotherAttack2D attack)
         {
             Attack = attack;
+            lastAttack = attack;
             targets.Clear();
-            float tele = IsPhaseTwo ? .95f : 1.15f;
+            float tele = IsPhaseTwo ? .8f : 1.0f;
             float px = TargetX();
             var spore = new Color(1f, .55f, .85f, .9f);
             switch (attack)
             {
                 case MotherAttack2D.SporeRain:
                 {
-                    // channels across the arena, one on the protagonist; the gaps between them are always safe
+                    // channels across the arena around the protagonist (the pod that hunts them comes on its own,
+                    // so the fixed channels leave the protagonist's spot in a gap: one hit at most for standing still)
                     int count = IsPhaseTwo ? 6 : 4;
                     float spacing = (maxX - minX) / (count + (IsPhaseTwo ? 1.2f : 2.2f));
-                    float offset = Mathf.Repeat(px - minX, spacing);
+                    float offset = Mathf.Repeat(px - minX + spacing * .5f, spacing);
                     for (float x = minX + offset; x <= maxX - .6f && targets.Count < count; x += spacing)
                         if (x >= minX + .6f) targets.Add(x);
                     foreach (var x in targets) TelegraphMarker2D.Zone(new Vector2(x, floorY), 1.4f, tele + .5f, spore);
@@ -476,6 +528,14 @@ namespace InnerAbyss2D.Gameplay
                     BossAudio2D.Play(BossCue2D.Windup);
                     break;
                 }
+                case MotherAttack2D.SporeVolley:
+                {
+                    // the crown swells and glows: aimed spores follow
+                    BossVfx2D.Ring(CrownPoint, new Color(1f, .6f, .9f, .85f), 2.6f, tele, true);
+                    BossVfx2D.Sparks(CrownPoint, new Color(1f, .7f, .95f, .9f), 10);
+                    BossAudio2D.Play(BossCue2D.Charge);
+                    break;
+                }
                 case MotherAttack2D.ToxicCloud:
                 {
                     targets.Add(px);
@@ -498,23 +558,41 @@ namespace InnerAbyss2D.Gameplay
             {
                 case MotherAttack2D.SporeRain:
                     for (int i = 0; i < targets.Count; i++) MotherSporeDrop2D.Create(this, targets[i], i * .06f);
+                    // pods that hover over the protagonist and follow them before they drop
+                    MotherSporeDrop2D.CreateAimed(this, .15f);
+                    if (IsPhaseTwo) MotherSporeDrop2D.CreateAimed(this, .7f);
                     BossAudio2D.Play(BossCue2D.Burst);
-                    Enter(MotherState2D.Active, 1.0f);
+                    Enter(MotherState2D.Active, IsPhaseTwo ? 1.9f : 1.35f);
                     break;
                 case MotherAttack2D.RootEruption:
                     for (int i = 0; i < targets.Count; i++) MotherRootSpike2D.Create(this, new Vector2(targets[i], floorY), i == 0 ? 0f : .08f * i);
+                    // follow-up roots chase where the protagonist is now (each with its own bulb first)
+                    MotherRootChaser2D.Create(this, IsPhaseTwo ? 3 : 2);
                     BossCamera2D.Shake(.16f, .35f);
                     BossAudio2D.Play(BossCue2D.Impact);
-                    Enter(MotherState2D.Active, 1.0f);
+                    Enter(MotherState2D.Active, IsPhaseTwo ? 2.3f : 1.8f);
                     break;
                 case MotherAttack2D.PetalSweep:
                 {
                     float edge = telegraphSide < 0 ? minX + .3f : maxX - .3f;
                     MotherPetalSweep2D.Create(this, transform.position.x + telegraphSide * .8f, edge, floorY);
                     BossAudio2D.Play(BossCue2D.Swoosh);
-                    Enter(MotherState2D.Active, .75f);
+                    if (IsPhaseTwo)
+                    {
+                        // phase II: the other side follows (marked as the first one ends)
+                        float other = -telegraphSide;
+                        float otherEdge = other < 0 ? minX + .3f : maxX - .3f;
+                        float otherFrom = transform.position.x + other * .8f;
+                        TelegraphMarker2D.Zone(new Vector2((otherFrom + otherEdge) * .5f, floorY), Mathf.Abs(otherEdge - otherFrom), .85f, new Color(1f, .8f, .9f, .85f));
+                        MotherPetalSweep2D.Create(this, otherFrom, otherEdge, floorY, .6f);
+                    }
+                    Enter(MotherState2D.Active, IsPhaseTwo ? 1.35f : .75f);
                     break;
                 }
+                case MotherAttack2D.SporeVolley:
+                    MotherSporeVolley2D.Create(this, IsPhaseTwo ? 5 : 3, IsPhaseTwo ? .24f : .32f);
+                    Enter(MotherState2D.Active, IsPhaseTwo ? 1.6f : 1.3f);
+                    break;
                 case MotherAttack2D.ToxicCloud:
                     if (targets.Count > 1) MotherSporeDrop2D.Create(this, targets[1], 0f);
                     Enter(MotherState2D.Active, .7f);
@@ -530,7 +608,7 @@ namespace InnerAbyss2D.Gameplay
             Attack = MotherAttack2D.None;
             foreach (var n in nodules) n.SetOpen(true);
             BossAudio2D.Play(BossCue2D.Chime);
-            Enter(MotherState2D.Vulnerable, IsPhaseTwo ? 2.3f : 2.9f);
+            Enter(MotherState2D.Vulnerable, IsPhaseTwo ? 2.0f : 2.5f);
         }
 
         // ------------------------------------------------------------------ hazards
@@ -802,9 +880,20 @@ namespace InnerAbyss2D.Gameplay
     /// <summary>Spore sac falling along a marked channel; hurts once on its way down or on impact.</summary>
     public sealed class MotherSporeDrop2D : MotherHazard2D
     {
-        private float x, delay, age;
+        private float x, delay, age, hover;
+        private bool aimed;
+        private TelegraphMarker2D marker;
         private SpriteRenderer pod;
-        private const float Fall = .45f, Height = 9.5f;
+        private const float Fall = .45f, Height = 9.5f, Hover = .6f;
+
+        /// <summary>A pod that appears over the protagonist, follows them while it hovers (marked on the floor) and then drops.</summary>
+        public static MotherSporeDrop2D CreateAimed(SporeMotherBoss2D boss, float delay)
+        {
+            var d = Create(boss, boss.AimX(0f), delay);
+            d.aimed = true;
+            d.hover = Hover;
+            return d;
+        }
 
         public static MotherSporeDrop2D Create(SporeMotherBoss2D boss, float x, float delay)
         {
@@ -827,7 +916,16 @@ namespace InnerAbyss2D.Gameplay
             age += Time.deltaTime;
             if (age < delay) return;
             pod.enabled = true;
-            float u = Mathf.Clamp01((age - delay) / Fall);
+            if (aimed && age < delay + hover)
+            {
+                // hovering: it follows the protagonist, the floor marker with it; it locks for the last instant
+                if (marker == null) marker = TelegraphMarker2D.Zone(new Vector2(x, Boss.FloorY), 1.4f, hover + Fall, new Color(1f, .55f, .85f, .9f));
+                if (age < delay + hover - .15f) x = Mathf.MoveTowards(x, Boss.AimX(Fall), 8f * Time.deltaTime);
+                transform.position = new Vector3(x, Boss.FloorY + Height, 0f);
+                if (marker != null) marker.transform.position = new Vector3(x, Boss.FloorY + .12f, 0f);
+                return;
+            }
+            float u = Mathf.Clamp01((age - delay - (aimed ? hover : 0f)) / Fall);
             float y = Boss.FloorY + Height * (1f - u * u);
             transform.position = new Vector3(x, y, 0f);
             if (!HitDone && Boss.HurtActiveIn(new Vector2(x, y), new Vector2(.9f, .9f), SporeMotherBoss2D.ContactDamage)) HitDone = true;
@@ -915,6 +1013,14 @@ namespace InnerAbyss2D.Gameplay
         private float from, to, floorY, age;
         private const float Duration = .5f;
 
+        public static MotherPetalSweep2D Create(SporeMotherBoss2D boss, float from, float to, float floorY, float delay)
+        {
+            var p = Create(boss, from, to, floorY);
+            p.age = -delay;
+            p.GetComponent<SpriteRenderer>().enabled = delay <= 0f;
+            return p;
+        }
+
         public static MotherPetalSweep2D Create(SporeMotherBoss2D boss, float from, float to, float floorY)
         {
             var go = new GameObject("Petal sweep");
@@ -936,12 +1042,131 @@ namespace InnerAbyss2D.Gameplay
         private void Update()
         {
             age += Time.deltaTime;
+            if (age < 0f) return;
+            var sr = GetComponent<SpriteRenderer>();
+            if (!sr.enabled) sr.enabled = true;
             float u = Mathf.Clamp01(age / Duration);
             float x = Mathf.Lerp(from, to, u * (2f - u));
             transform.position = new Vector3(x, floorY + .7f, 0f);
             if (!HitDone) HitDone = Boss.HurtActiveIn(new Vector2(x, floorY + .6f), new Vector2(1.6f, 1.2f), SporeMotherBoss2D.ContactDamage);
             if (Random.value < .5f) BossVfx2D.Sparks(new Vector2(x, floorY + .3f), new Color(1f, .7f, .9f, .7f), 1);
             if (u >= 1f) Destroy(gameObject, .1f);
+        }
+    }
+
+    /// <summary>Follow-up roots: each reads where the protagonist is now, swells a bulb there and erupts a moment later.</summary>
+    public sealed class MotherRootChaser2D : MotherHazard2D
+    {
+        private int remaining;
+        private float timer;
+        private const float Interval = .5f, Warning = .42f;
+
+        public static MotherRootChaser2D Create(SporeMotherBoss2D boss, int count)
+        {
+            var go = new GameObject("Root chaser");
+            var c = go.AddComponent<MotherRootChaser2D>();
+            c.Boss = boss;
+            c.remaining = count;
+            c.timer = Interval;
+            return c;
+        }
+
+        private void Update()
+        {
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = Interval;
+            float x = Boss.AimX(Warning);
+            if (Mathf.Abs(x - Boss.transform.position.x) > 1f)
+            {
+                var at = new Vector2(x, Boss.FloorY);
+                TelegraphMarker2D.Zone(at, 1.2f, Warning + .2f, new Color(1f, .45f, .55f, .9f));
+                MotherRootSpike2D.Bulb(at, Warning);
+                MotherRootSpike2D.Create(Boss, at, Warning);
+                BossAudio2D.Play(BossCue2D.Windup);
+            }
+            if (--remaining <= 0) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>The crown fires spores straight at the protagonist, re-aiming before each one.</summary>
+    public sealed class MotherSporeVolley2D : MotherHazard2D
+    {
+        private int remaining;
+        private float interval, timer;
+
+        public static MotherSporeVolley2D Create(SporeMotherBoss2D boss, int count, float interval)
+        {
+            var go = new GameObject("Spore volley");
+            var v = go.AddComponent<MotherSporeVolley2D>();
+            v.Boss = boss;
+            v.remaining = count;
+            v.interval = interval;
+            return v;
+        }
+
+        private void Update()
+        {
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = interval;
+            Vector2 from = Boss.CrownPoint;
+            Vector2 aim = Boss.AimBody(Vector2.Distance(from, Boss.AimBody(0f)) / MotherSporeShot2D.Speed);
+            MotherSporeShot2D.Create(Boss, from, aim);
+            BossAudio2D.Play(BossCue2D.Orb);
+            if (--remaining <= 0) Destroy(gameObject);
+        }
+    }
+
+    /// <summary>An aimed spore: flies straight, hurts once on contact, bursts on tissue or after a while.</summary>
+    public sealed class MotherSporeShot2D : MotherHazard2D
+    {
+        public const float Speed = 8.5f;
+        private Vector2 velocity;
+        private float life = 3f;
+        private static readonly RaycastHit2D[] hits = new RaycastHit2D[4];
+
+        public static MotherSporeShot2D Create(SporeMotherBoss2D boss, Vector2 from, Vector2 to)
+        {
+            var go = new GameObject("Aimed spore");
+            go.transform.position = from;
+            var s = go.AddComponent<MotherSporeShot2D>();
+            s.Boss = boss;
+            Vector2 dir = to - from;
+            s.velocity = (dir.sqrMagnitude > .01f ? dir.normalized : Vector2.down) * Speed;
+            var tex = Resources.Load<Texture2D>("Npcs/Village/act2/boss/mother_pod_d");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = tex != null ? NpcArt2D.Get("Village/act2/boss/mother_pod_d", new Vector2(.5f, .5f), tex.height / .55f) : WorldArt2D.Get("glow_soft");
+            sr.sortingOrder = 30;
+            sr.color = new Color(1f, .8f, .95f, 1f);
+            WorldPickup2D.AddGlow(go, new Color(1f, .5f, .85f), 1.4f, .9f);
+            return s;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            life -= dt;
+            Vector2 p = transform.position;
+            Vector2 step = velocity * dt;
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(1 << LevelGeometry2D.GroundLayer);
+            int n = Physics2D.Raycast(p, step.normalized, filter, hits, step.magnitude);
+            bool wall = false;
+            for (int i = 0; i < n; i++)
+                if (hits[i].collider != null && !hits[i].collider.usedByEffector && !hits[i].collider.transform.IsChildOf(Boss.transform)) { wall = true; break; }
+            p += step;
+            transform.position = p;
+            transform.Rotate(0f, 0f, 260f * dt);
+            if (Random.value < .4f) BossVfx2D.Sparks(p, new Color(1f, .6f, .9f, .6f), 1);
+            if (!HitDone && Boss.HurtActiveIn(p, new Vector2(.6f, .6f), SporeMotherBoss2D.ContactDamage)) { HitDone = true; Burst(p); return; }
+            if (wall || life <= 0f) Burst(p);
+        }
+
+        private void Burst(Vector2 p)
+        {
+            BossVfx2D.Ring(p, new Color(1f, .6f, .85f, .7f), 1.2f, .25f, false);
+            Destroy(gameObject);
         }
     }
 
