@@ -368,6 +368,15 @@ namespace InnerAbyss2D.Gameplay
                 case "sac":
                 case "hut":
                 case "lantern":
+                case "cord":
+                {
+                    // a thin living cord (Act III): hangs from y down h units with a fixed width, so a long cord stays slender
+                    var r = WorldArt2D.CreateSprite("deco_tendrils", go.transform, Vector3.zero, d.h, tint, d.order);
+                    float width = d.w > 0f ? d.w : .35f;
+                    r.transform.localScale = new Vector3(width / Mathf.Max(.01f, r.sprite.bounds.size.x), r.transform.localScale.y, 1f);
+                    go.AddComponent<DecorAnimator2D>().Setup(DecorAnimator2D.Mode.Sway, d.speed * .5f, r);
+                    break;
+                }
                 case "tendrils":
                 case "glow":
                 {

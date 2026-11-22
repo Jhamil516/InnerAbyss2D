@@ -153,8 +153,9 @@ namespace InnerAbyss2D.EditorTests
             // 2. nobody leaves the world: edges exist and a body outside every room is brought back -------------
             Assert.NotNull(GameObject.Find("World edge (east)"), "east world edge");
             Assert.NotNull(GameObject.Find("World edge (west)"), "west world edge");
-            Assert.IsFalse(director.InsideAnyRoom(new Vector2(312f, 30f)), "past the east edge is outside the world");
-            cero.TryWarpTo(new Vector2(312f, 30f));
+            Vector2 beyond = new Vector2(director.WorldBounds.xMax + 4f, 30f);
+            Assert.IsFalse(director.InsideAnyRoom(beyond), "past the east edge is outside the world");
+            cero.TryWarpTo(beyond);
             yield return WaitFor(() => director.InsideAnyRoom(cero.transform.position), 2.5f);
             Assert.IsTrue(director.InsideAnyRoom(cero.transform.position), "the protagonist is returned inside the world | at " + cero.transform.position);
             Assert.IsFalse(ceroHealth.IsDead);

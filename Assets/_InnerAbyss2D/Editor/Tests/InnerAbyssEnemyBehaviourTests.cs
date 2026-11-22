@@ -111,7 +111,7 @@ namespace InnerAbyss2D.EditorTests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(360000)]   // walks every placed enemy of the whole map (Acts I–III): ~3 min in batchmode
         public IEnumerator Act1_PlacedEnemiesAreVisibleGroundedAndStable()
         {
             string tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssEnemies_" + System.Guid.NewGuid().ToString("N"));

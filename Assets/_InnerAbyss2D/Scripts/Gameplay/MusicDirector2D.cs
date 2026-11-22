@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 namespace InnerAbyss2D.Gameplay
 {
-    public enum MusicContext2D { None, Menu, ActOne, ForestBreath, ForestWithered, BossSentinel, BossMother }
+    public enum MusicContext2D { None, Menu, ActOne, ForestBreath, ForestWithered, BossSentinel, BossMother, CityOfFlesh }
 
     /// <summary>
     /// Licensed music (CC0 tracks from OpenGameArt, credits in 09_docs/CREDITOS_MUSICA.md) chosen by context:
@@ -26,6 +26,7 @@ namespace InnerAbyss2D.Gameplay
             { MusicContext2D.ActOne, new[] { "dark_cavern_ambient_002", "act1" } },
             { MusicContext2D.ForestBreath, new[] { "forest_2_0", "forest_2", "act2_forest" } },
             { MusicContext2D.ForestWithered, new[] { "Insistent", "insistent", "act2_withered" } },
+            { MusicContext2D.CityOfFlesh, new[] { "act3_city" } },
             { MusicContext2D.BossSentinel, new[] { "heavy_boss_battle_1_bpm200_0", "heavy_boss_battle_1_bpm200", "boss_sentinel" } },
             { MusicContext2D.BossMother, new[] { "determined_pursuit_loop", "boss_mother" } },
         };
@@ -98,6 +99,7 @@ namespace InnerAbyss2D.Gameplay
             var area = active != null && director.Layout != null ? director.Layout.AreaAt(active.transform.position.x) : null;
             if (area == null || string.IsNullOrEmpty(area.id) || area.id.StartsWith("act1")) return MusicContext2D.ActOne;
             if (area.id == "act2.area.roots") return MusicContext2D.ForestBreath;
+            if (area.id.StartsWith("act3")) return MusicContext2D.CityOfFlesh;   // Ciudad de Carne (procedural until a track is added)
             return MusicContext2D.ForestWithered;
         }
 

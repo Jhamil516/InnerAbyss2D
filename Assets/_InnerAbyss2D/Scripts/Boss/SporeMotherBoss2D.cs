@@ -78,7 +78,7 @@ namespace InnerAbyss2D.Gameplay
         private float telegraphSide;
         private readonly List<float> targets = new List<float>();
 
-        private MotherAttack2D lastAttack = MotherAttack2D.None;
+        private MotherAttack2D lastAttack = MotherAttack2D.None, beforeLastAttack = MotherAttack2D.None;
         private readonly List<(MotherAttack2D attack, float weight)> options = new List<(MotherAttack2D, float)>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -439,13 +439,16 @@ namespace InnerAbyss2D.Gameplay
             options.Add((MotherAttack2D.PetalSweep, high ? .4f : near ? 3f : .8f));
             options.Add((MotherAttack2D.SporeVolley, high ? 3.6f : near ? .8f : 2.6f));
             if (IsPhaseTwo) options.Add((MotherAttack2D.ToxicCloud, near ? 1.4f : 2.2f));
+            // never twice in a row, and the one before that weighs less: no learnable A-B-A-B loop
+            float Weight((MotherAttack2D attack, float weight) o) => o.attack == lastAttack ? 0f : o.attack == beforeLastAttack ? o.weight * .3f : o.weight;
             float total = 0f;
-            foreach (var o in options) if (o.attack != lastAttack) total += o.weight;
+            foreach (var o in options) total += Weight(o);
             float roll = Random.value * total;
             foreach (var o in options)
             {
-                if (o.attack == lastAttack) continue;
-                roll -= o.weight;
+                float w = Weight(o);
+                if (w <= 0f) continue;
+                roll -= w;
                 if (roll <= 0f) return o.attack;
             }
             return options[0].attack != lastAttack ? options[0].attack : options[1].attack;
@@ -481,6 +484,7 @@ namespace InnerAbyss2D.Gameplay
         private void StartTelegraph(MotherAttack2D attack)
         {
             Attack = attack;
+            if (attack != lastAttack) beforeLastAttack = lastAttack;
             lastAttack = attack;
             targets.Clear();
             float tele = IsPhaseTwo ? .8f : 1.0f;

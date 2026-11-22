@@ -1,0 +1,9 @@
+CLAUDE CODE — IMPLEMENTACIÓN ACTO III «CIUDAD DE CARNE: LA VERDAD»
+
+Trabaja sobre Unity 6000.5.5f1 y URP 17.6.0. Responde en español. Lee completamente INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md y GDD v4.0 antes de modificar algo. Haz auditoría de scripts/escenas, respaldos Git y un plan de incrementos verificables; después ejecuta progresivamente los incrementos del documento sin pedir permiso entre microtareas de implementación ya autorizadas, preservando los avances de Actos I y II.
+
+El mapa será de 25 habitaciones interconectadas, con rutas verticales, múltiples bucles y regreso a actos anteriores: NO una línea de plataformas. Crea terreno con geometría anatómica coherente e identifica por IDs C01–C25. Solo 1 jefe: GUARDIÁN DEL UMBRAL, duelista rápido, 2 fases, cinco ataques y cierre jugable; NO usar otros nombres impresos en láminas. Las habilidades nuevas son triple salto y Ruptura orgánica para Cero, Impacto de contención para Kael; NO cambiar por las habilidades dibujadas en imágenes.
+
+Mantén la verdad de Cero como virus artificial, Kael continúa acompañándolo hasta fin Acto III, desastre accidental por intentar curar a residentes, transición al Santuario del Pulso y elección irrevocable recién en Acto IV. Todas las ilustraciones son REFERENCIAS, no sprites rigged ni nivel técnico ni fuente de canon. Para los NPCs/jefe/enemigos entrega sprites PNG con transparencia por piezas, pivotes, pruebas de animación y capturas reales de Game View; si el arte no alcanza calidad, reporta el defecto, no lo declares final.
+
+Primero completa y valida las primeras 6 habitaciones, presenta capturas y verifica jugabilidad y calidad, luego continúa siguiendo el diseño. Prueba compilación, Play Mode, guardados, IA, mapas, regresiones; reporta commits y problemas. No modifiques historias o finales aprobados ni alteres la rama sin respaldo.

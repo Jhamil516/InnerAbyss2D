@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
-| **III — Ciudad de Carne** | ⬜ | Sin empezar. |
+| **III — Ciudad de Carne** | 🟡 incrementos 1–2 · 🧪 | 11 de 25 salas (C01–C11): Puertas de la Ciudad y Distritos Orgánicos, escenas 01–08, enemigos E31–E33. Siguiente: Laboratorios Sepultados (C12–C17) con triple salto, Ruptura orgánica e Impacto de contención. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
@@ -69,7 +69,7 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 | A — Raíces del Aliento | A01–A04 | ✅ 🧪 | Panorámica de entrada (escena 01), vejiga respirante (02), corriente de aire `AirCurrent2D` (03), Refugio del Suspiro con santuario-loto (04). |
 | B — Copas Alveolares | B01–B06 | ✅ 🧪 | Tronco (05), doble salto compartido + autoguardado (06), atajo-vejiga A04↔B02, Mirador (07), Puente de Membranas, Cámara del Eco Hueco secreta con núcleo de memoria (08). Flor de Luma (Acto I) y su recuerdo en el Mirador. |
 | C — Membranas Marchitas | C01–C05 | ✅ 🧪 | Linde Marchito (09), foco infectado → **Infiltración** de Cero, gratis y solo en velos marcados (10), estación inmunitaria → **Corte purificador** de Kael, 2 de energía, limpia costras (11), falso «sanar» (12), **puzle de Sincronía** del Pulmón de las Sombras: conducto alto (Cero) + costra (Kael) + F juntos (13), Tejido Silencioso con el eco de Sira (14) y atajo con velo de espada al Mirador. Datos: `author_act2_zone_c.py` (`act2c`). |
-| D — Corazón de Esporas | D01–D04 | ✅ 🧪 | Antesala con santuario y escena 15 (01); Cámara del Polen con plataforma que respira, tres corazones que laten a ritmos distintos y punto de control antes del jefe (02); **Trono de la Madre**: jefa `SporeMotherBoss2D` (03); **Membrana de la Elección** `MembraneChoice2D` (04): diálogo y guardado antes de elegir, dos altares (verde = Regenerar/Cero, cian = Contener/Kael) con confirmación, elección única y guardada, cierre del Acto II y apertura del conducto a la Ciudad de Carne (Acto III aún no existe: aviso «en desarrollo»). Datos: `author_act2_zone_d.py` (`act2d`). |
+| D — Corazón de Esporas | D01–D04 | ✅ 🧪 | Antesala con santuario y escena 15 (01); Cámara del Polen con plataforma que respira, tres corazones que laten a ritmos distintos y punto de control antes del jefe (02); **Trono de la Madre**: jefa `SporeMotherBoss2D` (03); **Membrana de la Elección** `MembraneChoice2D` (04): diálogo y guardado antes de elegir, dos altares (verde = Regenerar/Cero, cian = Contener/Kael) con confirmación, elección única y guardada, cierre del Acto II y apertura del conducto a la Ciudad de Carne (el conducto lleva ahora a la Ciudad de Carne). Datos: `author_act2_zone_d.py` (`act2d`). |
 
 ### 5.3 Madre de las Esporas (D03)
 - Rig montado en tiempo de ejecución con 20 piezas recortadas de `ACTO2_Madre_Esporas_Rig_Concept.png` (`Resources/Npcs/Village/act2/boss/`, script `cut_mother.py`): raíces, 4 tentáculos, 6 pétalos, cuerpo, corona, 3 nódulos con su capullo, vainas de esporas. La lámina es de 1536×1024 sin capas: las piezas son de resolución media y no hay estados «quebrados» dibujados (se simulan con color y escala).
@@ -90,6 +90,27 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 - Formas de roca más anatómicas (ahora parecen losas redondeadas).
 - Zona C: el marchitamiento aún se lee poco (verdes de infección sutiles sobre el mismo lila); necesita su propio tono de terreno y flora enferma.
 - Prueba humana de cada zona y del combate completo.
+
+## 5b. Acto III — Ciudad de Carne (en curso)
+
+Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) y `PROMPT_CLAUDE_ACTO_III.txt`. Las láminas de la carpeta son solo referencia (sus nombres de jefe y habilidades no son canon). Antes de empezar: etiqueta `recovery/pre-act3`.
+
+### Incremento 1 — C01–C06 (2026-11-22)
+- **Mapa:** al este de D04, mismo escenario. IDs estables `a3c01`…`a3c06` (área `city`), región «Puertas de la Ciudad» (x 307,6–347) y «Distritos Orgánicos» (desde 347), sector «Ciudad de Carne». Datos: `author_act3_zone_a.py` (`act3a`), se ejecuta después de los scripts del Acto II; quita el muro final de D04 y el aviso «en desarrollo».
+- **Salas:** C01 Membrana de Ingreso (portal, vista de la ciudad) · C05 Cámara del Retorno (santuario, bajo C01, ascensor de vuelta) · C02 Pórtico de Vigilancia (dos guardias, brecha en la bóveda hacia C04) · C03 Ascensor Arterial (ascensor pulsante a ras de la pasarela y ruta alternativa trepando; válvula que abre el atajo a C05) · C04 Pasarela de Tránsito (puentes vasculares sobre la plaza) · C06 Plaza de los Filamentos (santuario, tejedora, dos portadores que recorren su ruta).
+- **Bucles:** C01↔C05↔C03 (inferior, con atajo por válvula) y C02↔C04↔C03/C06 (superior). Marcadores de mapa hacia C07, C09 y C10 (siguiente incremento).
+- **Escenas:** 01 `A3_ArrivalSeen`, 02 `A3_CityEntryAuthorized`, 03 (microinteracción y diálogos de habitantes), 05 `A3_CityHubVisited`; objetivos del pórtico y la plaza.
+- **Arte:** piezas recortadas de las láminas (`cut_act3.py`) en `Resources/Npcs/Village/act3/` (arco-cueva, lámparas-seta, cápsulas, plataformas con goteo, puente de carne, ventana de laboratorio, panorámica lejana de la ciudad); habitantes `Npcs/Citizen` y `Npcs/CityGuard` con mapa normal (NPC con arte propio: campo `style`, altura `h` y ruta `x0`–`x1`); terreno `_act3` (vino y rosa). Música: contexto `CityOfFlesh` (procedural hasta tener pista).
+- **Calidad (capturas):** buena lectura de portal, pórtico y plaza. Defectos conocidos: transición de color brusca entre el suelo del Acto II y el del III en x 307,6; la célula ciudadana es un recorte de una lámina pequeña (se ve algo blanda de cerca); las piezas de decorado no tienen mapa normal.
+- **Test:** `InnerAbyssAct3Tests` (paseo desde D04 sin teletransportes, escenas, NPC ilustrados, ascensor hasta la pasarela, atajo por válvula, plaza, guardado).
+
+### Incremento 2 — C07–C11 (2026-11-22)
+- **Salas:** C07 Barrio de los Portadores (bajo la plaza; portadores con ruta, la familia del primer enfermo, escena 04) · C08 Mercado de Nódulos (mercader, escena 06 con variante si se ayudó a Luma; ascensor de portadores desde C07) · C09 Viviendas Suspendidas (trepada vertical entre cápsulas-vivienda; arriba, el laboratorio sellado que solo alcanzará el triple salto, escena 07) · C10 Canal del Pulso (bajo toda la ciudad: charcas de ácido cruzadas con membranas que laten; escotilla-atajo hacia C03 que se abre desde el canal) · C11 Enfermería Celular (sanadora, pacientes en cápsulas, escena 08 con recuerdo distinto según Regenerar/Contener).
+- **Bucles nuevos:** C06↔C07↔C08 (ascensor), C05↔C10↔C07, C10↔C03 (escotilla), C04↔C09↔C08. Marcadores hacia C12 y C15.
+- **Enemigos:** E31 Fragmento urbano (`a3_fragment`, IA de fragmento), E32 Patrullero Inmunológico (`a3_patroller`, IA inmunológica; su caparazón es el escudo: `shieldSprite: "none"`), E33 Cuchilla de Tejido (`a3_blade`, fragmento variante ágil). Arte recortado de las láminas con mapa normal en `Resources/Enemies/act3/`; sanadora en `Npcs/Healer`.
+- **Madre de las Esporas:** además de no repetir ataque, el penúltimo pesa menos (evita el patrón A-B-A-B que apareció en un test).
+- **Decorado:** nuevo tipo `cord` (cordón fino de ancho fijo) para colgar las membranas de la bóveda; los zarcillos escalaban también en ancho y tapaban la sala.
+- **Datos:** `author_act3_zone_b.py` (`act3b`), después de `author_act3_zone_a.py`.
 
 ## 6. Errores encontrados y corregidos
 
@@ -114,7 +135,7 @@ Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **32 tests** (nuevo `InnerAbyssBugfixTests`).
+- Suite actual: **34 tests** (`InnerAbyssAct3Tests` con dos casos: C01–C06 y C07–C11).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
@@ -131,6 +152,9 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
 Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-22 — Acto III, incremento 1
+Salas C01–C06 de la Ciudad de Carne, habitantes ilustrados, terreno y música de la región. Con el visto bueno del usuario, incremento 2: C07–C11 y enemigos E31–E33.
 
 ### 2026-11-21 — Corrección de bugs reportados
 Puertas selladas hasta el techo, límites del mundo, control bloqueado al morir, jefes que persiguen al jugador; además pose de muerte y vainas de la Madre. Test de regresión `InnerAbyssBugfixTests`; el test del jefe comprueba que el salto re-apunta.

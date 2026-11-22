@@ -15,8 +15,9 @@ namespace InnerAbyss2D.Gameplay
         public string color;   // npc tint as hex
         public string repeat;  // npc idle line
         public DialogueLine2D[] lines;
-        public string style;   // sanctuary: illustrated shrine in Resources/Npcs/Village
-        public float x0, x1;   // spore_mother: arena range (amount = Mutagen reward)
+        public string style;   // sanctuary: illustrated shrine in Resources/Npcs/Village · npc: art folder in Resources/Npcs (e.g. "Citizen")
+        public float x0, x1;   // spore_mother: arena range (amount = Mutagen reward) · npc: walking route (x1 > x0)
+        public float h;        // npc: body height in units (0 = default for its art)
     }
 
     [Serializable]
@@ -350,7 +351,7 @@ namespace InnerAbyss2D.Gameplay
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
                 case "npc":
                     ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(e.color) ? "#FFD9C8" : e.color, out var tint);
-                    return NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat);
+                    return NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat, e.style, e.h, e.x0, e.x1);
                 case "blocked":
                     return null; // map-only marker, read by MapSystem2D
                 default:

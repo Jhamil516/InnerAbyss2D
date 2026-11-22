@@ -21,7 +21,15 @@ namespace InnerAbyss2D.Gameplay
         public bool CanInteract => GameplayDirector2D.Instance != null && !GameplayDirector2D.Instance.IsLocked;
         public string Prompt => $"Hablar · {NpcName}";
 
-        public static NpcSpeaker2D Create(string id, string npcName, Vector2 position, Color tint, DialogueLine2D[] lines, string repeatLine)
+        public static NpcSpeaker2D Create(string id, string npcName, Vector2 position, Color tint, DialogueLine2D[] lines, string repeatLine) =>
+            Create(id, npcName, position, tint, lines, repeatLine, null, 0f, 0f, 0f);
+
+        /// <summary>
+        /// <paramref name="art"/>: folder under Resources/Npcs with a concept[_n].png (city inhabitants of the Act III);
+        /// <paramref name="height"/> its body height; a route x0 &lt; x1 makes it walk (porters, patrols) until someone is near.
+        /// </summary>
+        public static NpcSpeaker2D Create(string id, string npcName, Vector2 position, Color tint, DialogueLine2D[] lines, string repeatLine,
+                                          string art, float height, float routeX0, float routeX1)
         {
             var go = new GameObject($"NPC - {npcName}");
             go.transform.position = position;
@@ -34,6 +42,15 @@ namespace InnerAbyss2D.Gameplay
             npc.home = position;
             npc.persona = id != null && id.EndsWith("luma") ? Persona.Luma : id != null && id.EndsWith("daren") ? Persona.Daren
                 : id != null && id.EndsWith("sira") ? Persona.Sira : id != null && id.EndsWith("orven") ? Persona.Orven : Persona.Villager;
+            if (!string.IsNullOrEmpty(art))
+            {
+                npc.persona = Persona.Custom;
+                npc.artFolder = art;
+                npc.customHeight = height > 0f ? height : 1.5f;
+                npc.guard = art.Contains("Guard");
+                npc.routeX0 = routeX0;
+                npc.routeX1 = routeX1;
+            }
             npc.BuildBody(tint);
             if (!npc.articulated) WorldPickup2D.AddGlow(go, tint, 1.4f, .5f);
             var trigger = go.AddComponent<BoxCollider2D>();
@@ -47,7 +64,11 @@ namespace InnerAbyss2D.Gameplay
         // Each inhabitant gets its own silhouette and idle life instead of four identical tinted cells:
         // Luma small and bouncy, Daren tall with guard plates pacing his post, Sira floating with memory
         // filaments, Orven wide and slow with a root staff. All turn toward the protagonist nearby.
-        private enum Persona { Villager, Luma, Daren, Sira, Orven }
+        private enum Persona { Villager, Luma, Daren, Sira, Orven, Custom }
+        private string artFolder;
+        private float customHeight = 1.5f, routeX0, routeX1;
+        private bool guard;
+        public bool Walks => routeX1 > routeX0 + .1f;
         private Persona persona;
         private Vector2 home;
         private Transform body;
@@ -141,7 +162,7 @@ namespace InnerAbyss2D.Gameplay
         private float worldHeight = 1.4f;
 
         public bool IsArticulated => articulated;
-        private string Folder => persona.ToString();
+        private string Folder => persona == Persona.Custom ? artFolder : persona.ToString();
 
         private static Material SpriteMaterial()
         {
@@ -160,7 +181,7 @@ namespace InnerAbyss2D.Gameplay
             string path = $"{Folder}/concept";
             if (persona == Persona.Villager || !NpcArt2D.Exists(path)) return false;
             var texture = Resources.Load<Texture2D>("Npcs/" + path);
-            worldHeight = persona switch { Persona.Luma => 1.0f, Persona.Orven => 1.5f, Persona.Sira => 1.6f, _ => 1.65f };
+            worldHeight = persona switch { Persona.Luma => 1.0f, Persona.Orven => 1.5f, Persona.Sira => 1.6f, Persona.Custom => customHeight, _ => 1.65f };
             var sprite = NpcArt2D.Get(path, new Vector2(.5f, .01f), texture.height / worldHeight);
             articulated = true;
             body = new GameObject("Body").transform;
@@ -243,6 +264,39 @@ namespace InnerAbyss2D.Gameplay
                     antenna = 5f * Mathf.Sin(t * 2.2f + 1f);
                     breath = .015f * Mathf.Sin(t * 1.6f);
                     flutter = .012f;
+                    break;
+                }
+                case Persona.Custom:
+                {
+                    if (Walks && !near && !talking)
+                    {
+                        // porters and patrols walk their route at an unhurried pace, turning at each end
+                        float span = routeX1 - routeX0;
+                        float u = Mathf.PingPong(t * .55f, span);
+                        transform.position = new Vector3(routeX0 + u, transform.position.y, transform.position.z);
+                    }
+                    vx = Mathf.Lerp(vx, (transform.position.x - lastX) / Mathf.Max(dt, 1e-4f), .2f);
+                    lastX = transform.position.x;
+                    if (!near && Mathf.Abs(vx) > .05f) facing = vx > 0f ? 1 : -1;
+                    float stride = Mathf.Clamp01(Mathf.Abs(vx) / .5f);
+                    if (guard)
+                    {
+                        // a portico guard: planted, alert, a slow breath and a weight shift; perks up when someone comes
+                        sway = 1.2f * Mathf.Sin(t * .7f) - 2.5f * stride;
+                        antenna = 2f * Mathf.Sin(t * 1.6f) + (near ? 3f : 0f);
+                        breath = .012f * Mathf.Sin(t * 1.5f);
+                        offset.y = Mathf.Abs(Mathf.Sin(t * 6f)) * .03f * stride;
+                    }
+                    else
+                    {
+                        // a city cell: floats a hand above the floor, bobbing, little arms swinging
+                        offset.y = .12f + .07f * Mathf.Sin(t * 2.2f);
+                        sway = 3f * Mathf.Sin(t * 1.3f) - 4f * stride;
+                        antenna = 7f * Mathf.Sin(t * 2.8f);
+                        breath = .025f * Mathf.Sin(t * 2.2f);
+                        squash = .03f * Mathf.Sin(t * 2.2f + 1f);
+                    }
+                    flutter = .004f;
                     break;
                 }
                 case Persona.Daren:

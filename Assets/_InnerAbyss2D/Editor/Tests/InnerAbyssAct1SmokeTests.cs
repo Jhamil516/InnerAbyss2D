@@ -74,7 +74,7 @@ namespace InnerAbyss2D.EditorTests
             foreach (var cp in Object.FindObjectsByType<Checkpoint2D>()) if (cp.transform.position.x < 86f) act1Checkpoints++;
             Assert.AreEqual(12, act1Checkpoints, "Act I checkpoints (incl. the two of the Deep Conduits)");
             Assert.GreaterOrEqual(Object.FindObjectsByType<CollectiblePickup2D>().Length, 10, "collectibles");
-            Assert.AreEqual(4, Object.FindObjectsByType<NpcSpeaker2D>().Length, "NPCs");
+            Assert.AreEqual(4, System.Array.FindAll(Object.FindObjectsByType<NpcSpeaker2D>(), n => n.transform.position.x < 87f).Length, "Act I NPCs (the village)");
             Assert.NotNull(Object.FindAnyObjectByType<CoopBarrierPuzzle2D>(), "coop puzzle");
             var boss = System.Array.Find(Object.FindObjectsByType<BossEncounter2D>(), b => b.GetComponent<CrimsonSentinelBoss2D>() != null);
             Assert.NotNull(boss, "Centinela Carmesí wrapped as boss");
@@ -138,9 +138,10 @@ namespace InnerAbyss2D.EditorTests
             string seen = null;
             for (int i = 0; i < 40 && seen != "run"; i++)   // a short run_start transition plays first
             {
-                director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
+                // full running speed: with slow batchmode frames a lower push decays under the run threshold
+                director.Cero.ApplyImpulseVelocity(new Vector2(6.5f, 0f));
                 yield return new WaitForFixedUpdate();
-                director.Cero.ApplyImpulseVelocity(new Vector2(5f, 0f));
+                director.Cero.ApplyImpulseVelocity(new Vector2(6.5f, 0f));
                 yield return null;
                 seen = ceroAnim.CurrentClipName;
             }

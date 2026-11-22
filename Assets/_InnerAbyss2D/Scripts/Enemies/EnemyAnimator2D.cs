@@ -224,7 +224,8 @@ namespace InnerAbyss2D.Gameplay
                     mesh.Deformers.Add(def);
                     if (def.Channel != null) deformerChannels.Add(def.Channel);
                 }
-            if (prefix == "immune")
+            // "shieldSprite": "none" — the body is its own shield (the Act III patroller's shell)
+            if (prefix == "immune" && !(profile.TryGetValue("shieldSprite", out var noShield) && noShield is string ns && ns == "none"))
             {
                 var go = new GameObject("Membrane shield");
                 go.transform.SetParent(warpTransform.parent, false);

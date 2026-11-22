@@ -255,8 +255,9 @@ namespace InnerAbyss2D.EditorTests
             var layout = LevelLayout2D.Load("SC_Act1_Prototype");
             var rooms = new System.Collections.Generic.Dictionary<string, LayoutRoom2D>();
             foreach (var r in layout.rooms) Assert.IsTrue(rooms.TryAdd(r.id, r), "duplicate room " + r.id);
-            int act1Rooms = 0, act2Rooms = 0;
-            foreach (var r in rooms.Values) { if (r.area == "roots") act2Rooms++; else act1Rooms++; }
+            int act1Rooms = 0, act2Rooms = 0, act3Rooms = 0;
+            foreach (var r in rooms.Values) { if (r.area == "roots") act2Rooms++; else if (r.area == "city") act3Rooms++; else act1Rooms++; }
+            Assert.LessOrEqual(act3Rooms, 25, "Acto III (Ciudad de Carne) grows by increments toward its 25 rooms");
             Assert.That(act1Rooms, Is.InRange(20, 26), "Act I with the Deep Conduits: 20-26 rooms");
             Assert.LessOrEqual(act2Rooms, 19, "Acto II (Bosque Respirante) grows by zones toward its 19 rooms");
             var adjacency = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
