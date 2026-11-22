@@ -27,9 +27,12 @@ namespace InnerAbyss2D.Gameplay
             string path = "Village/" + d.style;
             var tex = Resources.Load<Texture2D>("Npcs/" + path);
             var piece = parent.gameObject.AddComponent<VillagePiece2D>();
+            // the file name decides (Act III pieces live in act3/): lamps, capsules and lab windows give light too
+            string leaf = d.style.Substring(d.style.LastIndexOf('/') + 1);
+            bool cityLight = d.style.StartsWith("act3/") && (leaf.StartsWith("lamp") || leaf.StartsWith("capsule") || leaf.StartsWith("window"));
             piece.kind = d.style.StartsWith("home") ? Kind.Home
                 : d.style.StartsWith("banner") ? Kind.Banner
-                : d.style.StartsWith("mushroom") || d.style.StartsWith("heart") ? Kind.Glow : Kind.Static;
+                : d.style.StartsWith("mushroom") || d.style.StartsWith("heart") || cityLight ? Kind.Glow : Kind.Static;
             piece.phase = Mathf.Abs(d.x * .53f + d.y * .21f) % 6.28f;
             float h = Mathf.Max(.1f, d.h);
             float ppu = tex.height / h;
@@ -42,11 +45,22 @@ namespace InnerAbyss2D.Gameplay
             if (piece.kind == Kind.Glow)
             {
                 bool tree = d.style.StartsWith("heart");
-                // the tree's heart sits around two thirds of its height; mushrooms glow from the cap
+                // the tree's heart sits around two thirds of its height; mushrooms glow from the cap;
+                // city lamps from the cap (violet / rose), capsules and lab windows from their middle (surgical blue)
+                Color glowColor = tree ? new Color(.55f, 1f, .95f) : new Color(1f, .72f, .55f);
+                float anchorV = tree ? .62f : .7f, size = h * (tree ? .45f : 1.4f), intensity = tree ? .7f : .55f;
+                if (cityLight)
+                {
+                    bool cold = leaf.StartsWith("capsule") || leaf.StartsWith("window");
+                    glowColor = cold ? new Color(.5f, .95f, 1f) : leaf.Contains("violet") ? new Color(.78f, .6f, 1f) : new Color(1f, .62f, .78f);
+                    anchorV = cold ? .5f : .72f;
+                    size = h * (cold ? 1.1f : 1.5f);
+                    intensity = cold ? .5f : .6f;
+                }
                 var glowAnchor = new GameObject("Glow");
                 glowAnchor.transform.SetParent(parent, false);
-                glowAnchor.transform.localPosition = new Vector3(0f, h * (tree ? .62f : .7f), 0f);
-                var light = WorldPickup2D.AddGlow(glowAnchor, tree ? new Color(.55f, 1f, .95f) : new Color(1f, .72f, .55f), h * (tree ? .45f : 1.4f), tree ? .7f : .55f);
+                glowAnchor.transform.localPosition = new Vector3(0f, h * anchorV, 0f);
+                var light = WorldPickup2D.AddGlow(glowAnchor, glowColor, size, intensity);
                 glowAnchor.AddComponent<DecorAnimator2D>().SetupLight(light, tree ? .35f : .6f);
             }
             return piece;

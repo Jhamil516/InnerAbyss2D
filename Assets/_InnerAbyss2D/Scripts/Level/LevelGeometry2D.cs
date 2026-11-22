@@ -204,7 +204,11 @@ namespace InnerAbyss2D.Gameplay
                     var m = merged[i];
                     if (Mathf.Abs(m.yMax - r.yMax) < .06f && r.xMin <= m.xMax + .3f && r.xMax >= m.xMin - .3f)
                     {
-                        merged[i] = Rect.MinMaxRect(Mathf.Min(m.xMin, r.xMin), Mathf.Min(m.yMin, r.yMin), Mathf.Max(m.xMax, r.xMax), m.yMax);
+                        var union = Rect.MinMaxRect(Mathf.Min(m.xMin, r.xMin), Mathf.Min(m.yMin, r.yMin), Mathf.Max(m.xMax, r.xMax), m.yMax);
+                        // only blocks that read as one mass fuse (floor segments); a tall wall meeting a thin vault at the
+                        // same top must not become one solid rectangle hiding the whole room between them
+                        if (union.width * union.height > (m.width * m.height + r.width * r.height) * 1.3f + 1f) continue;
+                        merged[i] = union;
                         fused = true;
                         break;
                     }
@@ -364,10 +368,6 @@ namespace InnerAbyss2D.Gameplay
                 case "home" when VillageHome2D.Available:
                     VillageHome2D.Create(d, go.transform);
                     break;
-                case "home":
-                case "sac":
-                case "hut":
-                case "lantern":
                 case "cord":
                 {
                     // a thin living cord (Act III): hangs from y down h units with a fixed width, so a long cord stays slender
@@ -377,6 +377,10 @@ namespace InnerAbyss2D.Gameplay
                     go.AddComponent<DecorAnimator2D>().Setup(DecorAnimator2D.Mode.Sway, d.speed * .5f, r);
                     break;
                 }
+                case "home":
+                case "sac":
+                case "hut":
+                case "lantern":
                 case "tendrils":
                 case "glow":
                 {

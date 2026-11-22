@@ -191,6 +191,10 @@ for x, top, bottom in ((384.4, 49.0, 39.8), (385.8, 49.0, 39.8), (388.0, 49.0, 4
                        (397.4, 43.6, 39.8), (399.0, 43.6, 39.8), (401.0, 45.0, 41.8), (402.6, 45.0, 41.8), (398.8, 47.6, 43.8), (400.4, 47.6, 43.8),
                        (383.4, 36.8, 33.4), (385.0, 36.8, 33.4), (380.8, 36.8, 35.6), (386.4, 36.8, 31.4), (387.8, 36.8, 31.4)):
     Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .3, 'order': -7, 'speed': 1.0, 'color': '#C87890'}))
+# C09: lamps among the homes so the climb reads in the dark
+for x, y, style, h, flip in ((395.4, 49.8, 'lamp_mushroom', 1.7, -1), (408.4, 46.0, 'capsules', 1.4, 1), (378.4, 38.2, 'lamp_violet', 1.5, 1),
+                             (388.6, 41.8, 'lamp_violet', 1.3, -1), (404.0, 37.8, 'lamp_mushroom', 1.6, 1)):
+    Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': -8, 'scale': flip, 'color': '#FFFFFF'}))
 # C10: the canal (cold surgical light, drips over the pools)
 for x in (330.0, 354.0):
     Dec(t({'type': 'drips', 'x': x, 'y': 18.4, 'w': 8, 'h': 4, 'count': 8, 'color': '#A7DB69', 'order': -2}))

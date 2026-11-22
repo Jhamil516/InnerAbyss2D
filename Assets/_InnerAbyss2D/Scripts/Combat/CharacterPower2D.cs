@@ -186,7 +186,8 @@ namespace InnerAbyss2D.Gameplay
         private System.Collections.IEnumerator RuptureRoutine()
         {
             IsCasting = true;
-            if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_fwd", .06f);
+            TryGetComponent(out CutoutAnimator2D anim);
+            if (anim != null) anim.Play("rupture_charge", .06f);   // hunched, hands gathered at the chest
             var charge = WorldArt2D.CreateSprite("glow_soft", transform, new Vector3(0f, .9f, 0f), .6f, new Color(.55f, 1f, .45f, .9f), 30);
             float t = 0f;
             while (t < RuptureCharge)
@@ -198,6 +199,7 @@ namespace InnerAbyss2D.Gameplay
                 yield return null;
             }
             Destroy(charge.gameObject);
+            if (anim != null) anim.Play("rupture_burst", .03f);    // the body opens: arms flung wide
             Vector2 origin = (Vector2)transform.position + Vector2.up * .8f;
             WorldArt2D.Flash("ring_green", origin, new Color(.6f, 1f, .5f, 1f), RuptureRadius * 2.2f, .42f);
             WorldArt2D.Flash("glow_soft", origin, new Color(.75f, 1f, .55f, .9f), RuptureRadius * 1.6f, .3f);

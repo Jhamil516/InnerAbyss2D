@@ -214,6 +214,12 @@ for x, y, style, h, flip, col, order in (
         (474.0, F16, 'crystal_cluster', 1.4, 1, '#C8FFB0', -4), (476.4, F16, 'capsule_tall', 1.7, -1, '#C8FFB8', -9),
         (466.0, F17, 'window_lab', 2.4, 1, '#D0F0FF', -14), (476.0, F17, 'capsules', 1.5, -1, '#E0FFFF', -8)):
     Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': order, 'scale': flip, 'color': col}))
+# lights and lab furniture in the tower heights, the archive and the intervention room
+for x, y, style, h, flip, order in ((415.6, 56.4, 'lamp_violet', 1.6, 1, -8), (402.6, 56.4, 'capsule_tall', 1.5, -1, -8), (421.0, 51.0, 'window_lab', 3.0, 1, -16),
+                                    (429.8, 62.4, 'capsules', 1.2, 1, -8), (418.6, 29.4, 'lamp_violet', 1.6, 1, -8), (459.6, F14, 'lamp_violet', 1.8, -1, -8),
+                                    (458.4, F17, 'capsule_tall', 1.8, 1, -8), (473.6, F17, 'lamp_violet', 1.7, -1, -8), (470.0, 26.6, 'window_lab', 2.6, 1, -16),
+                                    (449.4, F16, 'lamp_mushroom', 1.6, 1, -8)):
+    Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': order, 'scale': flip, 'color': '#FFFFFF'}))
 for x, top, bottom in ((423.4, 33.0, 29.6), (425.6, 33.0, 29.6), (428.4, 33.0, 29.6), (430.6, 33.0, 29.6),
                        (419.4, 49.0, 43.8), (421.6, 49.0, 43.8), (420.4, 49.0, 47.8), (422.6, 49.0, 47.8), (414.4, 49.0, 41.8),
                        (416.6, 49.0, 41.8), (424.4, 49.0, 45.8), (426.6, 49.0, 45.8)):

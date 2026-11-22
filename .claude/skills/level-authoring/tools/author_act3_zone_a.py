@@ -169,7 +169,9 @@ A3 = 'act3/'
 Dec(t({'type': 'landmark', 'style': A3 + 'far_city', 'x': 330.0, 'y': 31.0, 'h': 13.0, 'scale': .16, 'order': -72, 'color': '#D8A0B8B0'}))
 Dec(t({'type': 'landmark', 'style': A3 + 'far_city', 'x': 366.0, 'y': 33.0, 'h': 11.0, 'scale': .2, 'order': -71, 'color': '#C890A8A0'}))
 # C01: the ingress portal (Membrana de Ingreso) and the first lamps
-Dec(t({'type': 'piece', 'style': A3 + 'gate_cave', 'x': 309.8, 'y': F1 - .1, 'h': 5.6, 'order': -14, 'scale': 1, 'color': '#F0C8D4'}))
+# the ingress portal: its left root stands on the line where the forest tissue becomes city tissue (x ≈ 307.9),
+# drawn in front of the floor's lip so the change of colours happens inside it
+Dec(t({'type': 'piece', 'style': A3 + 'gate_cave', 'x': 311.6, 'y': 25.7, 'h': 7.3, 'order': -1, 'scale': 1, 'color': '#F0C8D4'}))
 Dec(t({'type': 'piece', 'style': A3 + 'lamp_mushroom', 'x': 314.4, 'y': F1, 'h': 2.2, 'order': -6, 'scale': 1, 'color': '#FFE0E8'}))
 Dec(t({'type': 'piece', 'style': A3 + 'ledge_drip', 'x': 321.0, 'y': 34.4, 'h': 1.4, 'order': -30, 'scale': 1, 'color': '#C88AA0'}))
 # C05: the return chamber (teal light, crystal growth)
@@ -191,6 +193,9 @@ Dec(t({'type': 'piece', 'style': A3 + 'pillar_ledge', 'x': 349.0, 'y': F6, 'h': 
 # C04: walkway pillars and lamps hanging from the vault
 Dec(t({'type': 'piece', 'style': A3 + 'lamp_violet', 'x': 370.4, 'y': 37.8, 'h': 1.8, 'order': -8, 'scale': 1, 'color': '#FFFFFF'}))
 Dec(t({'type': 'piece', 'style': A3 + 'pillar_ledge', 'x': 358.0, 'y': 36.2, 'h': 2.8, 'order': -36, 'scale': 1, 'color': '#A07088'}))
+# C04: lamps on the walkway and the bridges (the upper city is lit, not a dark attic)
+for x, y, style, h in ((334.0, 37.4, 'capsules', 1.4), (356.4, 39.0, 'lamp_violet', 1.6), (363.0, 38.4, 'lamp_mushroom', 1.5), (325.6, 37.4, 'lamp_violet', 1.7)):
+    Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': -8, 'scale': 1, 'color': '#FFFFFF'}))
 # lights: warm where people live, surgical blue on the lift, violet at the portico
 for x, y, w, color, speed in ((313.0, 30.0, 6, '#F6A0B0', .45), (312.4, 23.4, 4, '#63D3D6', .5), (330.0, 33.4, 7, '#8361B6', .4),
                               (339.5, 29.0, 3.5, '#63D3D6', .6), (359.0, 31.6, 10, '#E8B98C', .35), (366.0, 31.4, 6, '#F6A0B0', .5),

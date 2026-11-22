@@ -118,7 +118,15 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Habilidades:** `ability.triple_jump` (Cero: 2 saltos extra; Kael conserva el doble). **Ruptura orgánica** (Cero, tecla 3, 2 de energía): carga de 0,38 s, estallido de radio 2,7 que rompe compuertas `fragile`, daña y empuja, y deja una marca verde. **Impacto de contención** (Kael, tecla 3, 2 de energía): picado si está en el aire, onda de radio 2,5 que quiebra placas `fracture`, despierta anclajes `anchor`, daña, empuja y aturde.
 - **Sin bloqueos:** cada sala de habilidad se alcanza sin las otras dos; el laboratorio sellado de C09 queda fuera del doble salto y dentro del triple (comprobado con la altura de salto real). Las placas y anclajes no se sellan hasta el techo (no son pasos en un muro).
 - **Datos:** `author_act3_zone_c.py` (`act3c`), después de A y B; abre la pared este de la enfermería y la de C09 a la altura del laboratorio.
-- **Pendiente de pulido:** parte alta de la Torre y Sala de Intervenciones algo vacías y oscuras; animación propia para la carga de la Ruptura.
+- ~~Pendiente de pulido: parte alta de la Torre y Sala de Intervenciones vacías y oscuras; animación de la Ruptura~~ → resuelto en el pulido del 2026-11-22 (abajo).
+
+### Pulido del Acto III (2026-11-22)
+- **Salas oscuras (causa real):** el terreno fusionaba bloques contiguos con la misma altura superior en un único rectángulo; una pared alta y una bóveda fina acababan formando una masa maciza que tapaba la sala entera (C04, C09, Torre, Archivo, C16–C17). Ahora solo se fusionan si el rectángulo resultante no es mucho mayor que la suma de ambos (`LevelGeometry2D.BuildMasses`). Comparadas las capturas de los Actos I y II: sin cambios en su terreno.
+- **Luz propia:** las lámparas, cápsulas y ventanas de laboratorio del Acto III emiten luz (`VillagePiece2D`); más mobiliario iluminado en la pasarela, las viviendas, la torre, el archivo y la Sala de Intervenciones.
+- **Costura de color Acto II–III:** el portal de entrada se coloca sobre la línea donde el tejido del bosque pasa a ser de ciudad, por delante del borde del suelo.
+- **Ruptura orgánica:** clips propios `rupture_charge` (encogido, manos al pecho) y `rupture_burst` (los brazos se abren).
+- **Mapas normales** para todas las piezas de decorado del Acto III.
+- **Regresión corregida:** al añadir el decorado `cord`, los sacos, chozas y faroles de los Actos I–II se dibujaban como cordones (etiquetas `case` compartidas). Corregido.
 
 ## 6. Errores encontrados y corregidos
 
