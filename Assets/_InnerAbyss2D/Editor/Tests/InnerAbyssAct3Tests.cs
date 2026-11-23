@@ -521,5 +521,305 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(GameSession.Save("labs"), "the abilities save");
             yield return new ExitPlayMode();
         }
+
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Act3_Threshold_C18toC21_Guardian()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct3_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadCity(true);
+            foreach (var f in new[] { "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead",
+                                      "ability.triple_jump", "CeroTripleJumpUnlocked", "CeroOrganicRuptureUnlocked", "KaelContainmentImpactUnlocked" })
+                GameSession.SetFlag(f);
+            GameSession.UnlockPower(PowerIds.CeroRupture);
+            GameSession.UnlockPower(PowerIds.KaelContainmentImpact);
+            yield return Wait(.3f);
+            var cero = director.Cero;
+            var kael = director.Kael;
+            var switcher = director.Switcher;
+            const float F18 = 11.6f, FT = 39.8f, F21 = 31.8f;
+            foreach (var id in new[] { "a3c18", "a3c19", "a3c20", "a3c21" })
+                Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == id), "room " + id);
+            Assert.AreEqual(2, cero.ExtraAirJumps, "triple jump carried into the threshold");
+
+            // 1. C18 (escena 15): three seals, one per new ability, then the twin sphincter together
+            var threshold = Gate("act3.gate.threshold");
+            Assert.NotNull(threshold);
+            var sync = Synchrony2D.Instance;
+            // the high seal: a ledge only a triple jump reaches (6.6 above its platform)
+            Assert.Greater(46.0f + cero.JumpHeight * 3f, 52.6f, "the high seal is within a triple jump");
+            Assert.Less(46.0f + cero.JumpHeight * 2.05f, 52.6f, "… and beyond a double jump");
+            yield return Visit(cero, kael, new Vector2(488.0f, 46.1f), "act3_c18_high_platform");
+            FlowValve2D high = null;
+            foreach (var v in Object.FindObjectsByType<FlowValve2D>()) if (v.Id == "act3.seal.high") high = v;
+            cero.TryWarpTo(new Vector2(487.2f, 52.7f));
+            yield return Wait(.3f);
+            high.Interact(cero);
+            Assert.IsTrue(GameSession.HasFlag("act3.seal.high"), "the high seal is released");
+            // the fragile seal: Cero's Ruptura
+            switcher.SetActiveCharacter(cero);
+            Assert.IsTrue(cero.GetComponent<PowerLoadout2D>().TrySelect(2));
+            cero.TryWarpTo(new Vector2(485.4f, 31.9f));
+            kael.TryWarpTo(new Vector2(487.4f, 31.9f));
+            GameSession.RestoreEnergyFull();
+            yield return Wait(.3f);
+            var ceroPower = cero.GetComponent<CharacterPower2D>();
+            Assert.IsTrue(ceroPower.TryActivate());
+            yield return WaitFor(() => !ceroPower.IsCasting, 2f);
+            Assert.IsTrue(Gate("act3.seal.fragile").IsOpen, "the Ruptura breaks the fragile seal");
+            // the anchor seal: Kael's Impacto
+            switcher.SetActiveCharacter(kael);
+            yield return Wait(.3f);
+            Assert.IsTrue(kael.GetComponent<PowerLoadout2D>().TrySelect(2));
+            kael.TryWarpTo(new Vector2(493.6f, F18 + 1.4f));
+            GameSession.RestoreEnergyFull();
+            yield return null;
+            var kaelPower = kael.GetComponent<CharacterPower2D>();
+            Assert.IsTrue(kaelPower.TryActivate());
+            yield return WaitFor(() => !kaelPower.IsCasting, 2f);
+            Assert.IsTrue(Gate("act3.seal.anchor").IsOpen, "the Impacto wakes the anchor seal");
+            yield return Visit(kael, cero, new Vector2(495.0f, F18 + .1f), "act3_c18_floor");
+            // together at the threshold
+            switcher.SetActiveCharacter(cero);
+            yield return Wait(.2f);
+            cero.TryWarpTo(new Vector2(502.6f, FT + .1f));
+            kael.TryWarpTo(new Vector2(501.4f, FT + .1f));
+            yield return Wait(.4f);
+            sync.ResetCooldown();
+            Assert.IsTrue(sync.TryPerform());
+            yield return Wait(1.0f);
+            Assert.IsTrue(threshold.IsOpen, "the three seals and the Synchrony open the threshold");
+            Capture("act3_c18_threshold");
+            yield return Visit(cero, kael, new Vector2(507.2f, FT + .1f), "act3_c19_seals_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_ThreeSealsOpen"), 3f);
+            Assert.IsTrue(GameSession.HasFlag("A3_ThreeSealsOpen"), "escena 15 · A3_ThreeSealsOpen");
+            yield return WaitFor(() => !director.IsLocked, 3f);
+
+            // 2. C19 (escena 16): the last quiet talk; sanctuary and checkpoint before the arena
+            yield return Visit(cero, kael, new Vector2(513.2f, FT + .1f), "act3_c19_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_PreBossTalkSeen"), 3f);
+            Assert.IsTrue(GameSession.HasFlag("A3_PreBossTalkSeen"), "escena 16 · A3_PreBossTalkSeen");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            yield return Visit(cero, kael, new Vector2(510.0f, FT + .1f), "act3_c19_antechamber");
+            Assert.IsTrue(director.InsideAnyRoom(new Vector2(513.2f, 33.9f)), "the tunnel under the antechamber is part of the map");
+
+            // 3. C20 (escena 17): the Guardián del Umbral
+            var boss = ThresholdGuardianBoss2D.Instance;
+            Assert.NotNull(boss, "the Guardian is spawned from the level data");
+            var health = boss.GetComponent<CombatHealth2D>();
+            var encounter = boss.GetComponent<BossEncounter2D>();
+            Assert.NotNull(encounter);
+            Assert.AreEqual(ThresholdGuardianBoss2D.MaxHealth, health.MaximumHealth);
+            Assert.Less(ThresholdGuardianBoss2D.MaxHealth, 30, "difficulty from patterns, not health");
+            cero.TryWarpTo(new Vector2(525.0f, FT + .1f));
+            kael.TryWarpTo(new Vector2(515.0f, FT + .1f));   // left behind: brought inside on seal
+            yield return WaitFor(() => boss.State != GuardianState2D.Dormant, 2f);
+            Assert.AreEqual(GuardianState2D.Intro, boss.State, "the Guardian wakes | " + boss.History);
+            Assert.IsTrue(boss.Sealed, "the arena seals behind the protagonists");
+            Assert.AreSame(encounter, director.ActiveBoss, "boss bar on the HUD");
+            yield return WaitFor(() => kael.transform.position.x > boss.ArenaMinX, 1.5f);
+            Assert.Greater(kael.transform.position.x, boss.ArenaMinX, "the companion is never locked out");
+            boss.AutoAttacks = false;
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 5f);
+            Capture("act3_c20_guardian");
+            var ceroHealth = cero.GetComponent<CombatHealth2D>();
+            var kaelHealth = kael.GetComponent<CombatHealth2D>();
+
+            // a. corte de avance: marked line, then a fast cut; its back is exposed afterwards
+            ceroHealth.RestoreFull(0f);
+            int hp = ceroHealth.CurrentHealth;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + (boss.transform.position.x - 4f > boss.ArenaMinX + .8f ? -4f : 4f), FT + .1f));
+            yield return Wait(.2f);
+            boss.ForceAttack(GuardianAttack2D.DashCut);
+            Assert.AreEqual(GuardianState2D.Telegraph, boss.State);
+            Assert.AreEqual(hp, ceroHealth.CurrentHealth, "no damage during the tell");
+            yield return Wait(.3f);
+            Capture("act3_c20_dash_tell");
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 3f);
+            Assert.Less(ceroHealth.CurrentHealth, hp, "the dash-cut hits along its line");
+            Assert.IsTrue(boss.Vulnerable, "recovery after the dash is an opening");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // b. Cero's evade crosses the same cut unharmed (real collision, no input reading)
+            ceroHealth.RestoreFull(0f);
+            hp = ceroHealth.CurrentHealth;
+            int evadeSide = boss.transform.position.x - 3.5f > boss.ArenaMinX + .8f ? -1 : 1;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + evadeSide * 3.5f, FT + .1f));
+            cero.FaceDirection(-evadeSide);
+            yield return Wait(.2f);
+            boss.ForceAttack(GuardianAttack2D.DashCut);
+            var ceroDefense = cero.GetComponent<ProtagonistDefense2D>();
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return WaitFor(() => Mathf.Abs(boss.transform.position.x - cero.transform.position.x) < 2.2f, 1f);
+            ceroDefense.PressDefendNow();
+            yield return WaitFor(() => boss.State != GuardianState2D.Active, 2f);
+            Assert.AreEqual(hp, ceroHealth.CurrentHealth, "an evade during the cut avoids it");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // c. Kael's parry staggers the duelist
+            switcher.SetActiveCharacter(kael);
+            yield return Wait(.3f);
+            kaelHealth.RestoreFull(0f);
+            int side = boss.transform.position.x - 3.4f > boss.ArenaMinX + .8f ? -1 : 1;   // stand on the free side of the arena
+            kael.TryWarpTo(new Vector2(boss.transform.position.x + side * 3.4f, FT + .1f));
+            kael.FaceDirection(-side);
+            var kaelDefense = kael.GetComponent<ProtagonistDefense2D>();
+            kaelDefense.SimulatedGuard = true;
+            yield return Wait(.2f);
+            boss.ForceAttack(GuardianAttack2D.DashCut);
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return WaitFor(() => Mathf.Abs(boss.transform.position.x - kael.transform.position.x) < 1.9f, 1f);
+            kaelDefense.PressDefendNow();
+            yield return WaitFor(() => boss.State == GuardianState2D.Stunned || boss.State == GuardianState2D.Recover, 2f);
+            Assert.AreEqual(GuardianState2D.Stunned, boss.State, "a parry staggers the Guardian | " + boss.History);
+            Capture("act3_c20_parried");
+            kaelDefense.SimulatedGuard = false;
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+            switcher.SetActiveCharacter(cero);
+            yield return Wait(.3f);
+
+            // d. caída perforante: the mark follows, then locks; the landing never homes after the lock
+            ceroHealth.RestoreFull(0f);
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + 3.5f, FT + .1f));
+            yield return Wait(.2f);
+            boss.ForceAttack(GuardianAttack2D.PiercingFall);
+            float firstMark = boss.FallMarkX;
+            cero.TryWarpTo(new Vector2(Mathf.Clamp(firstMark + 3f, boss.ArenaMinX + 1f, boss.ArenaMaxX - 1f), FT + .1f));
+            yield return WaitFor(() => boss.FallMarkLocked, 2f);
+            Assert.IsTrue(boss.FallMarkLocked, "the mark locks before the drop");
+            float locked = boss.FallMarkX;
+            Assert.Greater(Mathf.Abs(locked - firstMark), .5f, "the mark followed the protagonist before locking");
+            Capture("act3_c20_fall_mark");
+            hp = ceroHealth.CurrentHealth;
+            cero.TryWarpTo(new Vector2(Mathf.Clamp(locked + (locked > (boss.ArenaMinX + boss.ArenaMaxX) * .5f ? -6f : 6f), boss.ArenaMinX + 1f, boss.ArenaMaxX - 1f), FT + .1f));
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 3f);
+            Assert.AreEqual(locked, boss.transform.position.x, .1f, "it lands exactly on the locked mark (no homing)");
+            Assert.AreEqual(hp, ceroHealth.CurrentHealth, "stepping away after the lock is safe");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // e. cortes cruzados: two cuts with different rhythm; the second comes back high
+            ceroHealth.RestoreFull(0f);
+            hp = ceroHealth.CurrentHealth;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + (boss.Facing > 0 ? 1.6f : -1.6f), FT + .1f));
+            yield return Wait(.15f);
+            boss.ForceAttack(GuardianAttack2D.CrossCuts);
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return Wait(.15f);
+            Capture("act3_c20_cross");
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 2f);
+            Assert.Less(ceroHealth.CurrentHealth, hp, "the crossed cuts hit in front");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // f. guard: striking it answers with a riposte; waiting it out opens a window (×1.5)
+            ceroHealth.GrantInvulnerability(30f);
+            boss.ForceAttack(GuardianAttack2D.Guard);
+            Assert.AreEqual(GuardianState2D.Guard, boss.State);
+            int bossHp = health.CurrentHealth;
+            health.ApplyDamage(2, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.AreEqual(bossHp, health.CurrentHealth, "the guard negates the blow");
+            Assert.AreEqual(GuardianState2D.Riposte, boss.State, "… and answers with a riposte");
+            Capture("act3_c20_riposte");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+            boss.ForceAttack(GuardianAttack2D.Guard);
+            yield return WaitFor(() => boss.State == GuardianState2D.GuardOpen, 3f);
+            Assert.AreEqual(GuardianState2D.GuardOpen, boss.State, "waiting it out drops the guard");
+            yield return WaitFor(() => !health.IsInvulnerable, 1f);
+            bossHp = health.CurrentHealth;
+            health.ApplyDamage(2, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.AreEqual(bossHp - 3, health.CurrentHealth, "the opening takes ×1.5 damage");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // g. phase II at half health (once), then the Execution: the longest tell, a lunge across the arena
+            yield return WaitFor(() => !health.IsInvulnerable, 1f);
+            health.ApplyDamage(Mathf.Max(1, health.CurrentHealth - health.MaximumHealth / 2), CombatTeam2D.Protagonists);
+            yield return null;
+            Assert.IsTrue(boss.IsPhaseTwo, "phase II at half health | hp=" + health.CurrentHealth);
+            Assert.AreEqual(GuardianState2D.PhaseShift, boss.State);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+            Capture("act3_c20_phase2");
+            ceroHealth.ClearInvulnerability();
+            ceroHealth.RestoreFull(0f);
+            hp = ceroHealth.CurrentHealth;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + (boss.Facing > 0 ? 6f : -6f), FT + .1f));
+            yield return Wait(.2f);
+            float tellStart = Time.realtimeSinceStartup;
+            boss.ForceAttack(GuardianAttack2D.Execution);
+            yield return Wait(.6f);
+            Capture("act3_c20_execution_tell");
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 3f);
+            Assert.GreaterOrEqual(Time.realtimeSinceStartup - tellStart, 1.3f, "the first Execution has the longest tell");
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 3f);
+            Assert.AreEqual(hp - 2, ceroHealth.CurrentHealth, "standing in its lane costs 2");
+            Assert.AreEqual(1, boss.ExecutionCount);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+
+            // h. free duel: varied attacks, never stuck, the companion never hit
+            boss.AutoAttacks = true;
+            kael.GetComponent<CompanionFollower2D>().enabled = true;
+            kaelHealth.RestoreFull(0f);
+            int kaelHp = kaelHealth.CurrentHealth;
+            var seen = new System.Collections.Generic.HashSet<GuardianAttack2D>();
+            float stateStart = Time.realtimeSinceStartup, longest = 0f;
+            var lastState = boss.State;
+            float runEnd = Time.realtimeSinceStartup + 16f;
+            while (Time.realtimeSinceStartup < runEnd && !health.IsDead)
+            {
+                ceroHealth.GrantInvulnerability(5f);
+                if (Mathf.Repeat(Time.realtimeSinceStartup, 3f) < .02f)
+                    cero.TryWarpTo(new Vector2(Random.Range(boss.ArenaMinX + 1f, boss.ArenaMaxX - 1f), FT + .1f));
+                if (boss.Attack != GuardianAttack2D.None) seen.Add(boss.Attack);
+                if (boss.State != lastState) { longest = Mathf.Max(longest, Time.realtimeSinceStartup - stateStart); stateStart = Time.realtimeSinceStartup; lastState = boss.State; }
+                var ui = Ui;
+                if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                yield return null;
+            }
+            Assert.GreaterOrEqual(seen.Count, 3, "varied attacks in the free duel | " + string.Join(",", seen) + " | " + boss.History);
+            Assert.Less(longest, 6f, "never stuck in one state | " + boss.History);
+            Assert.AreEqual(kaelHp, kaelHealth.CurrentHealth, "the companion is never hit by the Guardian");
+            boss.AutoAttacks = false;
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk || boss.State == GuardianState2D.Recover, 5f);
+
+            // i. the closing: about to fall, a last desperate Execution; open afterwards; a normal final blow
+            ceroHealth.GrantInvulnerability(60f);
+            kaelHealth.GrantInvulnerability(60f);
+            yield return WaitFor(() => !boss.Invulnerable && !health.IsInvulnerable, 3f);
+            health.ApplyDamage(health.CurrentHealth + 5, CombatTeam2D.Protagonists);
+            Assert.AreEqual(1, health.CurrentHealth, "it never falls before its last Execution");
+            yield return WaitFor(() => boss.State == GuardianState2D.Telegraph && boss.Attack == GuardianAttack2D.Execution, 2f);
+            Assert.IsTrue(boss.DesperateActive, "the desperate Execution begins");
+            Capture("act3_c20_desperate");
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 5f);
+            Assert.IsTrue(boss.DesperateDone, "… and leaves it open");
+            yield return WaitFor(() => !health.IsInvulnerable, 1f);
+            health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.IsTrue(health.IsDead, "a normal blow finishes the duel (no QTE)");
+            Assert.AreEqual(GuardianState2D.Dying, boss.State);
+            Capture("act3_c20_dying");
+            yield return WaitFor(() => boss.State == GuardianState2D.Dead, 4f);
+            Assert.IsTrue(GameSession.HasFlag(ThresholdGuardianBoss2D.DefaultId) && GameSession.HasFlag("A3_GuardianDefeated"), "defeat persists");
+            Assert.IsFalse(boss.Sealed, "the arena opens");
+            FlowDoor2D records = null;
+            foreach (var door in Object.FindObjectsByType<FlowDoor2D>()) if (door.Id == "act3.door.records") records = door;
+            yield return WaitFor(() => records != null && records.IsOpen, 2f);
+            Assert.IsTrue(records.IsOpen, "the door of the records opens");
+            Assert.IsFalse(director.IsLocked);
+
+            // 4. C21 (escena 18): the truth, after the Guardian and not before; the tunnel back to the antechamber
+            yield return Visit(cero, kael, new Vector2(566.4f, F21 + .1f), "act3_c21_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_OriginRevealed"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_OriginRevealed"), "escena 18 · A3_OriginRevealed");
+            yield return WaitFor(() => !director.IsLocked, 6f);
+            yield return Visit(cero, kael, new Vector2(562.0f, F21 + .1f), "act3_c21_records");
+            FlowValve2D recordsValve = null;
+            foreach (var v in Object.FindObjectsByType<FlowValve2D>()) if (v.Id == "act3.valve.records") recordsValve = v;
+            recordsValve.Interact(cero);
+            FlowDoor2D tunnel = null;
+            foreach (var door in Object.FindObjectsByType<FlowDoor2D>()) if (door.Id == "act3.door.records_shortcut") tunnel = door;
+            yield return WaitFor(() => tunnel.IsOpen, 2f);
+            Assert.IsTrue(tunnel.IsOpen, "the tunnel to the antechamber opens (shortcut C21↔C19)");
+            Assert.IsTrue(GameSession.Save("threshold"));
+            yield return new ExitPlayMode();
+        }
     }
 }

@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian
         public string id;
         public string label;
         public float x;
@@ -347,6 +347,7 @@ namespace InnerAbyss2D.Gameplay
                 case "sync_node": return SyncNode2D.Create(e.id, p, e.amount);
                 case "story": return StoryPickup2D.Create(e.id, p, e.label, e.style);
                 case "spore_mother": return SporeMotherBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
+                case "threshold_guardian": return ThresholdGuardianBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
                 case "membrane_choice": return MembraneChoice2D.Create(p);
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
                 case "npc":

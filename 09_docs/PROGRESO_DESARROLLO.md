@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
-| **III — Ciudad de Carne** | 🟡 incrementos 1–3 · 🧪 | 17 de 25 salas (C01–C17): Puertas, Distritos y Laboratorios Sepultados; escenas 01–14; enemigos E31–E33; triple salto, Ruptura orgánica e Impacto de contención. Siguiente: Umbral de los Registros (C18–C21) con el Guardián del Umbral. |
+| **III — Ciudad de Carne** | 🟡 incrementos 1–4 · 🧪 | 21 de 25 salas (C01–C21): Puertas, Distritos, Laboratorios y Umbral de los Registros; escenas 01–18; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral** (2 fases, 5 ataques, cierre jugable) y la revelación del origen de Cero. Siguiente: Distrito del Silencio (C22–C25). |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
@@ -129,6 +129,14 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Segunda pasada:** techo de C17 más alto (la losa bajo el archivo baja de 8 a 4,4 u) y cordones que cuelgan los puentes de C04, la trepada de C03 y las plataformas del foso y el cruce de C13 (nada flota sin soporte).
 - **Regresión corregida:** al añadir el decorado `cord`, los sacos, chozas y faroles de los Actos I–II se dibujaban como cordones (etiquetas `case` compartidas). Corregido.
 
+### Incremento 4 — C18–C21 y Guardián del Umbral (2026-11-23)
+- **Salas:** C18 Conducto de las Tres Llaves (pozo al que llegan todas las rutas del laboratorio: desde C16, C17, el pasillo del Archivo y el pasillo alto de la Torre; tres sellos —anclaje del fondo con el Impacto, membrana frágil con la Ruptura, válvula en una cornisa solo alcanzable con triple salto— y el esfínter de Sincronía del Umbral, escena 15) · C19 Antecámara (santuario, punto de control antes del jefe, escena 16) · C20 Arena del Guardián (suelo estable, dos repisas bajas) · C21 Registros del Origen (escena 18, solo tras vencer al Guardián; válvula que abre el túnel bajo la arena hacia la Antecámara).
+- **Guardián del Umbral** (`ThresholdGuardianBoss2D`): duelista ~2× Cero, cuerpo y dos grupos de alas-cuchilla que giran desde los hombros (recortados de la lámina del mapa artístico, `split_guardian.py`). Ataques: corte de avance (línea marcada, espalda expuesta), caída perforante (la marca sigue al jugador y se fija antes de caer; nunca persigue después), cortes cruzados inversos (el segundo vuelve alto y por detrás), guardia (golpearla provoca un contraataque; esperar abre una ventana ×1,5) y, en fase II, la Ejecución del Umbral (aviso más largo la primera vez, carril en toda la arena, cuesta 2). Cierre: nunca cae antes de una última Ejecución desesperada; después queda abierto y el golpe final es normal (sin QTE). Vida 26. El parry de Kael lo aturde y la evasión de Cero lo atraviesa, con colisiones reales. Nunca ataca al compañero; sello de arena hasta el techo; se reinicia al reaparecer.
+- **Defensa:** `ProtagonistDefense2D.SimulatedGuard` y `PressDefendNow()` (tests, escenas y futura IA del compañero).
+- **Corregido:** en las arenas que sella el propio jefe (Madre de las Esporas y Guardián), un jugador pegado al sello quedaba 0,3 u fuera de los límites y el combate se congelaba; ahora la arena sellada mantiene el combate.
+- **Datos:** `author_act3_zone_d.py` (`act3d`), después de A, B y C.
+- **Limitación de arte:** el Guardián sale de una ilustración frontal, no de piezas dibujadas por separado (cabeza, brazos, piernas); las alas se animan por rotación y el cuerpo por inclinación y escala. Las piezas finales por articulación siguen pendientes de arte.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -152,7 +160,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **35 tests** (`InnerAbyssAct3Tests` con tres casos: C01–C06, C07–C11 y C12–C17 con habilidades).
+- Suite actual: **36 tests** (`InnerAbyssAct3Tests` con cuatro casos: C01–C06, C07–C11, C12–C17 y C18–C21 con el Guardián).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
@@ -169,6 +177,9 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
 Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-23 — Acto III, incremento 4
+Umbral de los Registros C18–C21, Guardián del Umbral y la revelación del origen de Cero.
 
 ### 2026-11-22 — Acto III, incremento 3
 Laboratorios Sepultados C12–C17, triple salto, Ruptura orgánica e Impacto de contención, compuertas frágiles, placas fracturables y anclajes.

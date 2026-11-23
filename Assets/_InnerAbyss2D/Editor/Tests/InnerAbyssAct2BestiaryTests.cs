@@ -128,6 +128,7 @@ namespace InnerAbyss2D.EditorTests
             {
                 if (!expected.ContainsKey(kv.Key)) continue;
                 var e = kv.Value;
+                if (e == null) continue;   // the companion's assist may have defeated it during an earlier close-up
                 Vector2 at = e.transform.position;
                 cero.TryWarpTo(at + new Vector2(-3.2f, 0f));
                 kael.TryWarpTo(at + new Vector2(-4.2f, 0f));

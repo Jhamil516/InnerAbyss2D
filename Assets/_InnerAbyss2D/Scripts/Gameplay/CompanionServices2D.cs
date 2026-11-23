@@ -63,7 +63,8 @@ namespace InnerAbyss2D.Gameplay
             arenaMax = boss.ArenaMaxX;
             bossPosition = boss.transform.position;
             bossVulnerable = (boss.TryGetComponent(out CrimsonSentinelBoss2D ai) && ai.DebugState == "Stunned")
-                             || (boss.TryGetComponent(out SporeMotherBoss2D mother) && mother.Vulnerable);
+                             || (boss.TryGetComponent(out SporeMotherBoss2D mother) && mother.Vulnerable)
+                             || (boss.TryGetComponent(out ThresholdGuardianBoss2D guardian) && guardian.Vulnerable);
             return true;
         }
 

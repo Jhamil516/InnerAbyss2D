@@ -27,7 +27,18 @@ namespace InnerAbyss2D.Gameplay
         private bool preciseRewardedThisEvade;
 
         public bool IsKael => identity != null && identity.Id == CharacterId.Kael;
-        public bool IsGuarding => IsKael && defendAction != null && motor != null && motor.ReceivesInput && !motor.ControlLocked && defendAction.IsPressed();
+        public bool IsGuarding => IsKael && motor != null && !motor.ControlLocked
+                                  && (SimulatedGuard || (defendAction != null && motor.ReceivesInput && defendAction.IsPressed()));
+        /// <summary>Holds Kael's guard without input (tests, scripted scenes, companion AI).</summary>
+        public bool SimulatedGuard { get; set; }
+
+        /// <summary>The defend button pressed now, without input: Kael's parry window opens, Cero evades.</summary>
+        public void PressDefendNow()
+        {
+            if (motor == null || motor.ControlLocked) return;
+            pressTime = Time.time;
+            if (!IsKael) TryEvade();
+        }
         public bool IsEvading => !IsKael && Time.time - evadeStart <= BalanceConfig.CeroEvadeDuration;
 
         // Upgrade modifiers

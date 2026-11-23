@@ -189,9 +189,12 @@ namespace InnerAbyss2D.Gameplay
         private float travelled, range;
         private bool hit;
         private SpriteRenderer visual;
-        private CrimsonSentinelBoss2D owner;
+        private Component owner;
 
-        public static GroundWave2D Spawn(CrimsonSentinelBoss2D boss, Vector2 origin, int direction, float range)
+        public static GroundWave2D Spawn(CrimsonSentinelBoss2D boss, Vector2 origin, int direction, float range) => SpawnFor(origin, direction, range, boss);
+
+        /// <summary>A shockwave raised by any boss (the owner is the source of the hit: parries and blocks apply to it).</summary>
+        public static GroundWave2D SpawnFor(Vector2 origin, int direction, float range, Component boss)
         {
             var go = new GameObject("Boss ground wave");
             go.transform.position = origin;

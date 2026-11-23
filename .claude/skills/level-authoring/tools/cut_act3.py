@@ -40,6 +40,8 @@ PIECES = [
     ('Tablero de dise', (12, 762, 100, 816), 'Enemies/act3/urban_fragment', 5),
     ('ARTISTICO', (178, 748, 296, 866), 'Enemies/act3/patroller', 4),
     ('Tablero de dise', (108, 744, 212, 824), 'Enemies/act3/blade', 5),
+    # increment 4 — the Guardián del Umbral (whole figure; split into body and blade-wings by split_guardian.py)
+    ('ARTISTICO', (988, 722, 1356, 918), 'Enemies/act3/guardian_full', 4),
 ]
 
 only = set(sys.argv[2:])
