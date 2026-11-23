@@ -138,6 +138,14 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Pulido (2026-11-23):** estelas de corte como sprites aparte (arco en cada tajo, arco alto en el segundo corte cruzado, arco cian en el contraataque, estela larga en el corte de avance y en la Ejecución); los Registros del Origen con pantallas de laboratorio frías, cápsula de diseño humano y luz de archivo.
 - **Limitación de arte:** el Guardián sale de una ilustración frontal, no de piezas dibujadas por separado (cabeza, brazos, piernas); las alas se animan por rotación y el cuerpo por inclinación y escala. Las piezas finales por articulación siguen pendientes de arte.
 
+### Pulido: sonido, enemigos, mapa y rendimiento (2026-11-23)
+- **Voz propia del Guardián** (`BossAudio2D`, sintetizada, sin samples de terceros): chirrido de hoja al avisar, silbido de tajo, voz resonante más aguda que el Centinela, grito ascendente de la Ejecución, tañido de guardia y voz que se apaga al morir. El test exporta los sonidos a WAV (`sound_*.wav` en la carpeta de capturas) para escucharlos.
+- **Animación de enemigos:** los clips movían canales que los perfiles nuevos no tenían (púas y núcleo del Fragmento urbano y la Cuchilla, escudo del Patrullero, mandíbula y núcleo del Hongo Veloz del Acto II): ahora existen y el aviso se ve. Además, todos los enemigos con malla muestran un destello luminoso que late durante el aviso (el tinte rojo apenas se notaba sobre arte rosa o rojo).
+- **Mapa:** la imagen rasterizada usaba 8 px/u con un máximo de 2048 px, así que desde x ≈ 187 (mitad del Acto II y todo el Acto III) se aplastaba contra el borde; ahora la resolución se adapta al tamaño del mundo. El mapa geográfico de pausa dibuja las 21 salas del Acto III en su sitio (comprobado con la imagen generada).
+- **Rendimiento (modo batch, orientativo):** 22–23 fps de media tanto en el Acto I y II como en las salas del Acto III; el Acto III no es más pesado. Las cifras reales deben medirse en la build en el equipo del jugador.
+- **Fallo real corregido:** tras un fotograma largo (carga, recolector de memoria) los «muelles» de inercia de brazos, cabeza y espada podían volverse inestables y dejar los ángulos en NaN, rompiendo el rig para siempre. Paso de tiempo limitado y recuperación si aparece un NaN (`CutoutAnimator2D`).
+- **Test:** `InnerAbyssAct3PolishTests` (mapa, sonidos, avisos de enemigos con capturas, tiempos de fotograma).
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -161,7 +169,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **36 tests** (`InnerAbyssAct3Tests` con cuatro casos: C01–C06, C07–C11, C12–C17 y C18–C21 con el Guardián).
+- Suite actual: **37 tests** (`InnerAbyssAct3Tests` con cuatro casos y `InnerAbyssAct3PolishTests`).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones

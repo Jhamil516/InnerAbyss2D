@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace InnerAbyss2D.Gameplay
 {
-    public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death, Heartbeat, Swell, Chime }
+    public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death, Heartbeat, Swell, Chime,
+                            BladeShing, BladeWhoosh, GuardianVoice, GuardianCry, GuardRing, GuardianDeath }
 
     /// <summary>
     /// Original procedural audio for the Crimson Sentinel (no third-party samples): every cue is
@@ -44,6 +45,13 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>0 = exploration ambience, 1 = phase I loop, 2 = phase II loop.</summary>
         /// <summary>True while a licensed track plays (MusicDirector2D): the procedural loops stay silent.</summary>
         public static bool ExternalMusic { get; set; }
+
+        /// <summary>The synthesised clip of a cue (tests export them to WAV for listening).</summary>
+        public static AudioClip Cue(BossCue2D cue)
+        {
+            Ensure();
+            return instance != null && instance.cues.TryGetValue(cue, out var c) ? c : null;
+        }
 
         public static void SetCombatMusic(int level)
         {
@@ -135,6 +143,13 @@ namespace InnerAbyss2D.Gameplay
             cues[BossCue2D.Heartbeat] = Heartbeat();
             cues[BossCue2D.Swell] = Rise("Organism swell", 4f, 38f, 110f, .7f, rumble: true);
             cues[BossCue2D.Chime] = Bell("Awakening chime", 2.2f, 660f, .35f, wobble: true);
+            // Guardián del Umbral (Acto III): a duelist of blade and core — metallic, airy, a higher resonant voice
+            cues[BossCue2D.BladeShing] = Bell("Blade shing", .42f, 1760f, .42f, wobble: true);
+            cues[BossCue2D.BladeWhoosh] = Noise("Blade whoosh", .28f, 5200f, 1400f, .5f);
+            cues[BossCue2D.GuardianVoice] = Roar("Guardian voice", 1.1f, 150f, .6f);
+            cues[BossCue2D.GuardianCry] = Rise("Execution gather", 1.3f, 320f, 1500f, .55f);
+            cues[BossCue2D.GuardRing] = Bell("Guard ring", .7f, 1320f, .4f, wobble: true);
+            cues[BossCue2D.GuardianDeath] = Roar("Guardian death", 2.2f, 170f, .8f, falling: true);
             loopOne = CombatLoop("Boss loop I - Guardián de la Barrera", 92f, false);
             loopTwo = CombatLoop("Boss loop II - Núcleo Desestabilizado", 112f, true);
         }

@@ -27,6 +27,7 @@ namespace InnerAbyss2D.Gameplay
         private Vector3 warpBaseScale = Vector3.one;
         private SpriteRenderer shield;
         private Vector3 shieldBase;
+        private SpriteRenderer tellGlow;   // a luminous pulse during the wind-up: reads even on red/pink art
         private string prefix;
         private string currentState;
         private CutoutClip2D clip;
@@ -205,6 +206,15 @@ namespace InnerAbyss2D.Gameplay
             warpBaseScale = warpTransform.localScale;
             health = GetComponent<CombatHealth2D>();
             if (health != null) health.Damaged += (_, _, _) => flash = 1f;
+            {
+                float worldHeight = F(profile, "worldHeight", 1.2f);
+                var parentScale = warpTransform.parent != null ? warpTransform.parent.lossyScale : Vector3.one;
+                tellGlow = WorldArt2D.CreateSprite("glow_soft", warpTransform.parent, Vector3.zero, worldHeight * 1.1f, new Color(1f, .9f, .92f, 0f), mesh.Renderer.sortingOrder + 2);
+                tellGlow.name = "Telegraph glow";
+                tellGlow.sortingLayerID = mesh.Renderer.sortingLayerID;
+                tellGlow.transform.localPosition = new Vector3(0f, worldHeight * .55f / Mathf.Max(.01f, Mathf.Abs(parentScale.y)), 0f);
+                tellGlow.transform.localScale /= Mathf.Max(.01f, Mathf.Abs(parentScale.y));
+            }
             if (profile.TryGetValue("deformers", out var list) && list is List<object> defs)
                 foreach (var o in defs)
                 {
@@ -324,6 +334,12 @@ namespace InnerAbyss2D.Gameplay
             if (flash > 0f) tint = Color.Lerp(tint, new Color(1f, .95f, .95f) * 1.4f, flash);
             tint.a = 1f - Mathf.Clamp01(fade);
             warp.SetTint(tint);
+            if (tellGlow != null)
+            {
+                float target = source.IsTelegraphing ? .5f + .3f * Mathf.Sin(Time.time * 26f) : 0f;
+                var gc = tellGlow.color;
+                tellGlow.color = new Color(gc.r, gc.g, gc.b, Mathf.MoveTowards(gc.a, target * (1f - Mathf.Clamp01(fade)), dt * 8f));
+            }
 
             if (shield != null)
             {

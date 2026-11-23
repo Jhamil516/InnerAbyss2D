@@ -328,6 +328,9 @@ namespace InnerAbyss2D.Gameplay
         /// </summary>
         private void UpdateSprings(float dt, Vector2 v)
         {
+            // a long frame (loading, GC hitch) must not blow the explicit integration up: it would turn the
+            // angles into NaN and break the rig for good
+            dt = Mathf.Min(dt, 1f / 30f);
             float facing = motor.FacingDirection == 0 ? 1f : motor.FacingDirection;
             float ax = Mathf.Clamp((v.x - lastVx) / Mathf.Max(dt, .001f) * facing, -90f, 90f);
             float ay = Mathf.Clamp((v.y - lastVy2) / Mathf.Max(dt, .001f), -120f, 120f);
@@ -349,6 +352,7 @@ namespace InnerAbyss2D.Gameplay
                     sp.Angle += sp.Vel * sub;
                 }
                 if (Mathf.Abs(sp.Angle) > sp.Max) { sp.Angle = Mathf.Sign(sp.Angle) * sp.Max; sp.Vel *= -.3f; }
+                if (float.IsNaN(sp.Angle) || float.IsNaN(sp.Vel)) { sp.Angle = 0f; sp.Vel = 0f; }
             }
             lastVx = v.x;
             lastVy2 = v.y;
@@ -382,6 +386,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void ApplyOverlap(float dt, bool dead)
         {
+            dt = Mathf.Min(dt, 1f / 30f);   // stable explicit integration (w·h < 1) even after a long frame
             string action = oneShot != null ? Logical(oneShot) : null;
             bool fast = action != null && (action.StartsWith("attack") || action == "parry" || action == "purify_cut" || action == "evade");
             float stiffness = fast ? 2.4f : dead ? .8f : 1f;
@@ -399,6 +404,7 @@ namespace InnerAbyss2D.Gameplay
                     f.V += acc * h;
                     f.X += f.V * h;
                 }
+                if (float.IsNaN(f.X) || float.IsNaN(f.V) || float.IsInfinity(f.X)) { f.X = target; f.V = 0f; }
                 output[channel] = f.X;
             }
         }
@@ -408,6 +414,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void ApplySquash(float dt, bool grounded, Vector2 v)
         {
+            dt = Mathf.Min(dt, 1f / 30f);
             if (rig.Body == null) return;
             // landing compresses in proportion to impact speed; take-off and fast rising stretch
             if (grounded && !wasGroundedSquash && lastVySquash < -3f) squashVel -= Mathf.Clamp(-lastVySquash * .9f, 0f, 9f);
@@ -422,6 +429,7 @@ namespace InnerAbyss2D.Gameplay
                 squashVel += (-k * squash - d * squashVel) * h;
                 squash += squashVel * h;
             }
+            if (float.IsNaN(squash) || float.IsNaN(squashVel)) { squash = 0f; squashVel = 0f; }
             float s = Mathf.Clamp(squash, -.09f, .07f) * (isKael ? .8f : 1f);   // Kael is denser: less squash
             rig.Body.localScale = new Vector3(1f - s * .55f, 1f + s, 1f);
         }

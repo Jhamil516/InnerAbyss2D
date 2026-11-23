@@ -20,6 +20,10 @@ namespace InnerAbyss2D.Gameplay
         private GameplayDirector2D director;
         private bool[,] solid;
         private int width, height;
+        /// <summary>Raster resolution actually used: 8 px/u while the world fits 2048×1024 px, less once it grows
+        /// (Acts I–III span ~640 u: a fixed 8 px/u squashed everything past x ≈ 187 onto the right edge).</summary>
+        private float ppu = PixelsPerUnit;
+        public float RasterPixelsPerUnit => ppu;
         private float revealTimer;
         private Texture2D texture;
         private bool dirty = true;
@@ -65,16 +69,17 @@ namespace InnerAbyss2D.Gameplay
                     Mathf.Min(bounds.xMax, band.xMax), Mathf.Min(bounds.yMax, band.yMax));
             }
             WorldBounds = bounds;
-            width = Mathf.Clamp(Mathf.CeilToInt(bounds.width * PixelsPerUnit), 16, 2048);
-            height = Mathf.Clamp(Mathf.CeilToInt(bounds.height * PixelsPerUnit), 16, 1024);
+            ppu = Mathf.Min(PixelsPerUnit, 2048f / Mathf.Max(1f, bounds.width), 1024f / Mathf.Max(1f, bounds.height));
+            width = Mathf.Clamp(Mathf.CeilToInt(bounds.width * ppu), 16, 2048);
+            height = Mathf.Clamp(Mathf.CeilToInt(bounds.height * ppu), 16, 1024);
             solid = new bool[width, height];
             foreach (var collider in colliders)
             {
                 var b = collider.bounds;
-                int x0 = Mathf.Clamp(Mathf.FloorToInt((b.min.x - bounds.xMin) * PixelsPerUnit), 0, width - 1);
-                int x1 = Mathf.Clamp(Mathf.CeilToInt((b.max.x - bounds.xMin) * PixelsPerUnit), 0, width - 1);
-                int y0 = Mathf.Clamp(Mathf.FloorToInt((b.min.y - bounds.yMin) * PixelsPerUnit), 0, height - 1);
-                int y1 = Mathf.Clamp(Mathf.CeilToInt((b.max.y - bounds.yMin) * PixelsPerUnit), 0, height - 1);
+                int x0 = Mathf.Clamp(Mathf.FloorToInt((b.min.x - bounds.xMin) * ppu), 0, width - 1);
+                int x1 = Mathf.Clamp(Mathf.CeilToInt((b.max.x - bounds.xMin) * ppu), 0, width - 1);
+                int y0 = Mathf.Clamp(Mathf.FloorToInt((b.min.y - bounds.yMin) * ppu), 0, height - 1);
+                int y1 = Mathf.Clamp(Mathf.CeilToInt((b.max.y - bounds.yMin) * ppu), 0, height - 1);
                 for (int x = x0; x <= x1; x++)
                     for (int y = y0; y <= y1; y++)
                         solid[x, y] = true;
@@ -169,7 +174,7 @@ namespace InnerAbyss2D.Gameplay
             var airTint = new Color32[width];
             for (int x = 0; x < width; x++)
             {
-                float wx = WorldBounds.xMin + (x + .5f) / PixelsPerUnit;
+                float wx = WorldBounds.xMin + (x + .5f) / ppu;
                 solidTint[x] = AreaTint(wx, VisitedSolid, .35f);
                 airTint[x] = AreaTint(wx, VisitedAir, .25f);
             }
@@ -178,7 +183,7 @@ namespace InnerAbyss2D.Gameplay
             {
                 for (int x = 0; x < width; x++)
                 {
-                    Vector2 world = new Vector2(WorldBounds.xMin + (x + .5f) / PixelsPerUnit, WorldBounds.yMin + (y + .5f) / PixelsPerUnit);
+                    Vector2 world = new Vector2(WorldBounds.xMin + (x + .5f) / ppu, WorldBounds.yMin + (y + .5f) / ppu);
                     Vector2Int cell = MapGrid.CellOf(world);
                     long key = ((long)cell.x << 32) ^ (uint)cell.y;
                     if (!visitedCache.TryGetValue(key, out bool visited))

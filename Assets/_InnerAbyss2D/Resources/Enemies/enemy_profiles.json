@@ -138,14 +138,18 @@
         { "type": "bend", "channel": "legA", "u0": 0.5, "u1": 0.85, "v0": 0.0, "v1": 0.45, "feather": 0.06, "pu": 0.6, "pv": 0.42 },
         { "type": "bend", "channel": "legB", "u0": 0.15, "u1": 0.5, "v0": 0.0, "v1": 0.45, "feather": 0.06, "pu": 0.4, "pv": 0.42 },
         { "type": "bend", "channel": "head", "u0": 0.0, "u1": 1.0, "v0": 0.5, "v1": 1.0, "feather": 0.08, "pu": 0.5, "pv": 0.52 },
-        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.5, "radius": 0.4 }
+        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.5, "radius": 0.4 },
+        { "type": "bend", "channel": "jaw", "u0": 0.6, "u1": 1.0, "v0": 0.5, "v1": 0.9, "feather": 0.06, "pu": 0.65, "pv": 0.6 },
+        { "type": "inflate", "channel": "core", "pu": 0.5, "pv": 0.65, "radius": 0.14 }
       ] },
     "a3_fragment": { "sprite": "act3/urban_fragment", "clips": "fragment", "worldHeight": 0.95, "anchor": "feet", "cols": 22, "rows": 12, "deformers": [
         { "type": "bend", "channel": "head", "u0": 0.0, "u1": 0.35, "v0": 0.3, "v1": 1.0, "feather": 0.08, "pu": 0.3, "pv": 0.55 },
         { "type": "bend", "channel": "jaw", "u0": 0.0, "u1": 0.2, "v0": 0.2, "v1": 0.55, "feather": 0.05, "pu": 0.18, "pv": 0.45 },
         { "type": "bend", "channel": "legA", "u0": 0.1, "u1": 0.45, "v0": 0.0, "v1": 0.4, "feather": 0.06, "pu": 0.3, "pv": 0.38 },
         { "type": "bend", "channel": "legB", "u0": 0.45, "u1": 0.85, "v0": 0.0, "v1": 0.4, "feather": 0.06, "pu": 0.62, "pv": 0.38 },
-        { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.65, "radius": 0.4 }
+        { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.65, "radius": 0.4 },
+        { "type": "wave", "channel": "spikes", "u0": 0.35, "u1": 0.95, "v0": 0.6, "v1": 1.0, "feather": 0.08, "freq": 1.2, "speed": 4, "tipRamp": false },
+        { "type": "inflate", "channel": "core", "pu": 0.2, "pv": 0.55, "radius": 0.12 }
       ] },
     "a3_patroller": { "sprite": "act3/patroller", "clips": "immune", "shieldSprite": "none", "worldHeight": 1.6, "anchor": "feet", "cols": 20, "rows": 18, "deformers": [
         { "type": "bend", "channel": "head", "u0": 0.0, "u1": 0.3, "v0": 0.3, "v1": 0.75, "feather": 0.06, "pu": 0.25, "pv": 0.5 },
@@ -154,14 +158,17 @@
         { "type": "bend", "channel": "legL", "u0": 0.2, "u1": 0.5, "v0": 0.0, "v1": 0.35, "feather": 0.05, "pu": 0.35, "pv": 0.32 },
         { "type": "bend", "channel": "legR", "u0": 0.5, "u1": 0.85, "v0": 0.0, "v1": 0.35, "feather": 0.05, "pu": 0.65, "pv": 0.32 },
         { "type": "inflate", "channel": "core", "pu": 0.55, "pv": 0.7, "radius": 0.12 },
-        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.65, "radius": 0.45 }
+        { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.65, "radius": 0.45 },
+        { "type": "bend", "channel": "shield", "u0": 0.0, "u1": 0.55, "v0": 0.45, "v1": 1.0, "feather": 0.08, "pu": 0.5, "pv": 0.5 }
       ] },
     "a3_blade": { "sprite": "act3/blade", "clips": "fragment", "worldHeight": 1.45, "anchor": "feet", "cols": 22, "rows": 16, "deformers": [
         { "type": "bend", "channel": "head", "u0": 0.55, "u1": 0.95, "v0": 0.5, "v1": 1.0, "feather": 0.08, "pu": 0.62, "pv": 0.55 },
         { "type": "bend", "channel": "jaw", "u0": 0.0, "u1": 0.35, "v0": 0.2, "v1": 0.85, "feather": 0.08, "pu": 0.33, "pv": 0.5 },
         { "type": "bend", "channel": "legA", "u0": 0.35, "u1": 0.6, "v0": 0.0, "v1": 0.4, "feather": 0.06, "pu": 0.46, "pv": 0.38 },
         { "type": "bend", "channel": "legB", "u0": 0.6, "u1": 0.85, "v0": 0.0, "v1": 0.4, "feather": 0.06, "pu": 0.7, "pv": 0.38 },
-        { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.5, "radius": 0.35 }
+        { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.5, "radius": 0.35 },
+        { "type": "wave", "channel": "spikes", "u0": 0.0, "u1": 0.38, "v0": 0.25, "v1": 1.0, "feather": 0.08, "freq": 0.8, "speed": 5, "tipRamp": true },
+        { "type": "inflate", "channel": "core", "pu": 0.55, "pv": 0.45, "radius": 0.14 }
       ] }
   }
 }

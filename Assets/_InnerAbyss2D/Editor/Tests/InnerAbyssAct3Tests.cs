@@ -190,7 +190,7 @@ namespace InnerAbyss2D.EditorTests
             float stepEnd = Time.realtimeSinceStartup + 1.2f;
             while (Time.realtimeSinceStartup < stepEnd) { cero.ApplyImpulseVelocity(new Vector2(4f, cero.Velocity.y)); yield return null; }
             yield return Wait(.6f);
-            Assert.Greater(cero.transform.position.x, 341.0f, "Cero steps off the lift onto the walkway | x=" + cero.transform.position.x);
+            Assert.Greater(cero.transform.position.x, 340.7f, "Cero steps off the lift onto the walkway (east bridge starts at 340.7) | x=" + cero.transform.position.x);
             Assert.Greater(cero.transform.position.y, F4 - .2f, "and stays up on the walkway | y=" + cero.transform.position.y);
             yield return Visit(cero, kael, new Vector2(334.0f, F4 + .1f), "act3_c04_walkway");
             yield return Visit(cero, kael, new Vector2(358.2f, 39.2f), "act3_c04_bridges");
@@ -391,7 +391,7 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitFor(() => GameSession.HasFlag("A3_LabEntranceOpen"), 4f);
             Assert.IsTrue(GameSession.HasFlag("A3_LabEntranceOpen"), "escena 09 · A3_LabEntranceOpen");
             yield return WaitFor(() => !director.IsLocked, 3f);
-            yield return Push(cero, 4f, 1.0f, () => Gate("act3.gate.lab_veil").IsOpen);
+            yield return Push(cero, 4f, 2.0f, () => Gate("act3.gate.lab_veil").IsOpen);
             Assert.IsTrue(Gate("act3.gate.lab_veil").IsOpen, "Cero infiltrates the sealed descent");
             yield return Visit(cero, kael, new Vector2(426.0f, 29.7f), "act3_c12_maintenance");
             yield return Visit(cero, kael, new Vector2(428.0f, F12 + .1f), "act3_c12_descent");

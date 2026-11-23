@@ -285,6 +285,7 @@ namespace InnerAbyss2D.Gameplay
             hover = 0f;
             StartAttack(GuardianAttack2D.Execution);
             director?.ShowMessage("El Guardián reúne lo que le queda: ¡una última Ejecución!", 2.4f);
+            BossAudio2D.Play(BossCue2D.GuardianVoice);
         }
 
         /// <summary>Kael's parry (or a heavy impact) during an attack staggers the duelist.</summary>
@@ -377,7 +378,7 @@ namespace InnerAbyss2D.Gameplay
                     if (stateTime >= stateDuration)
                     {
                         // waited out: the guard drops and leaves an opening
-                        BossAudio2D.Play(BossCue2D.Chime);
+                        BossAudio2D.Play(BossCue2D.Parry);
                         Enter(GuardianState2D.GuardOpen, IsPhaseTwo ? .9f : 1.2f);
                     }
                     break;
@@ -399,7 +400,7 @@ namespace InnerAbyss2D.Gameplay
             bool full = !GameSession.HasFlag(IntroSeenFlag);
             Enter(GuardianState2D.Intro, full ? 2.8f : 1.0f);
             BossCamera2D.Frame(6.2f, 1.6f);
-            BossAudio2D.Play(BossCue2D.Roar, .2f);
+            BossAudio2D.Play(BossCue2D.GuardianVoice, .2f);
             BossAudio2D.SetCombatMusic(1);
             if (full)
             {
@@ -473,7 +474,7 @@ namespace InnerAbyss2D.Gameplay
                     dashTarget = transform.position.x + Facing * Mathf.Max(1.5f, reach);
                     marker = TelegraphMarker2D.Zone(new Vector2((transform.position.x + dashTarget) * .5f, floorY), Mathf.Abs(dashTarget - transform.position.x), Tell(.55f) + .25f, new Color(1f, .45f, .6f, .85f));
                     BossVfx2D.Sparks(BladeTip(), new Color(1f, .9f, .95f, 1f), 10);
-                    BossAudio2D.Play(BossCue2D.Windup);
+                    BossAudio2D.Play(BossCue2D.BladeShing);
                     Enter(GuardianState2D.Telegraph, Tell(.55f));
                     break;
                 }
@@ -481,16 +482,16 @@ namespace InnerAbyss2D.Gameplay
                     FallMarkX = TargetX();
                     FallMarkLocked = false;
                     marker = TelegraphMarker2D.Zone(new Vector2(FallMarkX, floorY), 1.8f, 2f, new Color(1f, .35f, .5f, .9f));
-                    BossAudio2D.Play(BossCue2D.Swoosh);
+                    BossAudio2D.Play(BossCue2D.BladeWhoosh);
                     Enter(GuardianState2D.Telegraph, Tell(.95f));
                     break;
                 case GuardianAttack2D.CrossCuts:
                     marker = TelegraphMarker2D.Zone(new Vector2(transform.position.x + Facing * 1.4f, floorY), 2.8f, Tell(.45f) + .2f, new Color(1f, .5f, .65f, .85f));
-                    BossAudio2D.Play(BossCue2D.Windup);
+                    BossAudio2D.Play(BossCue2D.BladeShing);
                     Enter(GuardianState2D.Telegraph, Tell(.45f));
                     break;
                 case GuardianAttack2D.Guard:
-                    BossAudio2D.Play(BossCue2D.Chime);
+                    BossAudio2D.Play(BossCue2D.GuardRing);
                     Enter(GuardianState2D.Guard, IsPhaseTwo ? 1.3f : 1.6f);
                     break;
                 case GuardianAttack2D.Execution:
@@ -501,7 +502,7 @@ namespace InnerAbyss2D.Gameplay
                     marker = TelegraphMarker2D.Zone(new Vector2((minX + maxX) * .5f, floorY), maxX - minX, tell + .3f, new Color(1f, .25f, .35f, .95f));
                     BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 2.2f, new Color(1f, .35f, .45f, .9f), 5f, tell, true);
                     BossCamera2D.Shake(.08f, tell);
-                    BossAudio2D.Play(BossCue2D.Charge);
+                    BossAudio2D.Play(BossCue2D.GuardianCry);
                     BossAudio2D.Play(BossCue2D.Swell, .3f);
                     Enter(GuardianState2D.Telegraph, tell);
                     break;
@@ -524,7 +525,7 @@ namespace InnerAbyss2D.Gameplay
                 else if (!FallMarkLocked)
                 {
                     FallMarkLocked = true;
-                    BossAudio2D.Play(BossCue2D.Windup);
+                    BossAudio2D.Play(BossCue2D.BladeShing);
                 }
                 if (marker != null) marker.transform.position = new Vector3(FallMarkX, floorY + .12f, 0f);
             }
@@ -534,7 +535,7 @@ namespace InnerAbyss2D.Gameplay
                 case GuardianAttack2D.DashCut:
                     dashFrom = transform.position.x;
                     dashSpeed = IsPhaseTwo ? 15f : 13f;
-                    BossAudio2D.Play(BossCue2D.Swoosh);
+                    BossAudio2D.Play(BossCue2D.BladeWhoosh);
                     Enter(GuardianState2D.Active, 1.2f);
                     break;
                 case GuardianAttack2D.PiercingFall:
@@ -542,7 +543,7 @@ namespace InnerAbyss2D.Gameplay
                     Enter(GuardianState2D.Active, 1.2f);
                     break;
                 case GuardianAttack2D.CrossCuts:
-                    BossAudio2D.Play(BossCue2D.Swoosh);
+                    BossAudio2D.Play(BossCue2D.BladeWhoosh);
                     SlashArc(new Vector2(1.4f, 1.1f), -30f, 2.6f, new Color(1f, .85f, .92f, .95f));   // low, forward
                     Enter(GuardianState2D.Active, Tell(.38f) + .45f);
                     break;
@@ -551,7 +552,8 @@ namespace InnerAbyss2D.Gameplay
                     dashSpeed = DesperateActive ? 19f : 18f;
                     ExecutionCount++;
                     executionReadyAt = Time.time + 9f;
-                    BossAudio2D.Play(BossCue2D.Roar);
+                    BossAudio2D.Play(BossCue2D.GuardianVoice);
+                    BossAudio2D.Play(BossCue2D.BladeWhoosh, .05f);
                     Enter(GuardianState2D.Active, 2f);
                     break;
             }
@@ -622,7 +624,7 @@ namespace InnerAbyss2D.Gameplay
                     {
                         secondCut = true;
                         hitDone = false;
-                        BossAudio2D.Play(BossCue2D.Swoosh);
+                        BossAudio2D.Play(BossCue2D.BladeWhoosh);
                         BossVfx2D.Sparks((Vector2)transform.position + new Vector2(-Facing * .8f, 2.6f), new Color(1f, .85f, .95f, 1f), 8);
                         SlashArc(new Vector2(.2f, 2.4f), 70f, 3.0f, new Color(1f, .75f, .88f, .95f));       // high, back over the shoulder
                     }
@@ -655,7 +657,7 @@ namespace InnerAbyss2D.Gameplay
             if (stateTime >= .22f && stateTime - Time.deltaTime < .22f)
             {
                 SlashArc(new Vector2(1.3f, 1.3f), -10f, 2.6f, new Color(.75f, 1f, 1f, 1f));
-                BossAudio2D.Play(BossCue2D.Swoosh);
+                BossAudio2D.Play(BossCue2D.BladeWhoosh);
             }
             if (!hitDone && stateTime >= .22f && stateTime < .34f)
                 if (HurtActive((Vector2)transform.position + new Vector2(Facing * 1.4f, 1.3f), new Vector2(2.6f, 2.2f), 1, new Vector2(Facing * 6f, 3f))) hitDone = true;
@@ -766,7 +768,7 @@ namespace InnerAbyss2D.Gameplay
             Attack = GuardianAttack2D.None;
             Enter(GuardianState2D.Dying, 2.4f);
             BossCamera2D.Shake(.25f, .8f);
-            BossAudio2D.Play(BossCue2D.Death);
+            BossAudio2D.Play(BossCue2D.GuardianDeath);
             BossAudio2D.SetCombatMusic(0);
         }
 
