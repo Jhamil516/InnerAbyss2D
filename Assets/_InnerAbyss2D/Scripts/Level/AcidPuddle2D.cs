@@ -19,6 +19,19 @@ namespace InnerAbyss2D.Gameplay
             return p;
         }
 
+        /// <summary>Green blight left by the healing attempt (Acto III): permanent, the same hazard in Cero's colour.</summary>
+        public static AcidPuddle2D CreateBlight(Vector2 groundPoint)
+        {
+            var p = CreatePermanent(groundPoint);
+            p.name = "Green blight";
+            p.tint = new Color(.55f, 1f, .45f);
+            var glow = p.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>();
+            if (glow != null) glow.color = new Color(.45f, 1f, .35f);
+            return p;
+        }
+
+        private Color tint = Color.white;
+
         public static AcidPuddle2D Create(Vector2 groundPoint, float seconds)
         {
             var go = new GameObject("Acid puddle");
@@ -47,7 +60,7 @@ namespace InnerAbyss2D.Gameplay
             float k = Mathf.Clamp01(life / Mathf.Max(.01f, total));
             if (visual != null)
             {
-                visual.color = new Color(1f, 1f, 1f, Mathf.Clamp01(k * 3f));
+                visual.color = new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(k * 3f));
                 visual.transform.localScale = new Vector3(visual.transform.localScale.x, visual.transform.localScale.x * (.9f + .1f * Mathf.Sin(Time.time * 6f)), 1f);
             }
             if (life <= 0f) Destroy(gameObject);

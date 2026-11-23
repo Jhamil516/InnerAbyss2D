@@ -34,6 +34,8 @@ namespace InnerAbyss2D.Gameplay
         public int order = -10;
         public float speed = 1f;
         public int count = 10;
+        public string requiresFlag;  // shown only once this story flag exists (the stricken version of a room)
+        public string hideFlag;      // gone once this story flag exists (the clean version of a room)
     }
     [Serializable]
     public sealed class GeoSet2D
@@ -345,6 +347,14 @@ namespace InnerAbyss2D.Gameplay
             !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
 
         public static void Decor(GeoDecor2D d, Transform root)
+        {
+            if (string.IsNullOrEmpty(d.requiresFlag) && string.IsNullOrEmpty(d.hideFlag)) { DecorCore(d, root); return; }
+            var holder = FlagPresence2D.Holder(root, d.requiresFlag, d.hideFlag, d.type + " " + d.style);
+            DecorCore(d, holder);
+            holder.GetComponent<FlagPresence2D>().Refresh();
+        }
+
+        private static void DecorCore(GeoDecor2D d, Transform root)
         {
             var go = new GameObject($"Decor - {d.type}");
             go.transform.SetParent(root, false);

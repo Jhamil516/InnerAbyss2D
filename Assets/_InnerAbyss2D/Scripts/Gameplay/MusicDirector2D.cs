@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 namespace InnerAbyss2D.Gameplay
 {
-    public enum MusicContext2D { None, Menu, ActOne, ForestBreath, ForestWithered, BossSentinel, BossMother, CityOfFlesh }
+    /// <summary>Silence: the Distrito del Silencio after the healing attempt (no track, the procedural ambience almost gone).</summary>
+    public enum MusicContext2D { None, Menu, ActOne, ForestBreath, ForestWithered, BossSentinel, BossMother, CityOfFlesh, Silence }
 
     /// <summary>
     /// Licensed music (CC0 tracks from OpenGameArt, credits in 09_docs/CREDITOS_MUSICA.md) chosen by context:
@@ -99,6 +100,7 @@ namespace InnerAbyss2D.Gameplay
             var area = active != null && director.Layout != null ? director.Layout.AreaAt(active.transform.position.x) : null;
             if (area == null || string.IsNullOrEmpty(area.id) || area.id.StartsWith("act1")) return MusicContext2D.ActOne;
             if (area.id == "act2.area.roots") return MusicContext2D.ForestBreath;
+            if (area.id == "act3.area.silence" && Core.GameSession.HasFlag(HealingAttempt2D.DisasterFlag)) return MusicContext2D.Silence;
             if (area.id.StartsWith("act3")) return MusicContext2D.CityOfFlesh;   // Ciudad de Carne (procedural until a track is added)
             return MusicContext2D.ForestWithered;
         }
@@ -132,8 +134,10 @@ namespace InnerAbyss2D.Gameplay
                 if (fade >= 1f) { previous.Stop(); previous.clip = null; }
             }
             bool external = current.clip != null;
-            BossAudio2D.ExternalMusic = external;
+            bool silence = Context == MusicContext2D.Silence;
+            BossAudio2D.ExternalMusic = external || silence;
             if (external) Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(0f);
+            else if (silence) Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(.06f);   // «música casi ausente»
         }
 
         private void SwitchTo(MusicContext2D next)
@@ -149,7 +153,7 @@ namespace InnerAbyss2D.Gameplay
             fade = 0f;
             if (clip != null) current.Play();
             else if (!previous.isPlaying) fade = 1f;
-            if (clip == null) Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(1f);
+            if (clip == null && next != MusicContext2D.Silence) Act1ProceduralAudio2D.Instance?.SetAmbienceLevel(1f);
         }
     }
 }

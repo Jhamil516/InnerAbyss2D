@@ -107,13 +107,25 @@
    "id": "act3.area.threshold",
    "name": "Umbral de los Registros",
    "minX": 480.0,
-   "maxX": 600.0,
+   "maxX": 574.0,
    "color": "#B79CEA",
    "rockTint": "#EEE8FF",
    "terrain": "act3",
    "backdropMix": 0.75,
    "tendrils": "#8361B6",
    "_src": "act3d"
+  },
+  {
+   "id": "act3.area.silence",
+   "name": "Distrito del Silencio",
+   "minX": 574.0,
+   "maxX": 660.0,
+   "color": "#A7DB69",
+   "rockTint": "#EEF4E6",
+   "terrain": "act3",
+   "backdropMix": 0.75,
+   "tendrils": "#7FA35A",
+   "_src": "act3e"
   }
  ],
  "sectors": [
@@ -142,7 +154,7 @@
    "coreId": "act3.core.city",
    "x": 306,
    "y": 7,
-   "w": 270,
+   "w": 354,
    "h": 63,
    "_src": "act3a"
   }
@@ -1577,12 +1589,344 @@
    "_src": "act3d"
   },
   {
+   "type": "checkpoint",
+   "id": "act3.cp.echo",
+   "x": 580.0,
+   "y": 31.8,
+   "_src": "act3e"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.crisis",
+   "x": 602.6,
+   "y": 25.8,
+   "_src": "act3e"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act3.cp.exit",
+   "x": 628.4,
+   "y": 37.8,
+   "_src": "act3e"
+  },
+  {
+   "type": "sanctuary",
+   "id": "act3.sanctuary.silence",
+   "label": "Salida del Silencio",
+   "x": 640.0,
+   "y": 37.8,
+   "style": "shrine_petals",
+   "_src": "act3e"
+  },
+  {
+   "type": "mutagen",
+   "id": "act3.mutagen.gardens",
+   "x": 599.1,
+   "y": 48.4,
+   "amount": 2,
+   "_src": "act3e"
+  },
+  {
    "type": "blocked",
-   "id": "act3.block.c22",
-   "label": "C22 · Calle del Eco",
-   "x": 573.0,
-   "y": 32.6,
-   "_src": "act3d"
+   "id": "act4.block.pulse",
+   "label": "Santuario del Pulso (Acto IV)",
+   "x": 655.0,
+   "y": 38.6,
+   "_src": "act3e"
+  },
+  {
+   "type": "vein_conduit",
+   "id": "act3.conduit.echo",
+   "label": "Entrar en la vena (hacia la Enfermería Celular)",
+   "x": 576.4,
+   "y": 31.8,
+   "tx": 410.2,
+   "ty": 29.4,
+   "_src": "act3e"
+  },
+  {
+   "type": "vein_conduit",
+   "id": "act3.conduit.echo_return",
+   "label": "Entrar en la vena (hacia la Calle del Eco)",
+   "style": "act3.conduit.echo",
+   "x": 412.2,
+   "y": 29.4,
+   "tx": 577.8,
+   "ty": 31.8,
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.echo_vendor",
+   "label": "Vecina del Eco",
+   "x": 594.0,
+   "y": 31.8,
+   "color": "#FFE0C8",
+   "style": "Citizen",
+   "h": 1.0,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Vecina del Eco",
+     "text": "Aquí cada voz vuelve tres veces. Por eso hablamos bajito."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Y qué dicen las voces hoy?"
+    },
+    {
+     "speaker": "Vecina del Eco",
+     "text": "Que la enfermería de abajo está llena."
+    }
+   ],
+   "repeat": "Bajito, por favor.",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.garden_parent",
+   "label": "Habitante de los Jardines",
+   "x": 603.2,
+   "y": 43.8,
+   "color": "#FFD8E4",
+   "style": "Citizen",
+   "h": 1.05,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Habitante de los Jardines",
+     "text": "Lo llevamos abajo, a la enfermería. Por favor, si podéis hacer algo..."
+    }
+   ],
+   "repeat": "Abajo. La enfermería está abajo.",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.garden_child",
+   "label": "Pequeño habitante",
+   "x": 604.6,
+   "y": 43.8,
+   "color": "#C8D0B8",
+   "style": "Citizen",
+   "h": 0.7,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Pequeño habitante",
+     "text": "... las flores ya no brillan."
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.crisis_patient_0",
+   "label": "Paciente",
+   "x": 606.4,
+   "y": 25.8,
+   "color": "#B8C4AC",
+   "style": "Citizen",
+   "h": 0.8,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Paciente",
+     "text": "... el flujo... quema."
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.crisis_patient_1",
+   "label": "Paciente",
+   "x": 609.6,
+   "y": 25.8,
+   "color": "#B8C4AC",
+   "style": "Citizen",
+   "h": 0.8,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Paciente",
+     "text": "..."
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.crisis_patient_2",
+   "label": "Paciente dormido",
+   "x": 612.8,
+   "y": 25.8,
+   "color": "#B8C4AC",
+   "style": "Citizen",
+   "h": 0.8,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Paciente dormido",
+     "text": "..."
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.crisis_carer",
+   "label": "Cuidadora",
+   "x": 615.2,
+   "y": 25.8,
+   "color": "#FFD0E8",
+   "style": "Healer",
+   "h": 1.5,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Cuidadora",
+     "text": "Ya no sé qué darles. Lo que antes los sanaba ahora los apaga."
+    }
+   ],
+   "repeat": "No hagáis ruido. Duermen poco.",
+   "_src": "act3e"
+  },
+  {
+   "type": "healing_attempt",
+   "id": "act3.healing_attempt",
+   "x": 609.0,
+   "y": 25.8,
+   "x0": 600.6,
+   "x1": 617.4,
+   "requiresFlag": "A3_OriginRevealed",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Cero, no sabemos cómo reaccionará."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Están sufriendo por mi culpa."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Precisamente por eso debemos detenernos."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No puedo quedarme mirando."
+    },
+    {
+     "speaker": "#",
+     "text": "pulse"
+    },
+    {
+     "speaker": "#",
+     "text": "crack"
+    },
+    {
+     "speaker": "Cero",
+     "text": "Funcionó... ¿Kael?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Aléjate. Ahora."
+    },
+    {
+     "speaker": "#",
+     "text": "contain"
+    },
+    {
+     "speaker": "Cero",
+     "text": "¡Yo solo quería ayudarlos!"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo sé. Pero tienes que parar."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.refugee_carer",
+   "label": "Cuidadora",
+   "x": 590.4,
+   "y": 31.8,
+   "color": "#FFD0E8",
+   "style": "Healer",
+   "h": 1.5,
+   "requiresFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Cuidadora",
+     "text": "Kael los sacó a tiempo. A casi todos."
+    }
+   ],
+   "repeat": "Respiran. Por ahora, respiran.",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.refugee_patient",
+   "label": "Paciente",
+   "x": 592.4,
+   "y": 31.8,
+   "color": "#C8D8B8",
+   "style": "Citizen",
+   "h": 0.8,
+   "requiresFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Paciente",
+     "text": "... todavía respiro."
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.refugee_parent",
+   "label": "Habitante de los Jardines",
+   "x": 585.2,
+   "y": 31.8,
+   "color": "#FFD8E4",
+   "style": "Citizen",
+   "h": 1.05,
+   "requiresFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Habitante de los Jardines",
+     "text": "Lo intentaste. Lo vi. Eso también cuenta."
+    }
+   ],
+   "repeat": "Seguimos juntos. Es lo que queda.",
+   "_src": "act3e"
+  },
+  {
+   "type": "npc",
+   "id": "act3.npc.refugee_child",
+   "label": "Pequeño habitante",
+   "x": 586.4,
+   "y": 31.8,
+   "color": "#C8D0B8",
+   "style": "Citizen",
+   "h": 0.7,
+   "requiresFlag": "A3_HealingAttemptDisasterComplete",
+   "lines": [
+    {
+     "speaker": "Pequeño habitante",
+     "text": "¿Por qué brilla verde el suelo?"
+    }
+   ],
+   "repeat": "...",
+   "_src": "act3e"
   }
  ],
  "dialogues": [
@@ -2783,6 +3127,188 @@
     }
    ],
    "_src": "act3d"
+  },
+  {
+   "id": "A3_AfterTruthDialogue",
+   "x": 578.6,
+   "y": 36.0,
+   "w": 1.6,
+   "h": 8.0,
+   "requiresFlag": "A3_OriginRevealed",
+   "autosave": true,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Todavía confías en mí?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Confío en que estás intentando hacer lo correcto."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No fue lo que pregunté."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Es la respuesta que puedo darte."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "act3.dialogue.echo_regenerated",
+   "x": 582.2,
+   "y": 36.0,
+   "w": 1.6,
+   "h": 8.0,
+   "requiresFlag": "act2.choice.regenerate",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "En el bosque elegiste regenerar, y el bosque respiró."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Y si allí solo tuvimos suerte?"
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "act3.dialogue.echo_contained",
+   "x": 582.2,
+   "y": 36.0,
+   "w": 1.6,
+   "h": 8.0,
+   "requiresFlag": "act2.choice.contain",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "En el bosque elegimos contener. Quizá aquí también debamos hacerlo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Contener no cura a nadie, Kael."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "A3_WitheredGardensSeen",
+   "x": 600.4,
+   "y": 47.6,
+   "w": 1.6,
+   "h": 7.0,
+   "lines": [
+    {
+     "speaker": "Habitante de los Jardines",
+     "text": "¿Venís de los registros? Mi pequeño empeora cada hora. Lo llevamos a la enfermería de abajo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Yo... puedo ayudar. Sé que puedo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Primero entendamos qué le pasa a la ciudad. Contenerlo, estudiarlo... sin dejar a nadie atrás."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Mira las membranas, Kael. Estaban sanas cuando llegamos."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo sé. Por eso debemos ir con cuidado."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "A3_CityAftermathSeen",
+   "x": 588.2,
+   "y": 36.0,
+   "w": 1.8,
+   "h": 8.0,
+   "requiresFlag": "A3_HealingAttemptDisasterComplete",
+   "autosave": true,
+   "message": "Los evacuados descansan en la Calle del Eco. El camino hacia la salida del distrito se abre.",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Si me voy, ¿dejará de extenderse?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "No lo sabemos."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces quizá debería desaparecer."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Necesitamos respuestas, no otra pérdida."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "A3_ExitConversationSeen",
+   "x": 631.6,
+   "y": 42.0,
+   "w": 1.8,
+   "h": 8.0,
+   "requiresFlag": "A3_CityAftermathSeen",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "Hay un lugar donde todavía podríamos detenerlo: el Santuario del Pulso."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Detenerlo... o detenerme?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Quiero evitar que vuelvas a hacer daño."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Yo quiero salvar lo que queda."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces caminaremos hasta allí. Y encontraremos la verdad que falta."
+    }
+   ],
+   "_src": "act3e"
+  },
+  {
+   "id": "Act3Completed",
+   "sequence": "reveal",
+   "x": 645.0,
+   "y": 42.0,
+   "w": 1.8,
+   "h": 8.0,
+   "focusX": 652.0,
+   "focusY": 44.0,
+   "zoom": 7.6,
+   "requiresFlag": "A3_ExitConversationSeen",
+   "cue": "FriendshipPhrase",
+   "autosave": true,
+   "message": "ACTO III COMPLETADO · La Ciudad de Carne",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Seguimos juntos?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Por ahora, sí."
+    }
+   ],
+   "_src": "act3e"
   }
  ],
  "coopPuzzles": [
@@ -3669,8 +4195,106 @@
     "x0": 572.0,
     "x1": 574.0,
     "top": 46.0,
-    "bottom": 31.8,
-    "_src": "act3d"
+    "bottom": 35.8,
+    "_src": "act3e"
+   },
+   {
+    "x0": 574.0,
+    "x1": 598.0,
+    "top": 31.8,
+    "bottom": 21.8,
+    "_src": "act3e"
+   },
+   {
+    "x0": 574.0,
+    "x1": 584.0,
+    "top": 46.0,
+    "bottom": 42.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 586.0,
+    "x1": 612.0,
+    "top": 43.8,
+    "bottom": 42.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 582.0,
+    "x1": 584.0,
+    "top": 56.0,
+    "bottom": 44.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 584.0,
+    "x1": 616.0,
+    "top": 56.0,
+    "bottom": 54.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 616.0,
+    "x1": 618.0,
+    "top": 56.0,
+    "bottom": 44.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 618.0,
+    "x1": 622.0,
+    "top": 56.0,
+    "bottom": 44.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 598.0,
+    "x1": 622.0,
+    "top": 25.8,
+    "bottom": 21.8,
+    "_src": "act3e"
+   },
+   {
+    "x0": 616.0,
+    "x1": 622.0,
+    "top": 44.0,
+    "bottom": 42.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 622.0,
+    "x1": 626.0,
+    "top": 37.8,
+    "bottom": 21.8,
+    "_src": "act3e"
+   },
+   {
+    "x0": 626.0,
+    "x1": 654.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act3e"
+   },
+   {
+    "x0": 622.0,
+    "x1": 624.0,
+    "top": 52.0,
+    "bottom": 42.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 622.0,
+    "x1": 656.0,
+    "top": 52.0,
+    "bottom": 50.0,
+    "_src": "act3e"
+   },
+   {
+    "x0": 654.0,
+    "x1": 656.0,
+    "top": 50.0,
+    "bottom": 33.8,
+    "_src": "act3e"
    }
   ],
   "platforms": [
@@ -4672,6 +5296,118 @@
     "top": 33.4,
     "kind": "nodule",
     "_src": "act3d"
+   },
+   {
+    "x0": 588.0,
+    "x1": 591.0,
+    "top": 33.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 592.6,
+    "x1": 595.4,
+    "top": 35.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 588.4,
+    "x1": 591.2,
+    "top": 37.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 583.4,
+    "x1": 586.2,
+    "top": 39.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 584.0,
+    "x1": 586.0,
+    "top": 41.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 584.0,
+    "x1": 586.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 592.0,
+    "x1": 595.0,
+    "top": 45.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 597.6,
+    "x1": 600.6,
+    "top": 47.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 601.4,
+    "x1": 603.8,
+    "top": 27.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 598.2,
+    "x1": 600.6,
+    "top": 29.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 617.6,
+    "x1": 620.2,
+    "top": 27.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 613.6,
+    "x1": 616.2,
+    "top": 29.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 617.8,
+    "x1": 620.4,
+    "top": 31.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 613.8,
+    "x1": 616.4,
+    "top": 33.8,
+    "kind": "membrane",
+    "_src": "act3e"
+   },
+   {
+    "x0": 618.6,
+    "x1": 621.2,
+    "top": 35.8,
+    "kind": "nodule",
+    "_src": "act3e"
+   },
+   {
+    "x0": 633.0,
+    "x1": 636.0,
+    "top": 40.6,
+    "kind": "nodule",
+    "_src": "act3e"
    }
   ],
   "bridges": [
@@ -9114,6 +9850,808 @@
     "color": "#D8C8FF",
     "order": -3,
     "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_mushroom",
+    "x": 581.6,
+    "y": 31.8,
+    "h": 1.6,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_mushroom",
+    "x": 581.6,
+    "y": 31.8,
+    "h": 1.6,
+    "order": -8,
+    "scale": 1,
+    "color": "#55604F",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_violet",
+    "x": 590.0,
+    "y": 31.8,
+    "h": 1.7,
+    "order": -8,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_violet",
+    "x": 590.0,
+    "y": 31.8,
+    "h": 1.7,
+    "order": -8,
+    "scale": -1,
+    "color": "#55604F",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_mushroom",
+    "x": 596.4,
+    "y": 31.8,
+    "h": 1.4,
+    "order": -8,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_mushroom",
+    "x": 596.4,
+    "y": 31.8,
+    "h": 1.4,
+    "order": -8,
+    "scale": -1,
+    "color": "#55604F",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 585.0,
+    "y": 31.8,
+    "h": 1.3,
+    "order": -9,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 585.0,
+    "y": 31.8,
+    "h": 1.3,
+    "order": -9,
+    "scale": 1,
+    "color": "#4E5A4C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 593.6,
+    "y": 31.8,
+    "h": 1.2,
+    "order": -9,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 593.6,
+    "y": 31.8,
+    "h": 1.2,
+    "order": -9,
+    "scale": -1,
+    "color": "#4E5A4C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 587.4,
+    "y": 31.8,
+    "h": 3.0,
+    "order": -18,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 587.4,
+    "y": 31.8,
+    "h": 3.0,
+    "order": -18,
+    "scale": 1,
+    "color": "#4E5A4C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/arch_small",
+    "x": 575.8,
+    "y": 31.8,
+    "h": 3.4,
+    "order": -16,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 579.0,
+    "y": 39.5,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 579.0,
+    "y": 39.5,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#A8F08C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 592.0,
+    "y": 39.699999999999996,
+    "h": 2.2,
+    "order": -10,
+    "scale": -1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 592.0,
+    "y": 39.699999999999996,
+    "h": 2.2,
+    "order": -10,
+    "scale": -1,
+    "color": "#A8F08C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_b",
+    "x": 596.8,
+    "y": 39.9,
+    "h": 2.0,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_b",
+    "x": 596.8,
+    "y": 39.9,
+    "h": 2.0,
+    "order": -10,
+    "scale": 1,
+    "color": "#A8F08C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 589.4,
+    "y": 31.85,
+    "h": 0.9,
+    "order": -6,
+    "scale": 1,
+    "color": "#D8FFE0",
+    "rot": -78.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 589.2,
+    "y": 32.2,
+    "w": 3,
+    "scale": 0.6,
+    "color": "#C8FFD0",
+    "speed": 0.5,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 586.0,
+    "y": 37.5,
+    "w": 22,
+    "scale": 0.85,
+    "color": "#FFB8C8",
+    "speed": 0.35,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 586.0,
+    "y": 37.5,
+    "w": 22,
+    "scale": 0.6,
+    "color": "#7FD86A",
+    "speed": 0.2,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 586,
+    "y": 36,
+    "w": 22,
+    "h": 8,
+    "count": 18,
+    "color": "#FFD8E4",
+    "order": -3,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 586,
+    "y": 36,
+    "w": 22,
+    "h": 8,
+    "count": 12,
+    "color": "#B8F0A0",
+    "order": -3,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom_glow",
+    "x": 587.6,
+    "y": 43.8,
+    "h": 1.2,
+    "order": -8,
+    "scale": 1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 590.6,
+    "y": 43.8,
+    "h": 1.4,
+    "order": -8,
+    "scale": -1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 595.8,
+    "y": 43.8,
+    "h": 1.6,
+    "order": -8,
+    "scale": 1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 602.0,
+    "y": 43.8,
+    "h": 1.1,
+    "order": -8,
+    "scale": -1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_coral",
+    "x": 607.4,
+    "y": 43.8,
+    "h": 1.5,
+    "order": -8,
+    "scale": 1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 610.6,
+    "y": 43.8,
+    "h": 1.3,
+    "order": -8,
+    "scale": -1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushrooms_blue",
+    "x": 593.4,
+    "y": 45.8,
+    "h": 0.9,
+    "order": -8,
+    "scale": 1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_sporeball",
+    "x": 599.0,
+    "y": 47.8,
+    "h": 0.8,
+    "order": -8,
+    "scale": -1,
+    "color": "#C8D6B0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_d",
+    "x": 589.0,
+    "y": 51.4,
+    "h": 2.6,
+    "order": -10,
+    "scale": 1,
+    "color": "#C4E8A8",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_d",
+    "x": 600.0,
+    "y": 51.8,
+    "h": 2.2,
+    "order": -10,
+    "scale": -1,
+    "color": "#C4E8A8",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_d",
+    "x": 608.6,
+    "y": 51.6,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#C4E8A8",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 600.0,
+    "y": 49.0,
+    "w": 30,
+    "scale": 0.85,
+    "color": "#B7D88C",
+    "speed": 0.3,
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 600,
+    "y": 48,
+    "w": 30,
+    "h": 8,
+    "count": 14,
+    "color": "#DDE8C8",
+    "order": -3,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 604.6,
+    "y": 25.8,
+    "h": 1.8,
+    "order": -9,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 604.6,
+    "y": 25.8,
+    "h": 1.8,
+    "order": -9,
+    "scale": 1,
+    "color": "#4C5A4A",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 611.0,
+    "y": 25.8,
+    "h": 1.7,
+    "order": -9,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 611.0,
+    "y": 25.8,
+    "h": 1.7,
+    "order": -9,
+    "scale": -1,
+    "color": "#4C5A4A",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 617.0,
+    "y": 25.8,
+    "h": 1.3,
+    "order": -9,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsules",
+    "x": 617.0,
+    "y": 25.8,
+    "h": 1.3,
+    "order": -9,
+    "scale": 1,
+    "color": "#4C5A4A",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 608.0,
+    "y": 25.8,
+    "h": 3.4,
+    "order": -18,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 608.0,
+    "y": 25.8,
+    "h": 3.4,
+    "order": -18,
+    "scale": 1,
+    "color": "#4C5A4A",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 614.4,
+    "y": 25.8,
+    "h": 3.0,
+    "order": -18,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 614.4,
+    "y": 25.8,
+    "h": 3.0,
+    "order": -18,
+    "scale": -1,
+    "color": "#4C5A4A",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_mushroom",
+    "x": 599.6,
+    "y": 25.8,
+    "h": 1.4,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 610.0,
+    "y": 30.5,
+    "w": 22,
+    "scale": 0.85,
+    "color": "#FFC8D8",
+    "speed": 0.4,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 610,
+    "y": 31,
+    "w": 22,
+    "h": 9,
+    "count": 18,
+    "color": "#FFE0E8",
+    "order": -3,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 610,
+    "y": 31,
+    "w": 22,
+    "h": 9,
+    "count": 26,
+    "color": "#A8F090",
+    "order": -3,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/far_city",
+    "x": 637.0,
+    "y": 40.6,
+    "h": 7.0,
+    "order": -30,
+    "scale": -1,
+    "color": "#C8D8C0",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 652.0,
+    "y": 37.8,
+    "h": 6.2,
+    "order": -24,
+    "scale": 1,
+    "color": "#FFB0B8",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/lamp_violet",
+    "x": 629.6,
+    "y": 37.8,
+    "h": 1.6,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act3/pillar_ledge",
+    "x": 648.4,
+    "y": 37.8,
+    "h": 3.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 652.0,
+    "y": 44.0,
+    "w": 12,
+    "scale": 0.85,
+    "color": "#FF5C78",
+    "speed": 1.6,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 652.0,
+    "y": 41.0,
+    "w": 6,
+    "scale": 0.85,
+    "color": "#FF8FA0",
+    "speed": 2.3,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 636.0,
+    "y": 45.0,
+    "w": 26,
+    "scale": 0.85,
+    "color": "#B7D88C",
+    "speed": 0.3,
+    "_src": "act3e"
+   },
+   {
+    "type": "motes",
+    "x": 640,
+    "y": 44,
+    "w": 28,
+    "h": 10,
+    "count": 16,
+    "color": "#FFD0D8",
+    "order": -3,
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 585.2,
+    "y": 54.0,
+    "h": 7.649999999999999,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 606.2,
+    "y": 54.0,
+    "h": 7.25,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 613.6,
+    "y": 42.0,
+    "h": 7.850000000000001,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 619.2,
+    "y": 42.0,
+    "h": 5.850000000000001,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 633.6,
+    "y": 50.0,
+    "h": 9.649999999999999,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 635.4,
+    "y": 50.0,
+    "h": 9.649999999999999,
+    "w": 0.3,
+    "order": -7,
+    "speed": 1.0,
+    "color": "#8FB07A",
+    "_src": "act3e"
    }
   ],
   "pulses": [
@@ -10010,6 +11548,62 @@
      "y1": 46.0,
      "round": 2.2,
      "_src": "act3d"
+    },
+    {
+     "x0": 572.0,
+     "x1": 574.2,
+     "y0": 32.0,
+     "y1": 35.8,
+     "round": 0.6,
+     "_src": "act3e"
+    },
+    {
+     "x0": 574.0,
+     "x1": 598.2,
+     "y0": 32.0,
+     "y1": 42.0,
+     "round": 1.6,
+     "_src": "act3e"
+    },
+    {
+     "x0": 584.0,
+     "x1": 586.0,
+     "y0": 40.0,
+     "y1": 44.2,
+     "round": 0.4,
+     "_src": "act3e"
+    },
+    {
+     "x0": 584.0,
+     "x1": 616.2,
+     "y0": 44.0,
+     "y1": 54.0,
+     "round": 2.0,
+     "_src": "act3e"
+    },
+    {
+     "x0": 612.0,
+     "x1": 616.0,
+     "y0": 41.8,
+     "y1": 44.2,
+     "round": 0.4,
+     "_src": "act3e"
+    },
+    {
+     "x0": 598.0,
+     "x1": 622.2,
+     "y0": 26.0,
+     "y1": 42.0,
+     "round": 2.0,
+     "_src": "act3e"
+    },
+    {
+     "x0": 622.0,
+     "x1": 654.2,
+     "y0": 38.0,
+     "y1": 50.0,
+     "round": 2.2,
+     "_src": "act3e"
     }
    ]
   },
@@ -10144,6 +11738,31 @@
     "label": "Una compuerta de los Registros. Se abre desde el otro lado.",
     "openMessage": "La compuerta se abre: atajo entre los Registros y la Antecámara.",
     "_src": "act3d"
+   },
+   {
+    "id": "act3.door.silence_exit",
+    "x": 623.4,
+    "y": 37.8,
+    "w": 1.0,
+    "h": 4.2,
+    "flags": [
+     "A3_CityAftermathSeen"
+    ],
+    "label": "Un esfínter contraído. Late al ritmo de la enfermería.",
+    "openMessage": "El esfínter cede: el camino hacia la salida del distrito queda abierto.",
+    "_src": "act3e"
+   },
+   {
+    "id": "act4.door.pulse",
+    "x": 651.8,
+    "y": 37.8,
+    "w": 1.2,
+    "h": 5.0,
+    "flags": [
+     "act4.unlocked"
+    ],
+    "label": "Más allá late el Santuario del Pulso. (Acto IV: en desarrollo)",
+    "_src": "act3e"
    }
   ],
   "currents": [
@@ -10590,6 +12209,15 @@
    "health": 5,
    "zone": 2.6,
    "_src": "act3d"
+  },
+  {
+   "kind": "fragment",
+   "profile": "a3_fragment",
+   "x": 609.0,
+   "y": 43.8,
+   "health": 4,
+   "zone": 2.0,
+   "_src": "act3e"
   }
  ],
  "rooms": [
@@ -11198,6 +12826,46 @@
    "y0": 31.2,
    "y1": 46.0,
    "_src": "act3d"
+  },
+  {
+   "id": "a3c22",
+   "name": "C22 · Calle del Eco",
+   "area": "city",
+   "x0": 574.0,
+   "x1": 598.0,
+   "y0": 31.2,
+   "y1": 42.0,
+   "_src": "act3e"
+  },
+  {
+   "id": "a3c23",
+   "name": "C23 · Jardines Marchitos",
+   "area": "city",
+   "x0": 584.0,
+   "x1": 618.0,
+   "y0": 43.2,
+   "y1": 54.0,
+   "_src": "act3e"
+  },
+  {
+   "id": "a3c24",
+   "name": "C24 · Enfermería en Crisis",
+   "area": "city",
+   "x0": 598.0,
+   "x1": 622.0,
+   "y0": 25.2,
+   "y1": 42.0,
+   "_src": "act3e"
+  },
+  {
+   "id": "a3c25",
+   "name": "C25 · Salida del Silencio",
+   "area": "city",
+   "x0": 622.0,
+   "x1": 654.0,
+   "y0": 37.2,
+   "y1": 50.0,
+   "_src": "act3e"
   }
  ],
  "links": [
@@ -11716,6 +13384,44 @@
    "kind": "shortcut",
    "requiresFlag": "act3.valve.records",
    "_src": "act3d"
+  },
+  {
+   "a": "a3c21",
+   "b": "a3c22",
+   "kind": "path",
+   "_src": "act3e"
+  },
+  {
+   "a": "a3c22",
+   "b": "a3c23",
+   "kind": "vertical",
+   "_src": "act3e"
+  },
+  {
+   "a": "a3c23",
+   "b": "a3c24",
+   "kind": "vertical",
+   "_src": "act3e"
+  },
+  {
+   "a": "a3c22",
+   "b": "a3c24",
+   "kind": "vertical",
+   "_src": "act3e"
+  },
+  {
+   "a": "a3c24",
+   "b": "a3c25",
+   "kind": "path",
+   "requiresFlag": "A3_CityAftermathSeen",
+   "_src": "act3e"
+  },
+  {
+   "a": "a3c22",
+   "b": "a3c11",
+   "kind": "shortcut",
+   "requiresFlag": "act3.conduit.echo",
+   "_src": "act3e"
   }
  ],
  "objectives": [
@@ -11914,6 +13620,42 @@
    "doneFlag": "A3_OriginRevealed",
    "requires": "A3_GuardianDefeated",
    "_src": "act3d"
+  },
+  {
+   "id": "act3.obj.echo",
+   "text": "Sigue por la Calle del Eco",
+   "x": 586.0,
+   "y": 31.8,
+   "doneFlag": "A3_AfterTruthDialogue",
+   "requires": "A3_OriginRevealed",
+   "_src": "act3e"
+  },
+  {
+   "id": "act3.obj.crisis",
+   "text": "Baja a la Enfermería en Crisis",
+   "x": 609.0,
+   "y": 25.8,
+   "doneFlag": "A3_HealingAttemptDisasterComplete",
+   "requires": "A3_AfterTruthDialogue",
+   "_src": "act3e"
+  },
+  {
+   "id": "act3.obj.aftermath",
+   "text": "Sigue a los evacuados hasta la Calle del Eco",
+   "x": 588.2,
+   "y": 31.8,
+   "doneFlag": "A3_CityAftermathSeen",
+   "requires": "A3_HealingAttemptDisasterComplete",
+   "_src": "act3e"
+  },
+  {
+   "id": "act3.obj.exit",
+   "text": "Sal del Distrito del Silencio",
+   "x": 645.0,
+   "y": 37.8,
+   "doneFlag": "Act3Completed",
+   "requires": "A3_CityAftermathSeen",
+   "_src": "act3e"
   }
  ]
 }

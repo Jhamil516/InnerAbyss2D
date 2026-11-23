@@ -821,5 +821,188 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(GameSession.Save("threshold"));
             yield return new ExitPlayMode();
         }
+        private static int CountNpcs(string name, float x0, float x1, float y)
+        {
+            int n = 0;
+            foreach (var npc in Object.FindObjectsByType<NpcSpeaker2D>())
+            {
+                var p = npc.transform.position;
+                if (npc.NpcName == name && p.x >= x0 && p.x <= x1 && Mathf.Abs(p.y - y) < 2.5f) n++;
+            }
+            return n;
+        }
+
+        private static T FindBy<T>(System.Predicate<T> match) where T : Object
+        {
+            foreach (var o in Object.FindObjectsByType<T>()) if (match(o)) return o;
+            return null;
+        }
+
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Act3_Silence_C22toC25_HealingAttemptAndClose()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct3S_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadCity(true);
+            foreach (var f in new[] { "A3_ClinicVisited", "A3_LabEntranceOpen", "A3_ArchiveFragmentsRead", "ability.triple_jump", "CeroTripleJumpUnlocked",
+                                      "act3.gate.threshold", "A3_ThreeSealsOpen", "A3_PreBossTalkSeen", ThresholdGuardianBoss2D.DefaultId,
+                                      "A3_GuardianDefeated", "A3_OriginRevealed" })
+                GameSession.SetFlag(f);
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            var kael = director.Kael;
+            const float F22 = 31.8f, F23 = 43.8f, F24 = 25.8f, F25 = 37.8f;
+            foreach (var id in new[] { "a3c22", "a3c23", "a3c24", "a3c25" })
+                Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == id), "room " + id);
+            Assert.AreEqual(25, System.Array.FindAll(director.Layout.rooms, r => r.area == "city").Length, "the 25 rooms of the city C01–C25");
+            var exitDoor = FindBy<FlowDoor2D>(x => x.Id == "act3.door.silence_exit");
+            var act4Door = FindBy<FlowDoor2D>(x => x.Id == "act4.door.pulse");
+            Assert.IsFalse(exitDoor.IsOpen, "the way out stays closed before the disaster");
+            Assert.IsFalse(act4Door.IsOpen, "Act IV stays closed");
+            // every mandatory step of the district is a single jump (a double jump only makes it comfortable)
+            float step = cero.JumpHeight - .1f;
+            foreach (var climb in new[] { new[] { F24, 27.8f, 29.8f, F22 }, new[] { F24, 27.8f, 29.8f, 31.8f, 33.8f, 35.8f, F25 },
+                                          new[] { F22, 33.8f, 35.8f, 37.8f, 39.8f, 41.8f, F23 } })
+                for (int i = 1; i < climb.Length; i++)
+                    Assert.LessOrEqual(climb[i] - climb[i - 1], step, "step " + climb[i - 1] + " → " + climb[i]);
+
+            // 1. C22 (escena 19): after the truth, Kael still at Cero's side; the echo of the Act II choice, never a branch
+            yield return Visit(cero, kael, new Vector2(575.4f, F22 + .1f), "act3_c22_entry", .4f);
+            yield return Visit(cero, kael, new Vector2(578.6f, F22 + .1f), "act3_c22_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_AfterTruthDialogue"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_AfterTruthDialogue"), "escena 19 · A3_AfterTruthDialogue");
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            Assert.IsTrue(director.Switcher.SwitchingAllowed, "Tab is not locked after the truth");
+            yield return Visit(cero, kael, new Vector2(582.2f, F22 + .1f), "act3_c22_echo", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("act3.dialogue.echo_regenerated"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("act3.dialogue.echo_regenerated"), "the Act II choice echoes in a line");
+            Assert.IsFalse(GameSession.HasFlag("act3.dialogue.echo_contained"));
+            yield return WaitFor(() => !director.IsLocked, 4f);
+            Assert.AreEqual(1, CountNpcs("Vecina del Eco", 574f, 598f, F22), "the street before the disaster");
+            yield return Visit(cero, kael, new Vector2(588.0f, F22 + .1f), "act3_c22_street_before");
+
+            // the vein: C22 → C11 and back, both protagonists together
+            var vein = FindBy<VeinConduit2D>(v => v.transform.position.x > 570f);
+            var back = FindBy<VeinConduit2D>(v => v.transform.position.x < 420f);
+            Assert.NotNull(vein); Assert.NotNull(back);
+            cero.TryWarpTo(new Vector2(576.4f, F22 + .1f));
+            kael.TryWarpTo(new Vector2(575.4f, F22 + .1f));
+            yield return Wait(.3f);
+            vein.Interact(cero);
+            yield return WaitFor(() => !director.IsLocked && Mathf.Abs(cero.transform.position.x - 410.2f) < 1.5f, 3f);
+            yield return Wait(.6f);
+            Assert.Less(Mathf.Abs(cero.transform.position.x - 410.2f), 1.5f, "the vein carries Cero to the Enfermería Celular | " + cero.transform.position);
+            Assert.Less(Mathf.Abs(kael.transform.position.x - 410.2f), 3f, "… and Kael with him");
+            Assert.AreEqual("a3c11", director.Layout.RoomAt(cero.transform.position)?.id);
+            Capture("act3_c11_vein");
+            back.Interact(cero);
+            yield return WaitFor(() => !director.IsLocked && Mathf.Abs(cero.transform.position.x - 577.8f) < 1.5f, 3f);
+            Assert.Less(Mathf.Abs(cero.transform.position.x - 577.8f), 1.5f, "the vein brings them back to the Calle del Eco");
+            Assert.IsTrue(GameSession.HasFlag("act3.conduit.echo"));
+            yield return Wait(.3f);
+
+            // 2. C23 (escena 20): withered gardens, a family asks for help
+            yield return Visit(cero, kael, new Vector2(590.0f, F23 + .1f), "act3_c23_gardens");
+            yield return Visit(cero, kael, new Vector2(600.4f, 47.9f), "act3_c23_family_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_WitheredGardensSeen"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_WitheredGardensSeen"), "escena 20 · A3_WitheredGardensSeen");
+            yield return WaitFor(() => !director.IsLocked, 5f);
+            Assert.AreEqual(1, CountNpcs("Habitante de los Jardines", 584f, 618f, F23), "the family in the gardens");
+            Assert.IsNotNull(FindBy<CollectiblePickup2D>(p => p.PersistentId == "act3.mutagen.gardens"));
+
+            // 3. C24 (escena 21): the healing attempt, mandatory, atomic
+            yield return Visit(cero, kael, new Vector2(600.4f, F24 + .1f), "act3_c24_before", .8f);
+            Assert.AreEqual(3, CountNpcs("Paciente", 598f, 622f, F24) + CountNpcs("Paciente dormido", 598f, 622f, F24), "the sick in the infirmary");
+            var attempt = Object.FindAnyObjectByType<HealingAttempt2D>();
+            Assert.NotNull(attempt);
+            Assert.IsFalse(attempt.Stricken);
+            cero.TryWarpTo(new Vector2(607.0f, F24 + .1f));
+            kael.TryWarpTo(new Vector2(605.6f, F24 + .1f));
+            yield return WaitFor(() => attempt.Playing, 3f);
+            Assert.IsTrue(attempt.Playing, "the scene starts on arrival");
+            Assert.IsTrue(director.IsLocked, "a cinematic: control locked");
+            int shots = 0;
+            float start = Time.realtimeSinceStartup, next = start + 1.2f, end = start + 60f, flagAt = -1f;
+            while (attempt.Playing && Time.realtimeSinceStartup < end)
+            {
+                if (flagAt < 0f && GameSession.HasFlag(HealingAttempt2D.DisasterFlag)) flagAt = Time.realtimeSinceStartup - start;
+                if (Time.realtimeSinceStartup >= next && shots < 12) { Capture($"act3_c24_attempt_{shots++:00}"); next = Time.realtimeSinceStartup + 1.4f; }
+                var ui = Ui;
+                if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                yield return null;
+            }
+            Assert.IsFalse(attempt.Playing, "the scene ends");
+            Assert.Greater(flagAt, 10f, "the disaster flag is set only once every beat has played (atomic) | at " + flagAt);
+            Assert.IsTrue(GameSession.HasFlag(HealingAttempt2D.DisasterFlag), "escena 21 · A3_HealingAttemptDisasterComplete");
+            Assert.IsFalse(director.IsLocked, "control returns");
+            Assert.IsTrue(attempt.AftermathBuilt);
+            yield return Wait(.6f);
+            Assert.AreEqual(0, CountNpcs("Paciente", 598f, 622f, F24) + CountNpcs("Paciente dormido", 598f, 622f, F24) + CountNpcs("Cuidadora", 598f, 622f, F24),
+                            "the infirmary is evacuated");
+            int blight = 0;
+            foreach (var p in Object.FindObjectsByType<AcidPuddle2D>()) if (p.name == "Green blight") blight++;
+            Assert.AreEqual(2, blight, "two pools of green blight");
+            Assert.AreEqual(0, CountNpcs("Habitante de los Jardines", 584f, 618f, F23), "the family left the gardens");
+            Capture("act3_c24_stricken");
+            var music = MusicDirector2D.Instance;
+            yield return WaitFor(() => music.Context == MusicContext2D.Silence, 2f);
+            Assert.AreEqual(MusicContext2D.Silence, music.Context, "music almost absent after the disaster");
+            Assert.IsFalse(exitDoor.IsOpen, "the exit waits for the aftermath walk");
+            Assert.NotNull(BossAudio2D.Cue(BossCue2D.HopeChord));
+
+            // 4. reload: the stricken world is saved (flag, evacuated sick, refugees, blight), the scene never replays
+            Assert.IsTrue(GameSession.Load(SaveSystem.DebugSlot), "slot loads");
+            var previous = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
+            yield return Wait(.6f);
+            director = GameplayDirector2D.Instance;
+            cero = director.Cero; kael = director.Kael;
+            Assert.IsTrue(GameSession.HasFlag(HealingAttempt2D.DisasterFlag), "the disaster persists");
+            attempt = Object.FindAnyObjectByType<HealingAttempt2D>();
+            Assert.IsTrue(attempt.AftermathBuilt, "the stricken infirmary is rebuilt from the save");
+            yield return Visit(cero, kael, new Vector2(609.0f, F24 + .1f), "act3_c24_stricken_reload", 1.0f);
+            Assert.IsFalse(attempt.Playing, "the healing attempt never replays");
+            Assert.AreEqual(0, CountNpcs("Paciente dormido", 598f, 622f, F24));
+            exitDoor = FindBy<FlowDoor2D>(x => x.Id == "act3.door.silence_exit");
+
+            // 5. C22 (escena 22): the city in silence, refugees, the fallen flower; then the way out opens
+            Assert.AreEqual(1, CountNpcs("Cuidadora", 574f, 598f, F22), "the carer among the refugees");
+            Assert.AreEqual(0, CountNpcs("Vecina del Eco", 574f, 598f, F22), "the street is emptied");
+            yield return Visit(cero, kael, new Vector2(584.0f, F22 + .1f), "act3_c22_silence", .6f);
+            yield return Visit(cero, kael, new Vector2(588.2f, F22 + .1f), "act3_c22_aftermath_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_CityAftermathSeen"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_CityAftermathSeen"), "escena 22 · A3_CityAftermathSeen");
+            yield return WaitFor(() => !director.IsLocked, 5f);
+            yield return WaitFor(() => exitDoor.IsOpen, 3f);
+            Assert.IsTrue(exitDoor.IsOpen, "the sphincter towards the exit gives way");
+            yield return Visit(cero, kael, new Vector2(590.0f, F22 + .1f), "act3_c22_refugees");
+
+            // 6. C25 (escenas 23–24): the limit of trust, the door towards the pulse, the close of the act
+            yield return Visit(cero, kael, new Vector2(627.6f, F25 + .1f), "act3_c25_entry", .6f);
+            yield return Visit(cero, kael, new Vector2(631.6f, F25 + .1f), "act3_c25_talk", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_ExitConversationSeen"), 4f);
+            Assert.IsTrue(GameSession.HasFlag("A3_ExitConversationSeen"), "escena 23 · A3_ExitConversationSeen");
+            yield return WaitFor(() => !director.IsLocked, 6f);
+            Assert.IsFalse(GameSession.HasFlag("Act3Completed"));
+            cero.TryWarpTo(new Vector2(645.0f, F25 + .1f));
+            kael.TryWarpTo(new Vector2(643.8f, F25 + .1f));
+            yield return Wait(1.2f);
+            Capture("act3_c25_pulse_reveal");
+            yield return WaitFor(() => GameSession.HasFlag("Act3Completed") && !director.IsLocked, 10f);
+            Assert.IsTrue(GameSession.HasFlag("Act3Completed"), "escena 24 · Act3Completed");
+            Assert.IsFalse(FindBy<FlowDoor2D>(x => x.Id == "act4.door.pulse").IsOpen, "Act IV is not opened by this build");
+            Assert.NotNull(BossAudio2D.Cue(BossCue2D.FriendshipPhrase));
+            yield return Visit(cero, kael, new Vector2(648.0f, F25 + .1f), "act3_c25_door");
+            // the act never closes the map: the way back is free
+            Assert.IsTrue(exitDoor.IsOpen);
+            Assert.IsTrue(GameSession.Save("silence"));
+            yield return new ExitPlayMode();
+        }
     }
 }

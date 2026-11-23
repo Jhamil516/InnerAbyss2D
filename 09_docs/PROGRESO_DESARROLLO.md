@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
-| **III — Ciudad de Carne** | 🟡 incrementos 1–4 · 🧪 | 21 de 25 salas (C01–C21): Puertas, Distritos, Laboratorios y Umbral de los Registros; escenas 01–18; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral** (2 fases, 5 ataques, cierre jugable) y la revelación del origen de Cero. Siguiente: Distrito del Silencio (C22–C25). |
+| **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Pendiente: partida humana completa, Nexo Infeccioso (E34) y Autómata de Contención (E35), arte por piezas. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
@@ -146,6 +146,15 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Fallo real corregido:** tras un fotograma largo (carga, recolector de memoria) los «muelles» de inercia de brazos, cabeza y espada podían volverse inestables y dejar los ángulos en NaN, rompiendo el rig para siempre. Paso de tiempo limitado y recuperación si aparece un NaN (`CutoutAnimator2D`).
 - **Test:** `InnerAbyssAct3PolishTests` (mapa, sonidos, avisos de enemigos con capturas, tiempos de fotograma).
 
+### Incremento 5 — C22–C25, Distrito del Silencio (2026-11-23)
+- **Salas:** C22 Calle del Eco (escena 19 y una línea según la decisión del Acto II, sin ramas; una **vena** lleva a ambos hasta la Enfermería Celular C11 y de vuelta) · C23 Jardines Marchitos (una familia pide ayuda, escena 20; terraza con mutágeno; cae a C24) · C24 Enfermería en Crisis (escena 21) · C25 Salida del Silencio (escenas 23 y 24, la ciudad detrás y la puerta hacia el Santuario del Pulso). Circuito C22↔C23↔C24↔C22; todos los escalones obligatorios son de un salto.
+- **El intento de cura** (`HealingAttempt2D`, obligatorio y canon, no una elección): diálogo del guion → pulso de Cero (vuelven color, luz y un acorde de esperanza) → silencio y una grieta verde → «Funcionó... ¿Kael?» → la grieta se extiende por suelo y paredes, los enfermos se tiñen de verde, Kael sostiene en cian la salida oeste mientras los evacúan → «Lo sé. Pero tienes que parar.» El flag `A3_HealingAttemptDisasterComplete` se pone **solo al terminar** (atómico) y se guarda; si se sale a medias, la escena se repite entera.
+- **Mundo alterado y persistente:** cada sala tiene versión sana y enferma (`FlagPresence2D`: entradas y decorado con `requiresFlag` / `hideFlag`): tiendas y cápsulas apagadas, membranas verdes, flor luminosa caída, grietas verdes y dos charcos de **plaga verde** (dañan, se saltan) en la enfermería; los enfermos y la familia desaparecen de sus salas y aparecen como refugiados en C22. Todo se reconstruye al cargar la partida.
+- **Silencio:** en el distrito tras el desastre la música queda casi ausente (contexto `Silence`); el cierre suena con una frase inacabada del tema de amistad (`FriendshipPhrase`, sintetizada).
+- **Orden del guion:** la salida hacia C25 se abre solo después de ver la ciudad en silencio en C22 (escena 22). La puerta del Acto IV queda cerrada con el aviso «Acto IV: en desarrollo»; el mapa sigue abierto.
+- **Datos:** `author_act3_zone_e.py` (`act3e`), después de A–D.
+- **Test:** caso 5 de `InnerAbyssAct3Tests` (escenas 19–24, vena, la cinemática completa con capturas, flag atómico, recarga desde el guardado, música, puertas).
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -169,7 +178,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **37 tests** (`InnerAbyssAct3Tests` con cuatro casos y `InnerAbyssAct3PolishTests`).
+- Suite actual: **38 tests** (`InnerAbyssAct3Tests` con cinco casos y `InnerAbyssAct3PolishTests`).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones
@@ -186,6 +195,9 @@ Puerta de la arena, A01–A04, corriente de aire, texturas por región. Commit `
 ### 2026-11-20 — Acto II, zona B · arreglo de la entrada al Acto II
 B01–B06, doble salto, atajo, Mirador, Eco Hueco, flor de Luma (commit `efdde6a`). Arreglado el bloqueo al entrar al Acto II. Zona C completa: Infiltración, Corte purificador, puzle de Sincronía, compuertas que se abren por acción en el sitio (velo denso = Cero, costra = Kael, esfínter gemelo = Sincronía con requisitos). Suite 29/29.
 Después: retirado el muro invisible «Right boundary» que bloqueaba el paso justo tras la puerta de la arena.
+
+### 2026-11-23 — Acto III, incremento 5 (cierre del acto)
+Distrito del Silencio C22–C25: el intento de cura, el desastre persistente y la salida hacia el Acto IV.
 
 ### 2026-11-23 — Acto III, incremento 4
 Umbral de los Registros C18–C21, Guardián del Umbral y la revelación del origen de Cero.

@@ -30,6 +30,8 @@ namespace InnerAbyss2D.Gameplay
             // the file name decides (Act III pieces live in act3/): lamps, capsules and lab windows give light too
             string leaf = d.style.Substring(d.style.LastIndexOf('/') + 1);
             bool cityLight = d.style.StartsWith("act3/") && (leaf.StartsWith("lamp") || leaf.StartsWith("capsule") || leaf.StartsWith("window"));
+            // a city lamp tinted dark is switched off (the Distrito del Silencio after the disaster)
+            if (cityLight && !string.IsNullOrEmpty(d.color) && ColorUtility.TryParseHtmlString(d.color, out var off) && off.grayscale < .42f) cityLight = false;
             piece.kind = d.style.StartsWith("home") ? Kind.Home
                 : d.style.StartsWith("banner") ? Kind.Banner
                 : d.style.StartsWith("mushroom") || d.style.StartsWith("heart") || cityLight ? Kind.Glow : Kind.Static;

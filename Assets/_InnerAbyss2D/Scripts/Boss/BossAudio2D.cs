@@ -5,7 +5,8 @@ using UnityEngine;
 namespace InnerAbyss2D.Gameplay
 {
     public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death, Heartbeat, Swell, Chime,
-                            BladeShing, BladeWhoosh, GuardianVoice, GuardianCry, GuardRing, GuardianDeath }
+                            BladeShing, BladeWhoosh, GuardianVoice, GuardianCry, GuardRing, GuardianDeath,
+                            HopeChord, FriendshipPhrase }
 
     /// <summary>
     /// Original procedural audio for the Crimson Sentinel (no third-party samples): every cue is
@@ -150,6 +151,9 @@ namespace InnerAbyss2D.Gameplay
             cues[BossCue2D.GuardianCry] = Rise("Execution gather", 1.3f, 320f, 1500f, .55f);
             cues[BossCue2D.GuardRing] = Bell("Guard ring", .7f, 1320f, .4f, wobble: true);
             cues[BossCue2D.GuardianDeath] = Roar("Guardian death", 2.2f, 170f, .8f, falling: true);
+            // Distrito del Silencio (Acto III): the brief hope of the healing attempt, and the friendship theme left unfinished
+            cues[BossCue2D.HopeChord] = Chord("Hope chord", 4.2f, new[] { 261.6f, 329.6f, 392f, 523.3f }, .5f);
+            cues[BossCue2D.FriendshipPhrase] = Melody("Friendship phrase (unfinished)", new[] { 392f, 440f, 493.9f, 587.3f, 523.3f, 493.9f, 440f }, .62f, .5f);
             loopOne = CombatLoop("Boss loop I - Guardián de la Barrera", 92f, false);
             loopTwo = CombatLoop("Boss loop II - Núcleo Desestabilizado", 112f, true);
         }
@@ -254,6 +258,47 @@ namespace InnerAbyss2D.Gameplay
                 float w = wobble ? 1f + .03f * Mathf.Sin(t * 18f) : 1f;
                 float s = Mathf.Sin(2f * Mathf.PI * hz * w * t) * .6f + Mathf.Sin(2f * Mathf.PI * hz * 2.76f * t) * .25f + Mathf.Sin(2f * Mathf.PI * hz * 5.4f * t) * .12f;
                 d[i] = s * Mathf.Exp(-u * 6f) * Mathf.Clamp01(u * 200f) * gain * .6f;
+            }
+            return Make(name, d);
+        }
+
+        /// <summary>A warm swelling chord (soft attack, long release, gentle vibrato).</summary>
+        private static AudioClip Chord(string name, float seconds, float[] hz, float gain)
+        {
+            int n = (int)(seconds * Rate);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n, t = (float)i / Rate;
+                float env = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 3.2f)) * Mathf.Clamp01((1f - u) * 2.4f);
+                float s = 0f;
+                for (int k = 0; k < hz.Length; k++)
+                {
+                    float f = hz[k] * (1f + .004f * Mathf.Sin(t * 5.1f + k));
+                    s += Mathf.Sin(2f * Mathf.PI * f * t) * .7f + Mathf.Sin(2f * Mathf.PI * f * 2f * t) * .12f;
+                }
+                d[i] = s / hz.Length * env * gain;
+            }
+            return Make(name, d);
+        }
+
+        /// <summary>A soft bell-voiced melody; the last note fades without resolving (an unfinished phrase).</summary>
+        private static AudioClip Melody(string name, float[] notes, float noteSeconds, float gain)
+        {
+            int per = (int)(noteSeconds * Rate), n = per * notes.Length + Rate;
+            var d = new float[n];
+            for (int k = 0; k < notes.Length; k++)
+            {
+                bool last = k == notes.Length - 1;
+                int len = last ? per + Rate : (int)(per * 1.6f);
+                for (int j = 0; j < len && k * per + j < n; j++)
+                {
+                    float t = (float)j / Rate, u = (float)j / len;
+                    float env = Mathf.Clamp01(t * 30f) * Mathf.Exp(-u * (last ? 2.2f : 3.5f)) * (last ? .8f : 1f);
+                    float s = Mathf.Sin(2f * Mathf.PI * notes[k] * t) * .65f + Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * t) * .18f
+                              + Mathf.Sin(2f * Mathf.PI * notes[k] * .5f * t) * .12f;
+                    d[k * per + j] += s * env * gain * .6f;
+                }
             }
             return Make(name, d);
         }

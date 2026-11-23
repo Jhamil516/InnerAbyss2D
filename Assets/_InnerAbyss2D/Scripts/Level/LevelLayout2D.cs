@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit
         public string id;
         public string label;
         public float x;
@@ -18,6 +18,9 @@ namespace InnerAbyss2D.Gameplay
         public string style;   // sanctuary: illustrated shrine in Resources/Npcs/Village · npc: art folder in Resources/Npcs (e.g. "Citizen")
         public float x0, x1;   // spore_mother: arena range (amount = Mutagen reward) · npc: walking route (x1 > x0)
         public float h;        // npc: body height in units (0 = default for its art)
+        public string requiresFlag; // present only once this story flag exists (refugees after the disaster)
+        public string hideFlag;     // gone once this story flag exists (patients evacuated, a family that moved on)
+        public float tx, ty;        // vein_conduit: where it leads (ground point)
     }
 
     [Serializable]
@@ -91,6 +94,7 @@ namespace InnerAbyss2D.Gameplay
         public string grantFlag;             // story/ability flag granted when the conversation ends (e.g. ability.double_jump)
         public string message;               // HUD message shown when it ends (e.g. «Doble salto desbloqueado para ambos»)
         public bool autosave;                // writes the save slot when it ends (safe milestone)
+        public string cue;                   // "reveal": BossCue2D name of its sound (e.g. FriendshipPhrase)
         public DialogueLine2D[] lines;
     }
 
@@ -239,7 +243,10 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var entry in entries)
                 {
                     var spawned = SpawnEntry(entry);
-                    if (spawned != null) spawned.transform.SetParent(root, true);
+                    if (spawned == null) continue;
+                    spawned.transform.SetParent(root, true);
+                    if (!string.IsNullOrEmpty(entry.requiresFlag) || !string.IsNullOrEmpty(entry.hideFlag))
+                        FlagPresence2D.Wrap(spawned, entry.requiresFlag, entry.hideFlag);
                 }
             if (dialogues != null)
                 foreach (var dialogue in dialogues)
@@ -253,7 +260,12 @@ namespace InnerAbyss2D.Gameplay
                     }
                     if (dialogue.sequence == "reveal")
                     {
-                        RevealMoment2D.Create(area, dialogue.id, new Vector2(dialogue.focusX, dialogue.focusY), dialogue.zoom, dialogue.lines).transform.SetParent(root, true);
+                        var reveal = RevealMoment2D.Create(area, dialogue.id, new Vector2(dialogue.focusX, dialogue.focusY), dialogue.zoom, dialogue.lines);
+                        reveal.RequiresFlag = dialogue.requiresFlag;
+                        reveal.CompleteMessage = dialogue.message;
+                        reveal.Autosave = dialogue.autosave;
+                        if (!string.IsNullOrEmpty(dialogue.cue) && Enum.TryParse(dialogue.cue, out BossCue2D cue)) reveal.Cue = cue;
+                        reveal.transform.SetParent(root, true);
                         continue;
                     }
                     if (dialogue.sequence == "sister_sword")
@@ -349,6 +361,9 @@ namespace InnerAbyss2D.Gameplay
                 case "spore_mother": return SporeMotherBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
                 case "threshold_guardian": return ThresholdGuardianBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
                 case "membrane_choice": return MembraneChoice2D.Create(p);
+                case "healing_attempt": return HealingAttempt2D.Create(e.id, p, e.x0, e.x1, e.lines);
+                // the outer mouth's id is the flag of the vein; an inner mouth names that flag in style and waits for it
+                case "vein_conduit": return VeinConduit2D.Create(string.IsNullOrEmpty(e.style) ? e.id : e.style, e.label, p, new Vector2(e.tx, e.ty), !string.IsNullOrEmpty(e.style));
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
                 case "npc":
                     ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(e.color) ? "#FFD9C8" : e.color, out var tint);

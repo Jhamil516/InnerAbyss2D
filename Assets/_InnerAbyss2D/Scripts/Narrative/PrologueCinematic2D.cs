@@ -313,6 +313,12 @@ namespace InnerAbyss2D.Gameplay
         private float zoom;
         private bool playing;
         private DialogueLine2D[] lines;
+        /// <summary>Plays only once this flag exists (the closing of an act after its last conversation).</summary>
+        public string RequiresFlag { get; set; }
+        public string CompleteMessage { get; set; }
+        public bool Autosave { get; set; }
+        /// <summary>The sound of the moment (default: the swell of the organism).</summary>
+        public BossCue2D Cue { get; set; } = BossCue2D.Swell;
 
         public static RevealMoment2D Create(Rect area, string flag, Vector2 focus, float zoom, DialogueLine2D[] lines = null)
         {
@@ -326,10 +332,15 @@ namespace InnerAbyss2D.Gameplay
             return r;
         }
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void OnTriggerEnter2D(Collider2D other) => TryPlay(other);
+
+        private void OnTriggerStay2D(Collider2D other) { if (!string.IsNullOrEmpty(RequiresFlag)) TryPlay(other); }
+
+        private void TryPlay(Collider2D other)
         {
             var d = GameplayDirector2D.Instance;
-            if (playing || d == null || !d.IsActiveProtagonist(other) || GameSession.HasFlag(flag) || d.IsLocked) return;
+            if (playing || d == null || !d.IsActiveProtagonist(other) || GameSession.HasFlag(flag) || d.IsLocked || d.IsDeathSequence) return;
+            if (!string.IsNullOrEmpty(RequiresFlag) && !GameSession.HasFlag(RequiresFlag)) return;
             playing = true;
             StartCoroutine(Play(d));
         }
@@ -343,7 +354,7 @@ namespace InnerAbyss2D.Gameplay
             active.SetAutomatedInput(0f);
             active.FaceDirection(focus.x >= active.transform.position.x ? 1 : -1);
             active.GetComponent<CutoutAnimator2D>()?.Hold("look_around", .25f);
-            BossAudio2D.Play(BossCue2D.Swell);
+            BossAudio2D.Play(Cue);
             if (cam != null) { cam.OverrideSmoothTime = 1.8f; cam.OverridePosition = Vector3.Lerp(active.transform.position, focus, .6f); }
             BossCamera2D.Frame(zoom, 1.4f);
             yield return new WaitForSeconds(3.6f);
@@ -352,7 +363,14 @@ namespace InnerAbyss2D.Gameplay
             active.GetComponent<CutoutAnimator2D>()?.Release(.3f);
             yield return new WaitForSeconds(.4f);
             d.Unlock("reveal");
-            if (lines != null && lines.Length > 0) d.PlayDialogue(lines);   // GDD P2: Cero's wonder at the panorama
+            string message = CompleteMessage; bool save = Autosave; string id = flag;
+            void Done()
+            {
+                if (!string.IsNullOrEmpty(message)) GameplayDirector2D.Instance?.ShowMessage(message, 6f);
+                if (save) GameSession.Save(id);
+            }
+            if (lines != null && lines.Length > 0) d.PlayDialogue(lines, Done);   // GDD P2: Cero's wonder at the panorama
+            else Done();
             Destroy(gameObject);
         }
     }
