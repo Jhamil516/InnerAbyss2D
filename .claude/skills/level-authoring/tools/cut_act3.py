@@ -42,6 +42,9 @@ PIECES = [
     ('Tablero de dise', (108, 744, 212, 824), 'Enemies/act3/blade', 5),
     # increment 4 — the Guardián del Umbral (whole figure; split into body and blade-wings by split_guardian.py)
     ('ARTISTICO', (988, 722, 1356, 918), 'Enemies/act3/guardian_full', 4),
+    # polish — E34 Nexo Infeccioso (a rooted stalk crowned by a vesicle) and E35 Autómata de Contención (armoured warden)
+    ('BESTIARIO', (100, 842, 177, 940), 'Enemies/act3/nexus', 5),
+    ('BESTIARIO', (336, 696, 419, 794), 'Enemies/act3/automaton', 5),
 ]
 
 only = set(sys.argv[2:])

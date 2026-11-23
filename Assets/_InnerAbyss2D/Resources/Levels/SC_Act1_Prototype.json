@@ -10134,6 +10134,72 @@
    },
    {
     "type": "light",
+    "x": 577.4,
+    "y": 32.1,
+    "w": 2.0,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 583.0,
+    "y": 32.1,
+    "w": 1.6,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 591.6,
+    "y": 32.1,
+    "w": 2.4,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 596.6,
+    "y": 33.6,
+    "w": 1.8,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 580.0,
+    "y": 40.6,
+    "w": 2.2,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 594.0,
+    "y": 40.8,
+    "w": 2.6,
+    "scale": 0.55,
+    "color": "#7CFF5A",
+    "speed": 0.22,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
     "x": 586.0,
     "y": 37.5,
     "w": 22,
@@ -10172,11 +10238,11 @@
     "style": "act2/flora_mushroom_glow",
     "x": 587.6,
     "y": 43.8,
-    "h": 1.2,
+    "h": 1.1,
     "order": -8,
     "scale": 1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": -9.0,
     "_src": "act3e"
    },
    {
@@ -10184,11 +10250,11 @@
     "style": "act2/flora_coral",
     "x": 590.6,
     "y": 43.8,
-    "h": 1.4,
+    "h": 1.3,
     "order": -8,
     "scale": -1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": 7.0,
     "_src": "act3e"
    },
    {
@@ -10196,11 +10262,11 @@
     "style": "act2/flora_leaf",
     "x": 595.8,
     "y": 43.8,
-    "h": 1.6,
+    "h": 1.5,
     "order": -8,
     "scale": 1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": -16.0,
     "_src": "act3e"
    },
    {
@@ -10208,11 +10274,11 @@
     "style": "act2/flora_bulbs",
     "x": 602.0,
     "y": 43.8,
-    "h": 1.1,
+    "h": 1.0,
     "order": -8,
     "scale": -1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": 12.0,
     "_src": "act3e"
    },
    {
@@ -10220,11 +10286,11 @@
     "style": "act2/flora_coral",
     "x": 607.4,
     "y": 43.8,
-    "h": 1.5,
+    "h": 1.4,
     "order": -8,
     "scale": 1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": -6.0,
     "_src": "act3e"
    },
    {
@@ -10232,11 +10298,11 @@
     "style": "act2/flora_leaf",
     "x": 610.6,
     "y": 43.8,
-    "h": 1.3,
+    "h": 1.2,
     "order": -8,
     "scale": -1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": 18.0,
     "_src": "act3e"
    },
    {
@@ -10244,10 +10310,10 @@
     "style": "act2/flora_mushrooms_blue",
     "x": 593.4,
     "y": 45.8,
-    "h": 0.9,
+    "h": 0.8,
     "order": -8,
     "scale": 1,
-    "color": "#C8D6B0",
+    "color": "#8F8C7C",
     "rot": 0.0,
     "_src": "act3e"
    },
@@ -10256,11 +10322,35 @@
     "style": "act2/flora_sporeball",
     "x": 599.0,
     "y": 47.8,
-    "h": 0.8,
+    "h": 0.7,
     "order": -8,
     "scale": -1,
-    "color": "#C8D6B0",
-    "rot": 0.0,
+    "color": "#8F8C7C",
+    "rot": -10.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_leaf",
+    "x": 598.4,
+    "y": 43.8,
+    "h": 0.9,
+    "order": -8,
+    "scale": -1,
+    "color": "#8F8C7C",
+    "rot": -24.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_mushroom",
+    "x": 605.6,
+    "y": 43.8,
+    "h": 1.0,
+    "order": -8,
+    "scale": 1,
+    "color": "#8F8C7C",
+    "rot": 14.0,
     "_src": "act3e"
    },
    {
@@ -10271,7 +10361,7 @@
     "h": 2.6,
     "order": -10,
     "scale": 1,
-    "color": "#C4E8A8",
+    "color": "#8E9A78",
     "rot": 0.0,
     "_src": "act3e"
    },
@@ -10283,7 +10373,7 @@
     "h": 2.2,
     "order": -10,
     "scale": -1,
-    "color": "#C4E8A8",
+    "color": "#8E9A78",
     "rot": 0.0,
     "_src": "act3e"
    },
@@ -10295,8 +10385,88 @@
     "h": 2.4,
     "order": -10,
     "scale": 1,
-    "color": "#C4E8A8",
+    "color": "#8E9A78",
     "rot": 0.0,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 588.6,
+    "y": 44.099999999999994,
+    "w": 2.2,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 596.6,
+    "y": 44.099999999999994,
+    "w": 2.6,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 603.8,
+    "y": 44.099999999999994,
+    "w": 1.8,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 609.4,
+    "y": 44.099999999999994,
+    "w": 2.4,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 594.0,
+    "y": 46.1,
+    "w": 1.6,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 600.0,
+    "y": 52.2,
+    "w": 3.0,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 586.0,
+    "y": 49.0,
+    "w": 2.0,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
+    "_src": "act3e"
+   },
+   {
+    "type": "light",
+    "x": 611.0,
+    "y": 50.4,
+    "w": 2.2,
+    "scale": 0.5,
+    "color": "#7CFF5A",
+    "speed": 0.25,
     "_src": "act3e"
    },
    {
@@ -10305,7 +10475,7 @@
     "y": 49.0,
     "w": 30,
     "scale": 0.85,
-    "color": "#B7D88C",
+    "color": "#9DB58A",
     "speed": 0.3,
     "_src": "act3e"
    },
@@ -10315,9 +10485,42 @@
     "y": 48,
     "w": 30,
     "h": 8,
-    "count": 14,
-    "color": "#DDE8C8",
+    "count": 22,
+    "color": "#B8E89A",
     "order": -3,
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 591.8,
+    "y": 54.0,
+    "h": 4.850000000000001,
+    "w": 0.26,
+    "order": -7,
+    "speed": 0.5,
+    "color": "#6E7A5C",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 597.0,
+    "y": 54.0,
+    "h": 3.8500000000000014,
+    "w": 0.26,
+    "order": -7,
+    "speed": 0.5,
+    "color": "#6E7A5C",
+    "_src": "act3e"
+   },
+   {
+    "type": "cord",
+    "x": 604.2,
+    "y": 54.0,
+    "h": 5.450000000000003,
+    "w": 0.26,
+    "order": -7,
+    "speed": 0.5,
+    "color": "#6E7A5C",
     "_src": "act3e"
    },
    {
@@ -10495,6 +10698,84 @@
     "count": 26,
     "color": "#A8F090",
     "order": -3,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 603.0,
+    "y": 39.6,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 603.0,
+    "y": 39.6,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#9FF07E",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 612.6,
+    "y": 39.2,
+    "h": 2.8,
+    "order": -10,
+    "scale": -1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 612.6,
+    "y": 39.2,
+    "h": 2.8,
+    "order": -10,
+    "scale": -1,
+    "color": "#9FF07E",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 619.6,
+    "y": 39.8,
+    "h": 2.2,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFC8D8",
+    "rot": 0.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3e"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 619.6,
+    "y": 39.8,
+    "h": 2.2,
+    "order": -10,
+    "scale": 1,
+    "color": "#9FF07E",
+    "rot": 0.0,
     "requiresFlag": "A3_HealingAttemptDisasterComplete",
     "_src": "act3e"
    },
@@ -12218,6 +12499,84 @@
    "health": 4,
    "zone": 2.0,
    "_src": "act3e"
+  },
+  {
+   "kind": "spore",
+   "profile": "a3_nexus",
+   "variant": "nexus",
+   "x": 370.0,
+   "y": 37.8,
+   "health": 6,
+   "zone": 1.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "spore",
+   "profile": "a3_nexus",
+   "variant": "nexus",
+   "x": 399.0,
+   "y": 47.8,
+   "health": 6,
+   "zone": 1.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "spore",
+   "profile": "a3_nexus",
+   "variant": "nexus",
+   "x": 429.0,
+   "y": 49.8,
+   "health": 6,
+   "zone": 1.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "spore",
+   "profile": "a3_nexus",
+   "variant": "nexus",
+   "x": 589.0,
+   "y": 43.8,
+   "health": 6,
+   "zone": 1.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "immune",
+   "profile": "a3_automaton",
+   "variant": "warden",
+   "x": 346.0,
+   "y": 15.6,
+   "health": 12,
+   "zone": 2.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "immune",
+   "profile": "a3_automaton",
+   "variant": "warden",
+   "x": 450.0,
+   "y": 39.8,
+   "health": 12,
+   "zone": 2.0,
+   "_src": "act3p"
+  },
+  {
+   "kind": "parasite",
+   "x": 392.0,
+   "y": 44.0,
+   "zone": 2.5,
+   "health": 3,
+   "_src": "act3p"
+  },
+  {
+   "kind": "fragment",
+   "profile": "a3_blade",
+   "variant": "agile",
+   "x": 427.0,
+   "y": 39.8,
+   "health": 5,
+   "zone": 2.0,
+   "_src": "act3p"
   }
  ],
  "rooms": [

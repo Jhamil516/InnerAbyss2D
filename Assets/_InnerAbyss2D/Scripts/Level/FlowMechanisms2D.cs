@@ -131,9 +131,11 @@ namespace InnerAbyss2D.Gameplay
 
             // two lobes meeting at a glowing seam (vertical: top/bottom, hatch: left/right)
             float along = d.horizontal ? d.w : d.h;
-            door.lobeA = Lobe(go.transform, d.horizontal ? new Vector3(-along * .25f, 0f, 0f) : new Vector3(0f, along * .25f, 0f), d.horizontal, along * .55f, Mathf.Max(d.w, 1.2f));
-            door.lobeB = Lobe(go.transform, d.horizontal ? new Vector3(along * .25f, 0f, 0f) : new Vector3(0f, -along * .25f, 0f), d.horizontal, along * .55f, Mathf.Max(d.w, 1.2f));
-            door.seam = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, Mathf.Max(1f, d.w * 1.4f), new Color(1f, .45f, .5f, .8f), 2);
+            // a hatch is a flat membrane as thick as its collider, not as thick as it is long
+            float thickness = d.horizontal ? .75f : Mathf.Max(d.w, 1.2f);
+            door.lobeA = Lobe(go.transform, d.horizontal ? new Vector3(-along * .25f, 0f, 0f) : new Vector3(0f, along * .25f, 0f), d.horizontal, along * .55f, thickness);
+            door.lobeB = Lobe(go.transform, d.horizontal ? new Vector3(along * .25f, 0f, 0f) : new Vector3(0f, -along * .25f, 0f), d.horizontal, along * .55f, thickness);
+            door.seam = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, d.horizontal ? .9f : Mathf.Max(1f, d.w * 1.4f), new Color(1f, .45f, .5f, .8f), 2);
             WorldPickup2D.AddGlow(go, new Color(1f, .35f, .4f), 2.2f, .55f);
 
             var hint = new GameObject("Hint area");
@@ -153,7 +155,7 @@ namespace InnerAbyss2D.Gameplay
             if (horizontal) r.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             var t = r.transform;
             float sx = thickness / Mathf.Max(.01f, r.sprite.bounds.size.x);
-            t.localScale = new Vector3(Mathf.Max(t.localScale.x, sx * .6f), t.localScale.y, 1f);
+            t.localScale = new Vector3(horizontal ? sx : Mathf.Max(t.localScale.x, sx * .6f), t.localScale.y, 1f);
             return t;
         }
 

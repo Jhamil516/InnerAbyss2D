@@ -169,6 +169,22 @@
         { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.5, "radius": 0.35 },
         { "type": "wave", "channel": "spikes", "u0": 0.0, "u1": 0.38, "v0": 0.25, "v1": 1.0, "feather": 0.08, "freq": 0.8, "speed": 5, "tipRamp": true },
         { "type": "inflate", "channel": "core", "pu": 0.55, "pv": 0.45, "radius": 0.14 }
+      ] },
+    "a3_nexus": { "sprite": "act3/nexus", "clips": "spore", "worldHeight": 2.5, "anchor": "feet", "facesRight": true, "cols": 14, "rows": 24, "deformers": [
+        {"type": "wave", "channel": "membrane", "u0": 0.0, "u1": 1.0, "v0": 0.55, "v1": 0.9, "feather": 0.08, "freq": 1.4, "speed": 2.2, "tipRamp": false},
+        {"type": "wave", "channel": "tendril", "u0": 0.25, "u1": 0.75, "v0": 0.05, "v1": 0.62, "feather": 0.08, "freq": 0.8, "speed": 2.6, "tipRamp": true},
+        {"type": "inflate", "channel": "bulb", "pu": 0.55, "pv": 0.8, "radius": 0.24},
+        {"type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.78, "radius": 0.4}
+      ] },
+    "a3_automaton": { "sprite": "act3/automaton", "clips": "immune", "shieldSprite": "none", "worldHeight": 2.3, "anchor": "feet", "cols": 20, "rows": 22, "deformers": [
+        {"type": "bend", "channel": "head", "u0": 0.28, "u1": 0.78, "v0": 0.72, "v1": 1.0, "feather": 0.06, "pu": 0.5, "pv": 0.74},
+        {"type": "bend", "channel": "armL", "u0": 0.0, "u1": 0.3, "v0": 0.3, "v1": 0.78, "feather": 0.08, "pu": 0.26, "pv": 0.72},
+        {"type": "bend", "channel": "armR", "u0": 0.68, "u1": 1.0, "v0": 0.25, "v1": 0.8, "feather": 0.08, "pu": 0.72, "pv": 0.72},
+        {"type": "bend", "channel": "legL", "u0": 0.12, "u1": 0.5, "v0": 0.0, "v1": 0.38, "feather": 0.05, "pu": 0.38, "pv": 0.36},
+        {"type": "bend", "channel": "legR", "u0": 0.5, "u1": 0.88, "v0": 0.0, "v1": 0.38, "feather": 0.05, "pu": 0.62, "pv": 0.36},
+        {"type": "inflate", "channel": "core", "pu": 0.5, "pv": 0.48, "radius": 0.1},
+        {"type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.6, "radius": 0.42},
+        {"type": "bend", "channel": "shield", "u0": 0.0, "u1": 0.35, "v0": 0.3, "v1": 0.8, "feather": 0.08, "pu": 0.3, "pv": 0.6}
       ] }
   }
 }

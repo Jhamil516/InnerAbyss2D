@@ -74,6 +74,16 @@ namespace InnerAbyss2D.Gameplay
         private static bool shieldHintShown;
 
         public string Variant { get; private set; }
+        // Acto III · E34 Nexo Infeccioso (rooted, "nexus") and E35 Autómata de Contención (heavy warden, "warden")
+        public bool IsNexus => Variant == "nexus";
+        public bool IsWarden => Variant == "warden";
+        private int burstLeft, hpAtTell;
+        private float burstTimer;
+        private bool nexusPulse, wardenStompNext;
+        /// <summary>Nexo: bursts cut short by a hit during the tell or the burst (counterplay of the script).</summary>
+        public int InterruptedBursts { get; private set; }
+        /// <summary>Autómata: stomps raised (each sends a floor wave both ways that must be jumped).</summary>
+        public int Stomps { get; private set; }
         /// <summary>Optional enemy_profiles.json profile to animate with (set before Start); default by kind.</summary>
         public string AnimationProfile { get; set; }
         public int AdaptLevel => adaptLevel;
@@ -100,8 +110,22 @@ namespace InnerAbyss2D.Gameplay
                 case "agile": speedScale = 1.22f; telegraphScale = .9f; cooldownScale = .78f; recoverScale = .9f; break;
                 // Acto II · Cazador de Corrientes: faster dives, but a longer, readable wind-up and a longer recovery
                 case "hunter": speedScale = 1.4f; telegraphScale = 1.2f; cooldownScale = .95f; recoverScale = 1.25f; break;
+                // Acto III · Nexo Infeccioso: a rooted organism; slow, long readable tells, bursts and contagious zones
+                case "nexus":
+                    speedScale = 1f; telegraphScale = 1f; cooldownScale = 1.1f; recoverScale = 1f; Resize(new Vector2(1.1f, 2.3f));
+                    if (body != null) body.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;   // rooted: no knockback
+                    break;
+                // Acto III · Autómata de Contención: heavy, slow to turn, strong from the front, a stomp that must be jumped
+                case "warden": speedScale = .72f; telegraphScale = 1.35f; cooldownScale = 1.1f; recoverScale = 1.35f; Resize(new Vector2(1.2f, 2.1f)); break;
                 default: speedScale = telegraphScale = cooldownScale = recoverScale = 1f; break;
             }
+        }
+
+        private void Resize(Vector2 size)
+        {
+            if (!TryGetComponent(out CapsuleCollider2D capsule)) return;
+            capsule.size = size;
+            capsule.offset = new Vector2(0f, size.y * .5f);
         }
 
         private float ChaseSpeed => chaseSpeed * speedScale * (1f + .12f * adaptLevel);
@@ -296,7 +320,7 @@ namespace InnerAbyss2D.Gameplay
                 turnTimer += dt;
                 State = EnemyState2D.Turn;
                 body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                if (turnTimer < TurnDelay) return;
+                if (turnTimer < (IsWarden ? 1.15f : TurnDelay)) return;
                 turnTimer = 0f;
             }
             else turnTimer = 0f;
@@ -324,7 +348,7 @@ namespace InnerAbyss2D.Gameplay
             if (kind == WaveEnemyKind2D.SporeWisp) { UpdateSporeWisp(target, delta, distance); return; }
 
             // Macrófago: stops at lunge distance (clearly separate from pursuit), then crouches.
-            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? 2.4f : attackRange;
+            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? 2.4f : IsWarden && wardenStompNext ? 3.6f : attackRange;
             bool canStrike = distance <= desiredRange && (IsAerial || Mathf.Abs(delta.y) < 1.5f);
             if (canStrike || windupRemaining > 0f)
             {
@@ -496,8 +520,25 @@ namespace InnerAbyss2D.Gameplay
                     pendingContact = true;
                     recoverRemaining = .6f * recoverScale;
                     break;
+                case WaveEnemyKind2D.ImmuneSentinel when IsWarden && wardenStompNext:
+                {
+                    // Autómata: the stomp — a floor wave both ways (jump it or dash through), then a long exposed recovery
+                    wardenStompNext = false;
+                    Stomps++;
+                    Vector2 feet = new Vector2(transform.position.x, GetComponent<Collider2D>().bounds.min.y + .05f);
+                    GroundWave2D.SpawnFor(feet, 1, 5.5f, this);
+                    GroundWave2D.SpawnFor(feet, -1, 5.5f, this);
+                    BossVfx2D.Dust(feet, 10, 1.2f);
+                    BossCamera2D.Shake(.16f, .3f);
+                    BossAudio2D.Play(BossCue2D.Step);
+                    chargeRemaining = .15f;
+                    exposedRemaining = 1.4f;
+                    recoverRemaining = 1.4f * recoverScale;
+                    break;
+                }
                 case WaveEnemyKind2D.ImmuneSentinel:
                     // shield bash: hits in front, then the shield drops for a moment (clear opening)
+                    if (IsWarden) wardenStompNext = true;   // the warden alternates bash and stomp
                     chargeRemaining = .12f;
                     TryHit(target, attackRange + .25f);
                     exposedRemaining = 1.05f;
@@ -539,6 +580,13 @@ namespace InnerAbyss2D.Gameplay
 
         private void Patrol()
         {
+            if (IsNexus)
+            {
+                // rooted: the Nexo never walks, it only sways in place until something comes in range
+                State = EnemyState2D.Idle;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                return;
+            }
             if (Vector2.Distance(body.position, home) > zoneRadius * .8f && IsAerial)
             {
                 State = EnemyState2D.Return;
@@ -592,8 +640,81 @@ namespace InnerAbyss2D.Gameplay
             Face(patrolDirection > 0f ? 1 : -1);
         }
 
+        /// <summary>
+        /// E34 Nexo Infeccioso: rooted. At range a long glowing tell, then a burst of three spores and a contagious zone
+        /// where the target stood; up close a pulse that infects the floor on both sides. A hit during the tell or the
+        /// burst cuts it short and leaves it reeling (the script's counterplay: break the burst).
+        /// </summary>
+        private void UpdateNexus(CharacterMotor2D target, Vector2 delta, float distance)
+        {
+            float dt = Time.fixedDeltaTime;
+            body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+            bool hurt = health != null && health.CurrentHealth < hpAtTell;
+            if (burstLeft > 0)
+            {
+                State = EnemyState2D.Attack;
+                if (hurt) { InterruptNexus(); return; }
+                burstTimer -= dt;
+                if (burstTimer > 0f) return;
+                Shoot(target, delta);
+                burstLeft--;
+                burstTimer = .26f;
+                if (burstLeft == 0)
+                {
+                    Contagion(target.transform.position, 3.6f);
+                    recoverRemaining = .9f * recoverScale;
+                }
+                return;
+            }
+            if (windupRemaining > 0f)
+            {
+                State = EnemyState2D.Windup;
+                if (hurt) { InterruptNexus(); return; }
+                windupRemaining -= dt;
+                if (windupRemaining > 0f) return;
+                SetTelegraph(false);
+                if (nexusPulse)
+                {
+                    State = EnemyState2D.Attack;
+                    BossVfx2D.Ring((Vector2)transform.position + Vector2.up * .4f, new Color(.5f, 1f, .45f), 4.5f, .5f, false);
+                    Contagion((Vector2)transform.position + Vector2.left * 1.7f, 3f);
+                    Contagion((Vector2)transform.position + Vector2.right * 1.7f, 3f);
+                    recoverRemaining = 1f * recoverScale;
+                }
+                else { burstLeft = 3; burstTimer = 0f; }
+                return;
+            }
+            State = EnemyState2D.Detect;
+            if (distance > detectRange || Time.time < nextAttackTime) return;
+            nexusPulse = distance < 2.6f;
+            nextAttackTime = Time.time + attackCooldown * 1.8f * cooldownScale;
+            windupRemaining = (nexusPulse ? .6f : .8f) * telegraphScale;
+            hpAtTell = health != null ? health.CurrentHealth : 0;
+            SetTelegraph(true);
+        }
+
+        private void InterruptNexus()
+        {
+            InterruptedBursts++;
+            burstLeft = 0;
+            windupRemaining = 0f;
+            SetTelegraph(false);
+            BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * 1.8f, new Color(.6f, 1f, .5f), 10);
+            recoverRemaining = 1.2f;
+            State = EnemyState2D.Recover;
+        }
+
+        /// <summary>A temporary pool of green contagion on the floor under <paramref name="at"/>.</summary>
+        private static void Contagion(Vector2 at, float seconds)
+        {
+            var hit = Physics2D.Raycast(at + Vector2.up * .5f, Vector2.down, 4f, 1 << LevelGeometry2D.GroundLayer);
+            if (hit.collider == null) return;
+            AcidPuddle2D.CreateContagion(hit.point, seconds);
+        }
+
         private void UpdateSporeWisp(CharacterMotor2D target, Vector2 delta, float distance)
         {
+            if (IsNexus) { UpdateNexus(target, delta, distance); return; }
             State = windupRemaining > 0f ? EnemyState2D.Windup : EnemyState2D.Detect;
             body.linearVelocity = new Vector2(0f, body.linearVelocity.y);   // rooted: turns toward the target, fires spores
             if (windupRemaining > 0f)
@@ -721,6 +842,8 @@ namespace InnerAbyss2D.Gameplay
                 adaptLevel = Mathf.Min(2, adaptLevel + 1);
             BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * .6f, new Color(1f, .7f, .65f, .9f), 5);
             hurtRemaining = Mathf.Max(hurtRemaining, .15f);
+            // Nexo: a wound during the tell or the burst breaks it (counted, and it reels for a moment)
+            if (IsNexus && (windupRemaining > 0f || burstLeft > 0) && source.CurrentHealth < hpAtTell) InterruptNexus();
             windupRemaining = 0f;
             SetTelegraph(false);
         }

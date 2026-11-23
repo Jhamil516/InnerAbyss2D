@@ -32,6 +32,17 @@ namespace InnerAbyss2D.Gameplay
 
         private Color tint = Color.white;
 
+        /// <summary>A temporary pool of green contagion (Nexo Infeccioso): the same hazard, evaporating.</summary>
+        public static AcidPuddle2D CreateContagion(Vector2 groundPoint, float seconds)
+        {
+            var p = Create(groundPoint, seconds);
+            p.name = "Green contagion";
+            p.tint = new Color(.55f, 1f, .45f);
+            var glow = p.GetComponentInChildren<UnityEngine.Rendering.Universal.Light2D>();
+            if (glow != null) glow.color = new Color(.45f, 1f, .35f);
+            return p;
+        }
+
         public static AcidPuddle2D Create(Vector2 groundPoint, float seconds)
         {
             var go = new GameObject("Acid puddle");

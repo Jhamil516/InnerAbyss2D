@@ -17,7 +17,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 |---|---|---|
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
-| **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Pendiente: partida humana completa, Nexo Infeccioso (E34) y Autómata de Contención (E35), arte por piezas. |
+| **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
@@ -155,6 +155,17 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Datos:** `author_act3_zone_e.py` (`act3e`), después de A–D.
 - **Test:** caso 5 de `InnerAbyssAct3Tests` (escenas 19–24, vena, la cinemática completa con capturas, flag atómico, recarga desde el guardado, música, puertas).
 
+### Pulido del Acto III tras el cierre (2026-11-23)
+- **Recorrido de las 25 salas** (`Act3_Review_EveryRoom`): cada sala tiene suelo donde estar, se captura en tres puntos y se escribe un informe (`Logs/InnerAbyss_Act3Review.txt`) con enemigos, recogibles, personas, puntos de control y brillo. Encontró: solo 14 enemigos en toda la ciudad y tramos largos sin amenaza; las escotillas horizontales se dibujaban como un bloque rojo borroso de 2 u.
+- **Escotillas horizontales** (`FlowDoor2D`): ahora una membrana plana del grosor de su colisión.
+- **E34 Nexo Infeccioso** (variante `nexus` del organismo enraizado, arte recortado de la lámina de bestiario, solo como referencia): aviso largo y luminoso, ráfaga de tres esporas y charco de contagio verde donde estaba el objetivo; de cerca, un pulso que infecta el suelo a ambos lados. Golpearlo durante el aviso o la ráfaga la corta y lo deja aturdido. Cuatro en la ciudad (pasarela C04, viviendas C09, torre C15, jardines C23), nunca sobre un puzle ni al borde de una plataforma.
+- **E35 Autómata de Contención** (variante `warden` del patrullero escudado): pesado, gira despacio (se le puede flanquear), fuerte de frente; alterna la embestida de escudo con un **pisotón** que lanza una onda por el suelo hacia ambos lados (se salta o se atraviesa con evasión) y deja una apertura larga. Dos (Canal del Pulso C10, junto al patrullero escudado; extremo este del Archivo C14), nunca sobre un puzle ni junto a un punto de control.
+- **Ritmo:** 22 enemigos en lugar de 14 (`author_act3_pacing.py`, `act3p`); ninguno junto a santuarios, en la plaza, en la arena ni en el distrito tras el desastre.
+- **Distrito del Silencio:** los Jardines Marchitos se ven marchitos (flora gris oliva e inclinada, membranas apagadas, manchas verdes en suelo, terrazas y paredes); manchas verdes en la Calle del Eco y membranas verdes en la enfermería tras el desastre.
+- **Rendimiento (fallo real):** todo el mapa vive en una escena y cada enemigo de los tres actos deformaba su malla en cada fotograma aunque estuviera fuera de cámara; con 8 enemigos más, el fotograma subió lo bastante como para romper dos tests de movimiento del Acto I y de los laboratorios. Ahora un enemigo que ninguna cámara ve no se deforma (`WarpSprite2D`) y retoma su animación al entrar en pantalla.
+- **El Nexo es de verdad enraizado:** no patrulla ni sale despedido al recibir golpes (posición horizontal fija); antes uno se caía de su plataforma.
+- **Pendiente de arte:** los dos enemigos nuevos salen de figuras pequeñas de la lámina (≈ 80 px), animadas por deformación de malla; el arte final por piezas sigue pendiente, como en el resto del bestiario.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -178,7 +189,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **38 tests** (`InnerAbyssAct3Tests` con cinco casos y `InnerAbyssAct3PolishTests`).
+- Suite actual: **40 tests** (`InnerAbyssAct3Tests` con cinco casos; `InnerAbyssAct3PolishTests` con tres: mapa/sonido/avisos/rendimiento, Nexo y Autómata, y el recorrido de las 25 salas).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones

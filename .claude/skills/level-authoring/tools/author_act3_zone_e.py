@@ -246,18 +246,28 @@ for x, y, style, h, flip in ((579.0, 41.9, 'hang_membrane_a', 2.4, 1), (592.0, 4
 piece(A2 + 'flora_bulbs', 589.4, F22 + .05, .9, 1, -6, '#D8FFE0', rot=-78.0, req=DIS)      # the luminous flower, fallen
 light(589.2, F22 + .4, 3, '#C8FFD0', .5, .6, req=DIS)
 light(586.0, 37.5, 22, '#FFB8C8', .35, hide=DIS)
+for x, y, w in ((577.4, F22 + .3, 2.0), (583.0, F22 + .3, 1.6), (591.6, F22 + .3, 2.4), (596.6, 33.6, 1.8), (580.0, 40.6, 2.2), (594.0, 40.8, 2.6)):
+    light(x, y, w, '#7CFF5A', .22, .55, req=DIS)                # green stains after the disaster
 light(586.0, 37.5, 22, '#7FD86A', .2, .6, req=DIS)
 motes(586, 36, 22, 8, '#FFD8E4', hide=DIS)
 motes(586, 36, 22, 8, '#B8F0A0', 12, req=DIS)
-# C23: withered gardens (pale, stained green)
-for x, y, style, h, flip in ((587.6, F23, 'flora_mushroom_glow', 1.2, 1), (590.6, F23, 'flora_coral', 1.4, -1), (595.8, F23, 'flora_leaf', 1.6, 1),
-                             (602.0, F23, 'flora_bulbs', 1.1, -1), (607.4, F23, 'flora_coral', 1.5, 1), (610.6, F23, 'flora_leaf', 1.3, -1),
-                             (593.4, 45.8, 'flora_mushrooms_blue', .9, 1), (599.0, 47.8, 'flora_sporeball', .8, -1)):
-    piece(A2 + style, x, y, h, flip, -8, '#C8D6B0')
+# C23: withered gardens — the flora of the city drained of colour and drooping, stained by green blotches that spread
+# from Cero's passage (the camera reveals stains on structures that were healthy: escena 20)
+for x, y, style, h, flip, rot in ((587.6, F23, 'flora_mushroom_glow', 1.1, 1, -9.0), (590.6, F23, 'flora_coral', 1.3, -1, 7.0),
+                                  (595.8, F23, 'flora_leaf', 1.5, 1, -16.0), (602.0, F23, 'flora_bulbs', 1.0, -1, 12.0),
+                                  (607.4, F23, 'flora_coral', 1.4, 1, -6.0), (610.6, F23, 'flora_leaf', 1.2, -1, 18.0),
+                                  (593.4, 45.8, 'flora_mushrooms_blue', .8, 1, 0.0), (599.0, 47.8, 'flora_sporeball', .7, -1, -10.0),
+                                  (598.4, F23, 'flora_leaf', .9, -1, -24.0), (605.6, F23, 'flora_mushroom', 1.0, 1, 14.0)):
+    piece(A2 + style, x, y, h, flip, -8, '#8F8C7C', rot)          # withered: grey-olive, leaning
 for x, h, flip in ((589.0, 2.6, 1), (600.0, 2.2, -1), (608.6, 2.4, 1)):
-    piece(A2 + 'hang_membrane_d', x, 54.0 - h, h, flip, -10, '#C4E8A8')
-light(600.0, 49.0, 30, '#B7D88C', .3)
-motes(600, 48, 30, 8, '#DDE8C8', 14)
+    piece(A2 + 'hang_membrane_d', x, 54.0 - h, h, flip, -10, '#8E9A78')
+for x, y, w in ((588.6, F23 + .3, 2.2), (596.6, F23 + .3, 2.6), (603.8, F23 + .3, 1.8), (609.4, F23 + .3, 2.4), (594.0, 46.1, 1.6),
+                (600.0, 52.2, 3.0), (586.0, 49.0, 2.0), (611.0, 50.4, 2.2)):
+    light(x, y, w, '#7CFF5A', .25, .5)                            # green blotches on floor, terraces and walls
+light(600.0, 49.0, 30, '#9DB58A', .3)
+motes(600, 48, 30, 8, '#B8E89A', 22)
+for x, top, bottom in ((591.8, 54.0, 49.4), (597.0, 54.0, 50.4), (604.2, 54.0, 48.8)):
+    Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .26, 'order': -7, 'speed': .5, 'color': '#6E7A5C'}))
 # C24: the infirmary — warm before, green after (HealingAttempt2D adds the fractures and the blight)
 for x, style, h, flip, order in ((604.6, 'capsule_tall', 1.8, 1, -9), (611.0, 'capsule_tall', 1.7, -1, -9), (617.0, 'capsules', 1.3, 1, -9),
                                  (608.0, 'window_lab', 3.4, 1, -18), (614.4, 'window_lab', 3.0, -1, -18)):
@@ -267,6 +277,9 @@ piece(A3 + 'lamp_mushroom', 599.6, F24, 1.4, 1, -8, hide=DIS)
 light(610.0, 30.5, 22, '#FFC8D8', .4, hide=DIS)
 motes(610, 31, 22, 9, '#FFE0E8', hide=DIS)
 motes(610, 31, 22, 9, '#A8F090', 26, req=DIS)
+for x, h, flip in ((603.0, 2.4, 1), (612.6, 2.8, -1), (619.6, 2.2, 1)):
+    piece(A2 + 'hang_membrane_a', x, 42.0 - h, h, flip, -10, '#FFC8D8', hide=DIS)
+    piece(A2 + 'hang_membrane_a', x, 42.0 - h, h, flip, -10, '#9FF07E', req=DIS)
 # C25: the exit — the city behind, the unstable pulses ahead
 piece(A3 + 'far_city', 637.0, 40.6, 7.0, -1, -30, '#C8D8C0')
 piece(A3 + 'window_lab', 652.0, F25, 6.2, 1, -24, '#FFB0B8')

@@ -144,7 +144,13 @@ namespace InnerAbyss2D.EditorTests
             var report = new StringBuilder();
             foreach (var e in Object.FindObjectsByType<WaveEnemy2D>())
             {
-                if (e == null || string.IsNullOrEmpty(e.AnimationProfile) || !e.AnimationProfile.StartsWith("a3_") || !seenProfiles.Add(e.AnimationProfile)) continue;
+                if (e == null || string.IsNullOrEmpty(e.AnimationProfile) || !e.AnimationProfile.StartsWith("a3_") || seenProfiles.Contains(e.AnimationProfile)) continue;
+                // exercise an isolated one (no other enemy joining in and interrupting its tell)
+                bool crowded = false;
+                foreach (var o in Object.FindObjectsByType<WaveEnemy2D>())
+                    if (o != e && Vector2.Distance(o.transform.position, e.transform.position) < 12f) crowded = true;
+                if (crowded) continue;
+                seenProfiles.Add(e.AnimationProfile);
                 var anim = e.GetComponentInChildren<EnemyAnimator2D>();
                 Assert.NotNull(anim);
                 Vector2 at = e.transform.position;
@@ -164,7 +170,8 @@ namespace InnerAbyss2D.EditorTests
                     ceroHealth.GrantInvulnerability(5f);
                     if (e.IsTelegraphing) telegraphed = true;
                     if (telegraphed && Time.realtimeSinceStartup < end - 2f) end = Mathf.Min(end, Time.realtimeSinceStartup + 1.5f);
-                    if (Mathf.Abs(cero.transform.position.x - e.transform.position.x) > 3.5f) cero.TryWarpTo((Vector2)e.transform.position + new Vector2(-2.2f, .1f));
+                    if (Mathf.Abs(cero.transform.position.x - e.transform.position.x) > 3.5f || Mathf.Abs(cero.transform.position.y - e.transform.position.y) > 1.5f)
+                        cero.TryWarpTo((Vector2)e.transform.position + new Vector2(-2.2f, .1f));
                     string c = anim.CurrentClipName ?? "-";
                     if (c != last) { clipsSeen.Add(c); last = c; if (frame < 10 && (c.Contains("windup") || c.Contains("attack") || c.Contains("detect"))) Capture($"act3_tell_{e.AnimationProfile}_{frame++:00}_{c.Replace('.', '_')}"); }
                     yield return null;
@@ -199,6 +206,222 @@ namespace InnerAbyss2D.EditorTests
             perf.Append(report);
             File.WriteAllText("Logs/InnerAbyss_Act3Polish.txt", perf.ToString());
             Debug.Log("[Act3Polish]\n" + perf);
+            yield return new ExitPlayMode();
+        }
+        /// <summary>Ground under x inside the room: the highest solid (non-trigger, non-actor) surface below the vault.</summary>
+        private static bool GroundIn(LayoutRoom2D room, float x, out Vector2 ground)
+        {
+            ground = default;
+            var r = room.Rect;
+            var hits = Physics2D.RaycastAll(new Vector2(x, r.yMax - .3f), Vector2.down, r.height + .5f);
+            foreach (var h in hits)
+            {
+                if (h.collider == null || h.collider.isTrigger || h.collider.GetComponentInParent<CharacterMotor2D>() != null
+                    || h.collider.GetComponentInParent<WaveEnemy2D>() != null) continue;
+                if (h.point.y < r.yMin - .2f) break;
+                // standing room above it (not inside a wall)
+                if (Physics2D.OverlapBox(h.point + new Vector2(0f, .9f), new Vector2(.5f, 1.2f), 0f) is Collider2D c && !c.isTrigger
+                    && c.GetComponentInParent<CharacterMotor2D>() == null) continue;
+                ground = h.point;
+                return true;
+            }
+            return false;
+        }
+
+        private static float CaptureLum(string name)
+        {
+            string dir = CaptureDir;
+            var cam = Camera.main;
+            if (cam == null) return -1f;
+            var rt = new RenderTexture(640, 360, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(640, 360, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 640, 360), 0, 0);
+            tex.Apply();
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            float sum = 0f;
+            var px = tex.GetPixels32();
+            for (int i = 0; i < px.Length; i += 7) sum += (.299f * px[i].r + .587f * px[i].g + .114f * px[i].b) / 255f;
+            if (!string.IsNullOrEmpty(dir)) { Directory.CreateDirectory(dir); File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG()); }
+            Object.Destroy(tex);
+            rt.Release();
+            Object.Destroy(rt);
+            return sum / (px.Length / 7f);
+        }
+
+        /// <summary>
+        /// Review pass of the whole city: every room C01–C25 has standing ground, is captured at three points, and a report
+        /// lists its enemies, pickups, people, checkpoints and how bright it reads (Logs/InnerAbyss_Act3Review.txt).
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act3_Review_EveryRoom()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct3R_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var previous = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
+            yield return Wait(.4f);
+            foreach (var f in new[] { GameSession.CeroSwordFlag, SisterSwordCeremony2D.MeetingFlag, "act1.boss.crimson_sentinel", "act1.complete",
+                                      "act2.entered", "ability.double_jump", "ability.triple_jump", "act2.boss.spore_mother", "act2.complete", "act2.choice.regenerate",
+                                      "A3_ArrivalSeen", "A3_CityEntryAuthorized", "A3_CityHubVisited", "A3_FirstSickCitizenSeen", "A3_ClinicVisited",
+                                      "A3_LabEntranceOpen", "A3_ArchiveFragmentsRead", "A3_PreBossTalkSeen", "A3_ThreeSealsOpen", "A3_GuardianDefeated",
+                                      "act3.boss.threshold_guardian", "A3_WitheredGardensSeen" })   // not the truth: the healing attempt would start in C24
+                GameSession.SetFlag(f);
+            var director = GameplayDirector2D.Instance;
+            director.ApplyWeaponState();
+            var cero = director.Cero;
+            var kael = director.Kael;
+            foreach (var m in new[] { cero, kael }) m.GetComponent<CombatHealth2D>().GrantInvulnerability(9999f);
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            var report = new StringBuilder("Act III review (room · ground points · enemies · pickups · people · checkpoints · brightness)\n");
+            var rooms = System.Array.FindAll(director.Layout.rooms, r => r.area == "city");
+            System.Array.Sort(rooms, (a, b) => string.CompareOrdinal(a.id, b.id));
+            foreach (var room in rooms)
+            {
+                var r = room.Rect;
+                int grounds = 0;
+                float lum = 0f;
+                int shots = 0;
+                foreach (float u in new[] { .2f, .5f, .8f })
+                {
+                    if (!GroundIn(room, Mathf.Lerp(r.xMin, r.xMax, u), out var g)) continue;
+                    grounds++;
+                    cero.TryWarpTo(g + Vector2.up * .1f);
+                    kael.TryWarpTo(room.id == "a3c01" ? new Vector2(362f, 29.5f) : new Vector2(312f, 27.3f));   // out of the frame: the room alone
+                    float settle = Time.realtimeSinceStartup + 1.6f;
+                    while (Time.realtimeSinceStartup < settle)
+                    {
+                        var ui = Ui;
+                        if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                        cero.TryWarpTo(g + Vector2.up * .1f);
+                        yield return null;
+                    }
+                    lum += CaptureLum($"review_{room.id}_{(int)(u * 10)}");
+                    shots++;
+                }
+                int enemies = 0, pickups = 0, people = 0, checkpoints = 0;
+                foreach (var e in Object.FindObjectsByType<WaveEnemy2D>()) if (e != null && r.Contains(e.transform.position)) enemies++;
+                foreach (var p in Object.FindObjectsByType<CollectiblePickup2D>()) if (r.Contains(p.transform.position)) pickups++;
+                foreach (var n in Object.FindObjectsByType<NpcSpeaker2D>()) if (r.Contains(n.transform.position)) people++;
+                foreach (var c in Object.FindObjectsByType<Checkpoint2D>()) if (r.Contains(c.transform.position)) checkpoints++;
+                report.AppendLine($"{room.id} {room.name}: suelo {grounds}/3 · enemigos {enemies} · recogibles {pickups} · personas {people} · control {checkpoints} · brillo {(shots > 0 ? lum / shots : -1f):0.000}");
+                Assert.Greater(grounds, 0, room.id + " has standing ground");
+            }
+            File.WriteAllText("Logs/InnerAbyss_Act3Review.txt", report.ToString());
+            Debug.Log("[Act3Review]\n" + report);
+            yield return new ExitPlayMode();
+        }
+        private static IEnumerator WaitFor(System.Func<bool> condition, float timeout)
+        {
+            float end = Time.realtimeSinceStartup + timeout;
+            while (Time.realtimeSinceStartup < end && !condition())
+            {
+                var ui = Ui;
+                if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// E34 Nexo Infeccioso and E35 Autómata de Contención: the nexus tells, bursts and leaves a contagious pool, and a hit
+        /// during its tell breaks the burst; the automaton alternates its bash with a stomp that sends a floor wave both ways.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act3_Polish_NexusAndAutomaton()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct3E_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var previous = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
+            yield return Wait(.4f);
+            foreach (var f in new[] { GameSession.CeroSwordFlag, SisterSwordCeremony2D.MeetingFlag, "act1.boss.crimson_sentinel", "act1.complete",
+                                      "act2.entered", "ability.double_jump", "act2.complete", "A3_ArrivalSeen", "A3_CityEntryAuthorized", "A3_CityHubVisited" })
+                GameSession.SetFlag(f);
+            var director = GameplayDirector2D.Instance;
+            director.ApplyWeaponState();
+            var cero = director.Cero;
+            var kael = director.Kael;
+            var ceroHealth = cero.GetComponent<CombatHealth2D>();
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            kael.TryWarpTo(new Vector2(312f, 27.3f));
+            WaveEnemy2D nexus = null, warden = null;
+            int nexusCount = 0, wardenCount = 0;
+            foreach (var e in Object.FindObjectsByType<WaveEnemy2D>())
+            {
+                if (e.IsNexus) { nexusCount++; if (nexus == null || Mathf.Abs(e.transform.position.x - 370f) < 1f) nexus = e; }
+                if (e.IsWarden) { wardenCount++; if (warden == null || Mathf.Abs(e.transform.position.x - 346f) < 1f) warden = e; }
+            }
+            Assert.AreEqual(4, nexusCount, "four Nexos in the city");
+            Assert.AreEqual(2, wardenCount, "two Autómatas in the city");
+            Assert.AreEqual("a3_nexus", nexus.AnimationProfile);
+            Assert.AreEqual("a3_automaton", warden.AnimationProfile);
+
+            // E34: a hit during the tell breaks the burst
+            Vector2 n = nexus.transform.position;
+            ceroHealth.GrantInvulnerability(120f);
+            cero.TryWarpTo(n + new Vector2(-5.5f, .1f));
+            cero.FaceDirection(1);
+            yield return WaitFor(() => nexus.IsTelegraphing, 8f);
+            Assert.IsTrue(nexus.IsTelegraphing, "the nexus announces its burst");
+            Capture("act3_nexus_tell");
+            nexus.GetComponent<CombatHealth2D>().ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            yield return Wait(.2f);
+            Assert.AreEqual(1, nexus.InterruptedBursts, "a hit during the tell breaks the burst");
+            Assert.IsFalse(nexus.IsTelegraphing);
+            Capture("act3_nexus_interrupted");
+            // … left alone it bursts and infects the floor where the target stood
+            bool contagion = false;
+            float end = Time.realtimeSinceStartup + 12f;
+            int shot = 0;
+            while (Time.realtimeSinceStartup < end && !contagion)
+            {
+                ceroHealth.GrantInvulnerability(5f);
+                foreach (var p in Object.FindObjectsByType<AcidPuddle2D>()) if (p.name == "Green contagion") contagion = true;
+                if (nexus.State == EnemyState2D.Attack && shot < 3) Capture($"act3_nexus_burst_{shot++}");
+                yield return null;
+            }
+            Assert.IsTrue(contagion, "the burst leaves a contagious pool");
+            Assert.AreEqual(1, nexus.InterruptedBursts);
+            Capture("act3_nexus_contagion");
+
+            // E35: bash, then the stomp (a floor wave both ways)
+            Vector2 w = warden.transform.position;
+            cero.TryWarpTo(w + new Vector2(warden.Facing * 1.2f, .1f));
+            cero.FaceDirection(-warden.Facing);
+            bool wave = false;
+            end = Time.realtimeSinceStartup + 16f;
+            shot = 0;
+            while (Time.realtimeSinceStartup < end && warden.Stomps == 0)
+            {
+                ceroHealth.GrantInvulnerability(5f);
+                // stay in front of it, at bash range then at stomp range
+                float want = warden.State == EnemyState2D.Recover || warden.State == EnemyState2D.Exposed ? 2.6f : 1.2f;
+                if (Mathf.Abs(cero.transform.position.x - warden.transform.position.x) > 3.4f || Mathf.Abs(cero.transform.position.y - warden.transform.position.y) > 1.5f)
+                    cero.TryWarpTo((Vector2)warden.transform.position + new Vector2(warden.Facing * want, .1f));
+                if (warden.IsTelegraphing && shot < 2) Capture($"act3_automaton_tell_{shot++}");
+                yield return null;
+            }
+            foreach (var g in Object.FindObjectsByType<GroundWave2D>()) wave = true;
+            Assert.GreaterOrEqual(warden.Stomps, 1, "the automaton stomps");
+            Assert.IsTrue(wave, "… raising a floor wave");
+            Capture("act3_automaton_stomp");
             yield return new ExitPlayMode();
         }
     }

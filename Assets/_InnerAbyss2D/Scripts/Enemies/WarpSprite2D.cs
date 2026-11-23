@@ -145,6 +145,9 @@ namespace InnerAbyss2D.Gameplay
         private void LateUpdate()
         {
             if (mesh == null) return;
+            // off-screen culling: an enemy no camera sees keeps its last pose (the whole map lives in one scene, so
+            // deforming every enemy of every act each frame cost real frame time); it resumes as soon as it is in view
+            if (meshRenderer != null && !meshRenderer.isVisible) return;
             float time = Time.time + phaseOffset;
             for (int i = 0; i < baseVertices.Length; i++)
             {
