@@ -61,7 +61,7 @@ rooms = [
     ('a3c14', 'C14 · Archivo de Contención', 432.0, 462.0, 39.6, 46.0),
     ('a3c15', 'C15 · Torre de la División', 401.0, 432.0, 39.6, 66.6),
     ('a3c16', 'C16 · Cámara de Ruptura', 447.2, 480.0, 11.0, 20.8),
-    ('a3c17', 'C17 · Sala de Intervenciones', 456.0, 480.0, 21.0, 29.4),
+    ('a3c17', 'C17 · Sala de Intervenciones', 456.0, 480.0, 21.0, 33.4),
 ]
 for rid, name, x0, x1, y0, y1 in rooms:
     d['rooms'].append(t({'id': rid, 'name': name, 'area': 'city', 'x0': x0, 'x1': x1, 'y0': y0, 'y1': y1}))
@@ -107,12 +107,12 @@ S(460.1, 462.0, F14, 37.8)
 S(434.0, 462.0, 48.0, 46.0)        # archive vault
 S(462.0, 464.0, 48.0, 37.8)        # archive east wall
 # C17 (under the archive, east of the junction) and its hatch shaft
-S(456.0, 457.9, 37.8, 29.4)
-S(460.1, 482.0, 37.8, 29.4)
+S(456.0, 457.9, 37.8, 33.4)
+S(460.1, 482.0, 37.8, 33.4)          # C17 vault (a slab of 4.4 u under the archive, not 8)
 S(456.0, 468.5, F17, 19.6)         # C17 floor west of the fracturable plate
 S(471.5, 480.0, F17, 19.6)         # … and east of it
 S(480.0, 482.0, 37.8, 9.6)         # C16/C17 east wall
-for top in (31.2, 33.2, 35.2, 37.2):
+for top in (31.4, 33.2, 35.2, 37.2):
     P(458.1, 459.9, top, 'membrane')   # hatch shaft (C17 → C14 once the anchor has woken)
 # C16
 S(456.0, 480.0, F16, 9.6)          # C16 floor (one step below the junction)
@@ -145,7 +145,7 @@ g['doors'].append(t({'id': 'act3.door.archive_hatch', 'x': 459.0, 'y': F14, 'w':
 g['valves'].append(t({'id': 'act3.valve.pressure', 'x': 438.6, 'y': F11, 'label': 'Contener la presión del canal de muestras',
                       'message': 'La presión se contiene. El esfínter de muestras late un poco más fuerte.'}))
 for x0, x1, y0, y1, rnd in ((416.0, 436.2, 17.8, 33.0, 1.6), (436.0, 456.2, 13.8, 33.0, 1.4), (432.0, 462.2, 40.0, 46.0, 1.6),
-                            (412.0, 432.2, 40.0, 66.6, 2.4), (447.2, 480.2, 11.8, 20.8, 1.4), (456.0, 480.2, 21.8, 29.4, 1.4)):
+                            (412.0, 432.2, 40.0, 66.6, 2.4), (447.2, 480.2, 11.8, 20.8, 1.4), (456.0, 480.2, 21.8, 33.4, 1.6)):
     g['cave']['carves'].append(t({'x0': x0, 'x1': x1, 'y0': y0, 'y1': y1, 'round': rnd}))
 
 # ------------------------------------------------------------------ entries
@@ -224,6 +224,10 @@ for x, top, bottom in ((423.4, 33.0, 29.6), (425.6, 33.0, 29.6), (428.4, 33.0, 2
                        (419.4, 49.0, 43.8), (421.6, 49.0, 43.8), (420.4, 49.0, 47.8), (422.6, 49.0, 47.8), (414.4, 49.0, 41.8),
                        (416.6, 49.0, 41.8), (424.4, 49.0, 45.8), (426.6, 49.0, 45.8)):
     Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .3, 'order': -7, 'speed': 1.0, 'color': '#8C78B8'}))
+# hanging cords for the pit and junction platforms
+for x, top, bottom in ((441.4, 33.0, 25.4), (442.6, 33.0, 25.4), (437.4, 33.0, 21.4), (438.6, 33.0, 21.4),
+                       (452.4, 37.8, 23.8), (454.0, 37.8, 23.8), (449.4, 37.8, 25.8), (451.0, 37.8, 25.8)):
+    Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .28, 'order': -7, 'speed': 1.0, 'color': '#8C78B8'}))
 # the focus of rupture (C16): a green infected heart in the wall; the intervention system (C17): cyan
 Dec(t({'type': 'light', 'x': 474.0, 'y': 14.0, 'w': 5, 'scale': .8, 'color': '#A7DB69', 'speed': .9}))
 for x, y, w, color, speed in ((426.0, 22.0, 14, '#63D3D6', .4), (442.0, 20.0, 12, '#8361B6', .45), (447.0, 42.4, 22, '#63D3D6', .35),

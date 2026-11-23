@@ -126,6 +126,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Costura de color Acto II–III:** el portal de entrada se coloca sobre la línea donde el tejido del bosque pasa a ser de ciudad, por delante del borde del suelo.
 - **Ruptura orgánica:** clips propios `rupture_charge` (encogido, manos al pecho) y `rupture_burst` (los brazos se abren).
 - **Mapas normales** para todas las piezas de decorado del Acto III.
+- **Segunda pasada:** techo de C17 más alto (la losa bajo el archivo baja de 8 a 4,4 u) y cordones que cuelgan los puentes de C04, la trepada de C03 y las plataformas del foso y el cruce de C13 (nada flota sin soporte).
 - **Regresión corregida:** al añadir el decorado `cord`, los sacos, chozas y faroles de los Actos I–II se dibujaban como cordones (etiquetas `case` compartidas). Corregido.
 
 ## 6. Errores encontrados y corregidos

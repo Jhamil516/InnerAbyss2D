@@ -196,6 +196,10 @@ Dec(t({'type': 'piece', 'style': A3 + 'pillar_ledge', 'x': 358.0, 'y': 36.2, 'h'
 # C04: lamps on the walkway and the bridges (the upper city is lit, not a dark attic)
 for x, y, style, h in ((334.0, 37.4, 'capsules', 1.4), (356.4, 39.0, 'lamp_violet', 1.6), (363.0, 38.4, 'lamp_mushroom', 1.5), (325.6, 37.4, 'lamp_violet', 1.7)):
     Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': -8, 'scale': 1, 'color': '#FFFFFF'}))
+# the vascular bridges of C04 hang from the city's upper vault, and the shaft's climbing nodules from its walls
+for x, top, bottom in ((349.6, 44.6, 38.2), (352.4, 44.6, 38.2), (355.6, 44.6, 39.0), (358.4, 44.6, 39.0), (361.6, 44.6, 38.4),
+                       (364.4, 44.6, 38.4), (367.6, 44.6, 37.8), (371.8, 44.6, 37.8), (337.6, 44.6, F4), (346.2, 44.6, F4)):
+    Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .3, 'order': -7, 'speed': 1.0, 'color': '#C87890'}))
 # lights: warm where people live, surgical blue on the lift, violet at the portico
 for x, y, w, color, speed in ((313.0, 30.0, 6, '#F6A0B0', .45), (312.4, 23.4, 4, '#63D3D6', .5), (330.0, 33.4, 7, '#8361B6', .4),
                               (339.5, 29.0, 3.5, '#63D3D6', .6), (359.0, 31.6, 10, '#E8B98C', .35), (366.0, 31.4, 6, '#F6A0B0', .5),
