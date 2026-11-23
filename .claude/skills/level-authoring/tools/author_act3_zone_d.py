@@ -190,10 +190,17 @@ for x, y, style, h, flip, order in ((499.0, F18, 'capsule_tall', 1.7, 1, -8), (4
                                     (472.0, FT, 'lamp_violet', 1.5, 1, -8), (446.0, 60.0, 'capsules', 1.3, 1, -8), (470.0, 60.0, 'lamp_violet', 1.5, -1, -8),
                                     (507.6, F19, 'lamp_violet', 1.7, 1, -8), (519.2, F19, 'window_lab', 3.0, 1, -18),
                                     (522.8, 42.8, 'lamp_violet', 1.5, 1, -8), (545.2, 42.8, 'lamp_violet', 1.5, -1, -8),
-                                    (534.0, F19, 'window_lab', 5.4, 1, -30), (561.0, F21, 'window_lab', 3.8, 1, -14),
-                                    (566.6, F21, 'window_lab', 4.4, -1, -16), (571.0, F21, 'capsule_tall', 2.0, -1, -8),
+                                    (534.0, F19, 'window_lab', 5.4, 1, -30), (571.0, F21, 'capsule_tall', 2.0, -1, -8),
                                     (552.0, F21, 'capsules', 1.4, 1, -8), (533.0, 33.6, 'lamp_mushroom', 1.3, 1, -8)):
     Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': order, 'scale': flip, 'color': '#FFFFFF'}))
+# C21: the records — cold surgical screens (the lab windows tinted blue), capsules of human design, archive light
+for x, y, style, h, flip, order, col in ((560.4, F21, 'window_lab', 3.6, 1, -14, '#9FE6FF'), (565.0, F21, 'window_lab', 4.6, -1, -16, '#B8F2FF'),
+                                         (569.4, F21, 'window_lab', 3.4, 1, -14, '#9FE6FF'), (563.0, F21, 'capsule_tall', 2.2, 1, -8, '#E0FFFF'),
+                                         (557.6, F21, 'crystal_cluster', 1.1, -1, -4, '#E8FFFF')):
+    Dec(t({'type': 'piece', 'style': A3 + style, 'x': x, 'y': y, 'h': h, 'order': order, 'scale': flip, 'color': col}))
+for x, y, w, color, speed in ((565.0, 35.0, 10, '#63D3D6', .25), (565.0, 39.5, 14, '#9FE6FF', .2), (560.4, 33.4, 4, '#63D3D6', .6)):
+    Dec(t({'type': 'light', 'x': x, 'y': y, 'w': w, 'scale': .9, 'color': color, 'speed': speed}))
+Dec(t({'type': 'motes', 'x': 563, 'y': 36, 'w': 16, 'h': 7, 'count': 22, 'color': '#C8F8FF', 'order': -3}))
 for x, top, bottom in ((497.4, 26.0, 13.8), (499.6, 26.0, 13.8), (493.4, 30.0, 15.8), (495.6, 30.0, 15.8), (488.4, 30.0, 17.8),
                        (490.6, 30.0, 17.8), (489.4, 38.6, 23.8), (491.6, 38.6, 23.8), (494.4, 38.6, 25.8), (496.6, 38.6, 25.8),
                        (499.4, 38.6, 27.8), (501.6, 38.6, 27.8), (498.4, 50.0, 41.8), (500.6, 50.0, 41.8), (493.4, 50.0, 43.8),
@@ -201,7 +208,7 @@ for x, top, bottom in ((497.4, 26.0, 13.8), (499.6, 26.0, 13.8), (493.4, 30.0, 1
                        (544.0, 50.0, 42.8), (546.2, 50.0, 42.8)):
     Dec(t({'type': 'cord', 'x': x, 'y': top, 'h': top - bottom + .25, 'w': .3, 'order': -7, 'speed': 1.0, 'color': '#9C7CC8'}))
 for x, y, w, color, speed in ((493.0, 20.0, 14, '#8361B6', .4), (493.0, 44.0, 16, '#B79CEA', .4), (487.6, 55.0, 4, '#63D3D6', .7),
-                              (513.0, 43.0, 10, '#E8B98C', .35), (534.0, 45.0, 24, '#DB6D87', .35), (561.0, 37.0, 22, '#63D3D6', .4),
+                              (513.0, 43.0, 10, '#E8B98C', .35), (534.0, 45.0, 24, '#DB6D87', .35),
                               (458.0, 61.6, 30, '#8361B6', .4), (472.0, 42.0, 16, '#8361B6', .4)):
     Dec(t({'type': 'light', 'x': x, 'y': y, 'w': w, 'scale': .8, 'color': color, 'speed': speed}))
 for x, y, w, h, color in ((493, 36, 22, 48, '#E0D0FF'), (534, 44, 26, 8, '#FFD0E0'), (561, 37, 22, 10, '#C8F8FF'), (458, 61.6, 46, 3, '#D8C8FF')):

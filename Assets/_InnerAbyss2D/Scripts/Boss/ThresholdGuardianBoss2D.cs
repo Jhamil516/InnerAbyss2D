@@ -67,7 +67,7 @@ namespace InnerAbyss2D.Gameplay
         private Vector2 origin;
         private float stateTime, stateDuration;
         private float hover;                 // height above the floor (piercing fall)
-        private float dashTarget, dashSpeed;
+        private float dashTarget, dashSpeed, dashFrom;
         private bool hitDone, secondCut;
         private GuardianAttack2D last, beforeLast;
         private float executionReadyAt;
@@ -532,6 +532,7 @@ namespace InnerAbyss2D.Gameplay
             switch (Attack)
             {
                 case GuardianAttack2D.DashCut:
+                    dashFrom = transform.position.x;
                     dashSpeed = IsPhaseTwo ? 15f : 13f;
                     BossAudio2D.Play(BossCue2D.Swoosh);
                     Enter(GuardianState2D.Active, 1.2f);
@@ -542,9 +543,11 @@ namespace InnerAbyss2D.Gameplay
                     break;
                 case GuardianAttack2D.CrossCuts:
                     BossAudio2D.Play(BossCue2D.Swoosh);
+                    SlashArc(new Vector2(1.4f, 1.1f), -30f, 2.6f, new Color(1f, .85f, .92f, .95f));   // low, forward
                     Enter(GuardianState2D.Active, Tell(.38f) + .45f);
                     break;
                 case GuardianAttack2D.Execution:
+                    dashFrom = transform.position.x;
                     dashSpeed = DesperateActive ? 19f : 18f;
                     ExecutionCount++;
                     executionReadyAt = Time.time + 9f;
@@ -574,6 +577,8 @@ namespace InnerAbyss2D.Gameplay
                     }
                     if (Mathf.Abs(transform.position.x - dashTarget) < .05f || stateTime >= stateDuration)
                     {
+                        Streak(dashFrom, transform.position.x, floorY + (exec ? 1.7f : 1.3f), exec ? new Color(1f, .3f, .4f, .9f) : new Color(1f, .8f, .88f, .8f), exec ? 1.4f : .7f);
+                        SlashArc(new Vector2(.6f, 1.4f), -20f, exec ? 3.4f : 2.4f, exec ? new Color(1f, .4f, .5f, 1f) : new Color(1f, .9f, .95f, .95f));
                         ClearMarker();
                         BossVfx2D.Dust((Vector2)transform.position, 10, 1.2f);
                         // its back is exposed: the dash ends facing away
@@ -619,6 +624,7 @@ namespace InnerAbyss2D.Gameplay
                         hitDone = false;
                         BossAudio2D.Play(BossCue2D.Swoosh);
                         BossVfx2D.Sparks((Vector2)transform.position + new Vector2(-Facing * .8f, 2.6f), new Color(1f, .85f, .95f, 1f), 8);
+                        SlashArc(new Vector2(.2f, 2.4f), 70f, 3.0f, new Color(1f, .75f, .88f, .95f));       // high, back over the shoulder
                     }
                     if (secondCut && !hitDone && stateTime < second + .16f)
                     {
@@ -646,6 +652,11 @@ namespace InnerAbyss2D.Gameplay
         {
             // a fast answer (.22 s), but a real hit: Kael can parry it
             if (target != null && stateTime < .1f) FaceTo(target.transform.position.x - transform.position.x);
+            if (stateTime >= .22f && stateTime - Time.deltaTime < .22f)
+            {
+                SlashArc(new Vector2(1.3f, 1.3f), -10f, 2.6f, new Color(.75f, 1f, 1f, 1f));
+                BossAudio2D.Play(BossCue2D.Swoosh);
+            }
             if (!hitDone && stateTime >= .22f && stateTime < .34f)
                 if (HurtActive((Vector2)transform.position + new Vector2(Facing * 1.4f, 1.3f), new Vector2(2.6f, 2.2f), 1, new Vector2(Facing * 6f, 3f))) hitDone = true;
             if (stateTime >= stateDuration)
@@ -701,6 +712,35 @@ namespace InnerAbyss2D.Gameplay
             r.sprite = bodyR.sprite;
             r.sortingOrder = 12;
             r.color = tint;
+            go.AddComponent<GuardianAfterimage2D>();
+        }
+
+        /// <summary>A blade arc drawn as its own sprite (never painted on the body): flipped by facing, rotated per cut, fading fast.</summary>
+        private void SlashArc(Vector2 local, float angle, float size, Color tint)
+        {
+            var go = new GameObject("Guardian slash");
+            go.transform.position = (Vector2)transform.position + new Vector2(local.x * Facing, local.y);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, angle * Facing);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = WorldArt2D.Get("shield_arc");
+            r.sortingOrder = 18;
+            r.color = tint;
+            float h = r.sprite != null ? Mathf.Max(.01f, r.sprite.bounds.size.y) : 1f;
+            go.transform.localScale = new Vector3(Facing * size / h, size / h, 1f);
+            go.AddComponent<GuardianAfterimage2D>();
+        }
+
+        /// <summary>A long streak along a dash (corte de avance, Ejecución).</summary>
+        private void Streak(float fromX, float toX, float y, Color tint, float thickness)
+        {
+            var go = new GameObject("Guardian streak");
+            go.transform.position = new Vector3((fromX + toX) * .5f, y, 0f);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = WorldArt2D.Get("glow_soft");
+            r.sortingOrder = 17;
+            r.color = tint;
+            var b = r.sprite != null ? r.sprite.bounds.size : Vector3.one;
+            go.transform.localScale = new Vector3(Mathf.Max(.5f, Mathf.Abs(toX - fromX)) / Mathf.Max(.01f, b.x), thickness / Mathf.Max(.01f, b.y), 1f);
             go.AddComponent<GuardianAfterimage2D>();
         }
 

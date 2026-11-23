@@ -135,6 +135,7 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Defensa:** `ProtagonistDefense2D.SimulatedGuard` y `PressDefendNow()` (tests, escenas y futura IA del compañero).
 - **Corregido:** en las arenas que sella el propio jefe (Madre de las Esporas y Guardián), un jugador pegado al sello quedaba 0,3 u fuera de los límites y el combate se congelaba; ahora la arena sellada mantiene el combate.
 - **Datos:** `author_act3_zone_d.py` (`act3d`), después de A, B y C.
+- **Pulido (2026-11-23):** estelas de corte como sprites aparte (arco en cada tajo, arco alto en el segundo corte cruzado, arco cian en el contraataque, estela larga en el corte de avance y en la Ejecución); los Registros del Origen con pantallas de laboratorio frías, cápsula de diseño humano y luz de archivo.
 - **Limitación de arte:** el Guardián sale de una ilustración frontal, no de piezas dibujadas por separado (cabeza, brazos, piernas); las alas se animan por rotación y el cuerpo por inclinación y escala. Las piezas finales por articulación siguen pendientes de arte.
 
 ## 6. Errores encontrados y corregidos

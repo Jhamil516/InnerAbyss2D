@@ -8632,28 +8632,6 @@
    },
    {
     "type": "piece",
-    "style": "act3/window_lab",
-    "x": 561.0,
-    "y": 31.8,
-    "h": 3.8,
-    "order": -14,
-    "scale": 1,
-    "color": "#FFFFFF",
-    "_src": "act3d"
-   },
-   {
-    "type": "piece",
-    "style": "act3/window_lab",
-    "x": 566.6,
-    "y": 31.8,
-    "h": 4.4,
-    "order": -16,
-    "scale": -1,
-    "color": "#FFFFFF",
-    "_src": "act3d"
-   },
-   {
-    "type": "piece",
     "style": "act3/capsule_tall",
     "x": 571.0,
     "y": 31.8,
@@ -8683,6 +8661,102 @@
     "order": -8,
     "scale": 1,
     "color": "#FFFFFF",
+    "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 560.4,
+    "y": 31.8,
+    "h": 3.6,
+    "order": -14,
+    "scale": 1,
+    "color": "#9FE6FF",
+    "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 565.0,
+    "y": 31.8,
+    "h": 4.6,
+    "order": -16,
+    "scale": -1,
+    "color": "#B8F2FF",
+    "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/window_lab",
+    "x": 569.4,
+    "y": 31.8,
+    "h": 3.4,
+    "order": -14,
+    "scale": 1,
+    "color": "#9FE6FF",
+    "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 563.0,
+    "y": 31.8,
+    "h": 2.2,
+    "order": -8,
+    "scale": 1,
+    "color": "#E0FFFF",
+    "_src": "act3d"
+   },
+   {
+    "type": "piece",
+    "style": "act3/crystal_cluster",
+    "x": 557.6,
+    "y": 31.8,
+    "h": 1.1,
+    "order": -4,
+    "scale": -1,
+    "color": "#E8FFFF",
+    "_src": "act3d"
+   },
+   {
+    "type": "light",
+    "x": 565.0,
+    "y": 35.0,
+    "w": 10,
+    "scale": 0.9,
+    "color": "#63D3D6",
+    "speed": 0.25,
+    "_src": "act3d"
+   },
+   {
+    "type": "light",
+    "x": 565.0,
+    "y": 39.5,
+    "w": 14,
+    "scale": 0.9,
+    "color": "#9FE6FF",
+    "speed": 0.2,
+    "_src": "act3d"
+   },
+   {
+    "type": "light",
+    "x": 560.4,
+    "y": 33.4,
+    "w": 4,
+    "scale": 0.9,
+    "color": "#63D3D6",
+    "speed": 0.6,
+    "_src": "act3d"
+   },
+   {
+    "type": "motes",
+    "x": 563,
+    "y": 36,
+    "w": 16,
+    "h": 7,
+    "count": 22,
+    "color": "#C8F8FF",
+    "order": -3,
     "_src": "act3d"
    },
    {
@@ -8975,16 +9049,6 @@
     "scale": 0.8,
     "color": "#DB6D87",
     "speed": 0.35,
-    "_src": "act3d"
-   },
-   {
-    "type": "light",
-    "x": 561.0,
-    "y": 37.0,
-    "w": 22,
-    "scale": 0.8,
-    "color": "#63D3D6",
-    "speed": 0.4,
     "_src": "act3d"
    },
    {
