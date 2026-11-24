@@ -543,7 +543,8 @@ namespace InnerAbyss2D.Gameplay
 
         private void PlaceProtagonists(Vector2 position)
         {
-            var active = Active ?? Cero;
+            // after D2 the protagonist of the route is placed (on load the switcher still starts on Cero)
+            var active = FinalRoute2D.Committed ? (FinalRoute2D.Route == CharacterId.Kael ? Kael : Cero) : (Active ?? Cero);
             var other = active == Cero ? Kael : Cero;
             active?.TryWarpTo(position);
             if (!CompanionHeld && !CompanionAbsent) other?.TryWarpTo(position + Vector2.left * .9f);

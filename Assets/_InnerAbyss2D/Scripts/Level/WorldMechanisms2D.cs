@@ -16,6 +16,8 @@ namespace InnerAbyss2D.Gameplay
         public string requiresFlag;    // lift sleeps at (x0,y0) until this flag exists
         public float leverX, leverY;
         public string label;
+        /// <summary>No valve: the flag is set by something else (Acto IV: Kael's Impacto wakes the column of K04).</summary>
+        public bool noLever;
     }
 
     [Serializable]
@@ -71,7 +73,7 @@ namespace InnerAbyss2D.Gameplay
             mover.bladder.transform.localScale = new Vector3(mover.bladder.transform.localScale.x * Mathf.Max(.6f, def.w / 2.2f), mover.bladder.transform.localScale.y, 1f);
             mover.bladder.enabled = false;   // the cell nodule built by Platform() is the visible body now
             WorldPickup2D.AddGlow(go, new Color(1f, .55f, .62f), 1.6f, .45f);
-            if (!string.IsNullOrEmpty(def.requiresFlag))
+            if (!string.IsNullOrEmpty(def.requiresFlag) && !def.noLever)
                 MoverValve2D.Create(mover, new Vector2(def.leverX, def.leverY), def.label, def.requiresFlag, root);
             return mover;
         }

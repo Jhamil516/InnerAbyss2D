@@ -18,7 +18,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
-| **IV — Santuario del Pulso** | 🟡 incremento 4 de 8 · 🧪 | Zona común IV00–IV08 y ruta de Cero C01–C06 (15 de 22 espacios): inyección de Kael, decisión D2, y la ruta de Cero con su persecución «Derrumbe verde». Siguiente: ruta de Kael K01–K06. |
+| **IV — Santuario del Pulso** | 🟡 incremento 5 de 8 · 🧪 | Zona común IV00–IV08 y las dos rutas C01–C06 / K01–K06 (21 de 22 espacios), cada una con su persecución. Siguiente: B01, el duelo Cero contra Kael desde las dos perspectivas. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
@@ -220,7 +220,15 @@ Fuente: `09_docs/Acto_4/` — guion de producción, mapa técnico de 22 espacios
 - **Guardado:** al confirmar D2 también se rellena el campo propio de la partida `decisionActIV` (0 Cero / 1 Kael).
 - **Datos:** `author_act4_cero.py` (act4c), después de `author_act4_choice.py`; sustituye el esbozo de C01 del incremento 3.
 - **Tests:** `Act4_CeroRoute_C01toC06_GreenCollapse` (velos, escalones medidos contra el doble y el triple salto, rama que cae y vuelve, eco de la fosa, Ruptura, persecución: avance, aviso antes de caer, checkpoint intermedio, golpe con −1 de vida y la misma ventaja, piezas restauradas, meta, guardado, pasillo sellado, antesala, recarga después de la persecución). Acto IV + núcleo: 19/19.
-- **Pendiente:** revisión humana de la dificultad real de la persecución con mando y teclado (la velocidad se eligió por cálculo, no por playtest); la Infiltración no se usa dentro de la persecución (solo en C01) para no depender de energía a mitad de carrera.
+- **Pendiente (ruta Cero):** revisión humana de la dificultad real de la persecución con mando y teclado (la velocidad se eligió por cálculo, no por playtest); la Infiltración no se usa dentro de la persecución (solo en C01) para no depender de energía a mitad de carrera.
+
+### Incremento 5 — ruta de Kael «El ciclo continúa», K01–K06 (2026-11-24)
+- **Recorrido** (por debajo del mundo de Cero; solo doble salto, ≤ 3,84 u por escalón): K01 Cámara de Contención (IV-K01, primera membrana de contención) → pozo → K02 Columnas del Pulso (subida alrededor de la columna radial con una membrana que exhala sobre la cornisa, IV-K02) · K03 Fosa de los Mandatos (opcional: el registro de la inyección, IV-K03, Mutágeno, pozo de vuelta) → K04 Anillo de Presión (costra del Corte purificador; ancla del Impacto que despierta la columna hacia el conducto, sin válvula alternativa) → K05 Derrumbe Cian (persecución, IV-K05) → K06 Último Respiro (santuario gratuito, IV-K06). B01 en el incremento 6.
+- **Membranas de contención** (`PressureGate2D`, entrada `pressure_gate`): exhalan una onda de presión con aviso (se hinchan, brillan, sonido) a ritmo fijo. La barrera de Kael contra la onda abre la membrana 1,5 s; un parry, 2,8 s; una onda sin defender quita 1 de vida y empuja. Nunca se cierran sobre Kael. Primera vez: aviso en pantalla con la explicación.
+- **Persecución cian:** el mismo sistema que la de Cero, más lenta (3,0 u/s, Kael corre a 5,6), con dos membranas en el camino; checkpoint intermedio antes de la primera.
+- **Arreglos:** al cargar una partida tras D2, la reaparición coloca al protagonista de la ruta (antes colocaba siempre a Cero); `GeoMover2D.noLever` para elevadores que solo despierta otra mecánica.
+- **Datos:** `author_act4_kael.py` (act4k), después de `author_act4_cero.py`. **Tests:** `Act4_KaelRoute_K01toK06_CyanCollapse`. Acto IV + núcleo: 20/20.
+- **Pendiente:** revisión humana (ritmo de las ondas y de la persecución con mando).
 
 ## 6. Errores encontrados y corregidos
 
