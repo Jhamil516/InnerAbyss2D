@@ -18,6 +18,9 @@ namespace InnerAbyss2D.UI
         public override bool ClosableByBack => false;
 
         private Image portrait, frame;
+        /// <summary>The portrait on screen for the current line (null when the speaker has none).</summary>
+        public Sprite CurrentPortrait => portrait != null && portrait.gameObject.activeSelf ? portrait.sprite : null;
+        public string CurrentSpeaker => speaker != null ? speaker.text : string.Empty;
         private TextMeshProUGUI speaker, body, hint;
         private DialogueLine2D[] lines;
         private Action onComplete;
@@ -86,9 +89,12 @@ namespace InnerAbyss2D.UI
             string key = speakerName.Trim();
             if (npcPortraits.TryGetValue(key, out var cached) && cached != null) return cached;
             var tex = Resources.Load<Texture2D>("Npcs/" + key + "/portrait");
+            // an inhabitant without a folder of its own: the portrait of the art it is drawn with (Citizen, Healer…)
+            if (tex == null && InnerAbyss2D.Gameplay.NpcSpeaker2D.ArtFolderOf(key) is string folder)
+                tex = Resources.Load<Texture2D>("Npcs/" + folder + "/portrait");
             Sprite sprite = tex != null ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f) : null;
             if (sprite != null) sprite.name = key + " portrait";
-            npcPortraits[key] = sprite;
+            if (sprite != null) npcPortraits[key] = sprite;   // never cache a miss: the speaker registry fills on level load
             return sprite;
         }
 

@@ -48,6 +48,9 @@ namespace InnerAbyss2D.Gameplay
             {
                 int side = companion.x >= enemy.transform.position.x ? 1 : -1;
                 if (side == enemy.Facing) canStrikeNow = false;
+                // turning toward the companion: the blow would land on the shield by the time it connects (and a
+                // blocked flurry makes it bash) — wait for it to settle
+                if (enemy.State == EnemyState2D.Turn) canStrikeNow = false;
             }
             return best.transform;
         }
@@ -85,6 +88,9 @@ namespace InnerAbyss2D.Gameplay
             foreach (var h in hostiles)
             {
                 if (h == null || h.IsDead || !h.TryGetComponent(out WaveEnemy2D enemy) || !enemy.IsTelegraphing) continue;
+                // the Nexo's tell is its weak moment (a hit breaks the burst) and its pulse lands 1.7 u out, past the
+                // companion's striking spot: dodging it kept the companion backing off exactly when it should strike
+                if (enemy.IsNexus) continue;
                 Vector2 p = h.transform.position;
                 if (Mathf.Abs(p.y - companion.y) > 1.6f || Vector2.Distance(p, companion) > radius) continue;
                 threatPosition = p;

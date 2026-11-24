@@ -20,7 +20,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
-| Build Windows | ✅ con el Acto II (sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
+| Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
 
@@ -166,6 +166,22 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **El Nexo es de verdad enraizado:** no patrulla ni sale despedido al recibir golpes (posición horizontal fija); antes uno se caía de su plataforma.
 - **Pendiente de arte:** los dos enemigos nuevos salen de figuras pequeñas de la lámina (≈ 80 px), animadas por deformación de malla; el arte final por piezas sigue pendiente, como en el resto del bestiario.
 
+### Informe de prueba del usuario (2026-11-23/24)
+- **Diálogos sin retrato:** solo Luma, Daren, Orven y Sira tenían `Npcs/<Nombre>/portrait.png`; el cuadro buscaba el retrato por el nombre exacto del hablante, así que 13 hablantes de los Actos II–III salían sin imagen («texto flotante»). Ahora cada habitante registra la carpeta de arte con la que se dibuja (`NpcSpeaker2D.ArtFolderOf`) y el cuadro temático usa su retrato; nuevos retratos recortados de su arte (`Citizen`, `CityGuard`, `Healer`). El registro de la Ciudad sigue sin retrato a propósito.
+- **Compañero IA** (reproducido con `InnerAbyssCompanionTests`, rutas reales de la Ciudad con traza de decisiones):
+  - nunca usaba su doble salto: el motor solo encolaba saltos de la IA desde el suelo, pero el planificador contaba con él → `CharacterMotor2D.TryAutomatedAirJump` y salto aéreo cerca del ápice;
+  - se quedaba quieto con el siguiente punto de la ruta justo debajo de un saliente sólido (C22→C24) o justo encima (C15, C24→C25) → baja por el borde seguro manteniendo el lado elegido / sale de debajo para poder saltar;
+  - encajado en la esquina de una plataforma (sin suelo, sin caer) no saltaba nunca → retrocede y lo intenta desde el suelo;
+  - tras caerse de la ruta miraba un punto inalcanzable → vuelve al último punto pasado a su altura (historial de la ruta);
+  - a 5–13 u del jugador y sin avanzar esperaba para siempre (el rescate solo actuaba a > 13 u o en estado «atascado») → vigilante de progreso: 4 s sin acercarse → reagrupe discreto;
+  - al pasar de jugador a compañero heredaba memoria de navegación vieja → se borra al cambiar o al ser recolocado;
+  - en combate solo golpeaba colocado al milímetro (los enemigos que saltan nunca lo dejaban) → golpea si ya está a su alcance; se acerca directo si está al mismo nivel; esquivaba cada aviso del Nexo justo cuando es su punto débil → ya no; no golpea a un escudado mientras gira.
+  - Sin reagrupe: C22→C24, C24→C22, C24→C25, torre C15. Aún con reagrupe discreto (~4 s): las balsas de ácido de C10 (se cruzan con membranas temporizadas), el hueco de membranas apiladas de C22→C23 y una bajada de C18.
+- **Enemigos:** al reaparecer en un punto de control solo los jefes y el puzle cooperativo se reiniciaban; los enemigos vivos seguían heridos, desplazados y con el ataque cargado junto al punto de control. Ahora vuelven a su sitio enteros y con un instante antes de atacar; los caídos siguen caídos (sin farmeo).
+- **«There are no audio listeners in the scene» (×288):** `SC_Boot` y `SC_MainMenu` tienen cámara pero ningún AudioListener. `AudioListenerGuard2D` garantiza exactamente uno (el de la escena si lo trae; si no, uno propio que sigue a la cámara; apaga los sobrantes). Sin tocar escenas.
+- **Mapa:** los nombres de región y de sala eran hijos del contenido del mapa y se escalaban con él, así que se solapaban igual a cualquier zoom. Ahora tienen tamaño constante en pantalla y se colocan por prioridad (región actual y salas cercanas primero); un nombre que chocaría espera a que el zoom los separe.
+- Informativos: los avisos `[LevelGeometry2D] hid scene placeholder …` son registros de que se ocultaron sprites `TEMP_*` de la escena (no errores). La advertencia de Visual Studio viene de la preferencia del Editor que apunta a `C:\Program Files\Microsoft Visual Studio\18` (carpeta vacía): ajena al juego; se corrige en *Edit › Preferences › External Tools* eligiendo VS Code (instalado).
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -189,7 +205,8 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
 - **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **40 tests** (`InnerAbyssAct3Tests` con cinco casos; `InnerAbyssAct3PolishTests` con tres: mapa/sonido/avisos/rendimiento, Nexo y Autómata, y el recorrido de las 25 salas).
+- Suite actual: **46 tests** (`InnerAbyssAct3Tests` con cinco casos; `InnerAbyssAct3PolishTests` con tres; `InnerAbyssCompanionTests` con dos: rutas reales y combate; `InnerAbyssPlaytestFixesTests` con cuatro: AudioListener, retratos, mapa y reinicio de enemigos).
+- Con capturas activadas (`… 1`) algunos tests de movimiento fallan por tiempo (cada captura ralentiza el fotograma); la referencia es la ejecución sin capturas (`… 0`).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
 ## 8. Bitácora de sesiones

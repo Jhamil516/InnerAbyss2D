@@ -200,6 +200,39 @@ namespace InnerAbyss2D.Gameplay
             // the animator may re-seat the Visual (Resources art in body space): read it again
             visual = transform.Find("Visual");
             if (visual != null) visualScale = visual.localScale;
+            respawnDirector = GameplayDirector2D.Instance;
+            if (respawnDirector != null) respawnDirector.PlayerRespawned += ResetForRespawn;
+        }
+
+        private GameplayDirector2D respawnDirector;
+        private bool resetting;
+        /// <summary>Times this enemy was put back on its beat after the player respawned (tests).</summary>
+        public int RespawnResets { get; private set; }
+
+        /// <summary>
+        /// The player came back at a checkpoint: a living enemy returns to its beat, whole, with nothing wound up and a
+        /// moment before it engages — it never waits beside the checkpoint half-dead and mid-attack (only the bosses and
+        /// the co-op puzzle listened to the respawn before). The fallen stay fallen: no farming.
+        /// </summary>
+        public void ResetForRespawn()
+        {
+            if (dead || this == null || health == null || health.IsDead) return;
+            RespawnResets++;
+            windupRemaining = chargeRemaining = recoverRemaining = detectRemaining = hurtRemaining = 0f;
+            blockRemaining = exposedRemaining = turnTimer = chaseTimer = 0f;
+            burstLeft = 0;
+            bashQueued = pendingContact = stunned = false;
+            windupTarget = engagedTarget = null;
+            SetTelegraph(false);
+            adaptLevel = 0;
+            resetting = true;
+            health.RestoreFull(0f);   // whole again (not a wound: no sparks, no flinch)
+            resetting = false;
+            body.position = home;
+            transform.position = home;
+            body.linearVelocity = Vector2.zero;
+            disengageRemaining = 1.5f;
+            State = EnemyState2D.Idle;
         }
 
         /// <summary>Parasites glide through membranes so they never get stuck on platforms.</summary>
@@ -217,6 +250,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void OnDestroy()
         {
+            if (respawnDirector != null) respawnDirector.PlayerRespawned -= ResetForRespawn;
             if (ownColliders != null) foreach (var c in ownColliders) allBodies.Remove(c);
             if (health == null) return;
             health.Died -= OnDied;
@@ -837,7 +871,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void OnHealthChanged(CombatHealth2D source)
         {
-            if (source.IsDead) return;
+            if (source.IsDead || resetting) return;
             if (kind == WaveEnemyKind2D.CorruptedFragment && source.CurrentHealth < source.MaximumHealth)
                 adaptLevel = Mathf.Min(2, adaptLevel + 1);
             BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * .6f, new Color(1f, .7f, .65f, .9f), 5);

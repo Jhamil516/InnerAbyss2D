@@ -83,6 +83,40 @@ namespace InnerAbyss2D.Characters
         }
 
         private readonly List<Crumb> trail = new List<Crumb>(96);
+        // every foothold of the route, including the ones already passed: after a fall the companion goes back to the
+        // last one at its new height and climbs the route again instead of staring at a crumb out of reach
+        private readonly List<Crumb> history = new List<Crumb>(96);
+        public int RouteRewinds { get; private set; }
+        public string RewindNote { get; private set; } = string.Empty;
+        private float rewindCooldown;
+        // wedged against the side of a ledge (not grounded, not falling): step back, then try again from the ground
+        private float backoffRemaining;
+        private int backoffDir;
+        // stepping off a ledge toward a foothold below: keep the chosen side until off that ground (no dithering)
+        private int stepOffDir;
+        private Collider2D stepOffGround;
+        // the height a jump is meant to reach: near the apex, an air jump finishes the climb (double / triple jump)
+        private float airJumpGoalY = float.NaN, jumpIssuedAt;
+        // navigation memory belongs to one stretch of following: it is wiped when this character was the player a moment
+        // ago or was moved by something else (respawn, scripted placement, Tab), or stale crumbs would lead it away
+        private bool wasActive;
+        private Vector2 lastSelfPosition;
+
+        private void ResetNavigationMemory()
+        {
+            trail.Clear();
+            history.Clear();
+            airJumpGoalY = float.NaN;
+            stepOffDir = 0;
+            stepOffGround = null;
+            backoffRemaining = 0f;
+            noProgressTimer = 0f;
+            bestGap = float.MaxValue;
+            stuckTimer = blockedTimer = farTimer = 0f;
+            jumpAttempts = 0;
+            if (body != null) lastProgressPosition = body.position;
+        }
+        public int AirJumps { get; private set; }
         private readonly Collider2D[] overlapHits = new Collider2D[16];
         private readonly RaycastHit2D[] rayHits = new RaycastHit2D[12];
         private CharacterMotor2D motor;
@@ -97,6 +131,10 @@ namespace InnerAbyss2D.Characters
         private float stuckTimer;
         private float blockedTimer;
         private float farTimer;
+        // progress watchdog: the gap to a settled target must shrink; standing apart (5–13 u) used to last forever
+        private float noProgressTimer, bestGap = float.MaxValue;
+        /// <summary>Last navigation decision (diagnostics / tests).</summary>
+        public string LastDecision { get; private set; } = string.Empty;
         private float assistCooldown;
         private float stateTimer;
         private Vector2 lastProgressPosition;
@@ -214,8 +252,11 @@ namespace InnerAbyss2D.Characters
             if (motor == null || body == null || followTarget == null || targetMotor == null || motor.ReceivesInput)
             {
                 if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
+                if (motor != null && motor.ReceivesInput) wasActive = true;
                 return;
             }
+            if (wasActive || (body.position - lastSelfPosition).sqrMagnitude > 9f) { ResetNavigationMemory(); wasActive = false; }
+            lastSelfPosition = body.position;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             jumpCooldownRemaining = Mathf.Max(0f, jumpCooldownRemaining - dt);
@@ -232,6 +273,18 @@ namespace InnerAbyss2D.Characters
 
             // exceptional recovery: very far for a while, or blocked for long
             farTimer = separation > maximumFollowDistance ? farTimer + dt : 0f;
+            // no progress toward a target that has settled on the ground: the companion is lost on the way
+            bool settled = targetMotor.IsGrounded && Mathf.Abs(targetMotor.Velocity.x) < .5f;
+            if (separation < bestGap - .75f || separation < 4.5f || !settled || holdActive) { bestGap = separation; noProgressTimer = 0f; }
+            else noProgressTimer += dt;
+            if (!holdActive && recoveryCooldownRemaining <= 0f && noProgressTimer > 4f)
+            {
+                noProgressTimer = 0f;
+                bestGap = float.MaxValue;
+                LastDecision = "no progress: regroup";
+                if (FindRejoinSpot(out var lostSpot)) { BeginRegroup(lostSpot); return; }
+                recoveryCooldownRemaining = 1f;
+            }
             if (!holdActive && recoveryCooldownRemaining <= 0f && (farTimer > 2.5f || (state == CompanionFollowState.Stuck && stateTimer > 3.5f && separation > minimumStuckDistance)))
             {
                 if (FindRejoinSpot(out var spot)) { BeginRegroup(spot); return; }
@@ -296,6 +349,30 @@ namespace InnerAbyss2D.Characters
             bool takeoff = false;
             Collider2D crumbGround = null;
 
+            if (!float.IsNaN(airJumpGoalY))
+            {
+                if (grounded && Time.time - jumpIssuedAt > .25f) airJumpGoalY = float.NaN;
+                else if (!grounded && Feet < airJumpGoalY - .2f && body.linearVelocity.y < 1.2f && motor.TryAutomatedAirJump())
+                {
+                    AirJumps++;
+                    LastDecision = "air jump";
+                }
+            }
+            if (backoffRemaining > 0f)
+            {
+                backoffRemaining -= dt;
+                motor.SetAutomatedInput(backoffDir * .8f);
+                LastDecision = "wedged: back off";
+                return;
+            }
+            // fallen below the route: the next foothold is out of reach from here → climb the route again from this height
+            rewindCooldown = Mathf.Max(0f, rewindCooldown - dt);
+            // (once per few seconds: a route with a step nobody can climb from here must fall back to the watchdog, not loop)
+            if (grounded && rewindCooldown <= 0f && trail.Count > 0 && trail[0].Feet.y - Feet >= JumpReach && !DirectlyReachable(goal))
+            {
+                rewindCooldown = 3f;
+                RewindNote = RewindRoute() ? "rewind" : RewindFailure();
+            }
             if (!DirectlyReachable(goal) && TryNextCrumb(out var crumb, out var afterCrumb))
             {
                 viaTrail = true;
@@ -333,6 +410,7 @@ namespace InnerAbyss2D.Characters
                     if (Mathf.Abs(toBoard) > .3f && HasGroundAhead(Mathf.Sign(toBoard), ledgeProbeDistance))
                         motor.SetAutomatedInput(Mathf.Sign(toBoard) * .6f);
                     else Idle(CompanionFollowState.Wait);
+                    LastDecision = "lift: wait at boarding";
                     TrackProgress(false, dt);
                     return;
                 }
@@ -342,10 +420,38 @@ namespace InnerAbyss2D.Characters
                 dir = Mathf.Abs(dx) > .25f ? (dx > 0f ? 1 : -1) : 0;
             }
 
+            // the next foothold is (almost) straight below this ledge: drop through a membrane, or step off one safe edge
+            // and keep to that side until off this ground (recomputing it every frame made it dither on the ledge)
+            if (grounded && dy < -.7f && Mathf.Abs(dx) < 1.5f)
+            {
+                if (stepOffDir != 0 && stepOffGround == motor.GroundCollider) dir = stepOffDir;
+                else
+                {
+                    if (motor.TryDropThrough())
+                    {
+                        LastDecision = "drop through (foothold below)";
+                        motor.SetAutomatedInput(0f);
+                        SetState(movingState);
+                        return;
+                    }
+                    int pick = finalTarget.x >= me.x ? 1 : -1;
+                    if (!SafeLandingBelow(pick, out _)) pick = -pick;
+                    if (SafeLandingBelow(pick, out _))
+                    {
+                        dir = pick;
+                        stepOffDir = pick;
+                        stepOffGround = motor.GroundCollider;
+                        LastDecision = "step off toward the foothold below";
+                    }
+                }
+            }
+            else if (!grounded || motor.GroundCollider != stepOffGround) stepOffDir = 0;
+
             if (dir == 0 && Mathf.Abs(dy) < .7f)
             {
                 if (viaTrail) TrailPruneReached();
                 Idle(state == CompanionFollowState.Hold ? CompanionFollowState.Hold : CompanionFollowState.Wait);
+                LastDecision = viaTrail ? "crumb reached" : "arrived";
                 TrackProgress(false, dt);
                 return;
             }
@@ -361,6 +467,7 @@ namespace InnerAbyss2D.Characters
                 }
                 Idle(CompanionFollowState.AvoidHazard);
                 motor.FaceDirection(dir);
+                LastDecision = "hazard: wait";
                 TrackProgress(false, dt);
                 return;
             }
@@ -377,8 +484,16 @@ namespace InnerAbyss2D.Characters
             }
             if (jumpNow)
             {
+                LastDecision = $"jump (dy {dy:0.0}, dx {dx:0.0})";
                 Jump(dir, speed);
+                if (dy > motor.JumpHeight - .4f) { airJumpGoalY = step.y; jumpIssuedAt = Time.time; }   // beyond one jump: plan the air jump
                 return;
+            }
+            // the foothold is on top of the very ledge overhead: step out from under it, then the jump is free
+            if (grounded && dy > .55f && dy < JumpReach && Mathf.Abs(dx) < 1.6f && !HasHeadroom())
+            {
+                dir = me.x >= step.x ? 1 : -1;
+                LastDecision = "under the ledge: step out to jump";
             }
 
             // drop through one-way membranes when the next foothold is below
@@ -395,6 +510,7 @@ namespace InnerAbyss2D.Characters
                 bool safeDrop = SafeLandingBelow(dir, out float dropHeight) && (dy < -.4f || viaTrail);
                 if (!safeDrop)
                 {
+                    LastDecision = $"ledge: no safe drop (dy {dy:0.0}, trail {viaTrail})";
                     Idle(CompanionFollowState.Wait);
                     motor.FaceDirection(dir);
                     blockedTimer += dt;
@@ -408,6 +524,7 @@ namespace InnerAbyss2D.Characters
             if (grounded && dir != 0 && HasObstacleAhead(dir) && !ObstacleTopReachable(dir))
             {
                 blockedTimer += dt;
+                LastDecision = "wall: too high";
                 Idle(blockedTimer > 2f ? CompanionFollowState.Stuck : CompanionFollowState.Wait);
                 motor.FaceDirection(dir);
                 TrackProgress(false, dt);
@@ -424,6 +541,7 @@ namespace InnerAbyss2D.Characters
                 input = dir * Mathf.Max(arrive, Mathf.Min(1f, match));
             }
             motor.SetAutomatedInput(input, false, speed);
+            LastDecision = $"walk {input:0.0} to ({step.x:0.0},{step.y:0.0}) trail {viaTrail}";
             if (grounded) SetState(movingState);
             if (viaTrail) TrailPruneReached();
             TrackProgress(dir != 0, dt);
@@ -432,7 +550,8 @@ namespace InnerAbyss2D.Characters
         private float Feet => bodyCollider.bounds.min.y;
 
         /// <summary>Highest step the companion can climb with its real abilities (jump + air jumps).</summary>
-        private float JumpReach => (motor.JumpHeight > .1f ? motor.JumpHeight : maximumJumpHeight) * (1f + .75f * motor.ExtraAirJumps) - .35f;
+        // each air jump restarts the jump: ~a full jump height more (a little lost at the apex)
+        private float JumpReach => (motor.JumpHeight > .1f ? motor.JumpHeight : maximumJumpHeight) * (1f + .9f * motor.ExtraAirJumps) - .35f;
 
         private void Jump(int dir, float speed)
         {
@@ -556,7 +675,7 @@ namespace InnerAbyss2D.Characters
         private void RecordTrail()
         {
             Vector2 t = followTarget.position;
-            if ((t - lastTargetPosition).sqrMagnitude > 25f) trail.Clear(); // the target was warped (respawn)
+            if ((t - lastTargetPosition).sqrMagnitude > 25f) { trail.Clear(); history.Clear(); } // the target was warped (respawn)
             lastTargetPosition = t;
             bool grounded = targetMotor.IsGrounded;
             var targetCollider = targetMotor.GetComponent<Collider2D>();
@@ -585,6 +704,39 @@ namespace InnerAbyss2D.Characters
         {
             trail.Add(crumb);
             if (trail.Count > 90) trail.RemoveAt(0);
+            history.Add(crumb);
+            if (history.Count > 90) history.RemoveAt(0);
+        }
+
+        private string RewindFailure()
+        {
+            int level = 0, near = 0;
+            float closest = float.MaxValue, closestY = 0f;
+            foreach (var c in history)
+            {
+                if (Mathf.Abs(c.Feet.y - Feet) < closest) { closest = Mathf.Abs(c.Feet.y - Feet); closestY = c.Feet.y; }
+                if (Mathf.Abs(c.Feet.y - Feet) > .45f) continue;
+                level++;
+                if (Mathf.Abs(c.Feet.x - body.position.x) <= 16f) near++;
+            }
+            return $"no rewind: history {history.Count}, at this height {level}, near {near}, feet {Feet:0.00}, closest crumb y {closestY:0.00}";
+        }
+
+        /// <summary>Fell below the route: restart the trail from the latest passed foothold at the current height.</summary>
+        private bool RewindRoute()
+        {
+            float feet = Feet;
+            for (int i = history.Count - 1; i >= 0; i--)
+            {
+                var c = history[i];
+                if (Mathf.Abs(c.Feet.y - feet) > .45f || Mathf.Abs(c.Feet.x - body.position.x) > 16f) continue;
+                if (!DirectlyReachable(new Vector2(c.Feet.x, c.Feet.y + (body.position.y - feet)))) continue;
+                trail.Clear();
+                trail.AddRange(history.GetRange(i, history.Count - i));
+                RouteRewinds++;
+                return true;
+            }
+            return false;
         }
 
         private bool TryNextCrumb(out Crumb crumb, out Crumb? after)
@@ -744,14 +896,35 @@ namespace InnerAbyss2D.Characters
             if (Mathf.Abs(e.y - me.y) > 1.6f || Vector2.Distance(followTarget.position, me) > 8f) return false;
             float side = me.x >= e.x ? 1f : -1f;
             Vector2 spot = new Vector2(e.x + side * 1.05f, me.y);
+            // already within reach, level and grounded: strike now (a hopping enemy never lets it settle on the exact spot)
+            if (canStrike && motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && assistCooldown <= 0f)
+            {
+                Idle(CompanionFollowState.Assist);
+                motor.FaceDirection(e.x > me.x ? 1 : -1);
+                if (Context.TrySwing(gameObject)) assistCooldown = 1.15f;
+                LastDecision = "assist: strike";
+                return true;
+            }
             if (Mathf.Abs(spot.x - me.x) > .35f)
             {
+                // level with it and close: step straight in (the follow trail would lead the long way round)
+                int toward = spot.x > me.x ? 1 : -1;
+                if (motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && Mathf.Abs(spot.x - me.x) < 4.5f
+                    && HasGroundAhead(toward, ledgeProbeDistance) && !HazardAhead(toward, out _) && !HasObstacleAhead(toward))
+                {
+                    motor.SetAutomatedInput(toward * .9f, false, 1.2f);
+                    SetState(CompanionFollowState.Assist);
+                    LastDecision = $"assist: step in (dx {spot.x - me.x:0.0})";
+                    return true;
+                }
                 NavigateTowards(spot, spot, 1.2f, dt, CompanionFollowState.Assist);
                 SetState(CompanionFollowState.Assist);
+                LastDecision = $"assist: approach (dx {spot.x - me.x:0.0}, strike {canStrike})";
                 return true;
             }
             Idle(CompanionFollowState.Assist);
             motor.FaceDirection(e.x > me.x ? 1 : -1);
+            LastDecision = $"assist: in place (dy {e.y - me.y:0.00}, strike {canStrike}, cd {assistCooldown:0.0})";
             // swing only from the ground and level with the enemy, so the blade can actually connect
             if (canStrike && motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && assistCooldown <= 0f && Context.TrySwing(gameObject)) assistCooldown = 1.15f;
             return true;
@@ -769,6 +942,14 @@ namespace InnerAbyss2D.Characters
             else if (tryingToMove)
             {
                 stuckTimer += dt;
+                // pressed against a ledge's side, hanging on its corner: never grounded, so it would never jump
+                if (!motor.IsGrounded && stuckTimer > .8f && Mathf.Abs(body.linearVelocity.y) < .2f && Mathf.Abs(motor.MoveInput.x) > .1f)
+                {
+                    backoffDir = motor.MoveInput.x > 0f ? -1 : 1;
+                    backoffRemaining = .35f;
+                    stuckTimer = 0f;
+                    return;
+                }
                 if (stuckTimer > stuckDetectionTime && motor.IsGrounded && jumpCooldownRemaining <= 0f && jumpAttempts < 2 && HasHeadroom())
                 {
                     float dir = followTarget.position.x >= body.position.x ? 1f : -1f;
@@ -850,6 +1031,7 @@ namespace InnerAbyss2D.Characters
             stuckTimer = blockedTimer = farTimer = 0f;
             jumpAttempts = 0;
             trail.Clear();
+            history.Clear();
             fadeTarget = 1f;
             if (holdActive && Vector2.Distance(spot, holdPoint) < .5f)
             {

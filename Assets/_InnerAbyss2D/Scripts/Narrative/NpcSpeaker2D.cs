@@ -19,6 +19,18 @@ namespace InnerAbyss2D.Gameplay
         private float phase;
 
         public bool CanInteract => GameplayDirector2D.Instance != null && !GameplayDirector2D.Instance.IsLocked;
+
+        // speaker name → art folder under Resources/Npcs (Citizen, CityGuard, Healer…): the dialogue box finds the
+        // portrait of an inhabitant whose name has no folder of its own (most people of the Acts II and III)
+        private static readonly System.Collections.Generic.Dictionary<string, string> artBySpeaker =
+            new System.Collections.Generic.Dictionary<string, string>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetArtRegistry() => artBySpeaker.Clear();
+
+        /// <summary>Art folder (under Resources/Npcs) of the inhabitant called <paramref name="speaker"/>, or null.</summary>
+        public static string ArtFolderOf(string speaker) =>
+            !string.IsNullOrEmpty(speaker) && artBySpeaker.TryGetValue(speaker.Trim(), out var folder) ? folder : null;
         public string Prompt => $"Hablar · {NpcName}";
 
         public static NpcSpeaker2D Create(string id, string npcName, Vector2 position, Color tint, DialogueLine2D[] lines, string repeatLine) =>
@@ -46,6 +58,7 @@ namespace InnerAbyss2D.Gameplay
             {
                 npc.persona = Persona.Custom;
                 npc.artFolder = art;
+                if (!string.IsNullOrEmpty(npcName)) artBySpeaker[npcName.Trim()] = art;
                 npc.customHeight = height > 0f ? height : 1.5f;
                 npc.guard = art.Contains("Guard");
                 npc.routeX0 = routeX0;

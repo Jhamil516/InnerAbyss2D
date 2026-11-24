@@ -345,6 +345,18 @@ namespace InnerAbyss2D.Characters
             if (requestJump && isGrounded) jumpQueued = true;
         }
 
+        /// <summary>
+        /// AI air jump (double / triple jump of the companion): queued like the player's, only while airborne and with an
+        /// air jump left. SetAutomatedInput only queues jumps from the ground, so the companion used to plan with a reach
+        /// it could never use.
+        /// </summary>
+        public bool TryAutomatedAirJump()
+        {
+            if (receivesInput || isGrounded || jumpQueued || airJumpsUsed >= ExtraAirJumps) return false;
+            jumpQueued = true;
+            return true;
+        }
+
         /// <summary>Automated vertical intent (AI / scripted): e.g. hold down to sink inside an air current.</summary>
         public void SetAutomatedVertical(float vertical)
         {

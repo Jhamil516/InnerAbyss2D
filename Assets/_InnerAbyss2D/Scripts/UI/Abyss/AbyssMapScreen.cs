@@ -27,6 +27,53 @@ namespace InnerAbyss2D.UI
         private float zoom = 1f, targetZoom = 1f;
         private Vector2 pan;
         private readonly List<TextMeshProUGUI> roomLabels = new List<TextMeshProUGUI>();
+
+        // region names keep a constant size on screen and are laid out by priority (the region the protagonist is in, then
+        // the most explored): a name that would collide with one already shown waits until the zoom spreads them apart.
+        // Before, they scaled with the map, so twelve names over ~1100 px overlapped at every zoom level.
+        private sealed class AreaLabel { public TextMeshProUGUI Text; public Vector2 Position; public float Width; public int Priority; public string Id; }
+        private readonly List<AreaLabel> areaLabels = new List<AreaLabel>();
+        // chamber names: the same rule at a smaller size, ordered by closeness to the protagonist
+        private readonly List<AreaLabel> chamberLabels = new List<AreaLabel>();
+        private const float RoomFontOnScreen = 15f, RoomFontAuthored = 12f;
+
+        /// <summary>Chamber names currently shown (tests: none overlaps another name).</summary>
+        public List<(string id, Rect screen)> VisibleChamberLabels()
+        {
+            var list = new List<(string, Rect)>();
+            foreach (var a in chamberLabels)
+                if (a.Text != null && a.Text.alpha > .5f) list.Add((a.Id, LabelRect(a, RoomFontOnScreen / RoomFontAuthored, 24f)));
+            return list;
+        }
+
+        private Rect LabelRect(AreaLabel a, float scale, float height)
+        {
+            Vector2 c = a.Position * zoom;
+            Vector2 s = new Vector2(a.Width * scale, height * scale);
+            return new Rect(c - s * .5f, s);
+        }
+        private const float AreaFontOnScreen = 22f, AreaFontAuthored = 30f, LabelPadding = 14f;
+
+        /// <summary>Region names currently shown (tests: no two overlap on screen).</summary>
+        public List<(string id, Rect screen)> VisibleAreaLabels()
+        {
+            var list = new List<(string, Rect)>();
+            foreach (var a in areaLabels)
+                if (a.Text != null && a.Text.alpha > .5f) list.Add((a.Id, AreaScreenRect(a)));
+            return list;
+        }
+
+        public int AreaLabelCount => areaLabels.Count;
+
+        public float Zoom { get => zoom; set { zoom = targetZoom = Mathf.Clamp(value, .7f, 4f); ApplyTransform(); } }
+
+        private Rect AreaScreenRect(AreaLabel a)
+        {
+            float scale = AreaFontOnScreen / AreaFontAuthored;
+            Vector2 c = a.Position * zoom;
+            Vector2 s = new Vector2(a.Width * scale, 44f * scale);
+            return new Rect(c - s * .5f, s);
+        }
         private readonly List<GameObject> icons = new List<GameObject>();
         private float iconTimer;
         private Texture2D organicTexture;
@@ -117,7 +164,10 @@ namespace InnerAbyss2D.UI
             foreach (var go in roomObjects) Destroy(go);
             roomObjects.Clear();
             roomLabels.Clear();
+            areaLabels.Clear();
+            chamberLabels.Clear();
             var director = Root.Director;
+            Vector2 heroWorld = director.Active != null ? (Vector2)director.Active.transform.position : Vector2.zero;
             int visited = 0, total = director.Layout?.rooms?.Length ?? 0;
             foreach (var c in chambers)
             {
@@ -134,8 +184,17 @@ namespace InnerAbyss2D.UI
                 label.outlineColor = new Color32(20, 4, 10, 220);
                 roomObjects.Add(label.gameObject);
                 roomLabels.Add(label);
+                float closeness = Vector2.Distance(c.Room.Rect.center, heroWorld);
+                chamberLabels.Add(new AreaLabel
+                {
+                    Text = label, Id = c.Room.id, Position = label.rectTransform.anchoredPosition,
+                    Width = Mathf.Min(260f, label.GetPreferredValues(label.text).x),
+                    Priority = (c.Room.Rect.Contains(heroWorld) ? 100000 : 0) - Mathf.RoundToInt(closeness * 10f),
+                });
             }
+            chamberLabels.Sort((a, b) => b.Priority.CompareTo(a.Priority));
             // region names, large and calligraphic, over the explored part of each area
+            string here = director.Layout != null && director.Active != null ? director.Layout.AreaAt(director.Active.transform.position.x)?.id : null;
             if (director.Layout?.areas != null)
                 foreach (var area in director.Layout.areas)
                 {
@@ -153,7 +212,15 @@ namespace InnerAbyss2D.UI
                     name.outlineWidth = .22f;
                     name.outlineColor = new Color32(14, 3, 8, 235);
                     roomObjects.Add(name.gameObject);
+                    areaLabels.Add(new AreaLabel
+                    {
+                        Text = name, Id = area.id, Position = name.rectTransform.anchoredPosition,
+                        Width = Mathf.Min(700f, name.GetPreferredValues(name.text).x),
+                        Priority = (area.id == here ? 10000 : 0) + count,
+                    });
                 }
+            areaLabels.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+            ApplyTransform();
             var d = InnerAbyss2D.Core.GameSession.Data;
             var objective = StoryObjectives2D.Current(director.Layout);
             progress.text = $"HABITACIONES {visited}/{total}   ·   FRAGMENTOS DE MEMORIA {d?.memoryFragments ?? 0}   ·   MUTÁGENO {d?.mutagen ?? 0}";
@@ -167,8 +234,40 @@ namespace InnerAbyss2D.UI
             content.localScale = Vector3.one * zoom;
             content.anchoredPosition = pan;
             // chamber names appear only when looking closer; region names carry the overview
+            LayoutAreaLabels();
+        }
+
+        private void LayoutAreaLabels()
+        {
+            float scale = AreaFontOnScreen / AreaFontAuthored / Mathf.Max(.01f, zoom);
+            var shown = new List<Rect>();
+            foreach (var a in areaLabels)
+            {
+                if (a.Text == null) continue;
+                a.Text.rectTransform.localScale = Vector3.one * scale;   // constant size on screen
+                Rect r = AreaScreenRect(a);
+                Rect padded = new Rect(r.x - LabelPadding, r.y - LabelPadding * .5f, r.width + LabelPadding * 2f, r.height + LabelPadding);
+                bool free = true;
+                foreach (var s in shown) if (s.Overlaps(padded)) { free = false; break; }
+                a.Text.alpha = free ? .92f : 0f;
+                if (free) shown.Add(padded);
+            }
+            // chamber names appear only when looking closer (region names carry the overview), at a constant size,
+            // never over a region name or another chamber name
             float roomAlpha = Mathf.Clamp01((zoom - 1.6f) / .5f);
-            foreach (var l in roomLabels) if (l != null) l.alpha = roomAlpha;
+            float roomScale = RoomFontOnScreen / RoomFontAuthored;
+            foreach (var a in chamberLabels)
+            {
+                if (a.Text == null) continue;
+                a.Text.rectTransform.localScale = Vector3.one * (roomScale / Mathf.Max(.01f, zoom));
+                if (roomAlpha <= 0f) { a.Text.alpha = 0f; continue; }
+                Rect r = LabelRect(a, roomScale, 24f);
+                Rect padded = new Rect(r.x - 6f, r.y - 2f, r.width + 12f, r.height + 4f);
+                bool free = true;
+                foreach (var s in shown) if (s.Overlaps(padded)) { free = false; break; }
+                a.Text.alpha = free ? roomAlpha : 0f;
+                if (free) shown.Add(padded);
+            }
         }
 
         private static Texture2D vignetteTexture;
