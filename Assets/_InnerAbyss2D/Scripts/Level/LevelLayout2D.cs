@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold
         public string id;
         public string label;
         public float x;
@@ -363,6 +363,10 @@ namespace InnerAbyss2D.Gameplay
                 case "membrane_choice": return MembraneChoice2D.Create(p);
                 case "healing_attempt": return HealingAttempt2D.Create(e.id, p, e.x0, e.x1, e.lines);
                 case "echo": return EchoInteractable2D.Create(e.id, e.label, p, e.lines, e.style, e.h);
+                // Acto IV · the injection and the decision D2
+                case "injection_scene": return InjectionScene2D.Create(Rect.MinMaxRect(e.x0, e.y - .5f, e.x1, e.y + 4f), new Vector2(e.tx, e.ty), e.lines);
+                case "final_snapshot": return FinalChoiceSnapshot2D.Create(Rect.MinMaxRect(e.x0, e.y - .5f, e.x1, e.y + 6f));
+                case "final_threshold": return FinalThreshold2D.Create(e.style, e.label, p, new Vector2(e.tx, e.ty), e.lines);
                 // the outer mouth's id is the flag of the vein; an inner mouth names that flag in style and waits for it
                 case "vein_conduit": return VeinConduit2D.Create(string.IsNullOrEmpty(e.style) ? e.id : e.style, e.label, p, new Vector2(e.tx, e.ty), !string.IsNullOrEmpty(e.style));
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);

@@ -92,6 +92,7 @@ namespace InnerAbyss2D.Gameplay
         public bool TryPerform()
         {
             if (director == null || IsPerforming || !IsUnlocked) return false;
+            if (director.CompanionAbsent) return false;   // Acto IV: the Synchrony exists only before the decision D2
             var active = director.Active;
             var partner = director.Companion;
             if (active == null || partner == null || director.IsLocked || active.ControlLocked) return false;

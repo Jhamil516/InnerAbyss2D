@@ -361,7 +361,11 @@ namespace InnerAbyss2D.Gameplay
             return unlit;
         }
 
-        public static GreenFracture2D Create(Transform parent, Vector2 root, float angle, float length, float delay)
+        public static GreenFracture2D Create(Transform parent, Vector2 root, float angle, float length, float delay) =>
+            Create(parent, root, angle, length, delay, new Color(.8f, 1f, .7f, 1f), new Color(.35f, 1f, .4f, .32f), 6, 1f);
+
+        /// <summary>A fracture of any colour (Acto IV: the magenta cracks of Kael's injection), drawn at <paramref name="order"/>.</summary>
+        public static GreenFracture2D Create(Transform parent, Vector2 root, float angle, float length, float delay, Color core, Color halo, int order, float width)
         {
             var go = new GameObject("Green fracture");
             go.transform.SetParent(parent, false);
@@ -374,11 +378,11 @@ namespace InnerAbyss2D.Gameplay
             float left = length;
             while (left > .05f)
             {
-                float seg = Mathf.Min(left, .35f + (float)rng.NextDouble() * .4f);
+                float seg = Mathf.Min(left, (.35f + (float)rng.NextDouble() * .4f) * Mathf.Max(.3f, width));
                 float a = angle + ((float)rng.NextDouble() * 2f - 1f) * 28f;     // jagged: each segment veers
                 var dir = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
-                f.halos.Add(f.Segment(go.transform, p, a, HaloWidth, new Color(.35f, 1f, .4f, .32f), 6));
-                f.cores.Add(f.Segment(go.transform, p, a, CoreWidth, new Color(.8f, 1f, .7f, 1f), 7));
+                f.halos.Add(f.Segment(go.transform, p, a, HaloWidth * width, halo, order));
+                f.cores.Add(f.Segment(go.transform, p, a, CoreWidth * width, core, order + 1));
                 f.lengths.Add(seg);
                 p += dir * seg;
                 left -= seg;

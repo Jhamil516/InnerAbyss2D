@@ -318,8 +318,16 @@ namespace InnerAbyss2D.UI
             }
         }
 
+        /// <summary>Whether the companion's portrait (and the Tab badge) is on screen (hidden after the decision D2).</summary>
+        public bool CompanionShown => companionPortrait != null && companionPortrait.gameObject.activeSelf;
+
         private void RefreshCompanion()
         {
+            // Acto IV, after the decision: only the chosen protagonist — no companion portrait, no Tab
+            bool absent = director.CompanionAbsent;
+            foreach (var part in new Component[] { companionPortrait, companionFrame, companionName, companionState, companionPips, tabBadge })
+                if (part != null && part.gameObject.activeSelf == absent) part.gameObject.SetActive(!absent);
+            if (absent) return;
             var companion = director.Companion;
             var health = director.HealthOf(companion);
             bool downed = health != null && health.IsDead;

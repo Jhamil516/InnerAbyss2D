@@ -40,6 +40,8 @@ namespace InnerAbyss2D.Gameplay
         public event Action DeathStarted;
         public event Action<string> ResultsRequested;
         public event Action<DialogueLine2D[], Action> DialogueRequested;
+        /// <summary>Themed yes/no confirmation (title, body, yes label, no label, answer). UI subscribes (Acto IV: D2).</summary>
+        public event Action<string, string, string, string, Action<bool>> ConfirmRequested;
         public event Action<bool> UpgradeScreenRequested;   // true = purchases allowed (sanctuary)
         public event Action<string> InteractionPromptChanged;
         public event Action<float> LinkChannelProgress;     // 0..1, <0 hides
@@ -285,6 +287,64 @@ namespace InnerAbyss2D.Gameplay
             WatchWorldBounds();
             UpdatePrompt();
             EnforceCompanionHold();
+            EnforceFinalRoute();
+        }
+
+        // ------------------------------------------------------------------ Acto IV · after the decision D2
+        /// <summary>After D2 the other protagonist is gone for the rest of this save (no Tab, no commands, not in the world).</summary>
+        public bool CompanionAbsent => FinalRoute2D.Committed;
+        private CharacterMotor2D hiddenCompanion;
+        private readonly List<Renderer> hiddenRenderers = new List<Renderer>();
+        private readonly List<Collider2D> hiddenColliders = new List<Collider2D>();
+
+        /// <summary>Keeps the post-decision state: only the chosen protagonist, Tab off, the other one hidden and inert.</summary>
+        public void EnforceFinalRoute()
+        {
+            // the injection is irreversible and visible in both routes (overlay on Kael's own design)
+            if (Kael != null && GameSession.HasFlag(KaelInjection2D.Flag)) KaelInjection2D.Ensure(Kael);
+            if (!FinalRoute2D.Committed || Cero == null || Kael == null || Switcher == null)
+            {
+                if (hiddenCompanion != null) ShowHiddenCompanion();
+                return;
+            }
+            var chosen = FinalRoute2D.Route == CharacterId.Kael ? Kael : Cero;
+            var other = chosen == Cero ? Kael : Cero;
+            if (Switcher.ActiveCharacter != chosen && !locks.Contains("separation")) Switcher.SetActiveCharacter(chosen);
+            if (Switcher.SwitchingAllowed) Switcher.SetSwitchingAllowed(false);
+            // a save left during the separation (route committed, membrane not yet opened) is completed on load
+            if (!locks.Contains("separation") && !GameSession.HasFlag(FinalRoute2D.SeparationFlag)) GameSession.SetFlag(FinalRoute2D.SeparationFlag);
+            if (hiddenCompanion == other || locks.Contains("separation")) return;
+            hiddenCompanion = other;
+            if (other.TryGetComponent(out CompanionFollower2D follower)) follower.enabled = false;
+            other.SetAutomatedInput(0f);
+            hiddenRenderers.Clear();
+            foreach (var r in other.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; hiddenRenderers.Add(r); }
+            hiddenColliders.Clear();
+            foreach (var c in other.GetComponentsInChildren<Collider2D>(true)) if (c.enabled) { c.enabled = false; hiddenColliders.Add(c); }
+            if (other.TryGetComponent(out Rigidbody2D body)) { body.linearVelocity = Vector2.zero; body.simulated = false; }
+            HealthOf(other)?.GrantInvulnerability(1e6f);
+        }
+
+        private void ShowHiddenCompanion()
+        {
+            foreach (var r in hiddenRenderers) if (r != null) r.enabled = true;
+            foreach (var c in hiddenColliders) if (c != null) c.enabled = true;
+            if (hiddenCompanion.TryGetComponent(out Rigidbody2D body)) body.simulated = true;
+            hiddenRenderers.Clear();
+            hiddenColliders.Clear();
+            hiddenCompanion = null;
+        }
+
+        /// <summary>Asks the player to confirm (themed UI); without a UI the answer is no.</summary>
+        public void RequestConfirm(string title, string body, string yes, string no, Action<bool> answered)
+        {
+            if (ConfirmRequested == null) { answered?.Invoke(false); return; }
+            Lock("confirm");
+            ConfirmRequested.Invoke(title, body, yes, no, ok =>
+            {
+                Unlock("confirm");
+                answered?.Invoke(ok);
+            });
         }
 
         // ------------------------------------------------------------------ helpers for content
@@ -325,12 +385,12 @@ namespace InnerAbyss2D.Gameplay
                 if (motor != null) motor.ControlLocked = false;
             if (Switcher != null)
             {
-                Switcher.SetSwitchingAllowed(switchingAllowedBeforeLock);
+                Switcher.SetSwitchingAllowed(switchingAllowedBeforeLock && !CompanionAbsent);
                 var companion = Companion;
                 if (companion != null && companion.TryGetComponent(out CompanionFollower2D follower))
                 {
                     var health = HealthOf(companion);
-                    follower.enabled = health == null || !health.IsDead;
+                    follower.enabled = !CompanionAbsent && (health == null || !health.IsDead);
                 }
             }
         }
@@ -448,6 +508,7 @@ namespace InnerAbyss2D.Gameplay
                 if (motor != Active)
                 {
                     companionOutTimer = outside ? companionOutTimer + Time.deltaTime : 0f;
+                    if (CompanionAbsent) { companionOutTimer = 0f; continue; }
                     if (companionOutTimer > 1.2f && Active != null && !CompanionHeld && InsideAnyRoom(Active.transform.position))
                     {
                         companionOutTimer = 0f;
@@ -485,7 +546,7 @@ namespace InnerAbyss2D.Gameplay
             var active = Active ?? Cero;
             var other = active == Cero ? Kael : Cero;
             active?.TryWarpTo(position);
-            if (!CompanionHeld) other?.TryWarpTo(position + Vector2.left * .9f);
+            if (!CompanionHeld && !CompanionAbsent) other?.TryWarpTo(position + Vector2.left * .9f);
         }
 
         /// <summary>Fall hazard: active takes damage and returns to last safe ground; companion rejoins.</summary>

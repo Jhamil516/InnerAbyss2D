@@ -19,6 +19,7 @@ namespace InnerAbyss2D.UI
         public AbyssDialogueBox Dialogue { get; private set; }
         public AbyssDeathScreen Death { get; private set; }
         public AbyssResultsScreen Results { get; private set; }
+        public AbyssConfirmDialog Confirm { get; private set; }
 
         private readonly List<AbyssScreen> stack = new List<AbyssScreen>();
         private InputAction pauseAction, mapAction;
@@ -40,6 +41,7 @@ namespace InnerAbyss2D.UI
             root.Upgrades = root.AddScreen<AbyssUpgradeScreen>("Mutagen trees", canvas.transform);
             root.Death = root.AddScreen<AbyssDeathScreen>("Death", canvas.transform);
             root.Results = root.AddScreen<AbyssResultsScreen>("Results", canvas.transform);
+            root.Confirm = root.AddScreen<AbyssConfirmDialog>("Confirm", canvas.transform);
             root.BindDirector();
         }
 
@@ -55,6 +57,7 @@ namespace InnerAbyss2D.UI
         {
             Director.DeathStarted += () => Death.Open();
             Director.ResultsRequested += body => Results.Show(body);
+            Director.ConfirmRequested += (title, body, yes, no, done) => Confirm.Ask(title, body, yes, no, done);
             Director.DialogueRequested += (lines, done) => Dialogue.Play(lines, done);
             Director.UpgradeScreenRequested += allow => Upgrades.Show(allow);
             var actions = Director.Active != null ? Director.Active.GameplayActions : null;

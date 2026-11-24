@@ -193,7 +193,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual("Centinela Carmesí", layout.boss.name);
             var known = new[] { "sanctuary", "checkpoint", "mutagen", "memory", "capacity_health", "capacity_energy",
                 "node_health", "node_energy", "memory_core", "npc", "blocked", "sync_node", "story", "spore_mother", "membrane_choice", "diseased_root", "threshold_guardian",
-                "healing_attempt", "vein_conduit", "echo" };
+                "healing_attempt", "vein_conduit", "echo", "injection_scene", "final_snapshot", "final_threshold" };
             var ids = new System.Collections.Generic.HashSet<string>();
             int fragments = 0, sanctuaries = 0, checkpoints = 0;
             foreach (var e in layout.entries)
