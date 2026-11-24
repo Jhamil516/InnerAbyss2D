@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo
         public string id;
         public string label;
         public float x;
@@ -362,6 +362,7 @@ namespace InnerAbyss2D.Gameplay
                 case "threshold_guardian": return ThresholdGuardianBoss2D.Create(e.id, e.label, p, e.x0, e.x1, e.amount);
                 case "membrane_choice": return MembraneChoice2D.Create(p);
                 case "healing_attempt": return HealingAttempt2D.Create(e.id, p, e.x0, e.x1, e.lines);
+                case "echo": return EchoInteractable2D.Create(e.id, e.label, p, e.lines, e.style, e.h);
                 // the outer mouth's id is the flag of the vein; an inner mouth names that flag in style and waits for it
                 case "vein_conduit": return VeinConduit2D.Create(string.IsNullOrEmpty(e.style) ? e.id : e.style, e.label, p, new Vector2(e.tx, e.ty), !string.IsNullOrEmpty(e.style));
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);

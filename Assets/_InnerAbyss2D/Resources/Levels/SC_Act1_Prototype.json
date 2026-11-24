@@ -119,13 +119,25 @@
    "id": "act3.area.silence",
    "name": "Distrito del Silencio",
    "minX": 574.0,
-   "maxX": 660.0,
+   "maxX": 656.0,
    "color": "#A7DB69",
    "rockTint": "#EEF4E6",
    "terrain": "act3",
    "backdropMix": 0.75,
    "tendrils": "#7FA35A",
    "_src": "act3e"
+  },
+  {
+   "id": "act4.area.sanctuary",
+   "name": "Santuario del Pulso",
+   "minX": 656.0,
+   "maxX": 1200.0,
+   "color": "#D87893",
+   "rockTint": "#FFEEF2",
+   "terrain": "act4",
+   "backdropMix": 0.8,
+   "tendrils": "#C64C93",
+   "_src": "act4a"
   }
  ],
  "sectors": [
@@ -154,9 +166,19 @@
    "coreId": "act3.core.city",
    "x": 306,
    "y": 7,
-   "w": 354,
+   "w": 350,
    "h": 63,
    "_src": "act3a"
+  },
+  {
+   "id": "act4.sector.sanctuary",
+   "name": "Santuario del Pulso",
+   "coreId": "act4.core.sanctuary",
+   "x": 656,
+   "y": 18,
+   "w": 150,
+   "h": 48,
+   "_src": "act4a"
   }
  ],
  "entries": [
@@ -1627,14 +1649,6 @@
    "_src": "act3e"
   },
   {
-   "type": "blocked",
-   "id": "act4.block.pulse",
-   "label": "Santuario del Pulso (Acto IV)",
-   "x": 655.0,
-   "y": 38.6,
-   "_src": "act3e"
-  },
-  {
    "type": "vein_conduit",
    "id": "act3.conduit.echo",
    "label": "Entrar en la vena (hacia la Enfermería Celular)",
@@ -1927,6 +1941,154 @@
    ],
    "repeat": "...",
    "_src": "act3e"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.threshold",
+   "x": 659.0,
+   "y": 37.8,
+   "_src": "act4a"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.ventricle",
+   "x": 690.0,
+   "y": 25.8,
+   "_src": "act4a"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.echoes",
+   "x": 757.0,
+   "y": 37.8,
+   "_src": "act4a"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.tower",
+   "x": 783.0,
+   "y": 37.8,
+   "_src": "act4a"
+  },
+  {
+   "type": "mutagen",
+   "id": "act4.mutagen.ventricle",
+   "x": 705.5,
+   "y": 28.4,
+   "amount": 2,
+   "_src": "act4a"
+  },
+  {
+   "type": "blocked",
+   "id": "act4.block.iv07",
+   "label": "IV07 · Atrio de la Inyección",
+   "x": 803.0,
+   "y": 38.6,
+   "_src": "act4a"
+  },
+  {
+   "type": "echo",
+   "id": "SisterBladesEchoSeen",
+   "label": "las espadas hermanas",
+   "x": 715.0,
+   "y": 49.8,
+   "style": "act4/valve_mid",
+   "h": 2.6,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "¿Recuerdas cuando me diste esta espada?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Recuerdo que no sabías sostenerla."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Dijiste que estarías aquí."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Todavía estoy."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "type": "echo",
+   "id": "EchoVillageSeen",
+   "label": "una flor luminosa",
+   "x": 759.0,
+   "y": 37.8,
+   "style": "act4/glow_mushroom",
+   "h": 1.3,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Luma dijo que me enseñaría los nombres de todo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo recuerdo."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¿Crees que aún podamos volver?"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Quiero creerlo."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "type": "echo",
+   "id": "EchoForestSeen",
+   "label": "la membrana del Bosque",
+   "x": 767.0,
+   "y": 37.8,
+   "style": "act4/valve_great",
+   "h": 3.0,
+   "lines": [
+    {
+     "speaker": "#regenerate",
+     "text": ""
+    },
+    {
+     "speaker": "Kael",
+     "text": "En el Bosque parecía que la membrana sanaba."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Lo parecía... y yo quería creerlo."
+    },
+    {
+     "speaker": "#contain",
+     "text": ""
+    },
+    {
+     "speaker": "Cero",
+     "text": "En el Bosque escogimos detener el daño, aunque no curarlo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "A veces proteger significa saber hasta dónde llegar."
+    },
+    {
+     "speaker": "#neutral",
+     "text": ""
+    },
+    {
+     "speaker": "Cero",
+     "text": "El Bosque respiraba con nosotros."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Todavía lo hace, en alguna parte."
+    }
+   ],
+   "_src": "act4a"
   }
  ],
  "dialogues": [
@@ -3309,6 +3471,147 @@
     }
    ],
    "_src": "act3e"
+  },
+  {
+   "id": "Act4Entered",
+   "sequence": "reveal",
+   "x": 659.0,
+   "y": 42.0,
+   "w": 1.8,
+   "h": 8.0,
+   "focusX": 640.0,
+   "focusY": 46.0,
+   "zoom": 8.2,
+   "requiresFlag": "Act3Completed",
+   "autosave": true,
+   "cue": "Heartbeat",
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Está empeorando más rápido de lo que pensé."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo sé."
+    },
+    {
+     "speaker": "Cero",
+     "text": "No voy a dejar que termine así."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces... escucha antes de intentar repararlo todo."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "id": "A4_VeinsEchoSeen",
+   "x": 679.0,
+   "y": 42.0,
+   "w": 1.8,
+   "h": 8.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Antes todo esto brillaba."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Todavía queda una parte viva."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Pues vamos hacia ella."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "id": "A4_PulseWaitSeen",
+   "x": 730.0,
+   "y": 46.0,
+   "w": 1.8,
+   "h": 5.0,
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "No resistas el pulso. Espera a que termine."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Ya me conoces. Nunca se me dio bien esperar."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Eso también lo recuerdo."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "id": "EchoInfirmarySeen",
+   "x": 774.0,
+   "y": 42.0,
+   "w": 1.8,
+   "h": 8.0,
+   "lines": [
+    {
+     "speaker": "Cero",
+     "text": "Creí que podía salvarlos."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Sé que lo creíste."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Eso no cambia lo que hice."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No."
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "id": "A4_LastSyncTalkSeen",
+   "x": 796.4,
+   "y": 42.0,
+   "w": 1.6,
+   "h": 8.0,
+   "requiresFlag": "act4.seal.diastole",
+   "lines": [
+    {
+     "speaker": "Kael",
+     "text": "A mi señal."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Como siempre."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Uno... dos..."
+    },
+    {
+     "speaker": "Cero y Kael",
+     "text": "¡Ahora!"
+    }
+   ],
+   "_src": "act4a"
+  },
+  {
+   "id": "LastSyncGateOpen",
+   "x": 801.0,
+   "y": 40.0,
+   "w": 1.2,
+   "h": 4.0,
+   "requiresFlag": "act4.gate.last_sync",
+   "autosave": true,
+   "lines": [],
+   "_src": "act4a"
   }
  ],
  "coopPuzzles": [
@@ -4293,8 +4596,169 @@
     "x0": 654.0,
     "x1": 656.0,
     "top": 50.0,
+    "bottom": 42.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 656.0,
+    "x1": 676.0,
+    "top": 37.8,
     "bottom": 33.8,
-    "_src": "act3e"
+    "_src": "act4a"
+   },
+   {
+    "x0": 654.0,
+    "x1": 676.0,
+    "top": 52.0,
+    "bottom": 50.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 674.0,
+    "x1": 676.0,
+    "top": 58.0,
+    "bottom": 52.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 676.0,
+    "x1": 690.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 694.0,
+    "x1": 702.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 676.0,
+    "x1": 702.0,
+    "top": 58.0,
+    "bottom": 56.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 700.0,
+    "x1": 702.0,
+    "top": 62.0,
+    "bottom": 58.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 702.0,
+    "x1": 728.0,
+    "top": 49.8,
+    "bottom": 45.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 700.0,
+    "x1": 730.0,
+    "top": 62.0,
+    "bottom": 60.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 728.0,
+    "x1": 730.0,
+    "top": 62.0,
+    "bottom": 54.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 684.0,
+    "x1": 686.0,
+    "top": 33.8,
+    "bottom": 21.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 686.0,
+    "x1": 752.0,
+    "top": 25.8,
+    "bottom": 21.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 728.0,
+    "x1": 756.0,
+    "top": 54.0,
+    "bottom": 52.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 752.0,
+    "x1": 780.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 754.0,
+    "x1": 782.0,
+    "top": 52.0,
+    "bottom": 50.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 780.0,
+    "x1": 800.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 780.0,
+    "x1": 802.0,
+    "top": 64.0,
+    "bottom": 62.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 780.0,
+    "x1": 782.0,
+    "top": 62.0,
+    "bottom": 52.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 782.0,
+    "x1": 789.0,
+    "top": 49.8,
+    "bottom": 49.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 782.0,
+    "x1": 786.6,
+    "top": 52.4,
+    "bottom": 52.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 798.0,
+    "x1": 802.0,
+    "top": 62.0,
+    "bottom": 42.6,
+    "_src": "act4a"
+   },
+   {
+    "x0": 800.0,
+    "x1": 804.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4a"
+   },
+   {
+    "x0": 802.0,
+    "x1": 804.0,
+    "top": 62.0,
+    "bottom": 33.8,
+    "_src": "act4a"
    }
   ],
   "platforms": [
@@ -5408,6 +5872,198 @@
     "top": 40.6,
     "kind": "nodule",
     "_src": "act3e"
+   },
+   {
+    "x0": 680.5,
+    "x1": 683.5,
+    "top": 39.8,
+    "kind": "nodule",
+    "art": "act4/pad_c",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 685.0,
+    "x1": 688.0,
+    "top": 41.8,
+    "kind": "nodule",
+    "art": "act4/pad_a",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 689.5,
+    "x1": 692.5,
+    "top": 43.8,
+    "kind": "nodule",
+    "art": "act4/plat_small",
+    "artTop": 0.22,
+    "_src": "act4a"
+   },
+   {
+    "x0": 694.0,
+    "x1": 697.0,
+    "top": 45.8,
+    "kind": "nodule",
+    "art": "act4/pad_b",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 698.0,
+    "x1": 701.0,
+    "top": 47.8,
+    "kind": "nodule",
+    "art": "act4/pad_d",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 748.0,
+    "x1": 750.6,
+    "top": 27.8,
+    "kind": "nodule",
+    "art": "act4/pad_e",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 744.4,
+    "x1": 747.0,
+    "top": 29.8,
+    "kind": "nodule",
+    "art": "act4/pad_e",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 748.4,
+    "x1": 751.0,
+    "top": 31.8,
+    "kind": "nodule",
+    "art": "act4/pad_e",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 744.8,
+    "x1": 747.4,
+    "top": 33.8,
+    "kind": "nodule",
+    "art": "act4/pad_e",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 748.8,
+    "x1": 751.4,
+    "top": 35.8,
+    "kind": "nodule",
+    "art": "act4/pad_e",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 704.0,
+    "x1": 707.0,
+    "top": 27.8,
+    "kind": "nodule",
+    "art": "act4/plat_tiny",
+    "artTop": 0.12,
+    "_src": "act4a"
+   },
+   {
+    "x0": 708.5,
+    "x1": 711.5,
+    "top": 29.8,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.2,
+    "_src": "act4a"
+   },
+   {
+    "x0": 728.0,
+    "x1": 732.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "art": "act4/bridge_arch_c",
+    "artTop": 0.05,
+    "artScale": 1.2,
+    "_src": "act4a"
+   },
+   {
+    "x0": 734.6,
+    "x1": 739.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "art": "act4/bridge_arch_b",
+    "artTop": 0.05,
+    "artScale": 1.2,
+    "_src": "act4a"
+   },
+   {
+    "x0": 743.0,
+    "x1": 746.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "art": "act4/pad_c",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 750.0,
+    "x1": 754.0,
+    "top": 43.8,
+    "kind": "membrane",
+    "art": "act4/bridge_arch_a",
+    "artTop": 0.05,
+    "artScale": 1.2,
+    "_src": "act4a"
+   },
+   {
+    "x0": 790.0,
+    "x1": 793.0,
+    "top": 39.8,
+    "kind": "nodule",
+    "art": "act4/pad_a",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 786.0,
+    "x1": 789.0,
+    "top": 41.8,
+    "kind": "nodule",
+    "art": "act4/pad_c",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 790.5,
+    "x1": 793.5,
+    "top": 43.8,
+    "kind": "nodule",
+    "art": "act4/pad_b",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 786.5,
+    "x1": 789.5,
+    "top": 45.8,
+    "kind": "nodule",
+    "art": "act4/pad_d",
+    "artTop": 0.06,
+    "_src": "act4a"
+   },
+   {
+    "x0": 791.0,
+    "x1": 794.0,
+    "top": 47.8,
+    "kind": "nodule",
+    "art": "act4/plat_tiny",
+    "artTop": 0.12,
+    "_src": "act4a"
    }
   ],
   "bridges": [
@@ -10933,6 +11589,704 @@
     "speed": 1.0,
     "color": "#8FB07A",
     "_src": "act3e"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_1",
+    "x": 666.0,
+    "y": 45.0,
+    "h": 17.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_2",
+    "x": 689.0,
+    "y": 47.0,
+    "h": 20.0,
+    "scale": 0.5,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_5",
+    "x": 715.0,
+    "y": 55.0,
+    "h": 14.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_3",
+    "x": 719.0,
+    "y": 33.0,
+    "h": 22.0,
+    "scale": 0.5,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_4",
+    "x": 741.0,
+    "y": 46.0,
+    "h": 17.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_1",
+    "x": 767.0,
+    "y": 44.0,
+    "h": 15.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_5",
+    "x": 790.0,
+    "y": 50.0,
+    "h": 22.0,
+    "scale": 0.5,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 670.5,
+    "y": 37.8,
+    "h": 6.4,
+    "order": -14,
+    "scale": 1,
+    "color": "#F0D8DE",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/heart_bud",
+    "x": 661.5,
+    "y": 37.8,
+    "h": 2.6,
+    "order": -9,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_sprouts",
+    "x": 666.0,
+    "y": 37.8,
+    "h": 0.9,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/hanging_pods",
+    "x": 664.0,
+    "y": 46.6,
+    "h": 3.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/wall_column_a",
+    "x": 677.4,
+    "y": 37.8,
+    "h": 8.0,
+    "order": -12,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vessel_a",
+    "x": 690.0,
+    "y": 53.0,
+    "h": 2.0,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/hanging_pods_b",
+    "x": 696.0,
+    "y": 52.4,
+    "h": 3.6,
+    "order": -10,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_pods",
+    "x": 683.0,
+    "y": 37.8,
+    "h": 0.9,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/heart_core",
+    "x": 689.0,
+    "y": 50.5,
+    "h": 4.4,
+    "order": -40,
+    "scale": 1,
+    "color": "#E8B8C8",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 708.0,
+    "y": 49.8,
+    "h": 6.0,
+    "order": -14,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 722.0,
+    "y": 49.8,
+    "h": 6.0,
+    "order": -14,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/shrine_c",
+    "x": 712.4,
+    "y": 49.8,
+    "h": 2.4,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/shrine_c",
+    "x": 717.6,
+    "y": 49.8,
+    "h": 2.4,
+    "order": -8,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/fronds_a",
+    "x": 705.0,
+    "y": 49.8,
+    "h": 0.9,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/drip_curtain",
+    "x": 715.0,
+    "y": 57.6,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vent_steam",
+    "x": 698.0,
+    "y": 25.8,
+    "h": 2.4,
+    "order": -8,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vent_small",
+    "x": 726.0,
+    "y": 25.8,
+    "h": 1.3,
+    "order": -8,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/pillar_c",
+    "x": 713.0,
+    "y": 25.8,
+    "h": 7.0,
+    "order": -16,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/pillar_a",
+    "x": 739.5,
+    "y": 25.8,
+    "h": 7.4,
+    "order": -16,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/pod_cluster",
+    "x": 744.0,
+    "y": 25.8,
+    "h": 1.6,
+    "order": -6,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/frame_floor_b",
+    "x": 700.0,
+    "y": 25.0,
+    "h": 1.6,
+    "order": -3,
+    "scale": 1,
+    "color": "#C8A0B0",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_line",
+    "x": 720.0,
+    "y": 25.8,
+    "h": 0.8,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vessel_b",
+    "x": 741.0,
+    "y": 51.0,
+    "h": 1.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/hanging_pods",
+    "x": 736.0,
+    "y": 48.8,
+    "h": 3.2,
+    "order": -10,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/drip_a",
+    "x": 748.0,
+    "y": 49.0,
+    "h": 3.0,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 771.5,
+    "y": 37.8,
+    "h": 2.0,
+    "order": -9,
+    "scale": 1,
+    "color": "#3A2C38",
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 774.0,
+    "y": 37.8,
+    "h": 2.3,
+    "order": -9,
+    "scale": 1,
+    "color": "#3A2C38",
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act3/capsule_tall",
+    "x": 776.5,
+    "y": 37.8,
+    "h": 1.9,
+    "order": -9,
+    "scale": 1,
+    "color": "#3A2C38",
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/orb_cluster",
+    "x": 762.5,
+    "y": 47.6,
+    "h": 2.4,
+    "order": -10,
+    "scale": 1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_sprouts",
+    "x": 756.0,
+    "y": 37.8,
+    "h": 0.8,
+    "order": -4,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/valve_small",
+    "x": 795.0,
+    "y": 37.849999999999994,
+    "h": 2.2,
+    "order": -9,
+    "scale": 1,
+    "color": "#E8FFF8",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/pillar_b",
+    "x": 782.4,
+    "y": 37.8,
+    "h": 11.6,
+    "order": -14,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 790.0,
+    "y": 58.0,
+    "h": 4.0,
+    "order": -12,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "piece",
+    "style": "act4/bulb_sprout",
+    "x": 787.0,
+    "y": 49.8,
+    "h": 0.9,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 666.0,
+    "y": 43.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#FF9AB4",
+    "speed": 0.35,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 689.0,
+    "y": 50.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#FFC0C8",
+    "speed": 0.5,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 689.0,
+    "y": 41.0,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.4,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 715.0,
+    "y": 53.0,
+    "w": 16,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.3,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 712.4,
+    "y": 51.0,
+    "w": 3,
+    "scale": 0.8,
+    "color": "#8AEA64",
+    "speed": 0.6,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 717.6,
+    "y": 51.0,
+    "w": 3,
+    "scale": 0.8,
+    "color": "#FF6F8A",
+    "speed": 0.6,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 719.0,
+    "y": 30.0,
+    "w": 26,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 698.0,
+    "y": 27.5,
+    "w": 4,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.7,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 741.0,
+    "y": 47.0,
+    "w": 22,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.35,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 759.0,
+    "y": 39.5,
+    "w": 4,
+    "scale": 0.8,
+    "color": "#FFF0B8",
+    "speed": 0.5,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 767.0,
+    "y": 40.5,
+    "w": 6,
+    "scale": 0.8,
+    "color": "#9FF0C8",
+    "speed": 0.45,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 774.0,
+    "y": 39.5,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#7A5A8A",
+    "speed": 0.25,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 790.0,
+    "y": 48.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 795.0,
+    "y": 39.0,
+    "w": 4,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.6,
+    "_src": "act4a"
+   },
+   {
+    "type": "light",
+    "x": 784.0,
+    "y": 51.0,
+    "w": 3,
+    "scale": 0.8,
+    "color": "#8AEA64",
+    "speed": 0.6,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 666,
+    "y": 44,
+    "w": 20,
+    "h": 10,
+    "count": 18,
+    "color": "#FFD0DC",
+    "order": -3,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 689,
+    "y": 47,
+    "w": 24,
+    "h": 16,
+    "count": 18,
+    "color": "#FFD8E0",
+    "order": -3,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 715,
+    "y": 55,
+    "w": 24,
+    "h": 8,
+    "count": 18,
+    "color": "#C8FFF0",
+    "order": -3,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 719,
+    "y": 33,
+    "w": 60,
+    "h": 12,
+    "count": 18,
+    "color": "#FFC8D8",
+    "order": -3,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 767,
+    "y": 43,
+    "w": 24,
+    "h": 10,
+    "count": 18,
+    "color": "#FFE8F0",
+    "order": -3,
+    "_src": "act4a"
+   },
+   {
+    "type": "motes",
+    "x": 790,
+    "y": 50,
+    "w": 18,
+    "h": 22,
+    "count": 18,
+    "color": "#D8FFF4",
+    "order": -3,
+    "_src": "act4a"
    }
   ],
   "pulses": [
@@ -11003,6 +12357,24 @@
     "off": 1.2,
     "phase": 1.4,
     "_src": "act3b"
+   },
+   {
+    "x0": 739.4,
+    "x1": 742.6,
+    "top": 43.8,
+    "on": 2.4,
+    "off": 1.3,
+    "phase": 0.0,
+    "_src": "act4a"
+   },
+   {
+    "x0": 746.4,
+    "x1": 749.6,
+    "top": 43.8,
+    "on": 2.4,
+    "off": 1.3,
+    "phase": 1.3,
+    "_src": "act4a"
    }
   ],
   "movers": [
@@ -11152,6 +12524,21 @@
     "speed": 1.2,
     "pause": 1.5,
     "_src": "act3b"
+   },
+   {
+    "id": "act4.lift.ventricle",
+    "x0": 732.1,
+    "y0": 25.8,
+    "x1": 732.1,
+    "y1": 43.8,
+    "w": 2.4,
+    "speed": 2.6,
+    "pause": 1.4,
+    "requiresFlag": "act4.lift.ventricle",
+    "leverX": 736.0,
+    "leverY": 25.8,
+    "label": "Despertar la arteria de retorno",
+    "_src": "act4a"
    }
   ],
   "gates": [
@@ -11338,6 +12725,44 @@
     "requires": "act3.seal.anchor&act3.seal.fragile&act3.seal.high",
     "hint": "Tres sellos laten bajo el Umbral: el anclaje del fondo (Impacto), la membrana frágil (Ruptura) y la válvula alta (triple salto). Luego, juntos.",
     "_src": "act3d"
+   },
+   {
+    "id": "act4.gate.bridge_crust",
+    "kind": "cyst",
+    "x": 751.6,
+    "y": 43.8,
+    "h": 3.0,
+    "w": 1.0,
+    "_src": "act4a"
+   },
+   {
+    "id": "act4.seal.diastole",
+    "kind": "anchor",
+    "x": 795.0,
+    "y": 37.8,
+    "h": 1.2,
+    "w": 0.8,
+    "_src": "act4a"
+   },
+   {
+    "id": "act4.veil.systole",
+    "kind": "dense",
+    "x": 786.2,
+    "y": 49.8,
+    "h": 2.6,
+    "w": 1.0,
+    "_src": "act4a"
+   },
+   {
+    "id": "act4.gate.last_sync",
+    "kind": "sync",
+    "x": 799.0,
+    "y": 37.8,
+    "h": 4.8,
+    "w": 1.2,
+    "requires": "act4.seal.diastole&act4.seal.systole",
+    "hint": "Dos ritmos sellan la Torre: el ancla diastólica del suelo (Impacto de Kael) y la válvula sistólica tras el velo (Infiltración de Cero). Luego, juntos.",
+    "_src": "act4a"
    }
   ],
   "acid": [
@@ -11885,6 +13310,102 @@
      "y1": 50.0,
      "round": 2.2,
      "_src": "act3e"
+    },
+    {
+     "x0": 654.0,
+     "x1": 656.2,
+     "y0": 38.0,
+     "y1": 42.8,
+     "round": 0.5,
+     "_src": "act4a"
+    },
+    {
+     "x0": 656.0,
+     "x1": 676.2,
+     "y0": 38.0,
+     "y1": 50.0,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 676.0,
+     "x1": 702.2,
+     "y0": 38.0,
+     "y1": 56.0,
+     "round": 2.2,
+     "_src": "act4a"
+    },
+    {
+     "x0": 690.0,
+     "x1": 694.0,
+     "y0": 25.6,
+     "y1": 38.2,
+     "round": 0.4,
+     "_src": "act4a"
+    },
+    {
+     "x0": 702.0,
+     "x1": 728.2,
+     "y0": 50.0,
+     "y1": 60.0,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 686.0,
+     "x1": 702.2,
+     "y0": 26.0,
+     "y1": 33.8,
+     "round": 1.4,
+     "_src": "act4a"
+    },
+    {
+     "x0": 702.0,
+     "x1": 728.2,
+     "y0": 26.0,
+     "y1": 45.8,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 728.0,
+     "x1": 752.2,
+     "y0": 26.0,
+     "y1": 52.0,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 728.0,
+     "x1": 754.2,
+     "y0": 38.0,
+     "y1": 52.0,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 752.0,
+     "x1": 780.2,
+     "y0": 38.0,
+     "y1": 50.0,
+     "round": 2.0,
+     "_src": "act4a"
+    },
+    {
+     "x0": 780.0,
+     "x1": 800.2,
+     "y0": 38.0,
+     "y1": 62.0,
+     "round": 2.2,
+     "_src": "act4a"
+    },
+    {
+     "x0": 800.0,
+     "x1": 802.2,
+     "y0": 38.0,
+     "y1": 42.6,
+     "round": 0.4,
+     "_src": "act4a"
     }
    ]
   },
@@ -12040,10 +13561,11 @@
     "w": 1.2,
     "h": 5.0,
     "flags": [
-     "act4.unlocked"
+     "Act3Completed"
     ],
-    "label": "Más allá late el Santuario del Pulso. (Acto IV: en desarrollo)",
-    "_src": "act3e"
+    "label": "Una membrana pesada late hacia el Santuario del Pulso.",
+    "_src": "act3e",
+    "openMessage": "La membrana se abre: el Santuario del Pulso."
    }
   ],
   "currents": [
@@ -12108,6 +13630,14 @@
     "label": "Abrir la compuerta del túnel",
     "message": "El túnel bajo la arena queda abierto hacia la Antecámara.",
     "_src": "act3d"
+   },
+   {
+    "id": "act4.seal.systole",
+    "x": 783.6,
+    "y": 49.8,
+    "label": "Abrir la válvula sistólica",
+    "message": "La válvula sistólica late. Falta el otro ritmo.",
+    "_src": "act4a"
    }
   ]
  },
@@ -12577,6 +14107,52 @@
    "health": 5,
    "zone": 2.0,
    "_src": "act3p"
+  },
+  {
+   "kind": "immune",
+   "profile": "a4_echo",
+   "x": 685.0,
+   "y": 37.8,
+   "health": 8,
+   "zone": 2.2,
+   "_src": "act4a"
+  },
+  {
+   "kind": "macrophage",
+   "profile": "a4_crawler",
+   "x": 718.0,
+   "y": 25.8,
+   "health": 6,
+   "zone": 3.0,
+   "_src": "act4a"
+  },
+  {
+   "kind": "fragment",
+   "profile": "a4_defender",
+   "variant": "agile",
+   "x": 694.0,
+   "y": 25.8,
+   "health": 10,
+   "zone": 2.4,
+   "_src": "act4a"
+  },
+  {
+   "kind": "parasite",
+   "profile": "a4_drifter",
+   "x": 741.0,
+   "y": 48.0,
+   "health": 4,
+   "zone": 2.4,
+   "_src": "act4a"
+  },
+  {
+   "kind": "spore",
+   "profile": "a4_sprout",
+   "x": 722.0,
+   "y": 49.8,
+   "health": 5,
+   "zone": 1.0,
+   "_src": "act4a"
   }
  ],
  "rooms": [
@@ -13225,6 +14801,76 @@
    "y0": 37.2,
    "y1": 50.0,
    "_src": "act3e"
+  },
+  {
+   "id": "a4iv00",
+   "name": "IV00 · Umbral de la Ciudad Herida",
+   "area": "sanctuary",
+   "x0": 656.0,
+   "x1": 676.0,
+   "y0": 37.2,
+   "y1": 50.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv01",
+   "name": "IV01 · Venas del Último Eco",
+   "area": "sanctuary",
+   "x0": 676.0,
+   "x1": 702.0,
+   "y0": 37.2,
+   "y1": 56.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv02",
+   "name": "IV02 · Galería de las Espadas",
+   "area": "sanctuary",
+   "x0": 702.0,
+   "x1": 728.0,
+   "y0": 49.2,
+   "y1": 60.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv03",
+   "name": "IV03 · Ventrículo Caído",
+   "area": "sanctuary",
+   "x0": 686.0,
+   "x1": 752.0,
+   "y0": 25.2,
+   "y1": 37.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv04",
+   "name": "IV04 · Puente de Resonancia",
+   "area": "sanctuary",
+   "x0": 728.0,
+   "x1": 754.0,
+   "y0": 37.2,
+   "y1": 52.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv05",
+   "name": "IV05 · Cámara de los Ecos",
+   "area": "sanctuary",
+   "x0": 754.0,
+   "x1": 780.0,
+   "y0": 37.2,
+   "y1": 50.0,
+   "_src": "act4a"
+  },
+  {
+   "id": "a4iv06",
+   "name": "IV06 · Torre de Sincronía",
+   "area": "sanctuary",
+   "x0": 780.0,
+   "x1": 800.0,
+   "y0": 37.2,
+   "y1": 62.0,
+   "_src": "act4a"
   }
  ],
  "links": [
@@ -13781,6 +15427,62 @@
    "kind": "shortcut",
    "requiresFlag": "act3.conduit.echo",
    "_src": "act3e"
+  },
+  {
+   "a": "a3c25",
+   "b": "a4iv00",
+   "kind": "path",
+   "requiresFlag": "Act3Completed",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv00",
+   "b": "a4iv01",
+   "kind": "path",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv01",
+   "b": "a4iv02",
+   "kind": "vertical",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv01",
+   "b": "a4iv03",
+   "kind": "vertical",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv02",
+   "b": "a4iv04",
+   "kind": "path",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv03",
+   "b": "a4iv04",
+   "kind": "shortcut",
+   "requiresFlag": "act4.lift.ventricle",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv03",
+   "b": "a4iv05",
+   "kind": "vertical",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv04",
+   "b": "a4iv05",
+   "kind": "path",
+   "_src": "act4a"
+  },
+  {
+   "a": "a4iv05",
+   "b": "a4iv06",
+   "kind": "path",
+   "_src": "act4a"
   }
  ],
  "objectives": [
@@ -14015,6 +15717,24 @@
    "doneFlag": "Act3Completed",
    "requires": "A3_CityAftermathSeen",
    "_src": "act3e"
+  },
+  {
+   "id": "act4.obj.sanctuary",
+   "text": "Cruzad el Santuario del Pulso hacia su corazón",
+   "x": 790.0,
+   "y": 37.8,
+   "doneFlag": "act4.seal.diastole",
+   "requires": "Act3Completed",
+   "_src": "act4a"
+  },
+  {
+   "id": "act4.obj.last_sync",
+   "text": "Abrid juntos la Torre de Sincronía",
+   "x": 799.0,
+   "y": 37.8,
+   "doneFlag": "act4.gate.last_sync",
+   "requires": "act4.seal.diastole",
+   "_src": "act4a"
   }
  ]
 }

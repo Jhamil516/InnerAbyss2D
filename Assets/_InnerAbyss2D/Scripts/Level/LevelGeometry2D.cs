@@ -13,6 +13,12 @@ namespace InnerAbyss2D.Gameplay
         public float x0, x1, top;
         /// <summary>Hand-authored anatomy: auto | branch | nodule | membrane (auto probes nearby solids).</summary>
         public string kind;
+        /// <summary>Illustrated skin (Resources/Npcs/Village path, e.g. "act4/pad_a") drawn instead of the generated surface.</summary>
+        public string art;
+        /// <summary>Where the walkable top lies in the art, as a fraction of its height from the top edge (0 = the very top).</summary>
+        public float artTop = .08f;
+        /// <summary>Art width relative to the collider (the painted rim overhangs the walkable span a little).</summary>
+        public float artScale = 1.12f;
 
         public SurfaceKind2D Kind => kind switch
         {
@@ -147,7 +153,12 @@ namespace InnerAbyss2D.Gameplay
             RestyleScenePlatforms(root, set.restyleMaxX, masses);
             BuildMasses(root, masses);
             Physics2D.SyncTransforms();
-            if (set.platforms != null) foreach (var p in set.platforms) Platform(p.x0, p.x1, p.top, root, "Membrane platform", p.Kind, true);
+            if (set.platforms != null)
+                foreach (var p in set.platforms)
+                {
+                    if (!string.IsNullOrEmpty(p.art) && VillagePiece2D.Exists(p.art)) ArtPlatform(p, root);
+                    else Platform(p.x0, p.x1, p.top, root, "Membrane platform", p.Kind, true);
+                }
             if (set.bridges != null) foreach (var b in set.bridges) ShortcutBridge2D.Create(b, root);
             if (set.movers != null) foreach (var m in set.movers) MovingPlatform2D.Create(m, root);
             if (set.gates != null) foreach (var g in set.gates) AbilityGate2D.Create(g, root);
@@ -315,6 +326,31 @@ namespace InnerAbyss2D.Gameplay
             OrganicTerrain2D.Variant = tintLayout != null ? tintLayout.TerrainVariantAt((x0 + x1) * .5f) : null;
             OrganicTerrain2D.BuildSurface(go.transform, Mathf.Min(x0, x1), Mathf.Max(x0, x1), top, seed, kind, supports);
             OrganicTerrain2D.Variant = null;
+            ApplyRegionTint(go, (x0 + x1) * .5f);
+            return go;
+        }
+
+        /// <summary>
+        /// A one-way platform drawn with an illustrated piece (Acto IV sheets): the same collider and effector as a generated
+        /// platform; the art is scaled to the span and seated so its painted walkable top meets the collider top.
+        /// </summary>
+        public static GameObject ArtPlatform(GeoPlatform2D p, Transform root)
+        {
+            float x0 = Mathf.Min(p.x0, p.x1), x1 = Mathf.Max(p.x0, p.x1), w = x1 - x0;
+            var go = new GameObject($"Art platform {p.art} [{x0:0.#}..{x1:0.#}]");
+            go.layer = GroundLayer;
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3((x0 + x1) * .5f, p.top - .15f, 0f);
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(w, .3f);
+            box.usedByEffector = true;
+            var effector = go.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 160f;
+            var tex = Resources.Load<Texture2D>("Npcs/Village/" + p.art);
+            float artWidth = w * Mathf.Max(.5f, p.artScale);
+            float ppu = tex.width / Mathf.Max(.1f, artWidth);
+            var r = NpcArt2D.Part("Village/" + p.art, go.transform, new Vector2(.5f, 1f - Mathf.Clamp01(p.artTop)), new Vector2(0f, .15f), ppu, 1f, -6);
             ApplyRegionTint(go, (x0 + x1) * .5f);
             return go;
         }

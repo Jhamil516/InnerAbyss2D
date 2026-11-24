@@ -996,7 +996,9 @@ namespace InnerAbyss2D.EditorTests
             Capture("act3_c25_pulse_reveal");
             yield return WaitFor(() => GameSession.HasFlag("Act3Completed") && !director.IsLocked, 10f);
             Assert.IsTrue(GameSession.HasFlag("Act3Completed"), "escena 24 · Act3Completed");
-            Assert.IsFalse(FindBy<FlowDoor2D>(x => x.Id == "act4.door.pulse").IsOpen, "Act IV is not opened by this build");
+            var pulseDoor = FindBy<FlowDoor2D>(x => x.Id == "act4.door.pulse");
+            yield return WaitFor(() => pulseDoor.IsOpen, 3f);
+            Assert.IsTrue(pulseDoor.IsOpen, "the close of the act opens the way to the Santuario del Pulso (Acto IV)");
             Assert.NotNull(BossAudio2D.Cue(BossCue2D.FriendshipPhrase));
             yield return Visit(cero, kael, new Vector2(648.0f, F25 + .1f), "act3_c25_door");
             // the act never closes the map: the way back is free

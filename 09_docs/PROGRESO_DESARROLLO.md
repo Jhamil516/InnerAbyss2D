@@ -18,7 +18,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
-| **IV — Santuario / Núcleo** | ⬜ | Sin empezar. |
+| **IV — Santuario del Pulso** | 🟡 incremento 2 de 8 · 🧪 | Zona común IV00–IV06 (7 de 22 espacios): mirada atrás a la Ciudad, eco de las espadas hermanas, ecos de la Aldea, del Bosque según D1 y de la enfermería, última Sincronía. Siguiente: IV07–IV08 (inyección y elección D2). |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
@@ -181,6 +181,26 @@ Fuente: `09_docs/acto_3/INNER_ABYSS_Acto_III_Guion_Mapa_Claude.md` (guion v1.0) 
 - **«There are no audio listeners in the scene» (×288):** `SC_Boot` y `SC_MainMenu` tienen cámara pero ningún AudioListener. `AudioListenerGuard2D` garantiza exactamente uno (el de la escena si lo trae; si no, uno propio que sigue a la cámara; apaga los sobrantes). Sin tocar escenas.
 - **Mapa:** los nombres de región y de sala eran hijos del contenido del mapa y se escalaban con él, así que se solapaban igual a cualquier zoom. Ahora tienen tamaño constante en pantalla y se colocan por prioridad (región actual y salas cercanas primero); un nombre que chocaría espera a que el zoom los separe.
 - Informativos: los avisos `[LevelGeometry2D] hid scene placeholder …` son registros de que se ocultaron sprites `TEMP_*` de la escena (no errores). La advertencia de Visual Studio viene de la preferencia del Editor que apunta a `C:\Program Files\Microsoft Visual Studio\18` (carpeta vacía): ajena al juego; se corrige en *Edit › Preferences › External Tools* eligiendo VS Code (instalado).
+
+## 5c. Acto IV — Santuario del Pulso (en curso)
+
+Fuente: `09_docs/Acto_4/` — guion de producción, mapa técnico de 22 espacios, referencia canónica de Cero y Kael, seis interiores pintados y tres hojas de producción (piezas de plataforma, piezas de decorado y cinco criaturas, con alfa real). Las láminas conceptuales con texto son solo referencia: contienen un jefe «El Núcleo», «El Director» y personajes (Lira, Varo, Nex) que **no son canon** (el jefe final es el duelo Cero contra Kael).
+
+### Auditoría (incremento 1)
+- **Encaja con el proyecto:** todo el juego vive en una escena con salas por datos, así que el Acto IV continúa al este de C25 (x ≥ 656), sin escenas nuevas. El guardado protegido previo a D2 ya existe (`SaveSystem.WriteFork` / `GameSession.SaveFork` / `Load(…, fromFork)` con test). Hay bloqueo de Tab (`SetSwitchingAllowed`) y un compañero «retenido» (`CompanionHeld`) reutilizable tras D2. La Sincronía y las compuertas dobles, la estructura de jefe duelista (Guardián del Umbral), los avisos legibles, la reducción de destellos y la escala de texto ya existen. El mapa solo dibuja salas visitadas, así que la ruta no elegida queda oculta sola.
+- **Falta construir:** perfil global de finales (independiente de la ranura), persecuciones con derrumbe, duelo con los rigs de Cero/Kael como jefe, cinemáticas de los dos finales, menú «Revive la decisión», ocultar al compañero tras D2.
+- **Incompatibilidad a señalar:** el guion supone que al final del Acto III «la Aldea del Flujo está enferma»; el Acto III construido no vuelve a la Aldea. El Acto IV lo evoca con ecos (no muestra a los aldeanos resucitados) y no lo contradice.
+- **Arte:** las hojas no son rigs por piezas de Cero y Kael (son ilustraciones frontales); se mantienen los rigs actuales y la inyección se hará con capas superpuestas, como pide el guion.
+
+### Incremento 2 — zona común IV00–IV06 (2026-11-24)
+- **Arte de producción** (`cut_act4.py`): limpieza del halo rojo/magenta de las hojas, 63 piezas con nombre (`Npcs/Village/act4/`), 5 criaturas (`Enemies/act4/`), los seis interiores como fondos lejanos con parallax (`bg_1…6`) y el juego de terreno `_act4` (tono rosa de las hojas, brillo del Acto III). Mapas normales para todo.
+- **Plataformas ilustradas:** una plataforma puede llevar `art` (pieza de la hoja) en lugar de la superficie generada, con el mismo colisionador y la parte pisable alineada (`GeoPlatform2D.art/artTop/artScale`).
+- **Salas:** IV00 Umbral de la Ciudad Herida (IV-01: la cámara mira atrás, a la Ciudad) · IV01 Venas del Último Eco (subida, IV-02; un hueco baja a IV03) · IV02 Galería de las Espadas (IV-03: el grabado de las espadas hermanas, se examina con E) · IV03 Ventrículo Caído (bajada; la arteria de retorno despierta como atajo a IV04) · IV04 Puente de Resonancia (pulsos de presión a su ritmo, IV-04; costra que corta Kael, con el ventrículo como paso lateral; bucle IV01–02–04–03) · IV05 Cámara de los Ecos (IV-05 Aldea, IV-06 Bosque según D1 con línea neutra para partidas sin D1, IV-07 enfermería en sombras) · IV06 Torre de Sincronía (IV-08: ancla diastólica con el Impacto de Kael, válvula sistólica tras el velo con la Infiltración de Cero, y la Sincronía juntos). Todos los escalones obligatorios son de un salto.
+- **Ecos** (`EchoInteractable2D`, entrada `echo`): se examinan con E, nunca son recursos; sus líneas eligen sección según D1.
+- **Enemigos del Acto IV** (pocos y compuestos): Eco Inmunológico (escudado), Rastreador, Defensor Inyectado (élite opcional), Membrana Errante (voladora en su zona), Brote Infeccioso (enraizado).
+- **Música:** contexto propio `Sanctuary` (procedural hasta tener pista).
+- **Tests:** `InnerAbyssAct4Tests` (zona común completa) y conteo de salas del Acto IV en el test de núcleo; el test del cierre del Acto III ahora comprueba que la puerta del Santuario se abre.
+- **Pendiente de este incremento:** revisión visual humana; el elevador del atajo usa el arte de los elevadores del Acto III.
 
 ## 6. Errores encontrados y corregidos
 
