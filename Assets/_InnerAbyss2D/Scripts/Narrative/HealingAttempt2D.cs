@@ -407,6 +407,13 @@ namespace InnerAbyss2D.Gameplay
             return go.transform;
         }
 
+        /// <summary>Moves every segment to a sorting layer (an overlay that must cover the painted backdrops).</summary>
+        public void SetSorting(string layer, int order)
+        {
+            foreach (var r in renderers)
+                if (r != null) { r.sortingLayerName = layer; r.sortingOrder = order + (halos.Contains(r.transform) ? 0 : 1); }
+        }
+
         public void Grow(float k)
         {
             float u = Mathf.Clamp01((k - delay) / Mathf.Max(.05f, 1f - delay));

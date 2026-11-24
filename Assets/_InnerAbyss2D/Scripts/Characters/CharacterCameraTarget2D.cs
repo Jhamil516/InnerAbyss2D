@@ -23,6 +23,9 @@ namespace InnerAbyss2D.Characters
         public Vector3? OverridePosition { get; set; }
         /// <summary>Smoothing used while <see cref="OverridePosition"/> is set (slow, cinematic moves).</summary>
         public float OverrideSmoothTime { get; set; } = 1.2f;
+        /// <summary>Stable lookahead (Acto IV chases): the frame leads in the direction of the run, eased in and out.</summary>
+        public Vector3 Lookahead { get; set; }
+        private Vector3 lookaheadNow;
         [SerializeField, Range(0f, 1f)] private float focusWeight = .35f;
         private Vector3 smoothedPosition;
         private bool hasSmoothed;
@@ -58,6 +61,8 @@ namespace InnerAbyss2D.Characters
             if (target == null && !OverridePosition.HasValue) return;
             if (target == null) { SnapTo(Vector3.SmoothDamp(transform.position, OverridePosition.Value, ref smoothVelocity, OverrideSmoothTime)); return; }
             Vector3 desired = target.position + targetOffset;
+            lookaheadNow = Vector3.MoveTowards(lookaheadNow, Lookahead, 3f * Time.deltaTime);
+            desired += lookaheadNow;
             if (FocusPoint.HasValue) desired = Vector3.Lerp(desired, FocusPoint.Value, focusWeight);
             if (OverridePosition.HasValue) desired = OverridePosition.Value;
             if (preserveZ) desired.z = fixedZ;

@@ -154,6 +154,7 @@ namespace InnerAbyss2D.Gameplay
             if (Vector2.Distance(chosen.transform.position, transform.position) > 2.5f) chosen.TryWarpTo((Vector2)transform.position + Vector2.up * .1f);
             GameSession.SetFlag(route == CharacterId.Cero ? FinalRoute2D.CeroFlag : FinalRoute2D.KaelFlag);
             GameSession.SetFlag(FinalRoute2D.CommittedFlag);
+            GameSession.Data.decisionActIV = route == CharacterId.Cero ? 0 : 1;   // the save's own decision field (D2)
             d.SnapshotHealthToSave();
             GameSession.Save(FinalRoute2D.CommittedFlag);
             // IV-13 · the separation: the other one goes through the other membrane, which closes behind him
