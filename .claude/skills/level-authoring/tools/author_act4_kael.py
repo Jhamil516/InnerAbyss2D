@@ -142,7 +142,7 @@ E(t({'type': 'echo', 'id': 'A4K_MandatesRecordSeen', 'label': 'un registro de co
     L('Registro', 'Capacidad defensiva amplificada. Autonomía decreciente. Prioridad única: eliminar amenaza.'),
     L('Kael', 'Me dieron fuerza... a cambio de obedecer.')]}))
 # K05: the chase and the pieces it owns
-E(t({'type': 'collapse_chase', 'id': CHASE, 'x0': 932.0, 'x1': 982.5, 'y': 35.8, 'tx': 925.0, 'ty': F, 'h': 3.0, 'style': 'cyan',
+E(t({'type': 'collapse_chase', 'id': CHASE, 'x0': 932.0, 'x1': 982.5, 'y': 35.8, 'tx': 925.0, 'ty': F, 'h': 3.6, 'style': 'cyan',
      'lines': [L('Kael', '¡No dejaré que decidas por mí!'), L('Eco de la inyección', 'Cumplir protocolo.')]}))
 for i, (x0, x1, top, art) in enumerate(((938.6, 941.6, 35.8, 'pad_c'), (943.0, 946.0, 33.8, 'pad_a'), (956.8, 959.8, 35.4, 'pad_b'),
                                         (961.0, 964.0, 36.6, 'pad_d'), (976.0, 979.0, 35.8, 'pad_e')), 1):

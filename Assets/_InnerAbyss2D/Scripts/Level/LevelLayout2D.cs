@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | pressure_gate | final_duel
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | collapse_section | falling_hazard | pressure_gate | final_duel
         public string id;
         public string label;
         public float x;
@@ -21,6 +21,11 @@ namespace InnerAbyss2D.Gameplay
         public string requiresFlag; // present only once this story flag exists (refugees after the disaster)
         public string hideFlag;     // gone once this story flag exists (patients evacuated, a family that moved on)
         public float tx, ty;        // vein_conduit: where it leads (ground point)
+        // collapse_section (Acto IV escapes): trigger size (w × h is taken from w and the span), axis (dx, dy), span across the
+        // axis (s0..s1), finish point (fx, fy), a fall below kill is a hit, camera zoom, front lead, group (the escape), final, chained
+        public float w, dx, dy, s0, s1, fx, fy, kill, zoom, lead;
+        public string group;
+        public bool final, chained;
     }
 
     [Serializable]
@@ -369,8 +374,13 @@ namespace InnerAbyss2D.Gameplay
                 case "final_threshold": return FinalThreshold2D.Create(e.style, e.label, p, new Vector2(e.tx, e.ty), e.lines);
                 // Acto IV · the routes: platforms that give way, chases by collapse (x0..x1 = start..finish, tx = front start,
                 // ty = finish floor, h = speed, style = green | cyan)
-                case "crumble": return Crumble2D.Create(e.id, e.x0, e.x1, e.y, e.style, e.h);
+                case "crumble": return Crumble2D.Create(e.id, e.x0, e.x1, e.y, e.style, e.h, e.final);   // final = a solid slab
                 case "collapse_chase": return CollapseChase2D.Create(e.id, e.x0, e.x1, e.y, e.tx, e.ty, e.h, e.style, e.lines);
+                case "collapse_section":
+                    return CollapseChase2D.CreateSection(e.id, e.group, p, new Vector2(e.w > 0f ? e.w : 2f, e.amount > 1 ? e.amount : 5f),
+                        new Vector2(e.dx, e.dy), e.s0, e.s1, new Vector2(e.tx, e.ty), new Vector2(e.fx, e.fy), e.h, e.style, e.lines,
+                        e.final, e.chained, e.kill, e.zoom, e.lead);
+                case "falling_hazard": return FallingHazard2D.Create(e.style, p, e.h);
                 // a containment membrane that exhales pressure waves (h = height, tx = period, ty = wave range, style = east | west,
                 // label = a one-time hint)
                 case "pressure_gate": return PressureGate2D.Create(e.id, p, e.h, e.tx, e.ty, e.style, e.label);

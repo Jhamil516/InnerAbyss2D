@@ -497,7 +497,7 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(.6f);
             var cero = director.Cero;
             var kael = director.Kael;
-            foreach (var id in new[] { "a4c01", "a4c02", "a4c03", "a4c04", "a4c05", "a4c06" })
+            foreach (var id in new[] { "a4c01", "a4c02", "a4c03", "a4c04", "a4c05a", "a4c05b", "a4c05c", "a4c05d", "a4c05e", "a4c05f", "a4c06" })
                 Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == id && r.area == "sanctuary"), "room " + id);
             Assert.AreSame(cero, director.Active, "the route of Cero is played by Cero alone");
             Assert.IsFalse(director.Switcher.SwitchingAllowed);
@@ -566,78 +566,203 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(wall.IsOpen, "the Ruptura opens the inverted artery");
             health.RestoreFull(.1f);
 
-            // IV-C05: the green collapse
-            var chase = CollapseChase2D.Find("act4.chase.green");
-            Assert.NotNull(chase);
-            Assert.AreEqual(CollapseChase2D.Phase.Dormant, chase.Current);
-            cero.TryWarpTo(new Vector2(921.5f, 53.9f));
+            // IV-C05: the escape — ten sections of one collapse (A … F), checkpoints at every transition
+            string[] order = { "act4.esc.a", "act4.esc.b", "act4.esc.c1", "act4.esc.c2", "act4.esc.d", "act4.esc.e1", "act4.esc.e2", "act4.esc.e3", "act4.esc.f1", "act4.esc.f2" };
+            var sections = new System.Collections.Generic.List<CollapseChase2D>();
+            foreach (var id in order)
+            {
+                var s = CollapseChase2D.Find(id);
+                Assert.NotNull(s, id);
+                Assert.AreEqual("act4.chase.green", s.Group, "one escape");
+                Assert.AreEqual(CollapseChase2D.Phase.Dormant, s.Current);
+                sections.Add(s);
+            }
+            Assert.IsTrue(sections[9].IsFinal, "only the last section saves and seals");
+            int ups = 0, downs = 0, lefts = 0, rights = 0;
+            foreach (var s in sections) { if (s.Direction.y > 0) ups++; else if (s.Direction.y < 0) downs++; else if (s.Direction.x < 0) lefts++; else rights++; }
+            Assert.GreaterOrEqual(ups, 2, "ascents"); Assert.GreaterOrEqual(downs, 3, "descents"); Assert.GreaterOrEqual(lefts, 2, "escapes back west");
+            float faster = 0f;
+            foreach (var s in sections) if (s.Direction.y == 0f) faster = Mathf.Max(faster, s.Speed);
+            Assert.Greater(faster, 4.4f, "the collapse runs faster than before (3.4)");
+            float pathLength = 0f;
+            for (int i = 0; i < sections.Count; i++)
+                pathLength += Mathf.Abs(sections[i].ProgressOf(sections[i].FinishPoint) - sections[i].ProgressOf(sections[i].transform.position));
+            Debug.Log($"[ESCAPE] path length {pathLength:0} u over {sections.Count} sections");
+            Assert.Greater(pathLength, 450f, "a long escape (the old one was 59 u)");
+
+            // the reach of every mandatory step (Cero: double ≤ reach(1), triple ≤ reach(2))
+            foreach (var (from, to) in new[] { (51.8f, 55.8f), (55.8f, 57.8f), (57.8f, 61.4f), (61.4f, 65.0f), (67.4f, 71.4f), (71.4f, 75.4f), (80.2f, 84.2f),
+                                               (84.2f, 88.2f), (94.0f, 98.0f), (98.0f, 102.0f), (102.0f, 106.0f) })
+                Assert.LessOrEqual(to - from, reach(1), $"ascent step {from}→{to} (double jump)");
+            foreach (var (from, to) in new[] { (75.4f, 80.2f), (88.2f, 94.0f), (61.0f, 67.0f), (40.0f, 46.0f) })
+            {
+                Assert.LessOrEqual(to - from, reach(2), $"triple-jump step {from}→{to}");
+                Assert.Greater(to - from, reach(1) - .3f, $"{from}→{to} asks for the triple jump");
+            }
+            // energy right before every Ruptura (and the restart refills it)
+            foreach (var wallId in new[] { "act4.esc.d.rupture", "act4.esc.f.rupture" })
+            {
+                var g = Gate(wallId);
+                Assert.NotNull(g, wallId);
+                int nodes = 0;
+                foreach (var n in Object.FindObjectsByType<ResourceNode2D>())
+                {
+                    float dx = Mathf.Abs(n.transform.position.x - g.transform.position.x), dy = Mathf.Abs(n.transform.position.y - g.transform.position.y);
+                    if (dx < 8f && dy < 12f) nodes++;   // the gate's position is the centre of its (tall) wall
+                }
+                Assert.GreaterOrEqual(nodes, 2, "two energy nodes before " + wallId + " (Ruptura costs 2)");
+            }
+
+            // A · the first collapse: a chamber that seemed stable
+            cero.TryWarpTo(new Vector2(925.0f, 53.9f));
             yield return Wait(.4f);
-            cero.TryWarpTo(new Vector2(924.6f, 53.9f));
+            cero.TryWarpTo(new Vector2(931.0f, 53.9f));
+            yield return RawFrames(1.0f);
+            Capture("act4_esc_a_intro");
+            yield return WaitFor(() => sections[0].Current == CollapseChase2D.Phase.Running, 12f);
+            Assert.AreEqual(CollapseChase2D.Phase.Running, sections[0].Current, "the first collapse");
             yield return RawFrames(.6f);
-            Capture("act4_c05_intro");
-            yield return WaitFor(() => chase.Current == CollapseChase2D.Phase.Running, 8f);
-            Assert.AreEqual(CollapseChase2D.Phase.Running, chase.Current, "the conduit breaks behind her");
-            float startFront = chase.FrontX;
-            Assert.LessOrEqual(startFront, 924.6f - 6.5f, "the collapse starts behind with a fair lead");
-            // she runs ahead to the intermediate checkpoint; the pieces behind warn before they fall
-            cero.TryWarpTo(new Vector2(951.5f, 49.9f));
-            int hpBefore = health.CurrentHealth;
-            var watched = Piece("act4.chase.green/04");
-            bool warned = false, shot = false;
-            for (float end = Time.realtimeSinceStartup + 12f; Time.realtimeSinceStartup < end && watched.Current != Crumble2D.State.Fallen;)
+            Capture("act4_esc_a");
+            var watched = Piece("act4.esc.a/02");
+            bool warned = false;
+            cero.TryWarpTo(new Vector2(958.5f, 53.5f));
+            for (float end = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < end && watched.Current != Crumble2D.State.Fallen;)
             {
                 if (watched.Current == Crumble2D.State.Warning) warned = true;
-                if (!shot && watched.Current == Crumble2D.State.Warning) { shot = true; Capture("act4_c05_warning"); }
                 yield return null;
             }
             Assert.IsTrue(warned, "a piece warns before it falls");
             Assert.AreEqual(Crumble2D.State.Fallen, watched.Current, "and falls when the collapse arrives");
-            Assert.Greater(chase.FrontX, startFront + 15f, "the collapse advances");
-            Assert.Less(Vector2.Distance(new Vector2(951.5f, 49.8f), GameSession.RetryCheckpoint.position), .3f, "the intermediate checkpoint is registered");
-            // standing still: the collapse reaches her — one point of health, back to the checkpoint, the same lead again
-            bool framed = false;
-            for (float end = Time.realtimeSinceStartup + 8f; Time.realtimeSinceStartup < end && chase.Hits == 0;)
-            {
-                if (!framed && chase.FrontX > 947.6f) { framed = true; Capture("act4_c05_front"); }
-                yield return null;
-            }
-            Assert.AreEqual(1, chase.Hits, "the collapse reaches her");
-            Assert.AreEqual(hpBefore - 1, health.CurrentHealth, "it costs one point of health");
-            Assert.Less(Mathf.Abs(cero.transform.position.x - 951.5f), 1f, "back at the intermediate checkpoint");
-            Assert.AreEqual(951.5f - CollapseChase2D.Lead, chase.FrontX, .6f, "the same lead every retry");
-            Assert.AreEqual(Crumble2D.State.Solid, Piece("act4.chase.green/05").Current, "the pieces ahead stand again");
-            yield return RawFrames(.4f);
-            Capture("act4_c05_retry");
-            // she makes it across
-            cero.TryWarpTo(new Vector2(973.0f, 55.5f));
-            yield return RawFrames(.5f);
-            Capture("act4_c05_run");
-            cero.TryWarpTo(new Vector2(984.0f, 49.9f));
-            yield return WaitFor(() => GameSession.HasFlag("act4.chase.green"), 3f);
-            Assert.IsTrue(GameSession.HasFlag("act4.chase.green"), "act4.chase.green");
-            Assert.IsTrue(SavedFlag("act4.chase.green"), "saved after the chase");
-            yield return WaitFor(() => GameObject.Find("Collapsed corridor (sealed)") != null, 4f);
-            Assert.NotNull(GameObject.Find("Collapsed corridor (sealed)"), "the corridor stays collapsed behind");
+            Assert.IsFalse(watched.IsSolid, "a fallen piece no longer holds anyone (visual and collision in sync)");
 
-            // IV-C06: the antechamber — silence, a free sanctuary, the sister blade
-            yield return Visit(cero, cero, new Vector2(995.0f, 49.9f), "act4_c06", .3f);
+            // through each section: its trigger starts it (the previous one hands over), its finish ends it
+            string[] captures = { null, "act4_esc_b", "act4_esc_c1", "act4_esc_c2", "act4_esc_d", "act4_esc_e1", "act4_esc_e2", "act4_esc_e3", "act4_esc_f1", "act4_esc_f2" };
+            for (int i = 0; i < sections.Count; i++)
+            {
+                var s = sections[i];
+                if (i > 0)
+                {
+                    cero.TryWarpTo((Vector2)s.transform.position + Vector2.up * .1f);
+                    yield return WaitFor(() => s.Current == CollapseChase2D.Phase.Running, 6f);
+                    Assert.AreEqual(CollapseChase2D.Phase.Running, s.Current, s.Id + " starts at its trigger");
+                    Assert.AreNotEqual(CollapseChase2D.Phase.Running, sections[i - 1].Current, "one front at a time");
+                    yield return RawFrames(1.1f);
+                    if (captures[i] != null) Capture(captures[i]);
+                }
+                if (s.Id == "act4.esc.b")
+                {
+                    // the collapse rises below: stand still on the middle slab — a hit, back with the same lead and full energy
+                    cero.TryWarpTo(new Vector2(989.0f, 80.3f));
+                    yield return RawFrames(.3f);
+                    Assert.Less(Vector2.Distance(new Vector2(989f, 80.2f), GameSession.RetryCheckpoint.position), .4f, "the middle checkpoint of the ascent");
+                    GameSession.TrySpendEnergy(GameSession.Data.energy);
+                    int hp0 = health.CurrentHealth, hits0 = s.Hits;
+                    yield return WaitFor(() => s.Hits > hits0, 20f);
+                    Assert.Greater(s.Hits, hits0, "the rising collapse reaches her");
+                    Assert.AreEqual(hp0 - 1, health.CurrentHealth, "one point of health");
+                    Assert.AreEqual(80.2f - s.LeadDistance, s.Front, .6f, "the same lead");
+                    Assert.Greater(GameSession.Data.energy, 0, "energy restored at the restart");
+                    yield return RawFrames(.4f);
+                    Capture("act4_esc_b_retry");
+                    health.RestoreFull(.1f);
+                }
+                if (s.Id == "act4.esc.c2")
+                {
+                    var hazards = Object.FindObjectsByType<FallingHazard2D>();
+                    Assert.GreaterOrEqual(hazards.Length, 3, "chunks that fall from above (marked first)");
+                    cero.TryWarpTo(new Vector2(1087.0f, 98.5f));
+                    for (float end = Time.realtimeSinceStartup + 6f; Time.realtimeSinceStartup < end;)
+                    {
+                        int drops = 0;
+                        foreach (var h in hazards) drops += h.Drops;
+                        if (drops > 0) break;
+                        yield return null;
+                    }
+                    int total = 0;
+                    foreach (var h in hazards) total += h.Drops;
+                    Assert.Greater(total, 0, "they fall while the descent runs");
+                    health.RestoreFull(.1f);
+                }
+                if (s.Id == "act4.esc.d")
+                {
+                    // Infiltración through the infected veil, then the Ruptura on the fragile wall (energy from the nodes)
+                    var veil = Gate("act4.esc.d.veil");
+                    cero.TryWarpTo(new Vector2(1139.6f, 67.1f));
+                    yield return RawFrames(.15f);
+                    yield return Push(cero, 4f, 1.5f, () => veil.IsOpen);
+                    Assert.IsTrue(veil.IsOpen, "Infiltración");
+                    yield return RuptureAt(cero, "act4.esc.d.rupture", new Vector2(1153.6f, 61.1f));
+                }
+                if (s.Id == "act4.esc.f1")
+                {
+                    // the floor gives way under her feet: she falls through the chamber of D to the bottom band
+                    cero.TryWarpTo(new Vector2(1117.0f, 80.1f));
+                    yield return WaitFor(() => cero.transform.position.y < 50f, 6f);
+                    Assert.Less(cero.transform.position.y, 50f, "the slab cracks and she falls through");
+                    health.RestoreFull(.1f);
+                }
+                if (s.Id == "act4.esc.f2")
+                {
+                    var veil = Gate("act4.esc.f.veil");
+                    cero.TryWarpTo(new Vector2(1083.4f, 46.1f));
+                    yield return RawFrames(.15f);
+                    yield return Push(cero, -4f, 1.5f, () => veil.IsOpen);
+                    Assert.IsTrue(veil.IsOpen, "Infiltración, again");
+                    yield return RuptureAt(cero, "act4.esc.f.rupture", new Vector2(1077.4f, 46.1f));
+                    yield return RawFrames(.3f);
+                    Capture("act4_esc_f2_last");
+                }
+                // she reaches the end of the section
+                cero.TryWarpTo(s.FinishPoint + Vector2.up * .1f - s.Direction * .2f + s.Direction * .6f);
+                yield return WaitFor(() => s.Current == CollapseChase2D.Phase.Done, 4f);
+                Assert.AreEqual(CollapseChase2D.Phase.Done, s.Current, s.Id + " is crossed");
+                health.RestoreFull(.1f);
+            }
+            Assert.IsTrue(GameSession.HasFlag("act4.chase.green"), "the escape is complete");
+            Assert.IsTrue(SavedFlag("act4.chase.green"), "saved after the escape");
+            yield return RawFrames(1.2f);
+            Capture("act4_esc_pullback");
+            yield return WaitFor(() => GameObject.Find("Collapsed corridor (sealed)") != null, 4f);
+            Assert.NotNull(GameObject.Find("Collapsed corridor (sealed)"), "the way behind stays collapsed");
+            foreach (var s in sections) Assert.AreEqual(CollapseChase2D.Phase.Done, s.Current, s.Id + " collapsed");
+
+            // IV-C06: the antechamber — the last safe point, a free sanctuary, the sister blade
+            yield return Visit(cero, cero, new Vector2(1050.0f, F + .1f), "act4_c06", .3f);
             for (float end = Time.realtimeSinceStartup + 2.2f; Time.realtimeSinceStartup < end && !Ui.Dialogue.IsOpen;) yield return null;
             yield return RawFrames(.6f);
             Capture("act4_c06_blade");
             yield return WaitFor(() => GameSession.HasFlag("A4C_AnteroomSeen") && !director.IsLocked, 14f);
             Assert.IsTrue(GameSession.HasFlag("A4C_AnteroomSeen"), "IV-C06");
-            Assert.NotNull(Find<Sanctuary2D>(s => s.transform.position.x > 986f && s.transform.position.x < 1004f), "a free sanctuary after the chase");
+            Assert.NotNull(Find<Sanctuary2D>(s => s.transform.position.x > 1042f && s.transform.position.x < 1074f), "a free sanctuary after the escape");
             foreach (var e in director.Layout.enemies)
-                Assert.IsFalse(e.x > 980f && e.x < 1010f && e.y > 44f, "no enemy between the post-chase checkpoint and the duel");
+                Assert.IsFalse(e.x > 1040f && e.x < 1076f && e.y < 46f, "no enemy between the post-escape checkpoint and the duel");
 
-            // reload: the chase is not repeated, Cero starts after it
+            // reload: the escape is not repeated, Cero starts after it (in front of the arena)
             Assert.IsTrue(GameSession.Load(GameSession.Slot));
             yield return ReloadScene();
-            Assert.Greater(director.Cero.transform.position.x, 981f, "the respawn is after the chase");
-            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.chase.green").Current, "the chase does not replay");
+            Assert.Less(Mathf.Abs(director.Cero.transform.position.x - 1068f), 6f, "the respawn is in the Antesala");
+            Assert.Less(director.Cero.transform.position.y, 42f);
+            foreach (var id in order) Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find(id).Current, id + " does not replay");
             Assert.NotNull(GameObject.Find("Collapsed corridor (sealed)"));
             Assert.AreSame(director.Cero, director.Active);
             yield return new ExitPlayMode();
+        }
+
+        /// <summary>Cero selects the Ruptura and opens a fragile wall (the energy nodes before it are touched first).</summary>
+        private static IEnumerator RuptureAt(CharacterMotor2D cero, string wallId, Vector2 stand)
+        {
+            var wall = Gate(wallId);
+            Assert.IsTrue(cero.GetComponent<PowerLoadout2D>().TrySelect(2), "Ruptura");
+            var power = cero.GetComponent<CharacterPower2D>();
+            for (float end = Time.realtimeSinceStartup + 8f; Time.realtimeSinceStartup < end && !wall.IsOpen;)
+            {
+                cero.TryWarpTo(stand);
+                cero.FaceDirection(wall.transform.position.x > stand.x ? 1 : -1);
+                if (GameSession.Data.energy < 2) GameSession.RestoreEnergyFull();
+                yield return null;
+                if (power.TryActivate()) yield return WaitFor(() => !power.IsCasting, 2f);
+            }
+            Assert.IsTrue(wall.IsOpen, "Ruptura opens " + wallId);
         }
 
         private static PressureWave2D WaveNear(CharacterMotor2D m, float distance)
@@ -780,7 +905,7 @@ namespace InnerAbyss2D.EditorTests
             // IV-K05: the cyan collapse — membranes only his guard opens, pieces that give way
             var chase = CollapseChase2D.Find("act4.chase.cyan");
             Assert.NotNull(chase);
-            Assert.Less(chase.Speed, 3.4f, "a speed adapted to Kael's base movement (slower than Cero's chase)");
+            Assert.Less(chase.Speed, 4.4f, "a speed adapted to Kael's base movement (slower than Cero's escape)");
             kael.TryWarpTo(new Vector2(929.6f, 35.9f));
             yield return Wait(.4f);
             kael.TryWarpTo(new Vector2(933.2f, 35.9f));
@@ -899,9 +1024,9 @@ namespace InnerAbyss2D.EditorTests
             var cero = director.Cero;
             var kael = director.Kael;
             Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == "a4b01"), "room B01");
-            int act4Rooms = 0;
-            foreach (var r in director.Layout.rooms) if (r.area == "sanctuary") act4Rooms++;
-            Assert.AreEqual(22, act4Rooms, "the 22 spaces of the Act IV");
+            var act4Spaces = new System.Collections.Generic.HashSet<string>();
+            foreach (var r in director.Layout.rooms) if (r.area == "sanctuary") act4Spaces.Add(r.id.StartsWith("a4c05") ? "a4c05" : r.id);
+            Assert.AreEqual(22, act4Spaces.Count, "the 22 spaces of the Act IV (C05 is drawn as six sections)");
             Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael is not in the world before the duel");
 
             // IV-C07 / F01: the friend in front of me
@@ -1272,8 +1397,8 @@ namespace InnerAbyss2D.EditorTests
             // Act IV, the duel of the route of Cero: after the chase
             yield return StartAtPoint("act4.duel.cero");
             Assert.AreSame(director.Cero, director.Active);
-            Assert.Less(Vector2.Distance(director.Cero.transform.position, new Vector2(991.5f, 49.8f)), 2f, "the antechamber of the sword");
-            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.chase.green").Current, "the chase is behind");
+            Assert.Less(Vector2.Distance(director.Cero.transform.position, new Vector2(1062.0f, 37.8f)), 2f, "the antechamber of the sword");
+            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.esc.f2").Current, "the escape is behind");
             Assert.AreEqual(2, director.Cero.ExtraAirJumps, "triple jump");
             Capture("actselect_duel_cero");
 

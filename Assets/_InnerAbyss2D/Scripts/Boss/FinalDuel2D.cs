@@ -39,8 +39,8 @@ namespace InnerAbyss2D.Gameplay
         private float minX, maxX, floorY;
         private DialogueLine2D[] lines;
         private GameplayDirector2D director;
-        private BoxCollider2D seal;
-        private SpriteRenderer sealVisual;
+        private BoxCollider2D seal, sealEast;
+        private SpriteRenderer sealVisual, sealEastVisual;
         private bool running;
 
         public DuelRival2D Rival { get; private set; }
@@ -69,6 +69,16 @@ namespace InnerAbyss2D.Gameplay
             d.seal.enabled = false;
             d.sealVisual = WorldArt2D.CreateSprite("membrane_gate", gate.transform, new Vector3(0f, -11f + 4f, 0f), 8f, new Color(1f, .6f, .75f, .9f), 2);
             d.sealVisual.enabled = false;
+            // the east mouth (the route of Cero arrives from the Antesala de la Espada at floor level)
+            var east = new GameObject("Duel seal (east)");
+            east.layer = LevelGeometry2D.GroundLayer;
+            east.transform.SetParent(go.transform, false);
+            east.transform.position = new Vector3(d.maxX + 1f, floor + 3f, 0f);
+            d.sealEast = east.AddComponent<BoxCollider2D>();
+            d.sealEast.size = new Vector2(.7f, 6f);
+            d.sealEast.enabled = false;
+            d.sealEastVisual = WorldArt2D.CreateSprite("membrane_gate", east.transform, Vector3.zero, 6f, new Color(1f, .6f, .75f, .9f), 2);
+            d.sealEastVisual.enabled = false;
             return d;
         }
 
@@ -94,7 +104,7 @@ namespace InnerAbyss2D.Gameplay
             var a = director.Active;
             if (a == null || director.IsLocked || director.IsDeathSequence) return;
             Vector2 p = a.transform.position;
-            if (p.x < minX + 1.5f || p.x > maxX || p.y < floorY - 1f || p.y > floorY + 3f || !a.IsGrounded) return;
+            if (p.x < minX + 1.5f || p.x > maxX - 1f || p.y < floorY - 1f || p.y > floorY + 3f || !a.IsGrounded) return;
             StartCoroutine(Begin());
         }
 
@@ -103,7 +113,7 @@ namespace InnerAbyss2D.Gameplay
             var a = director.Active;
             if (a == null || director.IsLocked || director.IsDeathSequence) return false;
             Vector2 p = a.transform.position;
-            return p.x >= minX + 1.5f && p.x <= maxX && p.y >= floorY - 1f && p.y <= floorY + 3f;
+            return p.x >= minX + 1.5f && p.x <= maxX - 1f && p.y >= floorY - 1f && p.y <= floorY + 3f;
         }
 
         /// <summary>A save left after the duel and before the end of the ending: the ending plays again from FC-01 / FK-01.</summary>
@@ -113,7 +123,8 @@ namespace InnerAbyss2D.Gameplay
             var rivalMotor = director.ReleaseRival();
             if (rivalMotor == null) yield break;
             SetSeal(true);
-            Vector2 origin = new Vector2(maxX - 4f, floorY);
+            bool fromEast = director.Active != null && director.Active.transform.position.x > (minX + maxX) * .5f;
+            Vector2 origin = new Vector2(fromEast ? minX + 4f : maxX - 4f, floorY);
             rivalMotor.TryWarpTo(origin + Vector2.up * .1f);
             Rival = DuelRival2D.Install(rivalMotor, this, origin);
             yield return new WaitForFixedUpdate();
@@ -145,12 +156,14 @@ namespace InnerAbyss2D.Gameplay
             if (rivalMotor == null) { running = false; yield break; }
             director.Lock("duel-intro", true);
             SetSeal(true);
-            director.SetRetryCheckpoint(BossId + ".mouth", new Vector2(minX + 1.2f, floorY), false);
-            Vector2 origin = new Vector2(maxX - 4f, floorY);
+            // the rival waits on the far side from the mouth the player came through
+            bool fromEast = player.transform.position.x > (minX + maxX) * .5f;
+            director.SetRetryCheckpoint(BossId + ".mouth", new Vector2(fromEast ? maxX - 1.2f : minX + 1.2f, floorY), false);
+            Vector2 origin = new Vector2(fromEast ? minX + 4f : maxX - 4f, floorY);
             rivalMotor.TryWarpTo(origin + Vector2.up * .1f);
             Rival = DuelRival2D.Install(rivalMotor, this, origin);
-            rivalMotor.FaceDirection(-1);
-            player.FaceDirection(1);
+            rivalMotor.FaceDirection(fromEast ? 1 : -1);
+            player.FaceDirection(fromEast ? -1 : 1);
             BossCamera2D.Frame(7.4f, 1.4f);
             var cam = FindAnyObjectByType<CharacterCameraTarget2D>();
             if (cam != null)
@@ -192,6 +205,8 @@ namespace InnerAbyss2D.Gameplay
         {
             if (seal != null) seal.enabled = on;
             if (sealVisual != null) sealVisual.enabled = on;
+            if (sealEast != null) sealEast.enabled = on;
+            if (sealEastVisual != null) sealEastVisual.enabled = on;
         }
 
         /// <summary>F02: the phase-II exchange (once per save; a retry only shows the change).</summary>

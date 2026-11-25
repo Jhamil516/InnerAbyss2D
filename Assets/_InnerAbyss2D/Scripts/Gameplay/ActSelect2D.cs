@@ -69,7 +69,7 @@ namespace InnerAbyss2D.Gameplay
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, CeroRoute } },
             new StartPoint { Id = "act4.kael", Act = 4, Title = "ACTO IV · RUTA DE KAEL", Detail = "K01, tras elegir a Kael", Position = new Vector2(855.2f, 37.8f), Route = "kael",
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, KaelRoute } },
-            new StartPoint { Id = "act4.duel.cero", Act = 4, Title = "ACTO IV · DUELO (CERO)", Detail = "Antesala de la Espada, antes de B01", Position = new Vector2(991.5f, 49.8f), Route = "cero",
+            new StartPoint { Id = "act4.duel.cero", Act = 4, Title = "ACTO IV · DUELO (CERO)", Detail = "Antesala de la Espada, antes de B01", Position = new Vector2(1062.0f, 37.8f), Route = "cero",
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, CeroRoute, CeroChaseDone } },
             new StartPoint { Id = "act4.duel.kael", Act = 4, Title = "ACTO IV · DUELO (KAEL)", Detail = "Último Respiro, antes de B01", Position = new Vector2(992.5f, 37.8f), Route = "kael",
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, KaelRoute, KaelChaseDone } },

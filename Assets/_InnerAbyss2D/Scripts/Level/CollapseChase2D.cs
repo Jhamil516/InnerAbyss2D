@@ -31,11 +31,15 @@ namespace InnerAbyss2D.Gameplay
         public State Current { get; private set; } = State.Solid;
         public float X0 => x0;
         public float X1 => x1;
+        public float Top => top;
         public bool IsSolid => solid != null && solid.enabled;
 
         private const float FragileWarn = .75f, FragileRegrow = 3.2f;
 
-        public static Crumble2D Create(string id, float x0, float x1, float top, string art, float artTop)
+        public static Crumble2D Create(string id, float x0, float x1, float top, string art, float artTop) => Create(id, x0, x1, top, art, artTop, false);
+
+        /// <param name="solid">a slab that blocks from every side (a ceiling that will give way), not a one-way platform</param>
+        public static Crumble2D Create(string id, float x0, float x1, float top, string art, float artTop, bool solid)
         {
             GameObject go;
             if (!string.IsNullOrEmpty(art) && VillagePiece2D.Exists(art))
@@ -45,6 +49,11 @@ namespace InnerAbyss2D.Gameplay
             go.name = $"Crumble [{id}]";
             var c = go.AddComponent<Crumble2D>();
             c.solid = go.GetComponent<Collider2D>();
+            if (solid)
+            {
+                if (go.TryGetComponent(out PlatformEffector2D eff)) Destroy(eff);
+                if (c.solid != null) c.solid.usedByEffector = false;
+            }
             c.sprites = go.GetComponentsInChildren<SpriteRenderer>();
             c.surface = go.GetComponentInChildren<OrganicSurface2D>();
             c.home = go.transform.position;
@@ -151,57 +160,105 @@ namespace InnerAbyss2D.Gameplay
     }
 
     /// <summary>
-    /// Acto IV · a chase by organic collapse (guion IV-C05 / IV-K05). The front advances at a legible speed behind the
-    /// protagonist; the floor pieces it owns warn before it reaches them. Touching the front costs one point of health and
-    /// returns to the last checkpoint inside the chase (an intermediate one exists); the chase restarts from there with
-    /// the same lead every time (reproducible, unlimited retries). Passing the finish line saves a post-chase respawn and
-    /// the corridor behind stays collapsed: a defeat later never repeats the chase.
+    /// Acto IV · a chase by organic collapse (guion IV-C05 / IV-K05). The front advances behind the protagonist along an axis
+    /// (right, left, up or down) at a legible speed; the floor pieces it owns warn before it reaches them. Touching the front
+    /// (or falling below the section) costs one point of health and returns to the last checkpoint inside the section; the
+    /// section restarts from there with the same lead every time, the pieces ahead stand again and the energy is restored
+    /// (no mandatory power can be lacking). A long escape is a chain of sections sharing a <c>group</c>: each one starts
+    /// when its trigger is reached (the camera first shows the next way out), only the last one saves the post-chase respawn
+    /// and seals the way behind. Nothing advances while the game is paused or a scene holds the controls.
     /// </summary>
     public sealed class CollapseChase2D : MonoBehaviour
     {
         public enum Phase { Dormant, Intro, Running, Done }
 
-        private string id;
-        private float startX, finishX, finishY, frontStart, speed, floorY, minY, maxY;
+        private string id, group;
+        private Vector2 dir = Vector2.right;              // the way the escape runs (axis-aligned)
+        private float spanMin, spanMax;                   // world extent across the axis (y for horizontal, x for vertical)
+        private float startProgress, finishProgress, frontStart, speed, killY;
+        private Vector2 triggerPoint, finishPoint;
+        private float zoom, lead = 7f;
+        private bool final = true, chained;
         private DialogueLine2D[] lines;
         private Color tone;
         private Transform front;
         private Light2D frontLight;
         private readonly List<GreenFracture2D> edge = new List<GreenFracture2D>();
-        private float frontX, grace, rumble, debris;
+        private float frontP, grace, rumble, debris;
         private GameplayDirector2D director;
         private GameObject seal;
 
-        public const float Lead = 7f;               // distance behind the restart point
-        public const float WarnDistance = 4.6f;     // a piece warns this far ahead of the front (≈1.3 s at the base speed)
+        public const float Lead = 7f;               // the default distance behind the restart point
+        public const float WarnDistance = 4.6f;     // a piece warns this far ahead of the front
         public const float MaxGap = 13f;            // the front never trails further than this (keeps the pressure honest)
         public Phase Current { get; private set; } = Phase.Dormant;
-        public float FrontX => frontX;
+        /// <summary>The front's position along the axis (for a chase to the right: its x).</summary>
+        public float FrontX => frontP;
+        public float Front => frontP;
         public float Speed => speed;
+        public float LeadDistance => lead;
         public string Id => id;
+        public string Group => group;
+        public Vector2 Direction => dir;
+        public bool IsFinal => final;
+        public Vector2 FinishPoint => finishPoint;
         public int Hits { get; private set; }
+
         public static CollapseChase2D Find(string chaseId)
         {
             foreach (var c in FindObjectsByType<CollapseChase2D>()) if (c.id == chaseId) return c;
             return null;
         }
 
+        public static List<CollapseChase2D> InGroup(string groupId)
+        {
+            var list = new List<CollapseChase2D>();
+            foreach (var c in FindObjectsByType<CollapseChase2D>()) if (c.group == groupId) list.Add(c);
+            return list;
+        }
+
+        public float ProgressOf(Vector2 p) => Vector2.Dot(p, dir);
+
         /// <param name="style">"green" (Cero) or "cyan" (Kael): the colour of the collapse.</param>
         public static CollapseChase2D Create(string id, float x0, float x1, float floor, float frontStart, float finishFloor, float speed, string style, DialogueLine2D[] lines)
         {
+            // the single horizontal chase (route of Kael): a group of one section
+            var c = CreateSection(id, id, new Vector2(x0 + 1f, floor + 2f), new Vector2(2f, 4f), Vector2.right,
+                Mathf.Min(floor, finishFloor) - 12f, Mathf.Max(floor, finishFloor) + 14f, new Vector2(frontStart, floor), new Vector2(x1, finishFloor),
+                speed > 0f ? speed : 3.4f, style, lines, true, false, Mathf.Min(floor, finishFloor) - 12f, 0f, Lead);
+            c.startProgress = x0;
+            return c;
+        }
+
+        /// <summary>One section of an escape (see the class summary). <paramref name="killBelow"/>: a fall below it is a hit.</summary>
+        public static CollapseChase2D CreateSection(string id, string group, Vector2 trigger, Vector2 triggerSize, Vector2 direction,
+            float spanMin, float spanMax, Vector2 frontStartPoint, Vector2 finish, float speed, string style, DialogueLine2D[] lines,
+            bool final, bool chained, float killBelow, float zoom, float lead)
+        {
             var go = new GameObject($"Collapse chase [{id}]");
-            go.transform.position = new Vector3(x0 + 1f, floor + 2f, 0f);
+            go.transform.position = trigger;
             var c = go.AddComponent<CollapseChase2D>();
             c.id = id;
-            c.startX = x0; c.finishX = x1; c.floorY = floor; c.frontStart = frontStart; c.finishY = finishFloor;
+            c.group = string.IsNullOrEmpty(group) ? id : group;
+            c.dir = Mathf.Abs(direction.x) >= Mathf.Abs(direction.y) ? new Vector2(Mathf.Sign(direction.x == 0f ? 1f : direction.x), 0f)
+                                                                     : new Vector2(0f, Mathf.Sign(direction.y));
+            c.spanMin = Mathf.Min(spanMin, spanMax); c.spanMax = Mathf.Max(spanMin, spanMax);
+            c.triggerPoint = trigger;
+            c.frontStart = c.ProgressOf(frontStartPoint);
+            c.startProgress = c.ProgressOf(trigger);
+            c.finishPoint = finish;
+            c.finishProgress = c.ProgressOf(finish);
             c.speed = speed > 0f ? speed : 3.4f;
             c.lines = lines;
+            c.final = final;
+            c.chained = chained;
+            c.killY = killBelow;
+            c.zoom = zoom;
+            c.lead = lead > 0f ? lead : Lead;
             c.tone = style == "cyan" ? new Color(.39f, .87f, .84f) : new Color(.45f, 1f, .4f);
-            c.minY = Mathf.Min(floor, finishFloor) - 12f;
-            c.maxY = Mathf.Max(floor, finishFloor) + 14f;
             var box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
-            box.size = new Vector2(2f, 4f);
+            box.size = triggerSize.x > 0f && triggerSize.y > 0f ? triggerSize : new Vector2(2f, 4f);
             return c;
         }
 
@@ -209,19 +266,26 @@ namespace InnerAbyss2D.Gameplay
         {
             director = GameplayDirector2D.Instance;
             if (director != null) director.PlayerRespawned += OnRespawned;
-            if (GameSession.HasFlag(id)) Collapsed();
+            if (GameSession.HasFlag(group)) Collapsed();
         }
 
         private void OnDestroy()
         {
             if (director != null) director.PlayerRespawned -= OnRespawned;
-            SetLookahead(false);
+            if (Current == Phase.Running) SetLookahead(false);
         }
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void OnTriggerEnter2D(Collider2D other) => TryBegin(other);
+        private void OnTriggerStay2D(Collider2D other) => TryBegin(other);
+
+        private void TryBegin(Collider2D other)
         {
-            if (Current != Phase.Dormant || director == null || GameSession.HasFlag(id) || !director.IsActiveProtagonist(other) || director.IsLocked) return;
-            StartCoroutine(Intro());
+            if (Current != Phase.Dormant || director == null || GameSession.HasFlag(group) || !director.IsActiveProtagonist(other) || director.IsLocked) return;
+            // a section behind the player (already crossed) never wakes again
+            if (director.Active != null && ProgressOf(director.Active.transform.position) >= finishProgress) return;
+            // the section before still running: it hands over (one front at a time)
+            foreach (var other2 in InGroup(group)) if (other2 != this && other2.Current == Phase.Running) other2.HandOver();
+            StartCoroutine(chained ? Peek() : Intro());
         }
 
         // ------------------------------------------------------------------ intro: the conduit breaks behind
@@ -229,21 +293,76 @@ namespace InnerAbyss2D.Gameplay
         {
             Current = Phase.Intro;
             BuildFront();
-            frontX = frontStart;
+            frontP = frontStart;
             PlaceFront();
             director.Lock("chase-intro", true);
             var cam = FindAnyObjectByType<CharacterCameraTarget2D>();
-            if (cam != null) { cam.OverrideSmoothTime = .6f; cam.OverridePosition = new Vector3(frontStart + 4f, floorY + 2.5f, 0f); }
-            BossCamera2D.Shake(.22f, 1.1f);
+            // a chamber that seemed stable: one heartbeat, then one too many
+            if (front != null) front.gameObject.SetActive(false);
+            Vector2 here = director.Active != null ? (Vector2)director.Active.transform.position : triggerPoint;
+            BossAudio2D.Play(BossCue2D.Heartbeat);
+            BossCamera2D.Shake(.06f, .4f);
+            yield return new WaitForSeconds(.9f);
+            BossAudio2D.Play(BossCue2D.Heartbeat);
+            BossCamera2D.Shake(.14f, .6f);
+            for (int i = 0; i < 7; i++)
+            {
+                var crack = GreenFracture2D.Create(transform, here + new Vector2(Random.Range(-7f, 5f), Random.Range(0f, 8f)), Random.Range(0f, 360f),
+                                                   Random.Range(1.4f, 3.2f), Random.Range(0f, .5f), new Color(.85f, 1f, .75f, 1f), new Color(tone.r, tone.g, tone.b, .4f), 4, .8f);
+                StartCoroutine(GrowCrack(crack));
+            }
+            yield return new WaitForSeconds(.8f);
+            Vector2 look = PointAt(frontStart + 4f);
+            if (cam != null) { cam.OverrideSmoothTime = .6f; cam.OverridePosition = new Vector3(look.x, look.y + 2.5f, 0f); }
+            if (zoom > 0f) BossCamera2D.Frame(zoom + 2.4f, 2.6f);   // the magnitude of the disaster
+            if (front != null) front.gameObject.SetActive(true);
+            BossCamera2D.Shake(.24f, 1.3f);
             BossAudio2D.Play(BossCue2D.Roar);
-            for (int i = 0; i < 6; i++) SpawnDebris(frontStart + Random.Range(-1f, 2f));
-            yield return new WaitForSeconds(1.1f);
+            for (int i = 0; i < 16; i++) SpawnDebris();
+            yield return new WaitForSeconds(1.5f);
             if (cam != null) cam.OverridePosition = null;
             bool done = lines == null || lines.Length == 0;
             if (!done) director.PlayDialogue(lines, () => done = true);
             while (!done) yield return null;
             director.Unlock("chase-intro");
             Restart(false);
+        }
+
+        private static IEnumerator GrowCrack(GreenFracture2D crack)
+        {
+            for (float t = 0f; t < 1f && crack != null; t += Time.deltaTime * 1.6f) { crack.Grow(t); yield return null; }
+            if (crack != null) crack.Grow(1f);
+        }
+
+        /// <summary>A chained section: the camera glances at the next way out, then the front comes.</summary>
+        private IEnumerator Peek()
+        {
+            Current = Phase.Intro;
+            BuildFront();
+            frontP = frontStart;
+            PlaceFront();
+            Restart(false);
+            grace = 1.6f;
+            var cam = FindAnyObjectByType<CharacterCameraTarget2D>();
+            if (cam != null && director.Active != null)
+            {
+                Vector2 a = director.Active.transform.position;
+                Vector2 ahead = a + dir * 5.5f + Vector2.up * 1.2f;
+                cam.OverrideSmoothTime = .35f;
+                cam.OverridePosition = new Vector3(ahead.x, ahead.y, 0f);
+                BossCamera2D.Shake(.12f, .5f);
+                BossAudio2D.Play(BossCue2D.Growl);
+                yield return new WaitForSeconds(.9f);
+                if (cam.OverridePosition.HasValue) cam.OverridePosition = null;
+            }
+        }
+
+        /// <summary>The next section took over: this front stops where it is and the way behind collapses.</summary>
+        public void HandOver()
+        {
+            if (Current != Phase.Running) return;
+            Current = Phase.Done;
+            StartCoroutine(CloseBehind(false));
         }
 
         // ------------------------------------------------------------------ running
@@ -254,37 +373,44 @@ namespace InnerAbyss2D.Gameplay
             if (active == null) return;
             if (director.IsDeathSequence) return;
             if (director.IsLocked) { PlaceFront(); return; }
+            float ap = ProgressOf(active.transform.position);
             if (grace > 0f) grace -= Time.deltaTime;
             else
             {
-                float ax = active.transform.position.x;
-                float v = speed * (ax - frontX > MaxGap ? 1.8f : 1f);
-                frontX += v * Time.deltaTime;
+                float v = speed * (ap - frontP > MaxGap ? 1.8f : 1f);
+                frontP += v * Time.deltaTime;
             }
             PlaceFront();
             foreach (var piece in Crumble2D.OwnedBy(id))
             {
                 if (piece.Current != Crumble2D.State.Solid) continue;
-                if (frontX >= piece.X0 - WarnDistance) piece.Warn(Mathf.Max(.25f, (piece.X0 - .4f - frontX) / speed));
+                float pp = PieceProgress(piece);
+                if (frontP >= pp - WarnDistance) piece.Warn(Mathf.Max(.25f, (pp - .4f - frontP) / speed));
             }
             rumble -= Time.deltaTime;
             if (rumble <= 0f)
             {
-                rumble = 1.3f;
+                rumble = 1.2f;
                 BossAudio2D.Play(BossCue2D.Growl);
                 BossCamera2D.Shake(.05f, .3f);    // moderate: image and controls first
             }
             debris -= Time.deltaTime;
-            if (debris <= 0f) { debris = .22f; SpawnDebris(frontX + Random.Range(-.6f, .4f)); }
+            if (debris <= 0f) { debris = .2f; SpawnDebris(); }
 
-            Vector2 p = active.transform.position;
-            if (p.x >= finishX) { Complete(); return; }
-            if (p.x < frontX + .3f || p.y < minY) Hit(active);
+            if (ap >= finishProgress) { Complete(); return; }
+            if (ap < frontP + .3f || (killY != 0f && active.transform.position.y < killY)) Hit(active);
+        }
+
+        private float PieceProgress(Crumble2D piece)
+        {
+            float a = ProgressOf(new Vector2(piece.X0, piece.Top)), b = ProgressOf(new Vector2(piece.X1, piece.Top));
+            return Mathf.Min(a, b);
         }
 
         private void Hit(CharacterMotor2D active)
         {
             Hits++;
+            Debug.Log($"[Collapse] {id}: hit at {active.transform.position} (progress {ProgressOf(active.transform.position):0.0}, front {frontP:0.0}, kill {killY:0.0})");
             var health = director.HealthOf(active);
             BossAudio2D.Play(BossCue2D.Impact);
             if (health != null)
@@ -302,23 +428,32 @@ namespace InnerAbyss2D.Gameplay
             if (Current == Phase.Running || Current == Phase.Intro) Restart(true);
         }
 
-        /// <summary>The last checkpoint inside the chase, or its start.</summary>
+        /// <summary>The last checkpoint inside this section, or its trigger.</summary>
         public Vector2 RestartPoint()
         {
             var cp = GameSession.RetryCheckpoint;
-            if (cp.valid && cp.position.x >= startX - 6f && cp.position.x < finishX && cp.position.y > minY && cp.position.y < maxY) return cp.position;
-            return new Vector2(startX, floorY);
+            if (cp.valid && InSection(cp.position)) return cp.position;
+            return triggerPoint;
         }
 
-        /// <summary>Same lead every time: the restart point minus <see cref="Lead"/>; the pieces ahead stand again.</summary>
+        private bool InSection(Vector2 p)
+        {
+            float pr = ProgressOf(p);
+            float across = dir.x != 0f ? p.y : p.x;
+            return pr >= Mathf.Min(startProgress, frontStart + lead) - 6f && pr < finishProgress && across > spanMin - 2f && across < spanMax + 2f;
+        }
+
+        /// <summary>Same lead every time: the restart point minus the lead; the pieces ahead stand again; energy restored.</summary>
         public void Restart(bool retry)
         {
             Current = Phase.Running;
             BuildFront();
-            frontX = retry ? RestartPoint().x - Lead : frontStart;
-            foreach (var piece in Crumble2D.OwnedBy(id)) if (piece.X1 > frontX + .5f) piece.Restore();
+            frontP = retry ? ProgressOf(RestartPoint()) - lead : frontStart;
+            foreach (var piece in Crumble2D.OwnedBy(id)) if (PieceProgress(piece) > frontP + .5f) piece.Restore();
             grace = retry ? 1.2f : .5f;
             rumble = 0f;
+            if (retry && GameSession.HasSession) GameSession.RestoreEnergyFull();
+            if (zoom > 0f) BossCamera2D.Frame(zoom, 1.8f);
             PlaceFront();
             SetLookahead(true);
         }
@@ -326,47 +461,83 @@ namespace InnerAbyss2D.Gameplay
         private void Complete()
         {
             Current = Phase.Done;
-            GameSession.SetFlag(id);
-            var point = new Vector2(finishX + 2.5f, finishY);
+            if (!final)
+            {
+                // a section of a longer escape: a breath, then the next one (its own trigger) takes over
+                director.SetRetryCheckpoint(id + ".after", finishPoint, false);
+                StartCoroutine(CloseBehind(false));
+                return;
+            }
+            GameSession.SetFlag(group);
             director.SnapshotHealthToSave();
-            director.SetRetryCheckpoint(id + ".after", point, false);
-            GameSession.SetPersistentRespawn(director.SceneName, id + ".after", point);
-            GameSession.Save(id);
+            director.SetRetryCheckpoint(group + ".after", finishPoint, false);
+            GameSession.SetPersistentRespawn(director.SceneName, group + ".after", finishPoint);
+            GameSession.Save(group);
             BossCamera2D.Shake(.3f, .9f);
             BossAudio2D.Play(BossCue2D.WallImpact);
-            StartCoroutine(CloseBehind());
+            SetLookahead(false);
+            if (zoom > 0f) BossCamera2D.Release();
+            foreach (var other in InGroup(group)) if (other != this) other.Collapsed();
+            StartCoroutine(CloseBehind(true));
+            StartCoroutine(PullBack());
         }
 
-        private IEnumerator CloseBehind()
+        /// <summary>The last safe point: the camera pulls away and shows the conduit collapsing; the noise dies down.</summary>
+        private IEnumerator PullBack()
         {
-            // the front races to the finish line and seals the corridor
-            float target = finishX - 2.2f;
-            while (frontX < target)
+            BossCamera2D.Frame(11.5f, 3.2f);
+            for (int i = 0; i < 4; i++)
             {
-                frontX = Mathf.MoveTowards(frontX, target, 14f * Time.deltaTime);
+                BossCamera2D.Shake(.18f - i * .04f, .5f);
+                BossAudio2D.Play(i < 2 ? BossCue2D.WallImpact : BossCue2D.Growl);
+                yield return new WaitForSeconds(.7f);
+            }
+            BossAudio2D.SetCombatMusic(0);
+            yield return new WaitForSeconds(.8f);
+            BossCamera2D.Release();
+        }
+
+        private IEnumerator CloseBehind(bool sealAfter)
+        {
+            // the front races to the finish line and the way behind falls
+            float target = finishProgress - 2.2f;
+            while (frontP < target)
+            {
+                frontP = Mathf.MoveTowards(frontP, target, 16f * Time.deltaTime);
                 PlaceFront();
-                foreach (var piece in Crumble2D.OwnedBy(id)) if (piece.Current != Crumble2D.State.Fallen && frontX >= piece.X0) piece.FallNow();
+                foreach (var piece in Crumble2D.OwnedBy(id)) if (piece.Current != Crumble2D.State.Fallen && frontP >= PieceProgress(piece)) piece.FallNow();
                 yield return null;
             }
-            Collapsed();
+            if (sealAfter) Collapsed();
+            else
+            {
+                foreach (var piece in Crumble2D.OwnedBy(id)) piece.FallNow();
+                if (front != null) front.gameObject.SetActive(false);
+            }
         }
 
-        /// <summary>The finished state (also on load): pieces gone, the corridor sealed by the collapse.</summary>
-        private void Collapsed()
+        /// <summary>The finished state (also on load): pieces gone, the last section sealed by the collapse.</summary>
+        public void Collapsed()
         {
             Current = Phase.Done;
-            SetLookahead(false);
             foreach (var piece in Crumble2D.OwnedBy(id)) { piece.FallNow(); piece.gameObject.SetActive(false); }
             if (front != null) front.gameObject.SetActive(false);
-            if (seal != null) return;
+            if (!final || seal != null) return;
+            SetLookahead(false);
             seal = new GameObject("Collapsed corridor (sealed)");
             seal.layer = LevelGeometry2D.GroundLayer;
-            seal.transform.position = new Vector3(finishX - 1.6f, (minY + maxY) * .5f, 0f);
+            Vector2 c = PointAt(finishProgress - 1.6f);
+            seal.transform.position = c;
             var box = seal.AddComponent<BoxCollider2D>();
-            box.size = new Vector2(1.2f, maxY - minY);
-            for (float y = finishY; y < finishY + 9f; y += 1.3f)
+            float span = spanMax - spanMin;
+            box.size = dir.x != 0f ? new Vector2(1.2f, span) : new Vector2(span, 1.2f);
+            int count = Mathf.Max(3, Mathf.RoundToInt(Mathf.Min(span, 9f) / 1.3f));
+            for (int i = 0; i < count; i++)
             {
-                var r = NpcArt2D.Part("Village/act4/pod_cluster", seal.transform, new Vector2(.5f, .5f), new Vector2(Random.Range(-.3f, .3f), y - seal.transform.position.y), 100f, 1f, -5);
+                float t = (i + .5f) / count;
+                Vector2 off = dir.x != 0f ? new Vector2(Random.Range(-.3f, .3f), (t - .5f) * Mathf.Min(span, 9f))
+                                          : new Vector2((t - .5f) * Mathf.Min(span, 9f), Random.Range(-.3f, .3f));
+                var r = NpcArt2D.Part("Village/act4/pod_cluster", seal.transform, new Vector2(.5f, .5f), off, 100f, 1f, -5);
                 if (r != null)
                 {
                     r.transform.localScale = Vector3.one * Random.Range(.7f, 1.1f) / Mathf.Max(.1f, r.bounds.size.y);
@@ -374,6 +545,13 @@ namespace InnerAbyss2D.Gameplay
                     r.sortingLayerName = "Environment";
                 }
             }
+        }
+
+        /// <summary>The world point of the front line at progress <paramref name="p"/>, centred on the span.</summary>
+        private Vector2 PointAt(float p)
+        {
+            float mid = (spanMin + spanMax) * .5f;
+            return dir.x != 0f ? new Vector2(p * dir.x, mid) : new Vector2(mid, p * dir.y);
         }
 
         // ------------------------------------------------------------------ the front (visual)
@@ -404,7 +582,9 @@ namespace InnerAbyss2D.Gameplay
             if (front != null) { front.gameObject.SetActive(true); return; }
             front = new GameObject("Collapse front").transform;
             front.SetParent(transform, false);
-            float height = maxY - minY;
+            // the front's local +x points along the escape: the collapse body lies behind (local -x)
+            front.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+            float height = spanMax - spanMin + 4f;
             var wall = new GameObject("Wall").AddComponent<SpriteRenderer>();
             wall.transform.SetParent(front, false);
             wall.sprite = WallSprite();
@@ -412,32 +592,44 @@ namespace InnerAbyss2D.Gameplay
             wall.color = Color.Lerp(new Color(.09f, .03f, .04f, 1f), new Color(tone.r * .45f, tone.g * .45f, tone.b * .45f, 1f), .3f);
             wall.sortingLayerName = OverlayLayer;                     // above the painted backdrops and the play plane:
             wall.sortingOrder = 200;                                  // the collapse swallows everything
-            wall.transform.localScale = new Vector3(1.4f, height * .5f, 1f);
-            for (int i = 0; i < 6; i++)
+            wall.transform.localScale = new Vector3(1.6f, height * .5f, 1f);
+            int n = Mathf.Clamp(Mathf.RoundToInt(height / 4f), 4, 10);
+            float rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < n; i++)
             {
-                float y = minY + height * (i + .5f) / 6f;
-                edge.Add(GreenFracture2D.Create(front, new Vector2(0f, y), 90f + Random.Range(-25f, 25f), height / 6f + .6f, 0f,
+                edge.Add(GreenFracture2D.Create(front, (Vector2)front.position, 90f + rot + Random.Range(-25f, 25f), height / n + .6f, 0f,
                                                 new Color(.85f, 1f, .8f, 1f), new Color(tone.r, tone.g, tone.b, .45f), 61, 1.3f));
             }
             foreach (var f in edge) { f.Grow(1f); f.SetSorting(OverlayLayer, 201); }
-            frontLight = WorldPickup2D.AddGlow(front.gameObject, tone, 7f, 1.1f);
+            var lightGo = new GameObject("Front light");
+            lightGo.transform.SetParent(front, false);
+            frontLight = WorldPickup2D.AddGlow(lightGo, tone, 7f, 1.1f);
         }
 
         private void PlaceFront()
         {
             if (front == null) return;
-            front.position = new Vector3(frontX, (minY + maxY) * .5f, 0f);
-            // the edge fractures are laid out around the local origin; keep them on the front line
+            Vector2 p = PointAt(frontP);
+            front.position = new Vector3(p.x, p.y, 0f);
+            float height = spanMax - spanMin + 4f;
+            // the edge fractures are laid out along the front line (local y), around its centre
             for (int i = 0; i < edge.Count; i++)
-                if (edge[i] != null) edge[i].transform.localPosition = new Vector3(Mathf.Sin(Time.time * 3f + i) * .15f, (i + .5f) * (maxY - minY) / edge.Count - (maxY - minY) * .5f, 0f);
+                if (edge[i] != null)
+                {
+                    edge[i].transform.localPosition = new Vector3(Mathf.Sin(Time.time * 3f + i) * .15f, (i + .5f) * height / edge.Count - height * .5f, 0f);
+                    edge[i].transform.localRotation = Quaternion.identity;
+                }
             if (frontLight != null) frontLight.intensity = 1f + .25f * Mathf.Sin(Time.time * 9f);
         }
 
-        private void SpawnDebris(float x)
+        private void SpawnDebris()
         {
             var r = NpcArt2D.Part("Village/act4/pad_e", null, new Vector2(.5f, .5f), Vector2.zero, 100f, 1f, 55);
             if (r == null) return;
-            r.transform.position = new Vector3(x, maxY - Random.Range(.5f, 3f), 0f);
+            float across = Random.Range(spanMin, spanMax);
+            Vector2 at = dir.x != 0f ? new Vector2(frontP * dir.x + Random.Range(-.6f, .4f) * dir.x, Mathf.Min(spanMax, across + 3f))
+                                     : new Vector2(across, frontP * dir.y + Random.Range(-.4f, .6f) * dir.y);
+            r.transform.position = new Vector3(at.x, at.y, 0f);
             r.transform.localScale = Vector3.one * Random.Range(.25f, .55f) / Mathf.Max(.1f, r.sprite.bounds.size.x);
             r.color = Color.Lerp(new Color(.6f, .3f, .32f), tone, .2f);
             r.sortingLayerName = OverlayLayer;
@@ -448,7 +640,90 @@ namespace InnerAbyss2D.Gameplay
         private void SetLookahead(bool on)
         {
             var cam = FindAnyObjectByType<CharacterCameraTarget2D>();
-            if (cam != null) cam.Lookahead = on ? new Vector3(2.6f, 0f, 0f) : Vector3.zero;   // see the ground ahead, not the collapse
+            if (cam == null) return;
+            // see the ground ahead, not the collapse: along the escape (a little less vertically)
+            cam.Lookahead = on ? new Vector3(dir.x * 2.6f, dir.y * 1.8f, 0f) : Vector3.zero;
+        }
+    }
+
+    /// <summary>
+    /// A falling obstacle of an escape (section C, the membrane descent): its landing is marked on the surface below for a
+    /// readable moment, then a chunk of tissue drops straight down; it hurts once if it meets the player, never homes in.
+    /// It only falls while its section runs.
+    /// </summary>
+    public sealed class FallingHazard2D : MonoBehaviour
+    {
+        private string section;
+        private float period, timer, groundY;
+        private Transform chunk;
+        private float chunkVy;
+        private bool falling, hit;
+        private const float Tell = .9f;
+
+        public int Drops { get; private set; }
+
+        public static FallingHazard2D Create(string section, Vector2 top, float period)
+        {
+            var go = new GameObject($"Falling hazard [{section}]");
+            go.transform.position = top;
+            var h = go.AddComponent<FallingHazard2D>();
+            h.section = section;
+            h.period = period > .5f ? period : 2.6f;
+            h.timer = h.period * Random.Range(.3f, 1f);
+            var hitDown = Physics2D.Raycast(top + Vector2.down * .2f, Vector2.down, 40f, 1 << LevelGeometry2D.GroundLayer);
+            h.groundY = hitDown.collider != null ? hitDown.point.y : top.y - 12f;
+            return h;
+        }
+
+        private void Update()
+        {
+            var chase = CollapseChase2D.Find(section);
+            bool live = chase != null && chase.Current == CollapseChase2D.Phase.Running;
+            var d = GameplayDirector2D.Instance;
+            if (falling)
+            {
+                chunkVy -= 30f * Time.deltaTime;
+                chunk.position += new Vector3(0f, chunkVy * Time.deltaTime, 0f);
+                chunk.Rotate(0f, 0f, 160f * Time.deltaTime);
+                var a = d != null ? d.Active : null;
+                if (!hit && a != null && Mathf.Abs(a.transform.position.x - chunk.position.x) < .8f
+                    && chunk.position.y > a.transform.position.y && chunk.position.y < a.transform.position.y + 1.9f)
+                {
+                    hit = true;
+                    a.GetComponent<CombatHealth2D>()?.ApplyDamage(1, CombatTeam2D.Hostile, new Vector2(0f, -2f), this);
+                }
+                if (chunk.position.y <= groundY)
+                {
+                    BossVfx2D.Dust(new Vector2(chunk.position.x, groundY), 6, .8f);
+                    BossAudio2D.Play(BossCue2D.WallImpact);
+                    Destroy(chunk.gameObject);
+                    falling = false;
+                }
+                return;
+            }
+            if (!live || d == null || d.IsLocked) return;
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = period;
+            StartCoroutine(Drop());
+        }
+
+        private IEnumerator Drop()
+        {
+            Drops++;
+            TelegraphMarker2D.Zone(new Vector2(transform.position.x, groundY), 1.6f, Tell, new Color(1f, .55f, .45f));
+            BossAudio2D.Play(BossCue2D.Hiss);
+            yield return new WaitForSeconds(Tell);
+            var r = NpcArt2D.Part("Village/act4/pod_cluster", null, new Vector2(.5f, .5f), Vector2.zero, 100f, 1f, 60);
+            if (r == null) yield break;
+            r.transform.position = transform.position;
+            r.transform.localScale = Vector3.one * 1.3f / Mathf.Max(.1f, r.sprite.bounds.size.x);
+            r.color = new Color(.75f, .35f, .4f);
+            r.sortingLayerName = "Characters";
+            chunk = r.transform;
+            chunkVy = -2f;
+            hit = false;
+            falling = true;
         }
     }
 
