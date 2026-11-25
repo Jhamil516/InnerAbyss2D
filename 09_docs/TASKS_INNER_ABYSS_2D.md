@@ -63,6 +63,8 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | F5-02 | Mecanismos asim?tricos de alteraci?n de Cero y contenci?n de Kael. | P0 | F4-03, F5-01 | Cada mecanismo requiere la capacidad prevista y permite completar la ruta. | Pendiente |
 | F5-03 | Sincron?a para mecanismos dobles y acci?n cooperativa. | P1 | F2-01, F5-01 | F se activa con ambos cerca, tiene feedback/recarga y puede bloquearse en duelo final. | En progreso |
 
+**F7-04 / F8-01 (2026-11-24):** Acto IV implementado de principio a fin según `09_docs/Acto_4/INNER_ABYSS_Acto_IV_Guion_Completo.md` (que sitúa D2 en IV08, tras la zona común, no al comenzar el acto): 22 espacios, inyección de Kael, D2 con guardado protegido y confirmación, Tab bloqueado después, dos rutas con persecución, duelo de dos fases desde ambas perspectivas (el rival es el otro protagonista) y los dos finales con «Revive la decisión». Evidencia: `InnerAbyssAct4Tests` (8 casos) en verde en Unity batchmode. Sigue **En progreso** hasta la prueba humana en Play Mode (ritmo de persecuciones, duelo y cinemáticas). Detalle en `09_docs/PROGRESO_DESARROLLO.md` §5c.
+
 **F5-03 (2026-11-18):** `Synchrony2D` (F) implementada: se despierta tras `act1.coop.first_steps`, exige ambos a ≤3.2 u y compañero no incapacitado, preparación 0.45 s con animación conjunta `synchrony` de ambos, onda compartida (daño 3 y aturdimiento a enemigos; 2 al jefe sin aturdirlo), abre mecanismos dobles `ISyncTarget2D` (compuerta `kind: "sync"`, esfínter gemelo), recarga visible de 14 s en el HUD (F). Test `InnerAbyssSynchronyTests` en verde (suite 28/28). Mecanismo doble del Acto I: **vesícula gemela** (`sync_node` `act1.sync.vesicle`, `SyncNode2D`) en el segundo escalón de la Escalera de Conductos (x 14.6), justo después de la compuerta cooperativa donde se despierta la Sincronía; libera 3 de Mutágeno (balance propuesto) y su apertura persiste. Arte de transición (saco `deco_sac` con pulso a dos ritmos). Pendiente: bloqueo en el duelo final (Acto IV) y prueba humana en Play Mode.
 
 ## Fase 6 ? Sistemas narrativos y guardado
@@ -80,13 +82,13 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | F7-01 | Producir Acto I: Mar Carmes?, tutorial, comunidad y Centinela; barrera como puzle lineal. | P0 | F1-02, F2-01, F4-04, F5-02 | Ruta mínima completa; la barrera cooperativa no crea rama narrativa ni decisión persistente. | Pendiente |
 | F7-02 | Producir Acto II: Bosque Respirante, habilidades, Madre de las Esporas y decisión sutil D1. | P0 | F7-01, F4-03, F5-03 | Ruta/encuentro funcionan; D1 se registra y su efecto sutil aparece según la elección. | Pendiente |
 | F7-03 | Producir Acto III: Ciudad de Carne, indicios, revelación y guardián; verdad como trama lineal. | P0 | F7-02 | Evidencias/revelación y salida al Acto IV funcionan; no se registra elección de compartir u ocultar la verdad. | Pendiente |
-| F7-04 | Producir Acto IV: Santuario/Núcleo y elección irrevocable del protagonista controlable. | P0 | F7-03, F6-02 | Al comenzar el acto se elige Cero o Kael; el cambio se desactiva y la elección persiste hasta el cierre. | Pendiente |
+| F7-04 | Producir Acto IV: Santuario/Núcleo y elección irrevocable del protagonista controlable. | P0 | F7-03, F6-02 | Al comenzar el acto se elige Cero o Kael; el cambio se desactiva y la elección persiste hasta el cierre. | En progreso |
 
 ## Fase 8 ? Jefe final Kael y dos desenlaces
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F8-01 | Duelo final de dos fases adaptado al protagonista elegido para Acto IV. | P0 | F4-04, F7-04 | Ambas selecciones tienen enfrentamiento legible y reintento desde checkpoint; matchup exacto se especifica antes de implementar. | Pendiente |
+| F8-01 | Duelo final de dos fases adaptado al protagonista elegido para Acto IV. | P0 | F4-04, F7-04 | Ambas selecciones tienen enfrentamiento legible y reintento desde checkpoint; matchup exacto se especifica antes de implementar. | En progreso |
 | F8-02 | Implementar «La creación» y «El ciclo continúa», epílogos y créditos. | P0 | F6-03, F8-01 | Condiciones basadas en las dos decisiones se prueban con Cero y Kael elegidos; derrota no elige final; créditos/retorno funcionan. | Pendiente |
 
 ## Fase 9 ? Interfaz definitiva, audio y efectos

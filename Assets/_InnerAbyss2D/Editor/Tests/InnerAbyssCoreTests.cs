@@ -57,6 +57,21 @@ namespace InnerAbyss2D.EditorTests
         }
 
         [Test]
+        public void EndingsProfile_IsGlobalAtomicAndSummarised()
+        {
+            Assert.AreEqual(string.Empty, EndingsProfile.Summary(), "no ending seen yet");
+            Assert.IsTrue(EndingsProfile.Unlock(EndingsProfile.Kael));
+            Assert.IsTrue(EndingsProfile.Unlock(EndingsProfile.Kael), "unlocking twice is harmless");
+            Assert.AreEqual(1, EndingsProfile.All.Count);
+            StringAssert.Contains("EL CICLO CONTINÚA", EndingsProfile.Summary());
+            SaveSystem.Delete(0);
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Kael), "deleting a slot never takes an ending away");
+            Assert.IsTrue(EndingsProfile.Unlock(EndingsProfile.Cero));
+            StringAssert.Contains("LA CREACIÓN", EndingsProfile.Summary());
+            Assert.IsFalse(System.IO.File.Exists(EndingsProfile.FilePath + ".tmp"), "written atomically (no temp left behind)");
+        }
+
+        [Test]
         public void ForkSave_IsNeverOverwrittenByNormalSaveOrLoad()
         {
             var data = GameSaveData.CreateNew();

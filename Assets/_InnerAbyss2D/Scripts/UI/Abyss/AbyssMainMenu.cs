@@ -21,7 +21,8 @@ namespace InnerAbyss2D.UI
         private RectTransform far, near, heroes, heart, marker;
         private CanvasGroup mainGroup, fader;
         private Button continueButton;
-        private TextMeshProUGUI continueInfo;
+        private TextMeshProUGUI continueInfo, endingsLine;
+        public string EndingsLine => endingsLine != null ? endingsLine.text : string.Empty;
         private readonly List<Button> buttons = new List<Button>();
         private readonly List<RectTransform> motes = new List<RectTransform>();
         private GameObject overlay;
@@ -77,6 +78,9 @@ namespace InnerAbyss2D.UI
             continueButton = buttons[0];
             continueInfo = AbyssTheme.TextAt("Continue info", column, string.Empty, 19, false, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 180), new Vector2(460, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
             continueInfo.rectTransform.anchoredPosition = new Vector2(0, 260);
+            // Acto IV: the endings seen on this machine (global profile, independent of the slots)
+            endingsLine = AbyssTheme.TextAt("Endings seen", column, EndingsProfile.Summary(), 18, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                new Vector2(0, -266), new Vector2(520, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
             marker = AbyssTheme.Image("Selection leaf", column, "icon_leaf", new Vector2(.5f, .5f), new Vector2(-250, 220), new Vector2(46, 46)).rectTransform;
             AbyssTheme.TextAt("Footer", root, "INNER ABYSS · Unity 6 · Arte de interfaz provisional", 16, false, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30, 20), new Vector2(700, 24), TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .35f));
 

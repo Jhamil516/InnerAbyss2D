@@ -24,6 +24,15 @@ namespace InnerAbyss2D.Core
 
         public static IReadOnlyList<string> All => Read().endings;
 
+        /// <summary>The line of the main menu: the endings seen on this machine (empty while none).</summary>
+        public static string Summary()
+        {
+            var seen = new List<string>();
+            if (Has(Cero)) seen.Add("LA CREACIÓN");
+            if (Has(Kael)) seen.Add("EL CICLO CONTINÚA");
+            return seen.Count == 0 ? string.Empty : "FINALES VISTOS · " + string.Join(" · ", seen);
+        }
+
         public static bool Unlock(string id)
         {
             var d = Read();

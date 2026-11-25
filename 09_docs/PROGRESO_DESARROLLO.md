@@ -18,7 +18,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
-| **IV — Santuario del Pulso** | 🟡 incremento 7 de 8 · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Siguiente: pulido y QA completos. |
+| **IV — Santuario del Pulso** | ✅ implementado (8 de 8) · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Suite completa 55/55 y build de Windows. Falta la prueba humana. |
 | Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
 | Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
@@ -248,6 +248,14 @@ Fuente: `09_docs/Acto_4/` — guion de producción, mapa técnico de 22 espacios
 - **Reanudación:** si se cierra el juego entre el duelo y el final, al volver a B01 el final se reproduce desde FC-01 / FK-01.
 - **Tests:** `Act4_Ending_CeroRoute_LaCreacion_AndReviveTheDecision`, `Act4_Ending_KaelRoute_ElCicloContinua`. Acto IV + núcleo: 24/24.
 - **Pendiente:** revisión humana del ritmo de las cinemáticas; el menú principal aún no muestra qué finales están desbloqueados (el perfil ya existe); el montaje usa láminas generadas para el mundo humano y el laboratorio (formas abstractas, sin arte específico).
+
+### Incremento 8 — pulido y QA (2026-11-24)
+- **Menú principal:** línea «FINALES VISTOS · …» leída del perfil global de finales.
+- **Tests:** perfil de finales (global, no se borra al eliminar una ranura, escritura atómica); la preparación de los tests del Acto IV marca el objetivo del Acto I ya cumplido (las capturas muestran el estado real).
+- **Suite completa en Unity batchmode: 55/55** (Actos I–IV, núcleo, compañero, enemigos, jefes). Paquetes del usuario restaurados idénticos.
+- **Build de Windows** regenerado con el Acto IV en `A:\Unity_Projects\InnerAbyss2D_Builds\Windows` (Build Finished, Result: Success).
+- **TASKS:** F7-04 y F8-01 pasan a «En progreso» (implementados con tests; falta la prueba humana).
+- **Pendiente para la revisión humana del Acto IV:** dificultad real de las dos persecuciones y del ritmo de las ondas de presión; ritmo y legibilidad del duelo en ambas rutas; ritmo de las cinemáticas de los finales; el gesto del brazo de Kael en IV-11 solo está en el diálogo; las láminas del mundo humano y del laboratorio son abstractas generadas. Observación ajena al Acto IV: el generador de oleadas del Acto I anuncia «SEÑAL INMUNE DETECTADA» si se salta desde el inicio de la escena a otra zona sin cargar partida (solo ocurre en los tests).
 
 ## 6. Errores encontrados y corregidos
 
