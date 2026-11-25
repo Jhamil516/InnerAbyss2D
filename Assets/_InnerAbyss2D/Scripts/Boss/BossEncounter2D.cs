@@ -66,6 +66,11 @@ namespace InnerAbyss2D.Gameplay
                 boss.sentinel = mother;
                 boss.DefeatMessage = "{0} DESCANSA";
             }
+            else if (target.TryGetComponent(out DuelRival2D rival))
+            {
+                // Acto IV: the final duel (B01) — its arena, intro and fall are run by FinalDuel2D
+                boss.sentinel = rival;
+            }
             else if (target.TryGetComponent(out ThresholdGuardianBoss2D guardian))
             {
                 // Acto III: the Guardián del Umbral runs its own arena seal, intro, phases and closing
@@ -114,7 +119,8 @@ namespace InnerAbyss2D.Gameplay
             // (the Madre de las Esporas and the Guardián del Umbral seal their own arenas: a protagonist pressed against
             // the seal, a hair outside the arena bounds, must not freeze the fight)
             bool sealedByBoss = (TryGetComponent(out SporeMotherBoss2D mother) && mother.Sealed)
-                                || (TryGetComponent(out ThresholdGuardianBoss2D guardian) && guardian.Sealed);
+                                || (TryGetComponent(out ThresholdGuardianBoss2D guardian) && guardian.Sealed)
+                                || (TryGetComponent(out DuelRival2D _) && FinalDuel2D.Instance != null && FinalDuel2D.Instance.Sealed);
             if (Engaged && ((Arena != null && Arena.Sealed) || sealedByBoss) && active != null && !director.IsDeathSequence) inside = true;
             if (bossAi != null) bossAi.Engaged = inside;
             if (inside == Engaged) return;

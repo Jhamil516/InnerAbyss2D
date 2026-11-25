@@ -176,7 +176,7 @@
    "coreId": "act4.core.sanctuary",
    "x": 656,
    "y": 4,
-   "w": 360,
+   "w": 390,
    "h": 66,
    "_src": "act4a"
   }
@@ -2224,14 +2224,6 @@
    "_src": "act4c"
   },
   {
-   "type": "blocked",
-   "id": "act4.block.b01_cero",
-   "label": "B01 · Cámara de las Espadas Hermanas",
-   "x": 1002.5,
-   "y": 50.6,
-   "_src": "act4c"
-  },
-  {
    "type": "crumble",
    "id": "act4.c02.branch",
    "x0": 875.5,
@@ -2395,14 +2387,6 @@
    "_src": "act4k"
   },
   {
-   "type": "blocked",
-   "id": "act4.block.b01_kael",
-   "label": "B01 · Cámara de las Espadas Hermanas",
-   "x": 1002.5,
-   "y": 38.599999999999994,
-   "_src": "act4k"
-  },
-  {
    "type": "pressure_gate",
    "id": "act4.k01.membrane",
    "x": 859.6,
@@ -2538,6 +2522,80 @@
    "style": "act4/pad_e",
    "h": 0.06,
    "_src": "act4k"
+  },
+  {
+   "type": "final_duel",
+   "id": "act4.duel",
+   "x0": 1006.0,
+   "x1": 1040.0,
+   "y": 37.8,
+   "lines": [
+    {
+     "speaker": "#cero",
+     "text": ""
+    },
+    {
+     "speaker": "Cero",
+     "text": "Kael, mírame. Soy yo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Te... veo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Contener. Eliminar el vector."
+    },
+    {
+     "speaker": "Cero",
+     "text": "¡Esa no es tu voz!"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces... haz que se detenga."
+    },
+    {
+     "speaker": "#kael",
+     "text": ""
+    },
+    {
+     "speaker": "Cero",
+     "text": "Todavía podemos arreglarlo."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Eso es lo que quiero creer."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Entonces baja la espada."
+    },
+    {
+     "speaker": "Kael",
+     "text": "Mis manos ya no siempre me pertenecen."
+    },
+    {
+     "speaker": "Cero",
+     "text": "Kael..."
+    },
+    {
+     "speaker": "Kael",
+     "text": "No te estoy odiando, Cero. Estoy intentando impedir otra tragedia."
+    },
+    {
+     "speaker": "#phase2",
+     "text": ""
+    },
+    {
+     "speaker": "Cero",
+     "text": "¡Recuerda quién eres!"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Lo intento."
+    }
+   ],
+   "_src": "act4d"
   }
  ],
  "dialogues": [
@@ -5602,13 +5660,6 @@
     "_src": "act4c"
    },
    {
-    "x0": 1004.0,
-    "x1": 1006.0,
-    "top": 58.0,
-    "bottom": 46.0,
-    "_src": "act4c"
-   },
-   {
     "x0": 852.0,
     "x1": 862.6,
     "top": 37.8,
@@ -5736,10 +5787,24 @@
    },
    {
     "x0": 1004.0,
-    "x1": 1006.0,
-    "top": 46.0,
-    "bottom": 37.8,
-    "_src": "act4k"
+    "x1": 1040.0,
+    "top": 37.8,
+    "bottom": 33.8,
+    "_src": "act4d"
+   },
+   {
+    "x0": 1040.0,
+    "x1": 1042.0,
+    "top": 62.0,
+    "bottom": 33.8,
+    "_src": "act4d"
+   },
+   {
+    "x0": 1004.0,
+    "x1": 1042.0,
+    "top": 62.0,
+    "bottom": 60.0,
+    "_src": "act4d"
    }
   ],
   "platforms": [
@@ -14383,6 +14448,152 @@
     "color": "#F0FFFF",
     "order": -3,
     "_src": "act4k"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_6",
+    "x": 1023.0,
+    "y": 49.0,
+    "h": 22.0,
+    "scale": 0.5,
+    "order": -82,
+    "color": "#A08898B0",
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/heart_core",
+    "x": 1023.0,
+    "y": 41.0,
+    "h": 16.0,
+    "order": -60,
+    "scale": 1,
+    "color": "#C890A8",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1009.0,
+    "y": 37.8,
+    "h": 9.0,
+    "order": -16,
+    "scale": 1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1037.0,
+    "y": 37.8,
+    "h": 9.0,
+    "order": -16,
+    "scale": -1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vessel_a",
+    "x": 1016.0,
+    "y": 58.4,
+    "h": 1.6,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vessel_b",
+    "x": 1031.0,
+    "y": 58.6,
+    "h": 1.4,
+    "order": -10,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_sprouts",
+    "x": 1012.0,
+    "y": 37.8,
+    "h": 0.7,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_sprouts",
+    "x": 1035.0,
+    "y": 37.8,
+    "h": 0.7,
+    "order": -4,
+    "scale": -1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4d"
+   },
+   {
+    "type": "light",
+    "x": 1023.0,
+    "y": 46.0,
+    "w": 30,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.25,
+    "_src": "act4d"
+   },
+   {
+    "type": "light",
+    "x": 1023.0,
+    "y": 44.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#FFE0E8",
+    "speed": 0.5,
+    "_src": "act4d"
+   },
+   {
+    "type": "light",
+    "x": 1010.0,
+    "y": 40.0,
+    "w": 6,
+    "scale": 0.8,
+    "color": "#8AEA64",
+    "speed": 0.4,
+    "_src": "act4d"
+   },
+   {
+    "type": "light",
+    "x": 1036.0,
+    "y": 40.0,
+    "w": 6,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.4,
+    "_src": "act4d"
+   },
+   {
+    "type": "motes",
+    "x": 1023,
+    "y": 47,
+    "w": 34,
+    "h": 20,
+    "count": 24,
+    "color": "#FFE0EA",
+    "order": -3,
+    "_src": "act4d"
    }
   ],
   "pulses": [
@@ -15737,6 +15948,14 @@
      "y1": 46.0,
      "round": 1.2,
      "_src": "act4k"
+    },
+    {
+     "x0": 1004.0,
+     "x1": 1040.2,
+     "y0": 38.0,
+     "y1": 60.0,
+     "round": 2.5,
+     "_src": "act4d"
     }
    ]
   },
@@ -17419,6 +17638,16 @@
    "y0": 37.2,
    "y1": 46.0,
    "_src": "act4k"
+  },
+  {
+   "id": "a4b01",
+   "name": "B01 · Cámara de las Espadas Hermanas",
+   "area": "sanctuary",
+   "x0": 1004.0,
+   "x1": 1040.0,
+   "y0": 37.2,
+   "y1": 60.0,
+   "_src": "act4d"
   }
  ],
  "links": [
@@ -18135,6 +18364,20 @@
    "kind": "path",
    "requiresFlag": "act4.chase.cyan",
    "_src": "act4k"
+  },
+  {
+   "a": "a4c06",
+   "b": "a4b01",
+   "kind": "path",
+   "requiresFlag": "act4.chase.green",
+   "_src": "act4d"
+  },
+  {
+   "a": "a4k06",
+   "b": "a4b01",
+   "kind": "path",
+   "requiresFlag": "act4.chase.cyan",
+   "_src": "act4d"
   }
  ],
  "objectives": [
@@ -18414,6 +18657,15 @@
    "doneFlag": "act4.chase.cyan",
    "requires": "FinalRouteKael",
    "_src": "act4k"
+  },
+  {
+   "id": "act4.obj.duel",
+   "text": "La Cámara de las Espadas Hermanas",
+   "x": 1023.0,
+   "y": 37.8,
+   "doneFlag": "FinalDuelWon",
+   "requires": "FinalChoiceCommitted",
+   "_src": "act4d"
   }
  ]
 }

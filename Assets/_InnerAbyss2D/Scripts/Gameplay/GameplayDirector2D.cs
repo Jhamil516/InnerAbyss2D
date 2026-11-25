@@ -313,6 +313,7 @@ namespace InnerAbyss2D.Gameplay
             if (Switcher.SwitchingAllowed) Switcher.SetSwitchingAllowed(false);
             // a save left during the separation (route committed, membrane not yet opened) is completed on load
             if (!locks.Contains("separation") && !GameSession.HasFlag(FinalRoute2D.SeparationFlag)) GameSession.SetFlag(FinalRoute2D.SeparationFlag);
+            if (rivalReleased) { if (hiddenCompanion != null) ShowHiddenCompanion(); return; }   // B01: the other one is the rival
             if (hiddenCompanion == other || locks.Contains("separation")) return;
             hiddenCompanion = other;
             if (other.TryGetComponent(out CompanionFollower2D follower)) follower.enabled = false;
@@ -323,6 +324,27 @@ namespace InnerAbyss2D.Gameplay
             foreach (var c in other.GetComponentsInChildren<Collider2D>(true)) if (c.enabled) { c.enabled = false; hiddenColliders.Add(c); }
             if (other.TryGetComponent(out Rigidbody2D body)) { body.linearVelocity = Vector2.zero; body.simulated = false; }
             HealthOf(other)?.GrantInvulnerability(1e6f);
+        }
+
+        private bool rivalReleased;
+        /// <summary>The duel of B01 is on: the hidden protagonist stands in the world again (as the rival, not as a companion).</summary>
+        public bool RivalReleased => rivalReleased;
+
+        /// <summary>
+        /// Acto IV · B01: the other protagonist returns as the final rival. Tab, the companion commands and the HUD portrait
+        /// stay off (CompanionAbsent); only its body comes back. Returns it, or null before the decision.
+        /// </summary>
+        public CharacterMotor2D ReleaseRival()
+        {
+            if (!FinalRoute2D.Committed) return null;
+            var other = FinalRoute2D.Route == CharacterId.Kael ? Cero : Kael;
+            if (other == null) return null;
+            rivalReleased = true;
+            if (hiddenCompanion != null) ShowHiddenCompanion();
+            if (other.TryGetComponent(out CompanionFollower2D follower)) follower.enabled = false;
+            if (other.TryGetComponent(out Rigidbody2D body)) body.simulated = true;
+            HealthOf(other)?.ClearInvulnerability();
+            return other;
         }
 
         private void ShowHiddenCompanion()
@@ -426,8 +448,9 @@ namespace InnerAbyss2D.Gameplay
             if (!GameSession.HasSession) return;
             var c = HealthOf(Cero);
             var k = HealthOf(Kael);
-            if (c != null) GameSession.Data.ceroHealth = Mathf.Max(1, c.CurrentHealth);
-            if (k != null) GameSession.Data.kaelHealth = Mathf.Max(1, k.CurrentHealth);
+            // the rival of B01 is not a protagonist while it fights: its health is not saved as theirs
+            if (c != null && c.Team == CombatTeam2D.Protagonists) GameSession.Data.ceroHealth = Mathf.Max(1, c.CurrentHealth);
+            if (k != null && k.Team == CombatTeam2D.Protagonists) GameSession.Data.kaelHealth = Mathf.Max(1, k.CurrentHealth);
         }
 
         public void HandleActiveDeath()

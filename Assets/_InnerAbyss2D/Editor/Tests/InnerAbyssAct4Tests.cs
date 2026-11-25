@@ -831,5 +831,255 @@ namespace InnerAbyss2D.EditorTests
             Assert.NotNull(director.Kael.GetComponent<KaelInjection2D>());
             yield return new ExitPlayMode();
         }
+
+        // ------------------------------------------------------------------ increment 6: the duel of B01
+        private static IEnumerator EnterDuel(CharacterMotor2D player, string capture)
+        {
+            player.TryWarpTo(new Vector2(1009.0f, F + .1f));
+            player.FaceDirection(1);
+            for (float end = Time.realtimeSinceStartup + 4f; Time.realtimeSinceStartup < end && !Ui.Dialogue.IsOpen && (FinalDuel2D.Instance == null || !FinalDuel2D.Instance.Running);) yield return null;
+            yield return RawFrames(.8f);
+            if (capture != null) Capture(capture);
+            yield return WaitFor(() => FinalDuel2D.Instance.Rival != null && FinalDuel2D.Instance.Rival.State != DuelState2D.Dormant
+                                       && FinalDuel2D.Instance.Rival.State != DuelState2D.Intro && !director.IsLocked, 14f);
+        }
+
+        private static IEnumerator WaitState(DuelRival2D rival, DuelState2D state, float timeout)
+        {
+            for (float end = Time.realtimeSinceStartup + timeout; Time.realtimeSinceStartup < end && rival.State != state;) yield return null;
+        }
+
+        /// <summary>A sword blow from the player (the same call a MeleeAttack2D makes).</summary>
+        private static void Strike(CharacterMotor2D player, DuelRival2D rival, int amount, Component source = null)
+        {
+            rival.GetComponent<CombatHealth2D>().ApplyDamage(amount, CombatTeam2D.Protagonists, Vector2.zero,
+                source != null ? source : player.GetComponent<MeleeAttack2D>());
+        }
+
+        private static IEnumerator ToPhaseTwo(CharacterMotor2D player, DuelRival2D rival)
+        {
+            for (float end = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < end && !rival.IsPhaseTwo;)
+            {
+                if (rival.State == DuelState2D.Stalk || rival.State == DuelState2D.Recover) Strike(player, rival, 2);
+                yield return null;
+            }
+        }
+
+        private static IEnumerator FinishDuel(CharacterMotor2D player, DuelRival2D rival, string prefix)
+        {
+            var hp = player.GetComponent<CombatHealth2D>();
+            yield return WaitFor(() => rival.State == DuelState2D.Stalk, 6f);
+            Strike(player, rival, 99);
+            Assert.AreEqual(DuelRival2D.FinalThreshold, rival.GetComponent<CombatHealth2D>().CurrentHealth, "the rival never falls before the last clash");
+            hp.GrantInvulnerability(6f);
+            yield return WaitState(rival, DuelState2D.Telegraph, 3f);
+            Assert.AreEqual(DuelAttack2D.FinalClash, rival.Attack, "F03 · the last clash");
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, 1.0f, "the longest, universal tell");
+            yield return RawFrames(.5f);
+            Capture(prefix + "_final_tell");
+            yield return WaitState(rival, DuelState2D.FinalOpen, 4f);
+            Assert.AreEqual(DuelState2D.FinalOpen, rival.State, "survived, the clash leaves an opening");
+            yield return RawFrames(.3f);
+            Strike(player, rival, 1);   // a normal hit decides it — no QTE
+            Assert.AreEqual(DuelState2D.Defeated, rival.State);
+            Assert.IsTrue(GameSession.HasFlag(FinalDuel2D.WonFlag), "FinalDuelWon");
+            Assert.IsTrue(SavedFlag(FinalDuel2D.WonFlag), "saved");
+            yield return RawFrames(1.0f);
+            Capture(prefix + "_fall");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Duel_CeroRoute_KaelIsTheRival()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4d_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceCero) { "act4.chase.green", "A4C_AnteroomSeen" };
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            var kael = director.Kael;
+            Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == "a4b01"), "room B01");
+            int act4Rooms = 0;
+            foreach (var r in director.Layout.rooms) if (r.area == "sanctuary") act4Rooms++;
+            Assert.AreEqual(22, act4Rooms, "the 22 spaces of the Act IV");
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael is not in the world before the duel");
+
+            // IV-C07 / F01: the friend in front of me
+            yield return EnterDuel(cero, "act4_b01_cero_intro");
+            var duel = FinalDuel2D.Instance;
+            var rival = duel.Rival;
+            Assert.NotNull(rival, "the duel begins");
+            Assert.AreSame(kael.gameObject, rival.gameObject, "the rival is Kael himself — no clone");
+            Assert.IsTrue(rival.IsKael);
+            Assert.IsTrue(kael.GetComponent<Rigidbody2D>().simulated, "he stands in the arena");
+            Assert.NotNull(kael.GetComponent<KaelInjection2D>(), "with the injection");
+            Assert.AreEqual(CombatTeam2D.Hostile, kael.GetComponent<CombatHealth2D>().Team);
+            Assert.AreEqual(DuelRival2D.MaxHealth, kael.GetComponent<CombatHealth2D>().MaximumHealth);
+            Assert.IsTrue(duel.Sealed, "the arena seals behind");
+            Assert.IsTrue(director.CompanionAbsent);
+            Assert.IsFalse(director.Switcher.SwitchingAllowed, "no Tab in the duel");
+            Assert.IsFalse(Ui.Hud.CompanionShown);
+            Assert.IsTrue(GameSession.HasFlag(FinalDuel2D.IntroSeenFlag));
+            yield return WaitFor(() => director.ActiveBoss != null, 3f);
+            Assert.NotNull(director.ActiveBoss, "the boss bar");
+            rival.AutoAttacks = false;
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+            var ceroHealth = cero.GetComponent<CombatHealth2D>();
+
+            // phase I: the protective cut of two beats — a readable tell, then real hits
+            cero.TryWarpTo(new Vector2(kael.transform.position.x - 1.6f, F + .1f));
+            yield return RawFrames(.2f);
+            int hp = ceroHealth.CurrentHealth;
+            rival.ForceAttack(DuelAttack2D.ProtectiveCut);
+            Assert.AreEqual(DuelState2D.Telegraph, rival.State);
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, .5f, "a readable tell");
+            yield return RawFrames(.35f);
+            Capture("act4_b01_cero_tell");
+            yield return WaitState(rival, DuelState2D.Recover, 3f);
+            Assert.Less(ceroHealth.CurrentHealth, hp, "standing still in front of the cut costs health");
+            Assert.AreEqual(DuelState2D.Recover, rival.State, "and leaves a window");
+            ceroHealth.RestoreFull(.1f);
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+
+            // the announced guard: a strike on it is parried and answered
+            cero.TryWarpTo(new Vector2(kael.transform.position.x - 1.5f, F + .1f));
+            rival.ForceAttack(DuelAttack2D.Guard);
+            yield return RawFrames(.2f);
+            int rivalHp = kael.GetComponent<CombatHealth2D>().CurrentHealth;
+            Strike(cero, rival, 2);
+            Assert.AreEqual(rivalHp, kael.GetComponent<CombatHealth2D>().CurrentHealth, "the guard negates the blow");
+            Assert.AreEqual(DuelState2D.Riposte, rival.State, "and answers it");
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+            ceroHealth.RestoreFull(.1f);
+
+            // phase II: the injection opens (F02), once
+            yield return ToPhaseTwo(cero, rival);
+            Assert.IsTrue(rival.IsPhaseTwo, "phase II at half health");
+            Assert.AreEqual(DuelState2D.PhaseShift, rival.State, "a single, brief transition");
+            yield return RawFrames(.5f);
+            Capture("act4_b01_cero_phase2");
+            yield return WaitFor(() => rival.State == DuelState2D.Stalk && !director.IsLocked, 10f);
+            Assert.IsTrue(GameSession.HasFlag(FinalDuel2D.PhaseTwoSeenFlag), "F02");
+            Assert.AreEqual(1, rival.PhaseTransitions);
+
+            // the wider barrier: a sword rings on it, a power breaks it
+            rival.ForceAttack(DuelAttack2D.ContainmentDome);
+            yield return WaitState(rival, DuelState2D.Active, 3f);
+            cero.TryWarpTo(new Vector2(kael.transform.position.x - 4.0f, F + .1f));
+            rivalHp = kael.GetComponent<CombatHealth2D>().CurrentHealth;
+            Strike(cero, rival, 1);
+            Assert.AreEqual(rivalHp, kael.GetComponent<CombatHealth2D>().CurrentHealth, "the sword rings on the barrier");
+            Strike(cero, rival, 1, cero.GetComponent<CharacterPower2D>());
+            Assert.AreEqual(DuelState2D.Stunned, rival.State, "Infiltración / Ruptura break it open");
+            yield return WaitState(rival, DuelState2D.Stalk, 4f);
+            // the impact ring rides the floor
+            cero.TryWarpTo(new Vector2(kael.transform.position.x - 3.0f, F + .1f));
+            cero.FaceDirection(1);
+            hp = ceroHealth.CurrentHealth;
+            rival.ForceAttack(DuelAttack2D.ImpactRing);
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, .7f);
+            yield return WaitState(rival, DuelState2D.Recover, 4f);
+            Assert.Less(ceroHealth.CurrentHealth, hp, "the ring hits who stays on the floor");
+            Capture("act4_b01_cero_ring");
+
+            // a defeat repeats the duel only, fully reset
+            ceroHealth.ClearInvulnerability();
+            ceroHealth.ApplyDamage(99, CombatTeam2D.Hostile, Vector2.zero, rival);
+            yield return WaitFor(() => director.IsDeathSequence, 3f);
+            Assert.IsTrue(director.IsDeathSequence, "the player falls");
+            yield return RawFrames(1.5f);
+            var deathScreen = Object.FindAnyObjectByType<AbyssDeathScreen>();
+            if (deathScreen != null && deathScreen.IsOpen) deathScreen.Close();
+            director.RespawnAtCheckpoint();   // «Despertar en el último pulso»
+            yield return WaitFor(() => !director.IsDeathSequence, 5f);
+            yield return RawFrames(.25f);
+            Assert.IsFalse(director.IsDeathSequence, "respawned");
+            Assert.Less(Mathf.Abs(cero.transform.position.x - 1007.2f), 1.5f, "at the mouth of the arena (not before the chase)");
+            Assert.AreEqual(DuelRival2D.MaxHealth, kael.GetComponent<CombatHealth2D>().CurrentHealth, "the rival's health is restored");
+            Assert.IsFalse(rival.IsPhaseTwo, "phase I again");
+            Assert.AreEqual(DuelState2D.Dormant, rival.State);
+            Assert.IsFalse(duel.Sealed);
+            Assert.IsTrue(GameSession.HasFlag("act4.chase.green"), "the chase is never repeated");
+            yield return EnterDuel(cero, null);
+            Assert.IsTrue(duel.Running, "the duel restarts (short intro)");
+            rival.AutoAttacks = false;
+            yield return ToPhaseTwo(cero, rival);
+            yield return WaitFor(() => rival.State == DuelState2D.Stalk && !director.IsLocked, 10f);
+
+            // F03: the last clash, decided by a normal hit
+            yield return FinishDuel(cero, rival, "act4_b01_cero");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Duel_KaelRoute_CeroIsTheRival()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4e_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceKael) { "act4.chase.cyan", "A4K_LastBreathSeen" };
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            var kael = director.Kael;
+
+            // IV-K07: the threat has a face
+            yield return EnterDuel(kael, "act4_b01_kael_intro");
+            var duel = FinalDuel2D.Instance;
+            var rival = duel.Rival;
+            Assert.AreSame(cero.gameObject, rival.gameObject, "the rival is Cero herself");
+            Assert.IsFalse(rival.IsKael);
+            Assert.AreSame(kael, director.Active);
+            rival.AutoAttacks = false;
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+            var kaelHealth = kael.GetComponent<CombatHealth2D>();
+            var defense = kael.GetComponent<ProtagonistDefense2D>();
+
+            // the infectious pulse: centre and expansion readable — Kael's guard answers it
+            kael.TryWarpTo(new Vector2(cero.transform.position.x - 2.5f, F + .1f));
+            kael.FaceDirection(1);
+            defense.SimulatedGuard = true;
+            yield return RawFrames(.1f);
+            int hp = kaelHealth.CurrentHealth;
+            rival.ForceAttack(DuelAttack2D.InfectPulse);
+            yield return RawFrames(.4f);
+            Capture("act4_b01_kael_pulse");
+            yield return WaitState(rival, DuelState2D.Recover, 3f);
+            defense.SimulatedGuard = false;
+            Assert.AreEqual(hp, kaelHealth.CurrentHealth, "the barrier stops the pulse");
+
+            // a brief infiltration between two marked points (never an unfair teleport)
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+            rival.ForceAttack(DuelAttack2D.Infiltrate);
+            var mark = rival.InfiltrateTarget;
+            Assert.Greater(Mathf.Abs(mark.x - kael.transform.position.x), 2.9f, "it emerges away from Kael, at a marked point");
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, .5f);
+            yield return WaitFor(() => rival.Attack == DuelAttack2D.DashCut, 3f);
+            yield return RawFrames(.1f);
+            Assert.Less(Mathf.Abs(cero.transform.position.x - mark.x), 1.2f, "she reappears where it was marked");
+            kaelHealth.GrantInvulnerability(2f);
+            yield return WaitState(rival, DuelState2D.Recover, 3f);
+            yield return WaitState(rival, DuelState2D.Stalk, 3f);
+
+            // phase II: more light and green marks, same silhouette
+            yield return ToPhaseTwo(kael, rival);
+            Assert.IsTrue(rival.IsPhaseTwo);
+            yield return RawFrames(.6f);
+            Capture("act4_b01_kael_phase2");
+            Assert.NotNull(cero.transform.Find("Infection aura (phase II)"), "the green aura of phase II");
+            yield return WaitFor(() => rival.State == DuelState2D.Stalk && !director.IsLocked, 10f);
+            // the rupture lane: jump it or guard it
+            kael.TryWarpTo(new Vector2(cero.transform.position.x - 3f, F + .1f));
+            yield return RawFrames(.1f);   // the body stands there before she reads where he is
+            hp = kaelHealth.CurrentHealth;
+            kaelHealth.ClearInvulnerability();
+            rival.ForceAttack(DuelAttack2D.RuptureLane);
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, .7f, "the lane is announced");
+            yield return WaitState(rival, DuelState2D.Recover, 3f);
+            Assert.Less(kaelHealth.CurrentHealth, hp, "standing in the lane costs health");
+            kaelHealth.RestoreFull(.1f);
+
+            yield return FinishDuel(kael, rival, "act4_b01_kael");
+            yield return new ExitPlayMode();
+        }
     }
 }

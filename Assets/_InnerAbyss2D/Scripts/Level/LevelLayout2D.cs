@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | pressure_gate
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | pressure_gate | final_duel
         public string id;
         public string label;
         public float x;
@@ -374,6 +374,8 @@ namespace InnerAbyss2D.Gameplay
                 // a containment membrane that exhales pressure waves (h = height, tx = period, ty = wave range, style = east | west,
                 // label = a one-time hint)
                 case "pressure_gate": return PressureGate2D.Create(e.id, p, e.h, e.tx, e.ty, e.style, e.label);
+                // B01 · the final duel (x0..x1 = arena, y = floor; lines in sections #cero / #kael / #phase2)
+                case "final_duel": return FinalDuel2D.Create(e.x0, e.x1, e.y, e.lines);
                 // the outer mouth's id is the flag of the vein; an inner mouth names that flag in style and waits for it
                 case "vein_conduit": return VeinConduit2D.Create(string.IsNullOrEmpty(e.style) ? e.id : e.style, e.label, p, new Vector2(e.tx, e.ty), !string.IsNullOrEmpty(e.style));
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
