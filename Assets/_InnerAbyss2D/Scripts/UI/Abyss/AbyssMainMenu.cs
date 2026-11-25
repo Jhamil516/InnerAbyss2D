@@ -22,6 +22,8 @@ namespace InnerAbyss2D.UI
         private CanvasGroup mainGroup, fader;
         private Button continueButton;
         private TextMeshProUGUI continueInfo, endingsLine;
+        private Button actSelectButton;
+        private bool actSelectRegenerate;
         public string EndingsLine => endingsLine != null ? endingsLine.text : string.Empty;
         private readonly List<Button> buttons = new List<Button>();
         private readonly List<RectTransform> motes = new List<RectTransform>();
@@ -82,6 +84,13 @@ namespace InnerAbyss2D.UI
             endingsLine = AbyssTheme.TextAt("Endings seen", column, EndingsProfile.Summary(), 18, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                 new Vector2(0, -266), new Vector2(520, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
             marker = AbyssTheme.Image("Selection leaf", column, "icon_leaf", new Vector2(.5f, .5f), new Vector2(-250, 220), new Vector2(46, 46)).rectTransform;
+            // TEMPORARY testing aid: start at any act (test slot only)
+            actSelectButton = AbyssTheme.Button("Act select (test)", root, "PROBAR UN ACTO", new Vector2(360, 56), OpenActSelect);
+            var asRt = actSelectButton.GetComponent<RectTransform>();
+            asRt.anchorMin = asRt.anchorMax = new Vector2(1f, 0f);
+            asRt.anchoredPosition = new Vector2(-220, 52);
+            AbyssTheme.TextAt("Act select note", root, "modo de pruebas · usa la ranura de pruebas", 15, false, new Vector2(1f, 0f), new Vector2(.5f, .5f),
+                new Vector2(-220, 16), new Vector2(380, 22), TextAlignmentOptions.Center, new Color(1f, 1f, 1f, .4f));
             AbyssTheme.TextAt("Footer", root, "INNER ABYSS · Unity 6 · Arte de interfaz provisional", 16, false, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30, 20), new Vector2(700, 24), TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .35f));
 
             var fade = AbyssTheme.Image("Fader", root, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, Color.black);
@@ -225,6 +234,51 @@ namespace InnerAbyss2D.UI
             var o = OverlayRoot("Options overlay");
             var panel = AbyssOptionsPanel.Create(o, CloseOverlay);
             Select(panel.FirstSelectable);
+        }
+
+        /// <summary>TEMPORARY · testing aid: pick an act or a key moment of the Act IV and start a test game there.</summary>
+        public void OpenActSelect()
+        {
+            var o = OverlayRoot("Act select overlay");
+            var panel = AbyssTheme.Rect("Panel", o, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1180, 940));
+            AbyssTheme.Panel("Panel bg", panel, "panel_organic_crimson");
+            AbyssTheme.TextAt("Title", panel, "PROBAR UN ACTO", 44, true, new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -62), new Vector2(900, 56), TextAlignmentOptions.Center);
+            AbyssTheme.TextAt("Note", panel, "Temporal, para pruebas. Empieza en la ranura de pruebas con lo anterior ya vivido; tus partidas no se tocan.", 20, false,
+                new Vector2(.5f, 1f), new Vector2(.5f, .5f), new Vector2(0, -104), new Vector2(1060, 30), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
+            var detail = AbyssTheme.TextAt("Detail", panel, string.Empty, 22, false, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 62), new Vector2(1060, 30),
+                TextAlignmentOptions.Center, AbyssTheme.Ivory);
+            GameObject first = null;
+            var points = InnerAbyss2D.Gameplay.ActSelect2D.Points;
+            for (int i = 0; i < points.Length; i++)
+            {
+                var point = points[i];
+                var b = AbyssTheme.Button("Start " + point.Id, panel, point.Title, new Vector2(640, 56), () => StartAt(point));
+                b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 318 - i * 62);
+                b.gameObject.AddComponent<MenuSelectionReporter>().Selected = _ => detail.text = point.Detail;
+                if (first == null) first = b.gameObject;
+            }
+            Button d1 = null;
+            d1 = AbyssTheme.Button("D1 toggle", panel, D1Label(), new Vector2(640, 52), () =>
+            {
+                actSelectRegenerate = !actSelectRegenerate;
+                d1.GetComponentInChildren<TextMeshProUGUI>().text = D1Label();
+            });
+            d1.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -260);
+            d1.gameObject.AddComponent<MenuSelectionReporter>().Selected = _ => detail.text = "Decisión del Acto II para los Actos III y IV";
+            var back = AbyssTheme.Button("Back", panel, "VOLVER", new Vector2(640, 52), CloseOverlay);
+            back.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -322);
+            Select(first);
+        }
+
+        private string D1Label() => actSelectRegenerate ? "D1 (ACTO II): REGENERAR" : "D1 (ACTO II): CONTENER";
+
+        /// <summary>Prepares the test slot at that point and loads the game (also used by the tests).</summary>
+        public void StartAt(InnerAbyss2D.Gameplay.ActSelect2D.StartPoint point)
+        {
+            string scene = InnerAbyss2D.Gameplay.ActSelect2D.Prepare(point, actSelectRegenerate);
+            if (overlay != null) Destroy(overlay);
+            overlay = null;
+            LoadScene(scene);
         }
 
         private void OpenCredits()

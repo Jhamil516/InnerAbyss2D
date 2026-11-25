@@ -257,6 +257,12 @@ Fuente: `09_docs/Acto_4/` — guion de producción, mapa técnico de 22 espacios
 - **TASKS:** F7-04 y F8-01 pasan a «En progreso» (implementados con tests; falta la prueba humana).
 - **Pendiente para la revisión humana del Acto IV:** dificultad real de las dos persecuciones y del ritmo de las ondas de presión; ritmo y legibilidad del duelo en ambas rutas; ritmo de las cinemáticas de los finales; el gesto del brazo de Kael en IV-11 solo está en el diálogo; las láminas del mundo humano y del laboratorio son abstractas generadas. Observación ajena al Acto IV: el generador de oleadas del Acto I anuncia «SEÑAL INMUNE DETECTADA» si se salta desde el inicio de la escena a otra zona sin cargar partida (solo ocurre en los tests).
 
+### Ayuda temporal para pruebas — «PROBAR UN ACTO» (2026-11-25)
+- Botón **PROBAR UN ACTO** (esquina inferior derecha del menú principal) → lista de puntos de inicio: Acto I (desde el principio), Acto II (entrada del Bosque), Acto III (llegada a la Ciudad), Acto IV (IV00), Dos Umbrales (antes de D2), ruta de Cero (C01), ruta de Kael (K01), duelo de Cero (Antesala) y duelo de Kael (Último Respiro); interruptor de D1 (contener / regenerar) para los Actos III y IV.
+- `ActSelect2D` prepara **siempre la ranura de pruebas** (nunca las del jugador): lo anterior queda vivido (las mismas listas de flags que usan los tests), se desbloquean las habilidades y poderes de los actos anteriores y se despierta en el punto elegido; en las rutas del Acto IV también se escribe el guardado protegido previo a D2 para que funcione «Revive la decisión».
+- Test `ActSelect_StartsAnyActInTheTestSlot` (menú → Acto III, y Acto II, ruta de Kael, duelo de Cero; la ranura del jugador intacta). Build de Windows regenerado.
+- **Temporal:** retirar antes de la versión final (botón en `AbyssMainMenu`, `Scripts/Gameplay/ActSelect2D.cs`).
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |

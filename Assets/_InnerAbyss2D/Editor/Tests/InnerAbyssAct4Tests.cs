@@ -1191,5 +1191,98 @@ namespace InnerAbyss2D.EditorTests
             Assert.Contains("kael", SaveSystem.Read(GameSession.Slot).endingsCompleted);
             yield return new ExitPlayMode();
         }
+
+        // ------------------------------------------------------------------ testing aid: start at any act (temporary)
+        private static IEnumerator WaitForGameplay(GameplayDirector2D previous)
+        {
+            float deadline = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return Wait(1.0f);
+            director = GameplayDirector2D.Instance;
+        }
+
+        private static IEnumerator StartAtPoint(string id)
+        {
+            var point = ActSelect2D.Find(id);
+            Assert.NotNull(point, id);
+            var previous = GameplayDirector2D.Instance;
+            string scene = ActSelect2D.Prepare(point, false);
+            var load = SceneManager.LoadSceneAsync(scene);
+            while (!load.isDone) yield return null;
+            yield return WaitForGameplay(previous);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ActSelect_StartsAnyActInTheTestSlot()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssActSelect_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            // a player's own slot that must never be touched
+            GameSession.StartNew(0);
+            GameSession.SetFlag("player.own.progress");
+            Assert.IsTrue(GameSession.Save("player"));
+
+            // the main menu offers it and starts the Act III from there
+            if (Application.CanStreamedLevelBeLoaded("SC_MainMenu"))
+            {
+                var menuLoad = SceneManager.LoadSceneAsync("SC_MainMenu");
+                while (!menuLoad.isDone) yield return null;
+                yield return RawFrames(1.5f);
+                var menu = Object.FindAnyObjectByType<AbyssMainMenu>();
+                Assert.NotNull(menu, "main menu");
+                Assert.NotNull(GameObject.Find("Act select (test)"), "the button «PROBAR UN ACTO»");
+                menu.OpenActSelect();
+                yield return RawFrames(.6f);
+                foreach (var p in ActSelect2D.Points) Assert.NotNull(GameObject.Find("Start " + p.Id), "a button for " + p.Id);
+                Capture("actselect_menu");
+                var previous = GameplayDirector2D.Instance;
+                menu.StartAt(ActSelect2D.Find("act3"));
+                yield return WaitForGameplay(previous);
+                Assert.AreEqual(SaveSystem.DebugSlot, GameSession.Slot, "always the test slot");
+                Assert.Less(Vector2.Distance(director.Active.transform.position, new Vector2(310.6f, 27.2f)), 2f, "Act III: at the arrival in the city");
+                Assert.IsTrue(GameSession.HasFlag("act2.complete") && GameSession.HasFlag("act1.complete"), "the earlier acts are lived");
+                Assert.IsTrue(GameSession.HasFlag(MembraneChoice2D.ContainFlag), "D1 = contener by default");
+                Assert.IsTrue(GameSession.IsPowerUnlocked(PowerIds.CeroInfiltration), "Act II powers");
+                Assert.IsFalse(GameSession.IsPowerUnlocked(PowerIds.CeroRupture), "not yet the Act III ones");
+                Assert.AreEqual(1, director.Cero.ExtraAirJumps, "double jump, not yet the triple");
+                Assert.IsNull(PrologueCinematic2D.Current, "no prologue");
+                Capture("actselect_act3");
+            }
+
+            // Act II: just after the Act I
+            yield return StartAtPoint("act2");
+            Assert.Less(Vector2.Distance(director.Active.transform.position, new Vector2(90f, -3.15f)), 2f, "Act II: the threshold of the forest");
+            Assert.AreEqual(0, director.Cero.ExtraAirJumps, "no double jump yet");
+            yield return WaitFor(() => !director.IsLocked, 20f);   // the arrival scene of the forest plays first
+            Assert.IsFalse(director.IsLocked);
+            Assert.IsTrue(director.Switcher.SwitchingAllowed, "Tab works");
+            Assert.IsFalse(GameSession.HasFlag("act2.complete"));
+            Capture("actselect_act2");
+
+            // Act IV, route of Kael: Kael alone, the fork for «Revive la decisión» exists
+            yield return StartAtPoint("act4.kael");
+            Assert.AreSame(director.Kael, director.Active, "the route of Kael");
+            Assert.IsTrue(director.CompanionAbsent);
+            Assert.Less(Vector2.Distance(director.Kael.transform.position, new Vector2(855.2f, 37.8f)), 2f, "K01");
+            Assert.IsNotNull(SaveSystem.Read(SaveSystem.DebugSlot, true), "a pre-decision fork for «Revive la decisión»");
+            Assert.IsFalse(SaveSystem.Read(SaveSystem.DebugSlot, true).flags.Contains(FinalRoute2D.CommittedFlag));
+            Capture("actselect_kael_route");
+
+            // Act IV, the duel of the route of Cero: after the chase
+            yield return StartAtPoint("act4.duel.cero");
+            Assert.AreSame(director.Cero, director.Active);
+            Assert.Less(Vector2.Distance(director.Cero.transform.position, new Vector2(991.5f, 49.8f)), 2f, "the antechamber of the sword");
+            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.chase.green").Current, "the chase is behind");
+            Assert.AreEqual(2, director.Cero.ExtraAirJumps, "triple jump");
+            Capture("actselect_duel_cero");
+
+            // the player's own slot is untouched
+            var own = SaveSystem.Read(0);
+            Assert.NotNull(own);
+            Assert.Contains("player.own.progress", own.flags);
+            Assert.IsFalse(own.flags.Contains("act1.complete"), "never overwritten by a test start");
+            yield return new ExitPlayMode();
+        }
     }
 }
