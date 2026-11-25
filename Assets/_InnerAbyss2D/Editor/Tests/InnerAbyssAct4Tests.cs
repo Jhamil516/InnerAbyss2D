@@ -1081,5 +1081,115 @@ namespace InnerAbyss2D.EditorTests
             yield return FinishDuel(kael, rival, "act4_b01_kael");
             yield return new ExitPlayMode();
         }
+
+        // ------------------------------------------------------------------ increment 7: the endings and «Revive la decisión»
+        /// <summary>Plays the ending (resumed from a save left after the duel) and captures each stage and plate.</summary>
+        private static IEnumerator WatchEnding(CharacterMotor2D player, string prefix)
+        {
+            FinalEnding2D.Speed = 5f;
+            player.TryWarpTo(new Vector2(1010.0f, F + .1f));
+            yield return WaitFor(() => FinalEnding2D.Instance != null, 5f);
+            Assert.NotNull(FinalEnding2D.Instance, "a save left after the duel resumes its ending in B01");
+            var ending = FinalEnding2D.Instance;
+            string lastStage = null;
+            Sprite lastPlate = null;
+            for (float end = Time.realtimeSinceStartup + 120f; Time.realtimeSinceStartup < end && !ending.Finished;)
+            {
+                var ui = Ui;
+                if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                if (ending.Stage != lastStage) { lastStage = ending.Stage; yield return RawFrames(.25f); Capture($"{prefix}_{lastStage}"); }
+                var plate = ui != null && ui.Ending != null ? ui.Ending.CurrentPlate : null;
+                if (plate != null && plate != lastPlate) { lastPlate = plate; yield return RawFrames(.45f); Capture($"{prefix}_plate_{plate.texture.name}"); }
+                yield return null;
+            }
+            yield return RawFrames(.8f);
+            Capture(prefix + "_final");
+            FinalEnding2D.Speed = 1f;
+        }
+
+        private static readonly string[] AfterDuelCero = { "act4.chase.green", "A4C_AnteroomSeen", "FinalDuelIntroSeen", "FinalDuelPhaseTwoSeen", "FinalDuelWon" };
+        private static readonly string[] AfterDuelKael = { "act4.chase.cyan", "A4K_LastBreathSeen", "FinalDuelIntroSeen", "FinalDuelPhaseTwoSeen", "FinalDuelWon" };
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Ending_CeroRoute_LaCreacion_AndReviveTheDecision()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4f_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceCero);
+            flags.AddRange(AfterDuelCero);
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.5f);
+            // the protected pre-decision fork of this save (written at the Dos Umbrales, before D2)
+            var preDecision = GameSession.Data.Clone();
+            preDecision.flags.RemoveAll(f => f == FinalRoute2D.CommittedFlag || f == FinalRoute2D.CeroFlag || f == "FinalSeparationDone"
+                                             || f.StartsWith("A4C_") || f.StartsWith("act4.chase") || f.StartsWith("FinalDuel"));
+            Assert.IsTrue(SaveSystem.WriteFork(GameSession.Slot, preDecision));
+            Assert.IsTrue(GameSession.Save("test.after_duel"));
+            Assert.IsFalse(EndingsProfile.Has(EndingsProfile.Cero));
+            var cero = director.Cero;
+            var kael = director.Kael;
+
+            yield return WatchEnding(cero, "act4_end_cero");
+            var ending = FinalEnding2D.Instance;
+            Assert.IsTrue(ending.Finished, "the ending plays to its end");
+            CollectionAssert.AreEqual(new[] { "FC-01", "FC-02", "FC-03", "FC-04", "FC-05" }, ending.Stages, "FC-01 … FC-05 in order");
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael has fallen");
+            bool twoSwords = false;
+            foreach (var r in cero.GetComponentsInChildren<SpriteRenderer>(true)) if (r.name == "Sister sword (Kael's)") twoSwords = true;
+            Assert.IsTrue(twoSwords, "FC-03 · Cero holds both sister swords");
+            StringAssert.Contains("LA CREACIÓN", Ui.Ending.TitleText);
+            Assert.IsTrue(Ui.Ending.MenuShown, "the final menu");
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Cero), "EndingCeroUnlocked in the global profile");
+            Assert.IsFalse(EndingsProfile.Has(EndingsProfile.Kael));
+            Assert.IsTrue(SavedFlag(FinalEnding2D.SeenFlag), "the final progress is saved in the slot");
+            Assert.Contains("cero", SaveSystem.Read(GameSession.Slot).endingsCompleted);
+            Assert.IsNotNull(SaveSystem.Read(GameSession.Slot, true), "the pre-decision fork is never erased");
+            Assert.IsFalse(SavedFlag(FinalRoute2D.CommittedFlag, true));
+            Ui.Ending.ShowCredits();
+            yield return RawFrames(.6f);
+            Assert.IsTrue(Ui.Ending.CreditsShown, "Créditos");
+            Capture("act4_end_cero_credits");
+            Ui.Ending.HideCredits();
+
+            // «Revive la decisión»: the moment before the thresholds, both of them, Tab back — the ending stays unlocked
+            var previous = GameplayDirector2D.Instance;
+            Assert.IsTrue(FinalEnding2D.ReviveDecision());
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null)) yield return null;
+            yield return Wait(1.0f);
+            director = GameplayDirector2D.Instance;
+            Assert.IsFalse(FinalRoute2D.Committed, "before the decision");
+            Assert.IsTrue(GameSession.HasFlag(KaelInjection2D.Flag), "after the injection");
+            Assert.IsTrue(director.Switcher.SwitchingAllowed, "Tab again");
+            Assert.IsTrue(director.Kael.GetComponent<Rigidbody2D>().simulated, "Kael is there again");
+            Assert.Less(Mathf.Abs(director.Active.transform.position.x - 831f), 3f, "at the Dos Umbrales");
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Cero), "the ending already seen stays unlocked");
+            Capture("act4_end_revive");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Ending_KaelRoute_ElCicloContinua()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4g_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceKael);
+            flags.AddRange(AfterDuelKael);
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.5f);
+            var cero = director.Cero;
+            var kael = director.Kael;
+            yield return WatchEnding(kael, "act4_end_kael");
+            var ending = FinalEnding2D.Instance;
+            Assert.IsTrue(ending.Finished);
+            CollectionAssert.AreEqual(new[] { "FK-01", "FK-02", "FK-03", "FK-04", "FK-05" }, ending.Stages, "FK-01 … FK-05 in order");
+            Assert.IsFalse(cero.GetComponent<Rigidbody2D>().simulated, "Cero has faded into green light");
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael sealed the vessels with his own life");
+            StringAssert.Contains("EL CICLO CONTINÚA", Ui.Ending.TitleText);
+            Assert.IsTrue(Ui.Ending.MenuShown);
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Kael), "EndingKaelUnlocked in the global profile");
+            Assert.Contains("kael", SaveSystem.Read(GameSession.Slot).endingsCompleted);
+            yield return new ExitPlayMode();
+        }
     }
 }

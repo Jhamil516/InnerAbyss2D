@@ -78,6 +78,16 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        private bool calm;
+
+        /// <summary>FK-03: the mandate is interrupted for a few seconds — the aura settles, the tremor stops.</summary>
+        public void Calm()
+        {
+            calm = true;
+            tremorLeft = 0f;
+            if (rigRoot != null) rigRoot.localPosition = rigRootBase;
+        }
+
         /// <summary>IV-10: the moment it is administered — a surge of cyan and magenta, the cracks run open.</summary>
         public void Surge()
         {
@@ -108,10 +118,10 @@ namespace InnerAbyss2D.Gameplay
             {
                 // irregular containment pulse: two rhythms that do not agree
                 float a = Mathf.Sin(Time.time * 2.3f) * .5f + Mathf.Sin(Time.time * 5.7f + 1.3f) * .3f;
-                aura.intensity = Mathf.Max(aura.intensity * .98f, .45f + .15f * a);
+                aura.intensity = calm ? Mathf.MoveTowards(aura.intensity, .18f, Time.deltaTime) : Mathf.Max(aura.intensity * .98f, .45f + .15f * a);
                 aura.color = Color.Lerp(Cyan, Magenta, Mathf.Clamp01(.15f + .15f * Mathf.Sin(Time.time * 1.1f)));
             }
-            if (rigRoot == null) return;
+            if (rigRoot == null || calm) return;
             if (tremorLeft > 0f)
             {
                 tremorLeft -= Time.deltaTime;

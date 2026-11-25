@@ -88,12 +88,37 @@ namespace InnerAbyss2D.Gameplay
 
         private void Update()
         {
+            if (director != null && !running && GameSession.HasFlag(WonFlag) && !GameSession.HasFlag(FinalEnding2D.SeenFlag)
+                && FinalEnding2D.Instance == null && PlayerInside()) { StartCoroutine(ResumeEnding()); return; }
             if (running || director == null || GameSession.HasFlag(WonFlag) || !FinalRoute2D.Committed) return;
             var a = director.Active;
             if (a == null || director.IsLocked || director.IsDeathSequence) return;
             Vector2 p = a.transform.position;
             if (p.x < minX + 1.5f || p.x > maxX || p.y < floorY - 1f || p.y > floorY + 3f || !a.IsGrounded) return;
             StartCoroutine(Begin());
+        }
+
+        private bool PlayerInside()
+        {
+            var a = director.Active;
+            if (a == null || director.IsLocked || director.IsDeathSequence) return false;
+            Vector2 p = a.transform.position;
+            return p.x >= minX + 1.5f && p.x <= maxX && p.y >= floorY - 1f && p.y <= floorY + 3f;
+        }
+
+        /// <summary>A save left after the duel and before the end of the ending: the ending plays again from FC-01 / FK-01.</summary>
+        private IEnumerator ResumeEnding()
+        {
+            running = true;
+            var rivalMotor = director.ReleaseRival();
+            if (rivalMotor == null) yield break;
+            SetSeal(true);
+            Vector2 origin = new Vector2(maxX - 4f, floorY);
+            rivalMotor.TryWarpTo(origin + Vector2.up * .1f);
+            Rival = DuelRival2D.Install(rivalMotor, this, origin);
+            yield return new WaitForFixedUpdate();
+            Rival.ShowDefeated();
+            FinalEnding2D.Play(this);
         }
 
         /// <summary>Lines of this route: sections "#cero" (the rival is Kael), "#kael" (the rival is Cero), "#phase2".</summary>
@@ -189,6 +214,7 @@ namespace InnerAbyss2D.Gameplay
             if (cam != null) cam.FocusPoint = null;
             if (director != null && director.ActiveBoss == Encounter) director.ActiveBoss = null;
             Won?.Invoke();
+            FinalEnding2D.Play(this);   // the route decides the ending (increment 7)
         }
 
         private void OnRespawned()
@@ -849,6 +875,15 @@ namespace InnerAbyss2D.Gameplay
             anim?.Release(.04f);
             anim?.Play("attack_fwd", .04f);
             Enter(DuelState2D.Riposte, .62f);
+        }
+
+        /// <summary>The fallen pose without the fall's events (an ending resumed from a save).</summary>
+        public void ShowDefeated()
+        {
+            motor.SetAutomatedInput(0f);
+            anim?.Hold("kneel", .05f);
+            health.GrantInvulnerability(1e6f);
+            Enter(DuelState2D.Defeated, 0f);
         }
 
         private void Defeat()

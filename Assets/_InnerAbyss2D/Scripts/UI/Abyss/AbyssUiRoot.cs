@@ -20,6 +20,7 @@ namespace InnerAbyss2D.UI
         public AbyssDeathScreen Death { get; private set; }
         public AbyssResultsScreen Results { get; private set; }
         public AbyssConfirmDialog Confirm { get; private set; }
+        public AbyssEndingScreen Ending { get; private set; }
 
         private readonly List<AbyssScreen> stack = new List<AbyssScreen>();
         private InputAction pauseAction, mapAction;
@@ -42,6 +43,7 @@ namespace InnerAbyss2D.UI
             root.Death = root.AddScreen<AbyssDeathScreen>("Death", canvas.transform);
             root.Results = root.AddScreen<AbyssResultsScreen>("Results", canvas.transform);
             root.Confirm = root.AddScreen<AbyssConfirmDialog>("Confirm", canvas.transform);
+            root.Ending = root.AddScreen<AbyssEndingScreen>("Ending", canvas.transform);
             root.BindDirector();
         }
 
