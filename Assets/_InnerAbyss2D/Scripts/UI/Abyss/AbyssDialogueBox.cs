@@ -50,16 +50,20 @@ namespace InnerAbyss2D.UI
             ShowLine();
         }
 
+        /// <summary>Raised when a line appears (cinematic scenes bring the speaker's expression with it).</summary>
+        public event Action<InnerAbyss2D.Gameplay.DialogueLine2D> LineShown;
+
         private void ShowLine()
         {
             var line = lines[index];
+            LineShown?.Invoke(line);
             string who = string.IsNullOrEmpty(line.speaker) ? string.Empty : line.speaker;
             speaker.text = who.ToUpperInvariant();
             bool kael = who.StartsWith("Kael", StringComparison.OrdinalIgnoreCase);
             bool cero = who.StartsWith("Cero", StringComparison.OrdinalIgnoreCase);
             // protagonists use their UI portraits; NPCs a head-and-shoulders cut of their illustrated art
             // (Resources/Npcs/<Name>/portrait.png). A speaker without a portrait shows no empty frame.
-            Sprite face = kael ? AbyssTheme.Sprite("portrait_kael") : cero ? AbyssTheme.Sprite("portrait_cero") : NpcPortrait(who);
+            Sprite face = kael ? (MoodPortrait("Kael", line.mood) ?? AbyssTheme.Sprite("portrait_kael")) : cero ? AbyssTheme.Sprite("portrait_cero") : NpcPortrait(who);
             portrait.gameObject.SetActive(face != null);
             frame.gameObject.SetActive(face != null);
             if (face != null)
@@ -81,6 +85,22 @@ namespace InnerAbyss2D.UI
 
         private static readonly System.Collections.Generic.Dictionary<string, Sprite> npcPortraits =
             new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> moodPortraits = new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        /// <summary>An expression of a protagonist (Acto IV: the sheet of Kael), or null when there is none for that mood.</summary>
+        public static Sprite MoodPortrait(string character, string mood)
+        {
+            if (string.IsNullOrEmpty(mood)) return null;
+            string key = character + "/" + mood;
+            if (moodPortraits.TryGetValue(key, out var cached) && cached != null) return cached;
+            var tex = Resources.Load<Texture2D>("Characters/" + character + "/expressions/" + mood);
+            if (tex == null) return null;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
+            sprite.name = key;
+            moodPortraits[key] = sprite;
+            return sprite;
+        }
 
         /// <summary>Portrait of a village NPC by speaker name (null when the speaker has none).</summary>
         public static Sprite NpcPortrait(string speakerName)

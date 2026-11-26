@@ -21,6 +21,7 @@ namespace InnerAbyss2D.UI
         public AbyssResultsScreen Results { get; private set; }
         public AbyssConfirmDialog Confirm { get; private set; }
         public AbyssEndingScreen Ending { get; private set; }
+        public AbyssCinemaOverlay Cinema { get; private set; }
 
         private readonly List<AbyssScreen> stack = new List<AbyssScreen>();
         private InputAction pauseAction, mapAction;
@@ -36,6 +37,7 @@ namespace InnerAbyss2D.UI
             var root = canvas.gameObject.AddComponent<AbyssUiRoot>();
             root.Director = director;
             root.Hud = AbyssHud.Create(director, canvas.transform);
+            root.Cinema = root.AddScreen<AbyssCinemaOverlay>("Cinema", canvas.transform);   // under the dialogue: lines read on top of it
             root.Dialogue = root.AddScreen<AbyssDialogueBox>("Dialogue", canvas.transform);
             root.Pause = root.AddScreen<AbyssPauseMenu>("Pause", canvas.transform);
             root.Map = root.AddScreen<AbyssMapScreen>("Map", canvas.transform);

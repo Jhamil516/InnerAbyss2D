@@ -9,6 +9,8 @@ namespace InnerAbyss2D.Gameplay
     {
         public string speaker;
         public string text;
+        /// <summary>Optional emotion of the line (Kael: Resources/Characters/Kael/expressions/&lt;mood&gt;): the portrait follows it.</summary>
+        public string mood;
     }
 
     /// <summary>

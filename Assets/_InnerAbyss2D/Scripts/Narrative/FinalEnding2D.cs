@@ -78,8 +78,51 @@ namespace InnerAbyss2D.Gameplay
             BossCamera2D.Frame(zoom, 1.2f);
         }
 
+        private bool skipped;
+
+        private void Update()
+        {
+            // an ending can be skipped (hold Esc / Start): the story state, the save and the unlocked ending stay intact
+            if (Finished || skipped || Stages.Count == 0) return;
+            if (CinematicScript2D.PollSkip()) Skip();
+        }
+
+        /// <summary>Skips the rest of the ending: the world is left as the ending leaves it, then the final menu.</summary>
+        public void Skip()
+        {
+            if (Finished || skipped) return;
+            skipped = true;
+            StopAllCoroutines();
+            var ui = FindAnyObjectByType<AbyssUiRoot>();
+            if (ui != null) for (int i = 0; i < 20 && ui.Dialogue.IsOpen; i++) ui.Dialogue.Skip();
+            ui?.Cinema?.End();
+            var cero = director.Cero;
+            var kael = director.Kael;
+            if (Route == CharacterId.Cero)
+            {
+                foreach (var go in GameObject.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+                    if (go.name == "Kael's sword (on the floor)") Destroy(go.gameObject);
+                bool hasTwo = false;
+                foreach (var r in cero.GetComponentsInChildren<SpriteRenderer>(true)) if (r.name == "Sister sword (Kael's)") hasTwo = true;
+                if (!hasTwo) GiveSecondSword(cero, kael);
+                Hide(kael);
+            }
+            else { Hide(cero); Hide(kael); }
+            if (screen != null)
+            {
+                screen.Begin();
+                screen.ClearShots();
+                screen.Veil(.86f, .3f);
+                screen.Title(Route == CharacterId.Cero ? "LA CREACIÓN" : "FINAL — EL CICLO CONTINÚA",
+                             Route == CharacterId.Cero ? "Cero sobrevive. Lo ha perdido todo." : "El organismo sobrevive. Los experimentos también.");
+            }
+            director.Unlock("dialogue");
+            Finish();
+        }
+
         private IEnumerator Run()
         {
+            CinematicScript2D.ResetSkip();
             yield return W(1.2f);   // the fall reads before anything else happens
             cam = FindAnyObjectByType<CharacterCameraTarget2D>();
             var ui = FindAnyObjectByType<AbyssUiRoot>();
@@ -91,106 +134,245 @@ namespace InnerAbyss2D.Gameplay
             Finish();
         }
 
-        // ------------------------------------------------------------------ «La creación»
+        // ------------------------------------------------------------------ «La creación» — seven scenes
+        private const string Plates = "Cinematics/LaCreacion/";
+        private static Sprite Plate(string name) => CinematicScript2D.Illustration(Plates + name);
+        private static Sprite Pose(string name) => CinematicScript2D.Illustration("Cinematics/Kael/" + name);
+        private static Sprite Face(string mood) => CinematicScript2D.KaelExpression(mood);
+        private AbyssCinemaOverlay cinema;
+
+        private IEnumerator SayMood(params (string speaker, string text, string mood)[] lines)
+        {
+            var list = new DialogueLine2D[lines.Length];
+            for (int i = 0; i < lines.Length; i++) list[i] = new DialogueLine2D { speaker = lines[i].speaker, text = lines[i].text, mood = lines[i].mood };
+            yield return CinematicScript2D.Run(list, Speed);
+            cinema?.Letterbox(true, CinematicScript2D.SkipHint);
+        }
+
         private IEnumerator CeroEnding()
         {
             var cero = director.Cero;
             var kael = director.Kael;
             var ceroAnim = cero.GetComponent<CutoutAnimator2D>();
             var kaelAnim = kael.GetComponent<CutoutAnimator2D>();
+            var ui = FindAnyObjectByType<AbyssUiRoot>();
+            cinema = ui != null ? ui.Cinema : null;
             Vector2 k = kael.transform.position;
-            cero.TryWarpTo(new Vector2(k.x - 2.2f, duel.FloorY + .1f));
-            cero.FaceDirection(1);
-            kael.FaceDirection(-1);
-            Frame(new Vector2(k.x - 1.1f, duel.FloorY + 2f), 5.2f);
+            float side = cero.transform.position.x < k.x ? -1f : 1f;           // Cero stays on her side of the arena
+            cero.TryWarpTo(new Vector2(k.x + side * 2.4f, duel.FloorY + .1f));
+            cero.FaceDirection(side < 0 ? 1 : -1);
+            kael.FaceDirection(side < 0 ? -1 : 1);
+            Frame(new Vector2(k.x + side * 1.2f, duel.FloorY + 2f), 5.0f);
             kaelAnim?.Hold("kneel", .2f);
+            cinema?.Letterbox(true, CinematicScript2D.SkipHint);
+            BossAudio2D.SetCombatMusic(0);
 
-            // FC-01 · Kael's arm still tries to raise the sword; Cero turns it aside
-            Mark("FC-01");
-            yield return W(.8f);
-            kaelAnim?.Hold("sword_raise", .12f);
+            // 1 · La caída de Kael — the injection forces him on; for an instant his will comes back
+            Mark("C1");
+            yield return W(1.0f);
             KaelInjection2D.Ensure(kael)?.Surge();
-            yield return W(.6f);
+            kaelAnim?.Hold("sword_raise", .12f);
+            cinema?.CloseUp(Face("perdida_control"), AbyssCinemaOverlay.Side.Right, 760f, false, 2.4f);
+            yield return W(.9f);
             ceroAnim?.Play("attack_fwd", .05f);
             BossAudio2D.Play(BossCue2D.Parry);
-            BossVfx2D.Sparks(k + new Vector2(-.6f, 1.5f), Color.white, 10);
-            yield return W(.3f);
+            BossVfx2D.Sparks(k + new Vector2(side * .6f, 1.5f), Color.white, 10);
+            yield return W(.4f);
             kaelAnim?.Hold("kneel", .15f);
-            yield return Say(("Cero", "Basta, Kael. Ya terminó."), ("Kael", "Si pudiera... detener mi mano..."), ("Cero", "Lo siento."));
-
-            // FC-02 · the hand of the Act I, in mirror — and he can no longer take it
-            Mark("FC-02");
-            cero.TryWarpTo(new Vector2(k.x - 1.3f, duel.FloorY + .1f));
-            ceroAnim?.Hold("offer_hand", .3f);
-            BossAudio2D.Play(BossCue2D.FriendshipPhrase);
-            yield return W(2.0f);
-            kaelAnim?.Hold("sword_raise", .2f);      // the mandate takes the body back
-            yield return W(.7f);
-            yield return Say(("Kael", "Al menos... esta vez... sé que lo intentaste."), ("Cero", "No quería que fuera así."));
-            ceroAnim?.Release(.05f);
-            ceroAnim?.Play("attack_fwd", .04f);
+            KaelInjection2D.Ensure(kael)?.Calm();
+            cinema?.CloseUp(Face("arrepentimiento"), AbyssCinemaOverlay.Side.Right, 760f, false, 4f);
+            yield return W(1.4f);                                                 // a silence
+            yield return SayMood(("Cero", "Basta, Kael. Ya terminó.", null), ("Kael", "Si pudiera... detener mi mano...", "dolor"), ("Cero", "Lo siento.", null));
+            // Cero comes closer; the look between them; Kael tries to reach out, as in their first meeting
+            cero.TryWarpTo(new Vector2(k.x + side * 1.3f, duel.FloorY + .1f));
+            Frame(new Vector2(k.x + side * .6f, duel.FloorY + 1.7f), 3.8f, 1.6f);
+            cinema?.CloseUp(Face("ultima_mirada"), AbyssCinemaOverlay.Side.Right, 760f, false, 4f);
+            yield return W(2.2f);
+            cinema?.Clear();
+            kaelAnim?.Hold("offer_hand", .5f);
             screen?.Begin();
-            screen?.Veil(1f, .18f, true);
+            screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("kael_reach"), Color.white, 1.02f, 1.14f, new Vector2(60, 0), new Vector2(-60, 0)) }, null, 4f / Speed);
+            yield return W(3.6f);
+            screen?.ClearShots();
+            cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3f);    // the hand of the Act I
+            BossAudio2D.Play(BossCue2D.FriendshipPhrase);
+            yield return W(2.6f);
+            cinema?.Clear();
+            yield return SayMood(("Kael", "Al menos... esta vez... sé que lo intentaste.", "ultima_mirada"), ("Cero", "No quería que fuera así.", null));
+            // the end of Kael: a brief, sober gesture under the veil — then he comes apart into red petals
+            ceroAnim?.Play("attack_fwd", .04f);
+            screen?.Veil(1f, .2f, true);
             BossAudio2D.Play(BossCue2D.Impact);
-            yield return W(.5f);
-            screen?.Veil(1f, 0f);                     // a brief, sober gesture: the blow happens under the veil
+            yield return W(.6f);
+            screen?.Veil(1f, 0f);
             var swordLying = LeaveSword(kael);
-            Hide(kael);
-            yield return W(1.6f);
-            screen?.Veil(0f, 1.6f);
-            yield return W(1.8f);
+            yield return W(.8f);
+            screen?.Veil(0f, 1.4f);
+            yield return Dissolve(kael, 3.0f, new Color(1f, .35f, .4f));
+            cinema?.CloseUp(Pose("pose_dissolve"), AbyssCinemaOverlay.Side.Center, 640f, false, 3f);
+            yield return W(2.4f);
+            cinema?.Clear();
 
-            // FC-03 · the two swords
-            Mark("FC-03");
+            // 2 · Las espadas hermanas — the second sword, both hilts, then her face
+            Mark("C2");
             ceroAnim?.Release(.2f);
             Vector2 s = swordLying != null ? (Vector2)swordLying.transform.position : k;
-            cero.TryWarpTo(new Vector2(s.x - .7f, duel.FloorY + .1f));
+            cero.TryWarpTo(new Vector2(s.x + side * .7f, duel.FloorY + .1f));
             ceroAnim?.Hold("kneel", .3f);
-            yield return W(1.0f);
+            yield return W(1.2f);
             if (swordLying != null) Destroy(swordLying);
             GiveSecondSword(cero, kael);
+            ceroAnim?.Hold("look_hands", .4f);
+            var hilts = SwordsPlate(cero, kael);
+            if (screen != null && hilts.Length > 0) { screen.Veil(.82f, .8f); screen.Shot(hilts, null, 3.4f / Speed, null, false, .8f); }
+            yield return W(3.0f);
+            screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_tear"), Color.white, 1.06f, 1.16f, new Vector2(-40, 0), new Vector2(40, 10)) }, null, 5f / Speed);
+            yield return W(4.6f);
+            screen?.ClearShots();
+            screen?.Veil(0f, 1.2f);
             ceroAnim?.Release(.3f);
             yield return W(.8f);
-            Frame(new Vector2((duel.MinX + duel.MaxX) * .5f, duel.FloorY + 6f), 8f, 2.4f);   // the worn heart and the way out
-            BossVfx2D.Ring(new Vector2((duel.MinX + duel.MaxX) * .5f, duel.FloorY + 4f), Green, 9f, 2.4f, false);
-            yield return W(3.0f);
 
-            // FC-04 · the host goes out
-            Mark("FC-04");
+            // 3 · La liberación de la infección — out of the dying organism, across the limits of the host
+            Mark("C3");
             if (screen != null)
             {
-                screen.Veil(1f, 1.4f);
-                yield return W(1.5f);
-                screen.Plate(AbyssEndingScreen.PlateFrom("Npcs/Village/act4/bg_3"), new Color(.55f, .5f, .55f), "Los vasos, abandonados.");
-                yield return W(4.2f);
-                screen.Plate(AbyssEndingScreen.PlateFrom("World/Layers/mid_vessels"), new Color(.6f, 1f, .55f), "La luz verde alcanza los conductos mayores.");
-                yield return W(4.2f);
-                screen.Plate(AbyssEndingScreen.PlateFrom("World/Layers/distant_heart"), new Color(.75f, 1f, .7f), "Cruza el último límite del organismo.");
-                yield return W(4.2f);
-                screen.Plate(AbyssEndingScreen.HumanWorldPlate(7), new Color(.8f, 1f, .8f), "Más allá, el mundo de quienes los crearon se apaga.");
-                yield return W(4.6f);
-                screen.Plate(AbyssEndingScreen.HumanWorldPlate(11), new Color(.55f, .9f, .5f), "Cero: «Quería ser aquello que los salvara.»");
-                yield return W(5.0f);
-            }
-
-            // FC-05 · Cero alone, both swords; silence and a distant green pulse
-            Mark("FC-05");
-            Frame((Vector2)cero.transform.position + new Vector2(0f, 1.6f), 4.4f, .8f);
-            if (screen != null)
-            {
-                screen.ClearPlates();
+                screen.Veil(1f, 1.2f);
                 yield return W(1.2f);
-                screen.Veil(0f, 2.4f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("organism_collapse"), Color.white, 1.02f, 1.12f, new Vector2(80, 0), new Vector2(-80, 20)) }, null, 4.6f / Speed, "embers");
+                BossAudio2D.Play(BossCue2D.WallImpact);
+                yield return W(4.2f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_faces_infection"), Color.white, 1.0f, 1.16f) }, null, 4.6f / Speed, "spores");
+                yield return W(4.2f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_release"), Color.white, 1.04f, 1.22f, Vector2.zero, new Vector2(0, -30)) }, null, 4.4f / Speed, "spores");
+                BossAudio2D.Play(BossCue2D.PhaseShift);
+                yield return W(3.8f);
+                // the threshold between the biological world and the human one: a green surge into white
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_release"), new Color(.7f, 1f, .7f), 1.22f, 2.4f) }, null, 1.6f / Speed, "spores", false, .3f);
+                yield return W(1.2f);
+                screen.Veil(1f, .4f, true);
+                yield return W(.9f);
+                screen.ClearShots();
+                yield return W(.4f);
+                screen.Veil(1f, .6f);
             }
+
+            // 4 · Los científicos — the laboratory before, the signals, the alarms, the fall of containment, abandonment
+            Mark("C4");
+            if (screen != null)
+            {
+                yield return W(.6f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_hall"), Color.white, 1.02f, 1.1f, new Vector2(-60, 0), new Vector2(60, 0)) }, null, 4.4f / Speed);
+                yield return W(4.0f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_embryo"), Color.white, 1.0f, 1.12f) }, null, 3.6f / Speed);
+                yield return W(3.2f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_cero_capsule"), Color.white, 1.0f, 1.1f, new Vector2(0, -30), new Vector2(0, 20)) }, null, 3.6f / Speed);
+                yield return W(3.2f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_monitor"), Color.white, 1.0f, 1.14f) }, "La señal ya no responde a la contención.", 4f / Speed);
+                BossAudio2D.Play(BossCue2D.Chime);
+                yield return W(3.8f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("sci_worried"), Color.white, 1.02f, 1.12f) }, null, 3.6f / Speed, null, true);
+                BossAudio2D.Play(BossCue2D.Swell);
+                yield return W(3.2f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_burst"), Color.white, 1.0f, 1.18f) }, "Ya no podemos contenerlo.", 3.8f / Speed, "embers", true);
+                BossCamera2D.Shake(.2f, 1f);
+                BossAudio2D.Play(BossCue2D.Burst);
+                yield return W(3.6f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_corridor"), new Color(.85f, .85f, .9f), 1.0f, 1.14f, new Vector2(0, 0), new Vector2(-50, 0)) }, null, 4.4f / Speed, "ash");
+                yield return W(4.0f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_corridor"), new Color(.35f, .2f, .22f), 1.14f, 1.3f) }, null, 2.4f / Speed, "ash");
+                BossAudio2D.Play(BossCue2D.WallImpact);
+                yield return W(2.2f);
+            }
+
+            // 5 · Las ciudades humanas — normal at first; then the organic structures; streets empty; collapse
+            Mark("C5");
+            if (screen != null)
+            {
+                var living = Plate("city_living");
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(living != null ? living : AbyssEndingScreen.HumanWorldPlate(3), Color.white, 1.02f, 1.1f, new Vector2(-50, 0), new Vector2(50, -10)) }, null, 4.2f / Speed);
+                yield return W(3.8f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("city_ruin_wide"), new Color(.92f, .9f, .92f), 1.0f, 1.1f, new Vector2(60, 0), new Vector2(-60, 0)) }, null, 4.4f / Speed, "ash");
+                yield return W(4.0f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("city_ruins"), Color.white, 1.02f, 1.14f) }, null, 4.4f / Speed, "ash");
+                yield return W(4.0f);
+                // the panorama in three layers: parallax as the camera travels across the devastated city
+                screen.Shot(new[]
+                {
+                    AbyssEndingScreen.ShotLayer.Cover(Plate("city_layer_sky"), Color.white, 1.06f, 1.10f, new Vector2(30, 0), new Vector2(-30, 0)),
+                    AbyssEndingScreen.ShotLayer.Cover(Plate("city_layer_mid"), Color.white, 1.08f, 1.16f, new Vector2(70, 0), new Vector2(-70, 0)),
+                    AbyssEndingScreen.ShotLayer.Cover(Plate("city_layer_front"), Color.white, 1.12f, 1.26f, new Vector2(140, -10), new Vector2(-140, -10)),
+                }, "Cero: «Quería ser aquello que los salvara.»", 6.4f / Speed, "embers");
+                BossCamera2D.Shake(.12f, 1.4f);
+                yield return W(6.0f);
+            }
+
+            // 6 · La caída del planeta — from the surface to orbit; the veins spread; the light turns crimson and dark
+            Mark("C6");
+            if (screen != null)
+            {
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("planet_veins"), Color.white, 1.18f, 1.0f) }, null, 5.6f / Speed);
+                yield return W(5.0f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("planet_red"), Color.white, 1.0f, 1.12f, new Vector2(40, 0), new Vector2(-40, 0)) }, null, 6f / Speed);
+                yield return W(5.4f);
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("planet_red"), new Color(.45f, .12f, .14f), 1.12f, 1.2f) }, null, 4f / Speed, null, false, 2.2f);
+                yield return W(3.6f);
+            }
+
+            // 7 · Cero, el único superviviente — alone, both swords; the memory of the hand; no words; the camera pulls away
+            Mark("C7");
+            if (screen != null)
+            {
+                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_alone"), Color.white, 1.12f, 1.0f) }, null, 5f / Speed, "petals");
+                yield return W(4.4f);
+                screen.ClearShots();
+                yield return W(1.0f);
+                screen.Veil(0f, 2.2f);
+            }
+            Frame((Vector2)cero.transform.position + new Vector2(0f, 1.5f), 3.6f, .8f);
+            ceroAnim?.Hold("look_hands", .5f);                                    // she looks at one of the swords
+            yield return W(2.6f);
+            cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3.5f);   // Kael helping her up
+            yield return W(3.0f);
+            cinema?.CloseUp(Plate("kael_reach_light"), AbyssCinemaOverlay.Side.Center, 420f, true, 2.5f);
+            yield return W(2.2f);
+            cinema?.Clear();
+            yield return SayMood(("Cero", "...", null));                         // she tries to say something; there are no words
+            ceroAnim?.Release(.5f);
             for (int i = 0; i < 3; i++)
             {
-                BossVfx2D.Ring((Vector2)cero.transform.position + Vector2.up, Green, 6f, 2.4f, false);
-                yield return W(1.6f);
+                Frame((Vector2)cero.transform.position + new Vector2(0f, 2f + i * 2f), 5f + i * 3f, 2.4f);
+                BossVfx2D.Ring((Vector2)cero.transform.position + Vector2.up, Green, 6f, 2.6f, false);
+                yield return W(1.8f);
             }
-            screen?.Veil(.82f, 2.0f);
-            yield return W(1.6f);
-            screen?.Title("FINAL — LA CREACIÓN", "Cero vive, y sabe lo que ha perdido.");
-            yield return W(3.0f);
+            screen?.Veil(.86f, 2.4f);
+            yield return W(2.2f);
+            screen?.Title("LA CREACIÓN", "Cero sobrevive. Lo ha perdido todo.");
+            yield return W(3.4f);
+            cinema?.End();
+        }
+
+        /// <summary>The two sister swords close up (the hilts), drawn from the two rigs.</summary>
+        private static AbyssEndingScreen.ShotLayer[] SwordsPlate(CharacterMotor2D cero, CharacterMotor2D kael)
+        {
+            var list = new System.Collections.Generic.List<AbyssEndingScreen.ShotLayer>();
+            foreach (var m in new[] { kael, cero })
+            {
+                var rig = m.GetComponent<CutoutRig2D>();
+                var bone = rig != null ? rig.Bone("sword") : null;
+                var r = bone != null ? bone.GetComponentInChildren<SpriteRenderer>(true) : null;
+                if (r == null || r.sprite == null) continue;
+                // the blade stands upright, the hilt below (the rig draws the sword lying along +x, hilt at the left)
+                float aspect = r.sprite.rect.width / Mathf.Max(1f, r.sprite.rect.height);
+                float length = 820f;
+                var l = AbyssEndingScreen.ShotLayer.Fit(r.sprite, m == cero ? new Color(.85f, 1f, .85f) : new Color(1f, .85f, .85f),
+                                                        aspect >= 1f ? length / aspect : length, 1f, 1.06f);
+                l.rot = (aspect >= 1f ? 90f : 0f) + (m == cero ? 8f : -8f);
+                l.pan0 = new Vector2(m == cero ? -150f : 150f, -20f);
+                l.pan1 = new Vector2(m == cero ? -120f : 120f, -6f);
+                list.Add(l);
+            }
+            return list.ToArray();
         }
 
         // ------------------------------------------------------------------ «El ciclo continúa»
@@ -280,6 +462,7 @@ namespace InnerAbyss2D.Gameplay
         // ------------------------------------------------------------------ helpers
         private void Finish()
         {
+            if (Finished) return;
             string id = Route == CharacterId.Cero ? CeroEndingId : KaelEndingId;
             EndingsProfile.Unlock(Route == CharacterId.Cero ? EndingsProfile.Cero : EndingsProfile.Kael);
             GameSession.RecordEnding(id);
@@ -322,7 +505,10 @@ namespace InnerAbyss2D.Gameplay
             if (m.TryGetComponent(out Rigidbody2D body)) { body.linearVelocity = Vector2.zero; body.simulated = false; }
         }
 
-        private IEnumerator Dissolve(CharacterMotor2D m, float seconds)
+        private IEnumerator Dissolve(CharacterMotor2D m, float seconds) => Dissolve(m, seconds, Green);
+
+        /// <summary>The body comes apart into particles of <paramref name="tone"/> (green light for Cero, red petals for Kael).</summary>
+        private IEnumerator Dissolve(CharacterMotor2D m, float seconds, Color tone)
         {
             var rig = m.GetComponent<CutoutRig2D>();
             float t = 0f;
@@ -334,7 +520,7 @@ namespace InnerAbyss2D.Gameplay
                     foreach (var r in rig.Renderers)
                         if (r != null) { var col = r.color; col.a = a; r.color = col; }
                 if (Random.value < .5f)
-                    BossVfx2D.Sparks((Vector2)m.transform.position + new Vector2(Random.Range(-.5f, .5f), Random.Range(.2f, 2f)), Green, 2);
+                    BossVfx2D.Sparks((Vector2)m.transform.position + new Vector2(Random.Range(-.5f, .5f), Random.Range(.2f, 2f)), tone, 2);
                 yield return null;
             }
             Hide(m);

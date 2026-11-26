@@ -2409,32 +2409,92 @@
    "y": 37.8,
    "lines": [
     {
-     "speaker": "#cero",
+     "speaker": "##cero",
      "text": ""
+    },
+    {
+     "speaker": "#music",
+     "text": "0"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.6"
     },
     {
      "speaker": "Cero",
      "text": "Kael, mírame. Soy yo."
     },
     {
-     "speaker": "Kael",
-     "text": "Te... veo."
+     "speaker": "#pause",
+     "text": "1.1"
     },
     {
      "speaker": "Kael",
-     "text": "Contener. Eliminar el vector."
+     "text": "Te... veo.",
+     "mood": "agotamiento"
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:offer_hand"
+    },
+    {
+     "speaker": "#closeup",
+     "text": "Cinematics/Kael/pose_help_up",
+     "mood": "memory"
+    },
+    {
+     "speaker": "#pause",
+     "text": "2.4"
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:-"
+    },
+    {
+     "speaker": "#surge",
+     "text": ""
+    },
+    {
+     "speaker": "Kael",
+     "text": "Contener. Eliminar el vector.",
+     "mood": "perdida_control"
     },
     {
      "speaker": "Cero",
      "text": "¡Esa no es tu voz!"
     },
     {
-     "speaker": "Kael",
-     "text": "Entonces... haz que se detenga."
+     "speaker": "#pause",
+     "text": "1.0"
     },
     {
-     "speaker": "#kael",
+     "speaker": "Kael",
+     "text": "Entonces... haz que se detenga.",
+     "mood": "dolor"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.2"
+    },
+    {
+     "speaker": "#music",
+     "text": "1"
+    },
+    {
+     "speaker": "##kael",
      "text": ""
+    },
+    {
+     "speaker": "#music",
+     "text": "0"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.4"
     },
     {
      "speaker": "Cero",
@@ -2442,26 +2502,53 @@
     },
     {
      "speaker": "Kael",
-     "text": "Eso es lo que quiero creer."
+     "text": "Eso es lo que quiero creer.",
+     "mood": "tristeza"
     },
     {
      "speaker": "Cero",
      "text": "Entonces baja la espada."
     },
     {
+     "speaker": "#pause",
+     "text": "0.9"
+    },
+    {
+     "speaker": "#surge",
+     "text": ""
+    },
+    {
      "speaker": "Kael",
-     "text": "Mis manos ya no siempre me pertenecen."
+     "text": "Mis manos ya no siempre me pertenecen.",
+     "mood": "perdida_control"
     },
     {
      "speaker": "Cero",
      "text": "Kael..."
     },
     {
-     "speaker": "Kael",
-     "text": "No te estoy odiando, Cero. Estoy intentando impedir otra tragedia."
+     "speaker": "#pause",
+     "text": "1.0"
     },
     {
-     "speaker": "#phase2",
+     "speaker": "Kael",
+     "text": "No te estoy odiando, Cero. Estoy intentando impedir otra tragedia.",
+     "mood": "determinacion"
+    },
+    {
+     "speaker": "#pause",
+     "text": "0.8"
+    },
+    {
+     "speaker": "#music",
+     "text": "1"
+    },
+    {
+     "speaker": "##phase2",
+     "text": ""
+    },
+    {
+     "speaker": "#surge",
      "text": ""
     },
     {
@@ -2470,7 +2557,8 @@
     },
     {
      "speaker": "Kael",
-     "text": "Lo intento."
+     "text": "Lo intento.",
+     "mood": "dolor"
     }
    ],
    "_src": "act4d"

@@ -132,7 +132,8 @@ namespace InnerAbyss2D.Gameplay
             FinalEnding2D.Play(this);
         }
 
-        /// <summary>Lines of this route: sections "#cero" (the rival is Kael), "#kael" (the rival is Cero), "#phase2".</summary>
+        /// <summary>Lines of this route: sections "##cero" (the rival is Kael), "##kael" (the rival is Cero), "##phase2"; inside a
+        /// section, lines whose speaker starts with a single '#' are directions for <see cref="CinematicScript2D"/>.</summary>
         public DialogueLine2D[] Section(string name)
         {
             var list = new List<DialogueLine2D>();
@@ -141,7 +142,7 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var l in lines)
                 {
                     if (l == null) continue;
-                    if (!string.IsNullOrEmpty(l.speaker) && l.speaker.StartsWith("#")) { current = l.speaker.Substring(1); continue; }
+                    if (!string.IsNullOrEmpty(l.speaker) && l.speaker.StartsWith("##")) { current = l.speaker.Substring(2); continue; }
                     if (current == name) list.Add(l);
                 }
             return list.ToArray();
@@ -177,10 +178,12 @@ namespace InnerAbyss2D.Gameplay
             bool full = !GameSession.HasFlag(IntroSeenFlag);
             if (full)
             {
-                // IV-C07 / IV-K07: the friend in front of me — and F01, the sword that was a gift
-                bool done = false;
-                director.PlayDialogue(Section(route == CharacterId.Cero ? "cero" : "kael"), () => done = true);
-                while (!done) yield return null;
+                // IV-C07 / IV-K07: the friend in front of me — silences, close-ups of Kael, the hand of the Act I (skippable)
+                CinematicScript2D.ResetSkip();
+                if (cam != null) cam.OverridePosition = new Vector3((player.transform.position.x + origin.x) * .5f, floorY + 2.4f, 0f);
+                BossCamera2D.Frame(5.2f, 1.2f);
+                yield return CinematicScript2D.Run(Section(route == CharacterId.Cero ? "cero" : "kael"));
+                BossCamera2D.Frame(7.4f, 1.4f);
                 GameSession.SetFlag(IntroSeenFlag);
             }
             else yield return new WaitForSeconds(.8f);
@@ -201,6 +204,27 @@ namespace InnerAbyss2D.Gameplay
             Rival.Begin(full);
         }
 
+        /// <summary>A brief close-up of Kael (his expression) over the fight; it never stops the game.</summary>
+        public void CutIn(string mood, float seconds = 1.4f)
+        {
+            var face = CinematicScript2D.KaelExpression(mood);
+            var cinema = FindAnyObjectByType<InnerAbyss2D.UI.AbyssUiRoot>()?.Cinema;
+            if (face == null || cinema == null) return;
+            var cam = Camera.main;
+            bool rivalOnRight = Rival != null && cam != null && Rival.transform.position.x > cam.transform.position.x;
+            StartCoroutine(CutInRoutine(cinema, face, seconds, rivalOnRight));
+        }
+
+        public int CutIns { get; private set; }
+
+        private IEnumerator CutInRoutine(InnerAbyss2D.UI.AbyssCinemaOverlay cinema, Sprite face, float seconds, bool left)
+        {
+            CutIns++;
+            cinema.Inset(face, left, 330f, seconds + .6f);
+            yield return new WaitForSeconds(seconds);
+            cinema.Clear();
+        }
+
         public void SetSeal(bool on)
         {
             if (seal != null) seal.enabled = on;
@@ -214,7 +238,8 @@ namespace InnerAbyss2D.Gameplay
         {
             if (GameSession.HasFlag(PhaseTwoSeenFlag)) return;
             GameSession.SetFlag(PhaseTwoSeenFlag);
-            director?.PlayDialogue(Section("phase2"));
+            CinematicScript2D.ResetSkip();
+            StartCoroutine(CinematicScript2D.Run(Section("phase2")));
         }
 
         /// <summary>F03 resolved by the fight itself: the rival falls (the endings are increment 7).</summary>
@@ -417,6 +442,7 @@ namespace InnerAbyss2D.Gameplay
             Show(true);
             ClearDome();
             StartAttack(DuelAttack2D.FinalClash);
+            arena?.CutIn(IsKael ? "ira_contenida" : "preocupacion");
             director?.ShowMessage(IsKael ? "Kael reúne lo que queda de sí: el último choque." : "Cero reúne todo su pulso: el último choque.", 2.4f);
         }
 

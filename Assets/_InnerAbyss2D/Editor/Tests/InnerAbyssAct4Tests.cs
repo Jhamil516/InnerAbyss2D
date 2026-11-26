@@ -965,8 +965,23 @@ namespace InnerAbyss2D.EditorTests
             for (float end = Time.realtimeSinceStartup + 4f; Time.realtimeSinceStartup < end && !Ui.Dialogue.IsOpen && (FinalDuel2D.Instance == null || !FinalDuel2D.Instance.Running);) yield return null;
             yield return RawFrames(.8f);
             if (capture != null) Capture(capture);
-            yield return WaitFor(() => FinalDuel2D.Instance.Rival != null && FinalDuel2D.Instance.Rival.State != DuelState2D.Dormant
-                                       && FinalDuel2D.Instance.Rival.State != DuelState2D.Intro && !director.IsLocked, 14f);
+            // the scene of the encounter: silences and close-ups of Kael (each one captured)
+            Sprite lastClose = null;
+            int shots = 0;
+            for (float end = Time.realtimeSinceStartup + 45f; Time.realtimeSinceStartup < end;)
+            {
+                var rv = FinalDuel2D.Instance != null ? FinalDuel2D.Instance.Rival : null;
+                if (rv != null && rv.State != DuelState2D.Dormant && rv.State != DuelState2D.Intro && !director.IsLocked) break;
+                var close = Ui.Cinema != null ? Ui.Cinema.CurrentCloseUp : null;
+                if (capture != null && close != null && close != lastClose)
+                {
+                    lastClose = close;
+                    yield return RawFrames(.7f);
+                    Capture($"{capture}_closeup_{++shots}");
+                }
+                if (Ui.Dialogue.IsOpen) { yield return RawFrames(.15f); Ui.Dialogue.Skip(); }
+                yield return null;
+            }
         }
 
         private static IEnumerator WaitState(DuelRival2D rival, DuelState2D state, float timeout)
@@ -1031,6 +1046,8 @@ namespace InnerAbyss2D.EditorTests
 
             // IV-C07 / F01: the friend in front of me
             yield return EnterDuel(cero, "act4_b01_cero_intro");
+            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 4, "IV-C07 · close-ups of Kael (agotamiento, the memory, pérdida de control, dolor)");
+            Assert.IsFalse(Ui.Cinema.Letterboxed, "the bars leave when the fight begins");
             var duel = FinalDuel2D.Instance;
             var rival = duel.Rival;
             Assert.NotNull(rival, "the duel begins");
@@ -1218,18 +1235,30 @@ namespace InnerAbyss2D.EditorTests
             var ending = FinalEnding2D.Instance;
             string lastStage = null;
             Sprite lastPlate = null;
-            for (float end = Time.realtimeSinceStartup + 120f; Time.realtimeSinceStartup < end && !ending.Finished;)
+            Sprite lastShot = null, lastClose = null;
+            for (float end = Time.realtimeSinceStartup + 300f; Time.realtimeSinceStartup < end && !ending.Finished;)
             {
                 var ui = Ui;
-                if (ui != null && ui.Dialogue.IsOpen) ui.Dialogue.Skip();
+                if (ui != null && ui.Dialogue.IsOpen) { yield return RawFrames(.1f); if (ui.Dialogue.IsOpen) ui.Dialogue.Skip(); }
                 if (ending.Stage != lastStage) { lastStage = ending.Stage; yield return RawFrames(.25f); Capture($"{prefix}_{lastStage}"); }
                 var plate = ui != null && ui.Ending != null ? ui.Ending.CurrentPlate : null;
                 if (plate != null && plate != lastPlate) { lastPlate = plate; yield return RawFrames(.45f); Capture($"{prefix}_plate_{plate.texture.name}"); }
+                var shot = ui != null && ui.Ending != null ? ui.Ending.CurrentShot : null;
+                if (shot != null && shot != lastShot) { lastShot = shot; yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_shot_{ShotName(shot)}"); }
+                var close = ui != null && ui.Cinema != null ? ui.Cinema.CurrentCloseUp : null;
+                if (close != null && close != lastClose) { lastClose = close; yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_close_{ShotName(close)}"); }
                 yield return null;
             }
             yield return RawFrames(.8f);
             Capture(prefix + "_final");
             FinalEnding2D.Speed = 1f;
+        }
+
+        private static string ShotName(Sprite s)
+        {
+            string n = s.name;
+            int slash = n.LastIndexOf('/');
+            return slash >= 0 ? n.Substring(slash + 1) : (s.texture != null ? s.texture.name : n);
         }
 
         private static readonly string[] AfterDuelCero = { "act4.chase.green", "A4C_AnteroomSeen", "FinalDuelIntroSeen", "FinalDuelPhaseTwoSeen", "FinalDuelWon" };
@@ -1257,11 +1286,13 @@ namespace InnerAbyss2D.EditorTests
             yield return WatchEnding(cero, "act4_end_cero");
             var ending = FinalEnding2D.Instance;
             Assert.IsTrue(ending.Finished, "the ending plays to its end");
-            CollectionAssert.AreEqual(new[] { "FC-01", "FC-02", "FC-03", "FC-04", "FC-05" }, ending.Stages, "FC-01 … FC-05 in order");
+            CollectionAssert.AreEqual(new[] { "C1", "C2", "C3", "C4", "C5", "C6", "C7" }, ending.Stages, "the seven scenes in order");
+            Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 18, "the montage: the infection, the scientists, the cities, the planet, Cero alone");
+            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 4, "the faces of Kael and the memories");
             Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael has fallen");
             bool twoSwords = false;
             foreach (var r in cero.GetComponentsInChildren<SpriteRenderer>(true)) if (r.name == "Sister sword (Kael's)") twoSwords = true;
-            Assert.IsTrue(twoSwords, "FC-03 · Cero holds both sister swords");
+            Assert.IsTrue(twoSwords, "C2 · Cero holds both sister swords");
             StringAssert.Contains("LA CREACIÓN", Ui.Ending.TitleText);
             Assert.IsTrue(Ui.Ending.MenuShown, "the final menu");
             Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Cero), "EndingCeroUnlocked in the global profile");
@@ -1290,6 +1321,64 @@ namespace InnerAbyss2D.EditorTests
             Assert.Less(Mathf.Abs(director.Active.transform.position.x - 831f), 3f, "at the Dos Umbrales");
             Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Cero), "the ending already seen stays unlocked");
             Capture("act4_end_revive");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Ending_CeroRoute_SkipKeepsStoryAndSave()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4s_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            // the scene before the duel can be skipped too: the fight still begins, the scene counts as seen
+            var flagsDuel = new System.Collections.Generic.List<string>(AfterChoiceCero) { "act4.chase.green", "A4C_AnteroomSeen" };
+            yield return LoadSanctuary(flagsDuel.ToArray());
+            yield return Wait(.5f);
+            var cero = director.Cero;
+            cero.TryWarpTo(new Vector2(1009.0f, F + .1f));
+            cero.FaceDirection(1);
+            yield return WaitFor(() => Ui.Cinema != null && Ui.Cinema.Letterboxed, 8f);
+            Assert.IsTrue(Ui.Cinema.Letterboxed, "the encounter is a scene (letterbox, «Mantén Esc para omitir»)");
+            yield return RawFrames(1.2f);
+            CinematicScript2D.ForceSkip();
+            yield return WaitFor(() => FinalDuel2D.Instance.Rival != null && FinalDuel2D.Instance.Rival.State != DuelState2D.Intro
+                                       && FinalDuel2D.Instance.Rival.State != DuelState2D.Dormant && !director.IsLocked, 10f);
+            Assert.IsTrue(GameSession.HasFlag(FinalDuel2D.IntroSeenFlag), "the skipped scene counts as seen");
+            Assert.IsFalse(director.IsLocked, "control is back");
+            Assert.IsTrue(FinalDuel2D.Instance.Sealed, "the duel is on");
+            yield return new ExitPlayMode();
+
+            // the ending: skipped in the middle of the scientists, everything it leaves is still left
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4s2_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceCero);
+            flags.AddRange(AfterDuelCero);
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.5f);
+            Assert.IsTrue(GameSession.Save("test.after_duel"));
+            cero = director.Cero;
+            var kael = director.Kael;
+            FinalEnding2D.Speed = 4f;
+            cero.TryWarpTo(new Vector2(1010.0f, F + .1f));
+            yield return WaitFor(() => FinalEnding2D.Instance != null && FinalEnding2D.Instance.Stage == "C4", 120f);
+            var ending = FinalEnding2D.Instance;
+            Assert.AreEqual("C4", ending.Stage, "the ending reached the scientists");
+            CinematicScript2D.ForceSkip();
+            yield return WaitFor(() => ending.Finished, 10f);
+            FinalEnding2D.Speed = 1f;
+            Assert.IsTrue(ending.Finished, "skipping goes to the end");
+            Assert.IsFalse(Ui.Dialogue.IsOpen);
+            StringAssert.Contains("LA CREACIÓN", Ui.Ending.TitleText);
+            Assert.IsTrue(Ui.Ending.MenuShown, "the final menu");
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael has fallen");
+            bool twoSwords = false;
+            foreach (var r in cero.GetComponentsInChildren<SpriteRenderer>(true)) if (r.name == "Sister sword (Kael's)") twoSwords = true;
+            Assert.IsTrue(twoSwords, "Cero holds both sister swords");
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Cero), "the ending is unlocked");
+            Assert.IsTrue(SavedFlag(FinalEnding2D.SeenFlag), "and saved");
+            Assert.Contains("cero", SaveSystem.Read(GameSession.Slot).endingsCompleted);
+            yield return RawFrames(2.6f);
+            Capture("act4_end_cero_skipped");
+            CinematicScript2D.ResetSkip();
             yield return new ExitPlayMode();
         }
 

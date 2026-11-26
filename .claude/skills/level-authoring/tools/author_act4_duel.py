@@ -48,17 +48,36 @@ S(X1, X1 + 2.0, 62.0, 33.8)
 S(1004.0, X1 + 2.0, 62.0, 60.0)
 g['cave']['carves'].append(t({'x0': 1004.0, 'x1': X1 + .2, 'y0': 38.0, 'y1': 60.0, 'round': 2.5}))
 
-L = lambda s, x: {'speaker': s, 'text': x}
+L = lambda s, x, mood=None: dict({'speaker': s, 'text': x}, **({'mood': mood} if mood else {}))
+D = lambda kind, text='', mood=None: L('#' + kind, text, mood)        # a direction for CinematicScript2D
 d['entries'].append(t({'type': 'final_duel', 'id': 'act4.duel', 'x0': X0, 'x1': X1, 'y': F, 'lines': [
-    {'speaker': '#cero', 'text': ''},           # IV-C07 — the rival is Kael
-    L('Cero', 'Kael, mírame. Soy yo.'), L('Kael', 'Te... veo.'), L('Kael', 'Contener. Eliminar el vector.'),
-    L('Cero', '¡Esa no es tu voz!'), L('Kael', 'Entonces... haz que se detenga.'),
-    {'speaker': '#kael', 'text': ''},           # IV-K07 — the rival is Cero
-    L('Cero', 'Todavía podemos arreglarlo.'), L('Kael', 'Eso es lo que quiero creer.'), L('Cero', 'Entonces baja la espada.'),
-    L('Kael', 'Mis manos ya no siempre me pertenecen.'), L('Cero', 'Kael...'),
-    L('Kael', 'No te estoy odiando, Cero. Estoy intentando impedir otra tragedia.'),
-    {'speaker': '#phase2', 'text': ''},         # F02
-    L('Cero', '¡Recuerda quién eres!'), L('Kael', 'Lo intento.')]}))
+    L('##cero', ''),                             # IV-C07 «El amigo frente a mí» — the rival is Kael
+    D('music', '0'), D('pause', '1.6'),          # two distant silhouettes; silence
+    L('Cero', 'Kael, mírame. Soy yo.'),
+    D('pause', '1.1'),
+    L('Kael', 'Te... veo.', 'agotamiento'),
+    D('anim', 'kael:offer_hand'),                # the hand tries to repeat the gesture of the Act I...
+    D('closeup', 'Cinematics/Kael/pose_help_up', 'memory'), D('pause', '2.4'),
+    D('clear'), D('anim', 'kael:-'), D('surge'), # ...and closes into an involuntary fist
+    L('Kael', 'Contener. Eliminar el vector.', 'perdida_control'),
+    L('Cero', '¡Esa no es tu voz!'),
+    D('pause', '1.0'),
+    L('Kael', 'Entonces... haz que se detenga.', 'dolor'),
+    D('pause', '1.2'), D('music', '1'),
+    L('##kael', ''),                             # IV-K07 «La amenaza tiene rostro» — the rival is Cero
+    D('music', '0'), D('pause', '1.4'),
+    L('Cero', 'Todavía podemos arreglarlo.'),
+    L('Kael', 'Eso es lo que quiero creer.', 'tristeza'),
+    L('Cero', 'Entonces baja la espada.'),
+    D('pause', '0.9'), D('surge'),
+    L('Kael', 'Mis manos ya no siempre me pertenecen.', 'perdida_control'),
+    L('Cero', 'Kael...'),
+    D('pause', '1.0'),
+    L('Kael', 'No te estoy odiando, Cero. Estoy intentando impedir otra tragedia.', 'determinacion'),
+    D('pause', '0.8'), D('music', '1'),
+    L('##phase2', ''),                           # F02 «Lo que obliga a luchar»
+    D('surge'),
+    L('Cero', '¡Recuerda quién eres!'), L('Kael', 'Lo intento.', 'dolor')]}))
 d['objectives'].append(t({'id': 'act4.obj.duel', 'text': 'La Cámara de las Espadas Hermanas', 'x': (X0 + X1) * .5, 'y': F,
                           'doneFlag': 'FinalDuelWon', 'requires': 'FinalChoiceCommitted'}))
 
