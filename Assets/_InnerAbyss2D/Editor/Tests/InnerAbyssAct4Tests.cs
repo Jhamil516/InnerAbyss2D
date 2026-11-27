@@ -749,6 +749,41 @@ namespace InnerAbyss2D.EditorTests
         }
 
         /// <summary>Cero selects the Ruptura and opens a fragile wall (the energy nodes before it are touched first).</summary>
+        /// <summary>Kael's Impacto de contención on a fracture plate or an anchor (energy topped up if needed).</summary>
+        private static IEnumerator ImpactAt(CharacterMotor2D kael, string gateId, Vector2 stand)
+        {
+            var gate = Gate(gateId);
+            Assert.NotNull(gate, gateId);
+            Assert.IsTrue(kael.GetComponent<PowerLoadout2D>().TrySelect(2), "Impacto de contención");
+            var power = kael.GetComponent<CharacterPower2D>();
+            for (float end = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < end && !gate.IsOpen;)
+            {
+                kael.TryWarpTo(stand);
+                if (GameSession.Data.energy < 2) GameSession.RestoreEnergyFull();
+                yield return null;
+                if (power.TryActivate()) yield return WaitFor(() => !power.IsCasting, 2f);
+            }
+            Assert.IsTrue(gate.IsOpen, "the Impacto opens " + gateId);
+        }
+
+        /// <summary>Kael's Corte purificador on a crust.</summary>
+        private static IEnumerator CutAt(CharacterMotor2D kael, string gateId, Vector2 stand, int face)
+        {
+            var gate = Gate(gateId);
+            Assert.NotNull(gate, gateId);
+            Assert.IsTrue(kael.GetComponent<PowerLoadout2D>().TrySelect(1), "Corte purificador");
+            var power = kael.GetComponent<CharacterPower2D>();
+            for (float end = Time.realtimeSinceStartup + 8f; Time.realtimeSinceStartup < end && !gate.IsOpen;)
+            {
+                kael.TryWarpTo(stand);
+                kael.FaceDirection(face);
+                if (GameSession.Data.energy < 2) GameSession.RestoreEnergyFull();
+                yield return null;
+                if (power.TryActivate()) yield return WaitFor(() => !power.IsCasting, 2f);
+            }
+            Assert.IsTrue(gate.IsOpen, "the Corte purificador clears " + gateId);
+        }
+
         private static IEnumerator RuptureAt(CharacterMotor2D cero, string wallId, Vector2 stand)
         {
             var wall = Gate(wallId);
@@ -773,16 +808,16 @@ namespace InnerAbyss2D.EditorTests
         }
 
         /// <summary>Kael stands before a membrane facing it and guards (or parries at the last moment) until it recoils.</summary>
-        private static IEnumerator DefendAt(CharacterMotor2D kael, PressureGate2D gate, Vector2 stand, bool parry, string capture)
+        private static IEnumerator DefendAt(CharacterMotor2D kael, PressureGate2D gate, Vector2 stand, bool parry, string capture, int face = 1)
         {
             var defense = kael.GetComponent<ProtagonistDefense2D>();
             kael.TryWarpTo(stand);
-            kael.FaceDirection(1);
+            kael.FaceDirection(face);
             defense.SimulatedGuard = !parry;
             bool shot = capture == null;
             for (float end = Time.realtimeSinceStartup + 8f; Time.realtimeSinceStartup < end && !gate.IsOpen;)
             {
-                kael.FaceDirection(1);
+                kael.FaceDirection(face);
                 var wave = WaveNear(kael, 1.6f);
                 if (!shot && WaveNear(kael, 3.2f) != null) { shot = true; Capture(capture); }
                 if (parry && wave != null) { defense.SimulatedGuard = true; defense.PressDefendNow(); }
@@ -809,7 +844,7 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(.6f);
             var kael = director.Kael;
             var cero = director.Cero;
-            foreach (var id in new[] { "a4k01", "a4k02", "a4k03", "a4k04", "a4k05", "a4k06" })
+            foreach (var id in new[] { "a4k01", "a4k02", "a4k03", "a4k04", "a4k05a", "a4k05b", "a4k05c", "a4k05d", "a4k05e", "a4k05f", "a4k06" })
                 Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == id && r.area == "sanctuary"), "room " + id);
             Assert.AreSame(kael, director.Active, "the route of Kael is played by Kael alone");
             Assert.IsFalse(director.Switcher.SwitchingAllowed);
@@ -902,37 +937,202 @@ namespace InnerAbyss2D.EditorTests
             yield return Visit(kael, kael, new Vector2(922.0f, 29.1f), "act4_k04_column", 1.6f);
             health.RestoreFull(.1f);
 
-            // IV-K05: the cyan collapse — membranes only his guard opens, pieces that give way
-            var chase = CollapseChase2D.Find("act4.chase.cyan");
-            Assert.NotNull(chase);
-            Assert.Less(chase.Speed, 4.4f, "a speed adapted to Kael's base movement (slower than Cero's escape)");
-            kael.TryWarpTo(new Vector2(929.6f, 35.9f));
+            // IV-K05: the escape — six sections A–F (twelve fronts), checkpoints at every transition
+            string[] order = { "act4.kesc.a1", "act4.kesc.a2", "act4.kesc.a3", "act4.kesc.a4", "act4.kesc.a5", "act4.kesc.b", "act4.kesc.c",
+                               "act4.kesc.d", "act4.kesc.e", "act4.kesc.f1", "act4.kesc.f2", "act4.kesc.f3" };
+            var sections = new System.Collections.Generic.List<CollapseChase2D>();
+            foreach (var id in order)
+            {
+                var s = CollapseChase2D.Find(id);
+                Assert.NotNull(s, id);
+                Assert.AreEqual("act4.chase.cyan", s.Group, "one escape");
+                Assert.AreEqual(CollapseChase2D.Phase.Dormant, s.Current);
+                Assert.Less(s.Speed, 4.4f, "a speed adapted to Kael's base movement: " + id);
+                sections.Add(s);
+            }
+            Assert.IsTrue(sections[sections.Count - 1].IsFinal, "only the last section saves and seals");
+            int ups = 0, downs = 0, lefts = 0, rights = 0;
+            foreach (var s in sections) { if (s.Direction.y > 0) ups++; else if (s.Direction.y < 0) downs++; else if (s.Direction.x < 0) lefts++; else rights++; }
+            Assert.GreaterOrEqual(ups, 3, "ascents"); Assert.GreaterOrEqual(downs, 1, "a descent"); Assert.GreaterOrEqual(lefts, 3, "changes of direction");
+            Assert.GreaterOrEqual(rights, 4);
+            float pathLength = 0f;
+            for (int i = 0; i < sections.Count; i++)
+                pathLength += Mathf.Abs(sections[i].ProgressOf(sections[i].FinishPoint) - sections[i].ProgressOf(sections[i].transform.position));
+            Debug.Log($"[KAEL ESCAPE] path length {pathLength:0} u over {sections.Count} sections");
+            Assert.Greater(pathLength, 880f, "a long escape (the old one was 50 u; Cero's is 564 u)");
+            // every mandatory step within the double jump (B: the ascent; C: where the routes meet; F: ribs and dips)
+            for (float y = -20f; y < 10.6f - .01f; y += 3.4f)
+                Assert.LessOrEqual(3.4f, reach(1), $"ascent step {y:0.0}");
+            foreach (var (from, to) in new[] { (0f, 3.2f), (22f, 24.8f), (19.4f, 22f), (-72.6f, -70f), (-36f, -32f) })
+                Assert.LessOrEqual(to - from, reach(1), $"step {from}→{to}");
+            // energy before every mandatory power (the restart also refills it)
+            foreach (var gateId in new[] { "act4.kesc.d.plate1", "act4.kesc.d.plate2", "act4.kesc.e.crust1", "act4.kesc.e.crust2", "act4.kesc.e.anchor",
+                                           "act4.kesc.f2.crust", "act4.kesc.f3.anchor" })
+            {
+                var g = Gate(gateId);
+                Assert.NotNull(g, gateId);
+                int nodes = 0;
+                foreach (var n in Object.FindObjectsByType<ResourceNode2D>())
+                {
+                    float dx = Mathf.Abs(n.transform.position.x - g.transform.position.x), dy = Mathf.Abs(n.transform.position.y - g.transform.position.y);
+                    if (dx < 12f && dy < 14f) nodes++;
+                }
+                Assert.GreaterOrEqual(nodes, 2, "two energy nodes before " + gateId + " (2 energy)");
+            }
+            Assert.GreaterOrEqual(Object.FindObjectsByType<SpitPod2D>().Length, 12, "pods that spit (guard / parry)");
+            Assert.GreaterOrEqual(Object.FindObjectsByType<CollapseWave2D>().Length, 3, "waves of the collapse (barrier)");
+            var defense = kael.GetComponent<ProtagonistDefense2D>();
+            var injection = kael.GetComponent<KaelInjection2D>();
+
+            // A · the sanctuary breaks: the chest, the knee, the collapse, and he takes his body back
+            int seizures = injection.Seizures;
+            kael.TryWarpTo(new Vector2(941.0f, 35.9f));
             yield return Wait(.4f);
-            kael.TryWarpTo(new Vector2(933.2f, 35.9f));
+            kael.TryWarpTo(new Vector2(944.0f, 35.9f));
+            yield return RawFrames(1.6f);
+            Capture("act4_kesc_a_chest");
+            yield return RawFrames(2.4f);
+            Capture("act4_kesc_a_knee");
+            yield return WaitFor(() => sections[0].Current == CollapseChase2D.Phase.Running, 30f);
+            Assert.AreEqual(CollapseChase2D.Phase.Running, sections[0].Current, "the sanctuary breaks");
+            Assert.Greater(injection.Seizures, seizures, "the injection takes his arm for a moment (IV-K05)");
+            Assert.IsFalse(director.IsLocked, "and the escape is played");
             yield return RawFrames(.6f);
-            Capture("act4_k05_intro");
-            yield return WaitFor(() => chase.Current == CollapseChase2D.Phase.Running, 10f);
-            Assert.AreEqual(CollapseChase2D.Phase.Running, chase.Current);
-            kael.TryWarpTo(new Vector2(948.6f, 33.9f));
-            yield return Wait(.3f);
-            Assert.Less(Vector2.Distance(new Vector2(948.6f, 33.8f), GameSession.RetryCheckpoint.position), .3f, "the intermediate checkpoint");
-            var gateA = Find<PressureGate2D>(g => g.Id == "act4.k05.membrane_a");
-            Assert.IsFalse(gateA.IsOpen, "a membrane closes the way");
-            yield return DefendAt(kael, gateA, new Vector2(951.2f, 33.9f), true, "act4_k05_membrane");
-            Assert.IsTrue(gateA.IsOpen, "his parry opens a window in the chase");
-            kael.TryWarpTo(new Vector2(958.2f, 35.5f));
-            yield return RawFrames(.3f);
-            Capture("act4_k05_run");
-            var gateB = Find<PressureGate2D>(g => g.Id == "act4.k05.membrane_b");
-            yield return DefendAt(kael, gateB, new Vector2(969.3f, 36.7f), false, null);
-            Assert.IsTrue(gateB.IsOpen, "the second membrane");
-            kael.TryWarpTo(new Vector2(983.5f, F + .1f));
-            yield return WaitFor(() => GameSession.HasFlag("act4.chase.cyan"), 3f);
+            Capture("act4_kesc_a1");
+
+            string[] captures = { null, "act4_kesc_a2", "act4_kesc_a3", "act4_kesc_a4", "act4_kesc_a5", "act4_kesc_b", "act4_kesc_c",
+                                  "act4_kesc_d", "act4_kesc_e", "act4_kesc_f1", "act4_kesc_f2", "act4_kesc_f3" };
+            for (int i = 1; i < sections.Count; i++)
+            {
+                var s = sections[i];
+                health.RestoreFull(.1f);
+                kael.TryWarpTo((Vector2)s.transform.position + Vector2.up * .1f);
+                if (s.Id == "act4.kesc.d")
+                {
+                    // the plate across the top of the shaft: Impacto (two energy, the nodes stand by it)
+                    yield return ImpactAt(kael, "act4.kesc.d.plate1", new Vector2(1175.6f, 4.6f));
+                }
+                if (s.Id == "act4.kesc.f3")
+                {
+                    yield return ImpactAt(kael, "act4.kesc.f3.anchor", new Vector2(996.4f, 22.1f));
+                    var col = Find<MovingPlatform2D>(m => m.Id == "act4.kesc.f3.column");
+                    yield return WaitFor(() => col.IsAwake, 2f);
+                    Assert.IsTrue(col.IsAwake, "the anchor wakes the last column");
+                    kael.TryWarpTo((Vector2)s.transform.position + Vector2.up * .1f);
+                }
+                yield return WaitFor(() => s.Current == CollapseChase2D.Phase.Running, 8f);
+                Assert.AreEqual(CollapseChase2D.Phase.Running, s.Current, s.Id + " starts at its trigger");
+                Assert.AreNotEqual(CollapseChase2D.Phase.Running, sections[i - 1].Current, "one front at a time");
+                yield return RawFrames(1.1f);
+                Capture(captures[i]);
+                if (s.Id == "act4.kesc.b")
+                {
+                    // the pods: the guard blocks a shot, a parry sends one back (and gives energy)
+                    var pod = Find<SpitPod2D>(p => p.Section == "act4.kesc.b" && p.transform.position.x < 1010f && p.transform.position.y < 0f);
+                    Assert.NotNull(pod);
+                    kael.TryWarpTo(new Vector2(1010.0f, -9.7f));
+                    defense.SimulatedGuard = true;
+                    for (float end = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < end && pod.Blocked == 0;)
+                    {
+                        kael.FaceDirection(-1);
+                        yield return null;
+                    }
+                    Assert.Greater(pod.Blocked, 0, "his guard blocks the organic projectile");
+                    Capture("act4_kesc_b_block");
+                    GameSession.TrySpendEnergy(GameSession.Data.energy);
+                    GameSession.Data.energyCharge = 0f;
+                    for (float end = Time.realtimeSinceStartup + 14f; Time.realtimeSinceStartup < end && pod.Parried == 0;)
+                    {
+                        kael.TryWarpTo(new Vector2(1010.0f, -9.7f));
+                        kael.FaceDirection(-1);
+                        foreach (var shotNear in Object.FindObjectsByType<SpitShot2D>())
+                            if (Vector2.Distance(shotNear.transform.position, (Vector2)kael.transform.position + Vector2.up * .95f) < 1.5f) defense.PressDefendNow();
+                        yield return null;
+                    }
+                    defense.SimulatedGuard = false;
+                    Assert.Greater(pod.Parried, 0, "a parry sends it back");
+                    Assert.Greater(GameSession.Data.energy + GameSession.Data.energyCharge, 0f, "and gives energy (half a sphere per parry)");
+                    // the ascent: the front rises below; a checkpoint in the middle
+                    kael.TryWarpTo(new Vector2(1016.0f, 0.5f));
+                    yield return RawFrames(.3f);
+                    Assert.Less(Vector2.Distance(new Vector2(1016f, 0.4f), GameSession.RetryCheckpoint.position), .5f, "the middle checkpoint of the ascent");
+                    health.RestoreFull(.1f);
+                }
+                if (s.Id == "act4.kesc.c")
+                {
+                    // a bridge gives way under his weight; he lands on the lower route (never a fall out of the world)
+                    var bridge = Piece("act4.kesc.c.bridge00");
+                    Assert.NotNull(bridge);
+                    kael.TryWarpTo(new Vector2(1041.0f, 10.8f));
+                    yield return WaitFor(() => bridge.Current == Crumble2D.State.Fallen, 6f);
+                    Assert.AreEqual(Crumble2D.State.Fallen, bridge.Current, "the bridge gives way under him");
+                    yield return WaitFor(() => kael.transform.position.y < 3f && kael.IsGrounded, 4f);
+                    Assert.Less(kael.transform.position.y, 3f, "the lower route catches him");
+                    Capture("act4_kesc_c_lower");
+                    var membrane = Find<PressureGate2D>(g => g.Id == "act4.kesc.c.membrane");
+                    yield return DefendAt(kael, membrane, new Vector2(1092.6f, 0.1f), false, null);
+                    Assert.IsTrue(membrane.IsOpen, "the lower route's membrane");
+                }
+                if (s.Id == "act4.kesc.d")
+                {
+                    Assert.IsTrue(Gate("act4.kesc.d.plate1").IsOpen);
+                    yield return ImpactAt(kael, "act4.kesc.d.plate2", new Vector2(1175.6f, -32.6f));
+                    kael.TryWarpTo(new Vector2(1176.0f, -36.6f));
+                    yield return WaitFor(() => kael.transform.position.y < -64f, 14f);
+                    Assert.Less(kael.transform.position.y, -64f, "the current lets him sink to the bottom");
+                    Capture("act4_kesc_d_current");
+                }
+                if (s.Id == "act4.kesc.e")
+                {
+                    yield return CutAt(kael, "act4.kesc.e.crust1", new Vector2(1205.4f, -69.9f), 1);
+                    var membrane = Find<PressureGate2D>(g => g.Id == "act4.kesc.e.membrane");
+                    yield return DefendAt(kael, membrane, new Vector2(1234.4f, -69.9f), true, "act4_kesc_e_membrane");
+                    Assert.IsTrue(membrane.IsOpen, "a parry opens the membrane");
+                    yield return CutAt(kael, "act4.kesc.e.crust2", new Vector2(1254.4f, -69.9f), 1);
+                    yield return ImpactAt(kael, "act4.kesc.e.anchor", new Vector2(1292.2f, -68.6f));
+                    var col = Find<MovingPlatform2D>(m => m.Id == "act4.kesc.e.column");
+                    yield return WaitFor(() => col.IsAwake, 2f);
+                    Assert.IsTrue(col.IsAwake, "the anchor wakes the column of the east shaft");
+                    Capture("act4_kesc_e_column");
+                }
+                if (s.Id == "act4.kesc.f1")
+                {
+                    // the great wave: only the barrier holds
+                    var great = Find<CollapseWave2D>(w => w.Section == "act4.kesc.f1");
+                    kael.TryWarpTo(new Vector2(1312.0f, -39.9f));
+                    defense.SimulatedGuard = true;
+                    int hp0 = health.CurrentHealth, waves0 = great.Waves;
+                    bool captured = false;
+                    for (float end = Time.realtimeSinceStartup + 12f; Time.realtimeSinceStartup < end;)
+                    {
+                        kael.TryWarpTo(new Vector2(1312.0f, -39.9f));
+                        kael.FaceDirection(1);
+                        if (!captured && WaveNear(kael, 4f) != null) { captured = true; Capture("act4_kesc_f1_great_wave"); }
+                        if (great.Waves > waves0 && WaveNear(kael, 30f) == null) break;
+                        yield return null;
+                    }
+                    defense.SimulatedGuard = false;
+                    Assert.Greater(great.Waves, waves0, "the great wave crosses the sanctuary");
+                    Assert.AreEqual(hp0, health.CurrentHealth, "the barrier holds it");
+                }
+                if (s.Id == "act4.kesc.f2")
+                {
+                    yield return CutAt(kael, "act4.kesc.f2.crust", new Vector2(1181.6f, 22.1f), -1);
+                    var membrane = Find<PressureGate2D>(g => g.Id == "act4.kesc.f2.membrane");
+                    yield return DefendAt(kael, membrane, new Vector2(1037.6f, 22.1f), false, "act4_kesc_f2_membrane", -1);
+                    Assert.IsTrue(membrane.IsOpen, "the last membrane");
+                }
+            }
+            // F3: the column rises into K06; the conduit collapses behind
+            kael.TryWarpTo(new Vector2(986.0f, 23.0f));
+            yield return WaitFor(() => GameSession.HasFlag("act4.chase.cyan"), 14f);
             Assert.IsTrue(GameSession.HasFlag("act4.chase.cyan"), "act4.chase.cyan");
-            Assert.IsTrue(SavedFlag("act4.chase.cyan"), "saved after the chase");
-            yield return WaitFor(() => CollapseChase2D.Find("act4.chase.cyan").Current == CollapseChase2D.Phase.Done
-                                       && Object.FindObjectsByType<BoxCollider2D>().Length > 0 && Piece("act4.chase.cyan/02") == null, 4f);
-            Assert.IsNull(Piece("act4.chase.cyan/02"), "the collapse took the floor behind him (the pieces are gone)");
+            Assert.IsTrue(SavedFlag("act4.chase.cyan"), "saved after the chase (the checkpoint before the duel)");
+            yield return RawFrames(1.4f);
+            Capture("act4_kesc_pullback");
+            yield return WaitFor(() => CollapseChase2D.Find("act4.kesc.f3").Current == CollapseChase2D.Phase.Done
+                                       && Piece("act4.kesc.f2/02") == null, 6f);
+            Assert.IsNull(Piece("act4.kesc.f2/02"), "the collapse took the floor behind him");
 
             // IV-K06: the last breath
             yield return Visit(kael, kael, new Vector2(996.0f, F + .1f), "act4_k06", .3f);
@@ -951,7 +1151,8 @@ namespace InnerAbyss2D.EditorTests
             yield return ReloadScene();
             Assert.Greater(director.Kael.transform.position.x, 980f, "the respawn is after the chase");
             Assert.Less(director.Kael.transform.position.y, 42f, "on Kael's level");
-            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.chase.cyan").Current, "the chase does not replay");
+            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.kesc.f3").Current, "the chase does not replay");
+            Assert.AreEqual(CollapseChase2D.Phase.Done, CollapseChase2D.Find("act4.kesc.a1").Current, "none of its sections");
             Assert.AreSame(director.Kael, director.Active);
             Assert.NotNull(director.Kael.GetComponent<KaelInjection2D>());
             yield return new ExitPlayMode();
@@ -1040,7 +1241,7 @@ namespace InnerAbyss2D.EditorTests
             var kael = director.Kael;
             Assert.IsTrue(System.Array.Exists(director.Layout.rooms, r => r.id == "a4b01"), "room B01");
             var act4Spaces = new System.Collections.Generic.HashSet<string>();
-            foreach (var r in director.Layout.rooms) if (r.area == "sanctuary") act4Spaces.Add(r.id.StartsWith("a4c05") ? "a4c05" : r.id);
+            foreach (var r in director.Layout.rooms) if (r.area == "sanctuary") act4Spaces.Add(r.id.StartsWith("a4c05") ? "a4c05" : r.id.StartsWith("a4k05") ? "a4k05" : r.id);
             Assert.AreEqual(22, act4Spaces.Count, "the 22 spaces of the Act IV (C05 is drawn as six sections)");
             Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael is not in the world before the duel");
 
@@ -1166,6 +1367,9 @@ namespace InnerAbyss2D.EditorTests
 
             // IV-K07: the threat has a face
             yield return EnterDuel(kael, "act4_b01_kael_intro");
+            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 6, "IV-K07 as a scene: the arena, Kael, Cero, the faces, the sword he fights, the mandate");
+            Assert.GreaterOrEqual(kael.GetComponent<KaelInjection2D>().Seizures, 2, "the injection takes his arm before the duel");
+            Assert.IsFalse(kael.GetComponent<KaelInjection2D>().Seized, "and he plays with full control");
             var duel = FinalDuel2D.Instance;
             var rival = duel.Rival;
             Assert.AreSame(cero.gameObject, rival.gameObject, "the rival is Cero herself");
@@ -1218,6 +1422,23 @@ namespace InnerAbyss2D.EditorTests
             Assert.GreaterOrEqual(rival.TelegraphSeconds, .7f, "the lane is announced");
             yield return WaitState(rival, DuelState2D.Recover, 3f);
             Assert.Less(kaelHealth.CurrentHealth, hp, "standing in the lane costs health");
+            kaelHealth.RestoreFull(.1f);
+            // the triple jump and the dive (phase II): the mark locks on the floor; stepping off it is enough, the landing is open
+            yield return WaitFor(() => rival.State == DuelState2D.Stalk, 4f);
+            kael.TryWarpTo(new Vector2(cero.transform.position.x - 4f, F + .1f));
+            yield return RawFrames(.1f);
+            hp = kaelHealth.CurrentHealth;
+            kaelHealth.ClearInvulnerability();
+            int dives = rival.SkyDashes;
+            rival.ForceAttack(DuelAttack2D.SkyDash);
+            Assert.GreaterOrEqual(rival.TelegraphSeconds, .85f, "the dive is announced by three jumps and a mark");
+            yield return RawFrames(.35f);
+            Capture("act4_b01_kael_skydash");
+            kael.TryWarpTo(new Vector2(kael.transform.position.x - 3.5f, F + .1f));   // he steps off the mark
+            yield return WaitState(rival, DuelState2D.Recover, 4f);
+            Assert.Greater(rival.SkyDashes, dives, "the triple jump played");
+            Assert.AreEqual(DuelState2D.Recover, rival.State, "the landing leaves her open");
+            Assert.AreEqual(hp, kaelHealth.CurrentHealth, "off the mark, it misses");
             kaelHealth.RestoreFull(.1f);
 
             yield return FinishDuel(kael, rival, "act4_b01_kael");
@@ -1396,13 +1617,52 @@ namespace InnerAbyss2D.EditorTests
             yield return WatchEnding(kael, "act4_end_kael");
             var ending = FinalEnding2D.Instance;
             Assert.IsTrue(ending.Finished);
-            CollectionAssert.AreEqual(new[] { "FK-01", "FK-02", "FK-03", "FK-04", "FK-05" }, ending.Stages, "FK-01 … FK-05 in order");
-            Assert.IsFalse(cero.GetComponent<Rigidbody2D>().simulated, "Cero has faded into green light");
-            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael sealed the vessels with his own life");
+            CollectionAssert.AreEqual(new[] { "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8" }, ending.Stages, "the eight scenes in order");
+            Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 24, "the storyboard: the encounter, the dissolve, the sacrifice, the organism, the scientists");
+            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 7, "the faces of Kael and the memory of the Act I");
+            var inj = kael.GetComponent<KaelInjection2D>();
+            Assert.GreaterOrEqual(inj.Seizures, 2, "the mandate tries to take him (K1, K4)");
+            Assert.IsFalse(cero.GetComponent<Rigidbody2D>().simulated, "Cero has faded into green and white light");
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael gave his life to the containment");
+            Assert.IsNull(GameObject.Find("Kael's sword (on the floor)"), "he took his sword again for the sacrifice");
             StringAssert.Contains("EL CICLO CONTINÚA", Ui.Ending.TitleText);
             Assert.IsTrue(Ui.Ending.MenuShown);
             Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Kael), "EndingKaelUnlocked in the global profile");
             Assert.Contains("kael", SaveSystem.Read(GameSession.Slot).endingsCompleted);
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Act4_Ending_KaelRoute_SkipKeepsStoryAndSave()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4ks_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceKael);
+            flags.AddRange(AfterDuelKael);
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.5f);
+            Assert.IsTrue(GameSession.Save("test.after_duel"));
+            var kael = director.Kael;
+            var cero = director.Cero;
+            FinalEnding2D.Speed = 4f;
+            kael.TryWarpTo(new Vector2(1010.0f, F + .1f));
+            yield return WaitFor(() => FinalEnding2D.Instance != null && FinalEnding2D.Instance.Stage == "K5", 160f);
+            var ending = FinalEnding2D.Instance;
+            Assert.AreEqual("K5", ending.Stage, "the ending reached the sacrifice");
+            CinematicScript2D.ForceSkip();
+            yield return WaitFor(() => ending.Finished, 10f);
+            FinalEnding2D.Speed = 1f;
+            Assert.IsTrue(ending.Finished, "skipping goes to the end");
+            yield return RawFrames(2.6f);
+            StringAssert.Contains("EL CICLO CONTINÚA", Ui.Ending.TitleText);
+            Assert.IsTrue(Ui.Ending.MenuShown);
+            Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated);
+            Assert.IsFalse(cero.GetComponent<Rigidbody2D>().simulated);
+            Assert.IsTrue(EndingsProfile.Has(EndingsProfile.Kael), "the ending is unlocked");
+            Assert.IsTrue(SavedFlag(FinalEnding2D.SeenFlag), "and saved");
+            Assert.Contains("kael", SaveSystem.Read(GameSession.Slot).endingsCompleted);
+            Capture("act4_end_kael_skipped");
+            CinematicScript2D.ResetSkip();
             yield return new ExitPlayMode();
         }
 

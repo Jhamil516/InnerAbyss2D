@@ -208,7 +208,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual("Centinela Carmesí", layout.boss.name);
             var known = new[] { "sanctuary", "checkpoint", "mutagen", "memory", "capacity_health", "capacity_energy",
                 "node_health", "node_energy", "memory_core", "npc", "blocked", "sync_node", "story", "spore_mother", "membrane_choice", "diseased_root", "threshold_guardian",
-                "healing_attempt", "vein_conduit", "echo", "injection_scene", "final_snapshot", "final_threshold", "crumble", "collapse_chase", "collapse_section", "falling_hazard", "pressure_gate", "final_duel" };
+                "healing_attempt", "vein_conduit", "echo", "injection_scene", "final_snapshot", "final_threshold", "crumble", "collapse_chase", "collapse_section", "falling_hazard", "pressure_gate", "final_duel", "spit_pod", "collapse_wave" };
             var ids = new System.Collections.Generic.HashSet<string>();
             int fragments = 0, sanctuaries = 0, checkpoints = 0;
             foreach (var e in layout.entries)
@@ -272,9 +272,9 @@ namespace InnerAbyss2D.EditorTests
             var rooms = new System.Collections.Generic.Dictionary<string, LayoutRoom2D>();
             foreach (var r in layout.rooms) Assert.IsTrue(rooms.TryAdd(r.id, r), "duplicate room " + r.id);
             int act1Rooms = 0, act2Rooms = 0, act3Rooms = 0, act4Rooms = 0;
-            // the escape of Cero (C05) is one space of the guion drawn on the map as six sections (a4c05a…f)
+            // each escape (C05, K05) is one space of the guion drawn on the map as six sections (a4c05a…f, a4k05a…f)
             var act4Spaces = new System.Collections.Generic.HashSet<string>();
-            foreach (var r in rooms.Values) { if (r.area == "roots") act2Rooms++; else if (r.area == "city") act3Rooms++; else if (r.area == "sanctuary") act4Spaces.Add(r.id.StartsWith("a4c05") ? "a4c05" : r.id); else act1Rooms++; }
+            foreach (var r in rooms.Values) { if (r.area == "roots") act2Rooms++; else if (r.area == "city") act3Rooms++; else if (r.area == "sanctuary") act4Spaces.Add(r.id.StartsWith("a4c05") ? "a4c05" : r.id.StartsWith("a4k05") ? "a4k05" : r.id); else act1Rooms++; }
             act4Rooms = act4Spaces.Count;
             Assert.LessOrEqual(act4Rooms, 22, "Acto IV (Santuario del Pulso): 22 unique spaces (9 common, 6 + 6 per route, the arena)");
             Assert.LessOrEqual(act3Rooms, 25, "Acto III (Ciudad de Carne) grows by increments toward its 25 rooms");

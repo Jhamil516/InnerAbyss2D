@@ -17,6 +17,8 @@ namespace InnerAbyss2D.Gameplay
         ProtectiveCut, ShieldCharge, Guard, GroundSlam, ContainmentDome, ImpactRing,
         // Cero (route of Kael): la movilidad aprendida · virus consciente
         DashCut, PogoFall, InfectPulse, Infiltrate, RuptureLane, Resonance,
+        // Cero, phase II: the triple jump and the dash in the air (a mark on the floor, then a diagonal dive)
+        SkyDash,
         // both: the last clash (dodge / parry / normal hit — never a QTE)
         FinalClash
     }
@@ -582,7 +584,7 @@ namespace InnerAbyss2D.Gameplay
             {
                 if (dist > 4f) { options.Add((DuelAttack2D.DashCut, 3f)); options.Add((DuelAttack2D.Infiltrate, 1.4f)); options.Add((DuelAttack2D.PogoFall, 1.6f)); }
                 else { options.Add((DuelAttack2D.InfectPulse, 2.6f)); options.Add((DuelAttack2D.PogoFall, 2f)); options.Add((DuelAttack2D.DashCut, 1.2f)); }
-                if (IsPhaseTwo) { options.Add((DuelAttack2D.RuptureLane, 2.2f)); options.Add((DuelAttack2D.Resonance, 1.8f)); }
+                if (IsPhaseTwo) { options.Add((DuelAttack2D.RuptureLane, 2.2f)); options.Add((DuelAttack2D.Resonance, 1.8f)); options.Add((DuelAttack2D.SkyDash, 2.0f)); }
             }
             float Weight((DuelAttack2D attack, float weight) o) => o.attack == last && o.attack == beforeLast ? 0f : o.attack == last ? o.weight * .35f : o.weight;
             float total = 0f;
@@ -687,6 +689,16 @@ namespace InnerAbyss2D.Gameplay
                     TelegraphMarker2D.Zone(new Vector2(at.x + Facing * 3.8f, floorY), 7.2f, TelegraphSeconds + .3f, Green);
                     BossAudio2D.Play(BossCue2D.Swell);
                     break;
+                case DuelAttack2D.SkyDash:
+                    // three hops up (the triple jump the player knows), the mark of the dive locks on the floor
+                    TelegraphSeconds = Tell(1.05f);
+                    anim?.Play("jump", .05f);
+                    motor.ApplyImpulseVelocity(new Vector2(0f, 10f));
+                    BossAudio2D.Play(BossCue2D.Swoosh);
+                    lockedX = Mathf.Clamp(target != null ? target.transform.position.x : at.x, minX + 1.2f, maxX - 1.2f);
+                    StartCoroutine(TripleHop());
+                    TelegraphMarker2D.Zone(new Vector2(lockedX, floorY), 2.6f, TelegraphSeconds + .35f, Green);
+                    break;
                 case DuelAttack2D.Resonance:
                     resonanceSecond = false;
                     Attack = DuelAttack2D.DashCut;
@@ -750,6 +762,13 @@ namespace InnerAbyss2D.Gameplay
                 case DuelAttack2D.PogoFall: anim?.Play("attack_down", .04f); BossAudio2D.Play(BossCue2D.Swoosh); Enter(DuelState2D.Active, .7f); break;
                 case DuelAttack2D.InfectPulse: anim?.Play("pulse", .04f); BossAudio2D.Play(BossCue2D.Burst); ringRadius = 0f; Enter(DuelState2D.Active, .55f); break;
                 case DuelAttack2D.Infiltrate: Show(false); BossAudio2D.Play(BossCue2D.Hiss); Enter(DuelState2D.Active, .4f); break;
+                case DuelAttack2D.SkyDash:
+                    anim?.Play("dash", .04f);
+                    dashDir = lockedX >= at.x ? 1 : -1;
+                    FaceTo(dashDir);
+                    BossAudio2D.Play(BossCue2D.BladeWhoosh);
+                    Enter(DuelState2D.Active, .8f);
+                    break;
                 case DuelAttack2D.RuptureLane:
                     anim?.Play("rupture_burst", .04f);
                     BossAudio2D.Play(BossCue2D.Burst);
@@ -844,6 +863,24 @@ namespace InnerAbyss2D.Gameplay
                     if (stateTime >= stateDuration) EndAttack(Attack == DuelAttack2D.ImpactRing ? 1.0f : .8f);
                     break;
                 }
+                case DuelAttack2D.SkyDash:
+                {
+                    // the dive: diagonal, onto the locked mark — it never homes in after the lock
+                    Vector2 goal = new Vector2(lockedX, floorY);
+                    Vector2 step = Vector2.MoveTowards(at, goal, 19f * dt);
+                    motor.TryWarpTo(step);
+                    motor.ApplyImpulseVelocity(Vector2.zero);
+                    if (!hitDone && HurtActive(at + new Vector2(dashDir * .5f, .9f), new Vector2(1.8f, 1.8f), 1, new Vector2(dashDir * 6f, 4f))) hitDone = true;
+                    if ((step - goal).sqrMagnitude < .02f || stateTime >= stateDuration)
+                    {
+                        BossVfx2D.Dust(new Vector2(at.x, floorY), 8, 1f);
+                        BossVfx2D.Ring(new Vector2(at.x, floorY + .4f), Green, 2.4f, .35f, false);
+                        BossCamera2D.Shake(.1f, .25f);
+                        BossAudio2D.Play(BossCue2D.Impact);
+                        EndAttack(1.15f);   // the landing leaves her open
+                    }
+                    break;
+                }
                 case DuelAttack2D.PogoFall:
                     // a straight drop on the locked mark
                     motor.TryWarpTo(new Vector2(Mathf.MoveTowards(at.x, lockedX, 18f * dt), at.y));
@@ -893,6 +930,22 @@ namespace InnerAbyss2D.Gameplay
         private bool emerging;
 
         /// <summary>The marked dash starts once the body stands at the second point (after a physics step).</summary>
+        public int SkyDashes { get; private set; }
+
+        private IEnumerator TripleHop()
+        {
+            SkyDashes++;
+            for (int i = 0; i < 2; i++)
+            {
+                yield return new WaitForSeconds(.3f);
+                if (Attack != DuelAttack2D.SkyDash || State != DuelState2D.Telegraph) yield break;
+                motor.ApplyImpulseVelocity(new Vector2(0f, 9f - i));
+                anim?.Play("flip", .04f);
+                BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * .3f, Green, 5);
+                BossAudio2D.Play(BossCue2D.Swoosh);
+            }
+        }
+
         private IEnumerator Emerge()
         {
             yield return new WaitForFixedUpdate();

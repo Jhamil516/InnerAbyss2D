@@ -70,7 +70,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void Update()
         {
-            if (art == null) return;
+            if (art == null || !ViewCull2D.InView(art.position, 10f)) return;
             float t = Time.time + phase;
             switch (kind)
             {

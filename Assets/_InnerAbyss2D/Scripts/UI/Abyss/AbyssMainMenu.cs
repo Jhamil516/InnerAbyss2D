@@ -249,11 +249,12 @@ namespace InnerAbyss2D.UI
                 TextAlignmentOptions.Center, AbyssTheme.Ivory);
             GameObject first = null;
             var points = InnerAbyss2D.Gameplay.ActSelect2D.Points;
+            float step = points.Length > 9 ? 48f : 62f, height = points.Length > 9 ? 44f : 56f;   // more points: a tighter list
             for (int i = 0; i < points.Length; i++)
             {
                 var point = points[i];
-                var b = AbyssTheme.Button("Start " + point.Id, panel, point.Title, new Vector2(640, 56), () => StartAt(point));
-                b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 318 - i * 62);
+                var b = AbyssTheme.Button("Start " + point.Id, panel, point.Title, new Vector2(640, height), () => StartAt(point));
+                b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 318 - i * step);
                 b.gameObject.AddComponent<MenuSelectionReporter>().Selected = _ => detail.text = point.Detail;
                 if (first == null) first = b.gameObject;
             }

@@ -31,6 +31,12 @@ namespace InnerAbyss2D.Gameplay
         public float wobble = .9f;        // outward organic irregularity of walls and ceilings (units)
         public float cell = .25f;         // field resolution
         public float margin = 7f;         // solid rock around the whole map
+        /// <summary>
+        /// Lattice anchor of the field grid. Without it the grid starts at the map's lower-left corner, so
+        /// growing the map (Acto IV's Kael escape went down to y -80) slid every sample of the whole world by a
+        /// fraction of a cell and reshaped rock edges in other acts. NaN = no anchor (old behaviour).
+        /// </summary>
+        public float anchorX = float.NaN, anchorY = float.NaN;
         public GeoCarve2D[] carves;
         public GeoTunnel2D[] tunnels;
         public GeoCarve2D[] fills;        // rock added back (pillars, partitions)
@@ -224,6 +230,13 @@ namespace InnerAbyss2D.Gameplay
             foreach (var s in shapes) bounds = Union(bounds, s.R);
             bounds = Rect.MinMaxRect(bounds.xMin - cave.margin, bounds.yMin - cave.margin, bounds.xMax + cave.margin, bounds.yMax + cave.margin);
             float cell = Mathf.Clamp(cave.cell, .1f, 1f);
+            if (!float.IsNaN(cave.anchorX) && !float.IsNaN(cave.anchorY))
+            {
+                // snap the grid origin down onto the anchored lattice: samples sit at the same world points whatever the map's extent
+                float sx = cave.anchorX + Mathf.Floor((bounds.xMin - cave.anchorX) / cell + .001f) * cell;
+                float sy = cave.anchorY + Mathf.Floor((bounds.yMin - cave.anchorY) / cell + .001f) * cell;
+                bounds = Rect.MinMaxRect(sx, sy, bounds.xMax, bounds.yMax);
+            }
             int nx = Mathf.CeilToInt(bounds.width / cell) + 1, ny = Mathf.CeilToInt(bounds.height / cell) + 1;
             var f2 = new float[nx, ny];
             for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) f2[i, j] = 3f;

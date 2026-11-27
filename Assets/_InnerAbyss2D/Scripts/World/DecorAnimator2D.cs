@@ -36,6 +36,8 @@ namespace InnerAbyss2D.Gameplay
 
         private void Update()
         {
+            // the whole world is loaded at once (thousands of decor pieces): only what the camera can see is animated
+            if (!ViewCull2D.InView(transform.position, 10f)) return;
             float t = Time.time * speed + phase;
             switch (mode)
             {
@@ -63,6 +65,34 @@ namespace InnerAbyss2D.Gameplay
                     if (light2D != null) light2D.intensity = baseIntensity * (.85f + .15f * Mathf.Sin(t * 2.7f) + .05f * Mathf.Sin(t * 7.3f));
                     break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Whether a world point is within the main camera's view plus a margin (camera read once per frame). Ambient-only
+    /// animation uses it to skip the off-screen part of the world; it never gates gameplay.
+    /// </summary>
+    public static class ViewCull2D
+    {
+        private static int frame = -1;
+        private static bool hasCamera;
+        private static Vector2 centre, half;
+
+        public static bool InView(Vector3 point, float margin)
+        {
+            if (frame != Time.frameCount)
+            {
+                frame = Time.frameCount;
+                var cam = Camera.main;
+                hasCamera = cam != null;
+                if (hasCamera)
+                {
+                    centre = cam.transform.position;
+                    float h = cam.orthographic ? cam.orthographicSize : 30f;
+                    half = new Vector2(h * cam.aspect, h);
+                }
+            }
+            return !hasCamera || (Mathf.Abs(point.x - centre.x) <= half.x + margin && Mathf.Abs(point.y - centre.y) <= half.y + margin);
         }
     }
 }

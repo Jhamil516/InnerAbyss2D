@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
     [Serializable]
     public sealed class LayoutEntry2D
     {
-        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | collapse_section | falling_hazard | pressure_gate | final_duel
+        public string type;    // sanctuary | checkpoint | mutagen | memory | capacity_health | capacity_energy | node_health | node_energy | memory_core | npc | blocked | sync_node | story | spore_mother | membrane_choice | diseased_root | threshold_guardian | healing_attempt | vein_conduit | echo | injection_scene | final_snapshot | final_threshold | crumble | collapse_chase | collapse_section | falling_hazard | pressure_gate | final_duel | spit_pod | collapse_wave
         public string id;
         public string label;
         public float x;
@@ -381,6 +381,11 @@ namespace InnerAbyss2D.Gameplay
                         new Vector2(e.dx, e.dy), e.s0, e.s1, new Vector2(e.tx, e.ty), new Vector2(e.fx, e.fy), e.h, e.style, e.lines,
                         e.final, e.chained, e.kill, e.zoom, e.lead);
                 case "falling_hazard": return FallingHazard2D.Create(e.style, p, e.h);
+                // the escape of Kael: a pod that spits at the active character while its section runs (style = section id,
+                // h = period, w = range); a wave of the collapse that only the guard stops (style = section, h = height,
+                // w = range, tx = period, dx < 0 = travels west, final = the great wave, label = a one-time hint)
+                case "spit_pod": return SpitPod2D.Create(e.style, p, e.h, e.w);
+                case "collapse_wave": return CollapseWave2D.Create(e.style, p, e.h, e.w, e.dx < 0f ? "west" : "east", e.tx, e.final, e.label);
                 // a containment membrane that exhales pressure waves (h = height, tx = period, ty = wave range, style = east | west,
                 // label = a one-time hint)
                 case "pressure_gate": return PressureGate2D.Create(e.id, p, e.h, e.tx, e.ty, e.style, e.label);

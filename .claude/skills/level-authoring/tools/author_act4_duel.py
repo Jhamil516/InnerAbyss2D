@@ -65,16 +65,22 @@ d['entries'].append(t({'type': 'final_duel', 'id': 'act4.duel', 'x0': X0, 'x1': 
     L('Kael', 'Entonces... haz que se detenga.', 'dolor'),
     D('pause', '1.2'), D('music', '1'),
     L('##kael', ''),                             # IV-K07 «La amenaza tiene rostro» — the rival is Cero
-    D('music', '0'), D('pause', '1.4'),
+    D('music', '0'),
+    D('shot', 'Cinematics/ElCiclo/duel_arena_wide'), D('pause', '2.2'), D('clear'),          # 1 · the arena, two figures
+    D('anim', 'kael:heavy_breath'), D('closeup', 'expr:agotamiento', 'right'), D('pause', '1.6'),   # 2 · Kael, exhausted
+    D('shot', 'Cinematics/ElCiclo/duel_faces'), D('pause', '2.0'), D('clear'),             # 3–4 · Cero; looks, silence
     L('Cero', 'Todavía podemos arreglarlo.'),
     L('Kael', 'Eso es lo que quiero creer.', 'tristeza'),
     L('Cero', 'Entonces baja la espada.'),
-    D('pause', '0.9'), D('surge'),
+    D('pause', '0.9'), D('pulse'), D('seize', '3.2:resist_arm'),                            # 5–6 · the injection; the sword
+    D('shot', 'Cinematics/ElCiclo/kael_resist'), D('pause', '1.4'), D('clear'),
     L('Kael', 'Mis manos ya no siempre me pertenecen.', 'perdida_control'),
+    D('closeup', 'Cinematics/LaCreacion/cero_tear', 'left'), D('pause', '1.2'),           # 7 · Cero understands
     L('Cero', 'Kael...'),
-    D('pause', '1.0'),
+    D('clear'), D('regain'), D('anim', 'kael:heavy_breath'), D('pause', '1.0'),           # 8 · a last attempt
     L('Kael', 'No te estoy odiando, Cero. Estoy intentando impedir otra tragedia.', 'determinacion'),
-    D('pause', '0.8'), D('music', '1'),
+    D('pulse'), D('seize', '1.8:rigid'), D('shot', 'Cinematics/ElCiclo/kael_lost_control'),  # 9 · the mandate takes him
+    D('pause', '1.4'), D('clear'), D('anim', 'kael:-'), D('music', '1'),
     L('##phase2', ''),                           # F02 «Lo que obliga a luchar»
     D('surge'),
     L('Cero', '¡Recuerda quién eres!'), L('Kael', 'Lo intento.', 'dolor')]}))

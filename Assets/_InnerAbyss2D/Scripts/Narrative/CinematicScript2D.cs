@@ -14,6 +14,8 @@ namespace InnerAbyss2D.Gameplay
     ///   #pause  (text = seconds of silence)          #closeup (text = Resources path of an illustration; mood = left|right|memory)
     ///   #clear  (removes the close-up)                #surge   (the injection of Kael flares; the camera trembles)
     ///   #music  (text = 0..2)                          #anim    (text = "kael:clip" or "cero:clip", held; "kael:-" releases)
+    ///   #shot   (text = illustration covering the screen) #seize  (text = "seconds[:pose]": the injection takes Kael's body)
+    ///   #regain (Kael takes his body back)             #pulse   (the injection pulses from his chest)
     /// Holding Esc (or Start) for a moment skips the rest: the scene's state is still applied by its caller.
     /// </summary>
     public static class CinematicScript2D
@@ -113,6 +115,23 @@ namespace InnerAbyss2D.Gameplay
                             break;
                         case "#clear":
                             cinema?.Clear();
+                            break;
+                        case "#shot":
+                            cinema?.CloseUp(Illustration(l.text), AbyssCinemaOverlay.Side.Center, 1120f, false, 7f);
+                            break;
+                        case "#seize":
+                            if (director.Kael != null)
+                            {
+                                var sp = (l.text ?? "3").Split(':');
+                                float.TryParse(sp[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float secs);
+                                KaelInjection2D.Ensure(director.Kael)?.Seize(Mathf.Max(.5f, secs), sp.Length > 1 ? sp[1] : "resist_arm");
+                            }
+                            break;
+                        case "#regain":
+                            if (director.Kael != null) KaelInjection2D.Ensure(director.Kael)?.Regain();
+                            break;
+                        case "#pulse":
+                            if (director.Kael != null) KaelInjection2D.Ensure(director.Kael)?.ChestPulse();
                             break;
                         case "#surge":
                             if (director.Kael != null) KaelInjection2D.Ensure(director.Kael)?.Surge();

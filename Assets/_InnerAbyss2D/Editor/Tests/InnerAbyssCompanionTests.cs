@@ -207,11 +207,17 @@ namespace InnerAbyss2D.EditorTests
             foreach (var e in Object.FindObjectsByType<WaveEnemy2D>())
             {
                 string key = e.Kind + "/" + (e.AnimationProfile ?? "-") + "/" + (e.Variant ?? "-");
-                if (e == null || !seen.Add(key)) continue;
+                if (e == null || seen.Contains(key)) continue;
                 var health = e.GetComponent<CombatHealth2D>();
                 if (health == null || health.IsDead) continue;
                 Vector2 at = e.transform.position;
                 int side = e.Facing;   // stand in front of it, the companion behind the player
+                // the search order is not defined: an instance with a wall in front (a closed gate the story breaks
+                // first, e.g. the a4_crawler behind act4.c04.rupture_wall) would put the pair on the far side of it;
+                // another instance of the same kind is tested instead
+                var wall = Physics2D.Raycast(at + Vector2.up * .6f, new Vector2(side, 0f), 4.6f, LayerMask.GetMask("Ground"));
+                if (wall.collider != null && !wall.collider.isTrigger) continue;
+                seen.Add(key);
                 cero.TryWarpTo(at + new Vector2(side * 2.2f, .1f));
                 kael.TryWarpTo(at + new Vector2(side * 4.2f, .1f));
                 follower.enabled = true;

@@ -13,6 +13,7 @@ namespace InnerAbyss2D.Gameplay
     /// and the front arm, riding the rig bones — plus a brief tremor now and then. Irreversible in both routes: it exists
     /// whenever the save has <see cref="Flag"/>. Never a new character nor a new skill tree.
     /// </summary>
+    [DefaultExecutionOrder(60)]
     public sealed class KaelInjection2D : MonoBehaviour
     {
         public const string Flag = "KaelInjected";
@@ -25,6 +26,41 @@ namespace InnerAbyss2D.Gameplay
         private Transform rigRoot;
         private Vector3 rigRootBase;
         private float nextTremor, tremorLeft, grow = 1f;
+
+        private void UpdateSeizure()
+        {
+            if (swordBone == null)
+            {
+                var rig = GetComponentInChildren<CutoutRig2D>();
+                if (rig != null && rig.IsBuilt)
+                {
+                    swordBone = rig.Bone("sword");
+                    var head = rig.Bone("head");
+                    if (head != null)
+                    {
+                        var eyeGo = new GameObject("Injection eyes");
+                        eyeGo.transform.SetParent(head, false);
+                        eyeGo.transform.localPosition = new Vector3(.12f, .06f, 0f);
+                        eyes = WorldPickup2D.AddGlow(eyeGo, Cyan, .55f, 0f);
+                    }
+                }
+            }
+            bool on = seizeLeft > 0f && !calm;
+            if (eyes != null) eyes.intensity = Mathf.MoveTowards(eyes.intensity, on ? 1.4f : 0f, Time.deltaTime * 3f);
+            if (!on) return;
+            seizeLeft -= Time.deltaTime;
+            flowTimer -= Time.deltaTime;
+            if (flowTimer <= 0f) { flowTimer = .45f; FlowStep(); }
+            if (aura != null) aura.intensity = Mathf.Max(aura.intensity, 1.1f + .4f * Mathf.Sin(Time.time * 9f));
+            if (seizeLeft <= 0f) Regain();
+        }
+
+        private void LateUpdate()
+        {
+            // after the animator (order 50): the blade trembles in his grip while the mandate holds him
+            if (swordBone != null && seizeLeft > 0f && !calm)
+                swordBone.localRotation *= Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 47f) * 3.5f + Random.Range(-1.5f, 1.5f));
+        }
 
         public static KaelInjection2D Ensure(CharacterMotor2D kael)
         {
@@ -79,13 +115,79 @@ namespace InnerAbyss2D.Gameplay
         }
 
         private bool calm;
+        private float seizeLeft, flowTimer;
+        private Light2D eyes;
+        private Transform swordBone;
+
+        /// <summary>True while the mandate holds his body (a seizure is playing).</summary>
+        public bool Seized => seizeLeft > 0f;
+        public int Seizures { get; private set; }
+        public int FlowPulses { get; private set; }
 
         /// <summary>FK-03: the mandate is interrupted for a few seconds — the aura settles, the tremor stops.</summary>
         public void Calm()
         {
             calm = true;
+            seizeLeft = 0f;
             tremorLeft = 0f;
             if (rigRoot != null) rigRoot.localPosition = rigRootBase;
+        }
+
+        /// <summary>The mandate returns after a calm.</summary>
+        public void Resume() => calm = false;
+
+        /// <summary>
+        /// A loss of control (never during free play: scenes call it): cyan energy runs up his body to the sword, the sword
+        /// trembles, the eyes turn cyan, the rig holds <paramref name="pose"/> (resist_arm, rigid, clutch_chest...).
+        /// </summary>
+        public void Seize(float seconds, string pose = "resist_arm")
+        {
+            calm = false;
+            Seizures++;
+            seizeLeft = Mathf.Max(seizeLeft, seconds);
+            flowTimer = 0f;
+            var anim = GetComponent<CutoutAnimator2D>();
+            if (anim != null && !string.IsNullOrEmpty(pose)) anim.Hold(pose, .15f);
+            BossAudio2D.Play(BossCue2D.GuardRing);
+            BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 1.1f, Cyan, 2.4f, .45f, true);
+        }
+
+        /// <summary>He takes his body back: the pose releases, the eyes return.</summary>
+        public void Regain()
+        {
+            seizeLeft = 0f;
+            var anim = GetComponent<CutoutAnimator2D>();
+            if (anim != null && anim.IsHolding) anim.Release(.3f);
+        }
+
+        /// <summary>A pulse of the injection from his chest (the core reacts to the instability of the Núcleo).</summary>
+        public void ChestPulse()
+        {
+            Vector2 at = (Vector2)transform.position + new Vector2(0f, 1.05f);
+            BossVfx2D.Ring(at, Cyan, 3.6f, .6f, false);
+            BossVfx2D.Sparks(at, Cyan, 10);
+            if (aura != null) aura.intensity = 1.8f;
+            BossAudio2D.Play(BossCue2D.Heartbeat);
+        }
+
+        private void FlowStep()
+        {
+            // a spark climbs the chain of bones: hips → torso → front arm → forearm → sword
+            var rig = GetComponentInChildren<CutoutRig2D>();
+            if (rig == null || !rig.IsBuilt) return;
+            FlowPulses++;
+            StartCoroutine(FlowRoutine(rig));
+        }
+
+        private IEnumerator FlowRoutine(CutoutRig2D rig)
+        {
+            string[] chain = { "hips", "torso", "arm_f", "fore_f", "hand_f", "sword" };
+            for (int i = 0; i < chain.Length; i++)
+            {
+                var b = rig.Bone(chain[i]);
+                if (b != null) BossVfx2D.Sparks(b.position, Color.Lerp(Cyan, Color.white, .3f), 2);
+                yield return new WaitForSeconds(.05f);
+            }
         }
 
         /// <summary>IV-10: the moment it is administered — a surge of cyan and magenta, the cracks run open.</summary>
@@ -114,6 +216,7 @@ namespace InnerAbyss2D.Gameplay
         private void Update()
         {
             TryBuildCracks();
+            UpdateSeizure();
             if (aura != null)
             {
                 // irregular containment pulse: two rhythms that do not agree

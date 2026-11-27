@@ -18,6 +18,8 @@ namespace InnerAbyss2D.Gameplay
         public string label;
         /// <summary>No valve: the flag is set by something else (Acto IV: Kael's Impacto wakes the column of K04).</summary>
         public bool noLever;
+        /// <summary>A lift that waits at its start for a rider, carries him to the end and comes back when nobody is on it.</summary>
+        public bool ride;
     }
 
     [Serializable]
@@ -44,7 +46,7 @@ namespace InnerAbyss2D.Gameplay
         private Rigidbody2D body;
         private Vector2 a, b;
         private float speed, pause, pauseRemaining;
-        private bool towardsB = true;
+        private bool towardsB = true, ride;
         private string requiresFlag;
         private SpriteRenderer bladder;
         public Vector2 Velocity { get; private set; }
@@ -65,6 +67,7 @@ namespace InnerAbyss2D.Gameplay
             mover.speed = Mathf.Max(.3f, def.speed);
             mover.pause = Mathf.Max(0f, def.pause);
             mover.requiresFlag = def.requiresFlag;
+            mover.ride = def.ride;
             mover.body = go.AddComponent<Rigidbody2D>();
             mover.body.bodyType = RigidbodyType2D.Kinematic;
             mover.body.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -95,6 +98,15 @@ namespace InnerAbyss2D.Gameplay
                 Velocity = Vector2.zero;
                 return;
             }
+            if (ride)
+            {
+                // waits at its start (or its end) for someone to step on; leaves the end empty only to come back for him
+                bool rider = HasRider();
+                bool atA = (p - a).sqrMagnitude < .0004f, atB = (p - b).sqrMagnitude < .0004f;
+                if (atA && !rider) { Velocity = Vector2.zero; towardsB = true; return; }
+                if (atB && rider) { Velocity = Vector2.zero; return; }
+                towardsB = rider;
+            }
             Vector2 target = towardsB ? b : a;
             Vector2 next = Vector2.MoveTowards(p, target, speed * dt);
             Velocity = (next - p) / dt;
@@ -104,6 +116,15 @@ namespace InnerAbyss2D.Gameplay
                 towardsB = !towardsB;
                 pauseRemaining = pause;
             }
+        }
+
+        private bool HasRider()
+        {
+            var d = GameplayDirector2D.Instance;
+            var m = d != null ? d.Active : null;
+            if (m == null) return false;
+            Vector2 mp = m.transform.position;
+            return ContainsX(mp.x, -.2f) && mp.y >= SurfaceY - .5f && mp.y <= SurfaceY + .6f;
         }
 
         /// <summary>Normalized progress 0 (A) .. 1 (B), used by the companion to time boarding.</summary>

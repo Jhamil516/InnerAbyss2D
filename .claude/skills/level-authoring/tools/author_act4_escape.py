@@ -213,7 +213,7 @@ S(1146.0, 1160.0, 61.0, 57.0)
 energy(1148.5, 61.0)
 energy(1150.5, 61.0)
 g['gates'].append(t({'id': 'act4.esc.d.rupture', 'kind': 'fragile', 'x': 1155.0, 'y': 61.0, 'h': 17.0, 'w': 1.2}))
-S(1158.0, 1166.0, 44.0, 40.0)                    # the bottom of the gap (a fall there is a hit)
+S(1158.0, 1166.0, 52.4, 48.0)                    # the dip before the artery: shallow, a fall there costs time, never a trap
 S(1104.0, 1106.0, 80.0, 78.0)                    # the roof of D (its middle gives way in F)
 S(1146.0, 1168.0, 80.0, 78.0)
 
@@ -223,7 +223,11 @@ S(1164.0, 1166.0, 122.0, 80.0)
 S(1194.0, 1196.0, 136.0, 40.0)
 cp('act4.cp.esc_e', 1172.0, 55.0)
 section('act4.esc.e1', (1180.0, 57.0), 28.0, 3, (0, 1), (1166.0, 1194.0), (1180.0, 47.0), (1180.0, 123.6), 3.1, 8.2, lead=8.5)
-g['movers'].append(t({'id': 'act4.esc.e.lift', 'x0': 1167.0, 'y0': 55.0, 'x1': 1167.0, 'y1': 86.0, 'w': 3.0, 'speed': 2.6, 'pause': 1.0}))
+g['movers'].append(t({'id': 'act4.esc.e.lift', 'x0': 1167.0, 'y0': 55.0, 'x1': 1167.0, 'y1': 86.0, 'w': 3.0, 'speed': 3.2, 'pause': 2.6}))
+# the lift is not the only way up: tissue ledges zig-zag along the artery (≤ 4.4 u apart, a double jump)
+for i, (lx0, lx1, ly) in enumerate(((1176.0, 1180.0, 59.6), (1182.0, 1186.0, 64.0), (1176.0, 1180.0, 68.4), (1182.0, 1186.0, 72.8),
+                                     (1176.0, 1180.0, 77.2), (1182.0, 1186.0, 81.6), (1176.0, 1180.0, 86.0))):
+    P(lx0, lx1, ly, 'plat_small' if i % 2 else 'plat_bud', art_top=.12)
 S(1170.0, 1176.0, 88.0, 87.0)
 cp('act4.cp.esc_e_mid', 1173.0, 88.0)
 crumble('act4.esc.e1', 1, 1179.0, 1183.0, 92.0, 'pad_b')
@@ -288,7 +292,7 @@ for x0, x1, y0, y1, rnd in ((920.0, 982.2, 45.0, 64.0, 2.0), (982.0, 1004.2, 52.
                             (1038.0, 1044.0, 38.0, 43.2, .2),      # the east mouth of B01
                             (1006.0, 1070.0, 94.0, 101.0, 1.0),    # under the bridge of C1 (a fall is a hit)
                             (1134.0, 1192.0, 108.0, 123.0, 1.0),   # under the top band of E2
-                            (1158.0, 1166.0, 40.0, 58.0, .4),      # the gap at the end of D
+                            (1158.0, 1166.0, 52.4, 58.0, .4),      # the dip at the end of D
                             (1084.0, 1094.0, 29.0, 37.0, .4)):     # the last pit of F2
     g['cave']['carves'].append(t({'x0': x0, 'x1': x1, 'y0': y0, 'y1': y1, 'round': rnd}))
 

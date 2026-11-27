@@ -59,14 +59,12 @@ rooms = [
     ('a4k02', 'K02 · Columnas del Pulso', 854.0, 904.0, 21.2, 33.8),
     ('a4k03', 'K03 · Fosa de los Mandatos', 854.0, 910.0, 9.2, 21.8),
     ('a4k04', 'K04 · Anillo de Presión', 904.0, 927.5, 26.4, 40.4),
-    ('a4k05', 'K05 · Derrumbe Cian', 926.0, 982.0, 22.0, 40.4),
     ('a4k06', 'K06 · Último Respiro', 982.0, 1004.0, 37.2, 46.0),
 ]
 for rid, name, x0, x1, y0, y1 in rooms:
     d['rooms'].append(t({'id': rid, 'name': name, 'area': 'sanctuary', 'x0': x0, 'x1': x1, 'y0': y0, 'y1': y1}))
 for a, b, kind, flag in (('a4k01', 'a4k02', 'vertical', None), ('a4k02', 'a4k03', 'vertical', None), ('a4k02', 'a4k04', 'path', None),
-                         ('a4k03', 'a4k04', 'vertical', None), ('a4k04', 'a4k05', 'vertical', 'act4.k04.anchor'),
-                         ('a4k05', 'a4k06', 'path', CHASE)):
+                         ('a4k03', 'a4k04', 'vertical', None)):   # K05 (the escape) and its links: author_act4_kael_escape.py
     link = {'a': a, 'b': b, 'kind': kind}
     if flag: link['requiresFlag'] = flag
     d['links'].append(t(link))
@@ -109,17 +107,14 @@ g['movers'].append(t({'id': 'act4.k04.column', 'x0': 924.5, 'y0': 29.0, 'x1': 92
                       'requiresFlag': 'act4.k04.anchor', 'noLever': True, 'label': 'La columna de presión'}))
 S(924.4, 926.9, 27.0, 25.0)          # a shallow pit under the column (never a fall out of the world)
 S(926.9, 938.0, 35.8, 25.0)          # the conduit above: start of the chase (a +6.8 step only the column reaches)
-# K05: the cyan collapse — two membranes that exhale against him, pieces that give way, a low floor (a fall costs time)
-S(926.0, 982.0, 42.0, 40.4)
-S(936.0, 982.0, 25.8, 22.0)
-S(947.2, 956.0, 33.8, 30.0)          # the intermediate checkpoint and the first membrane
-S(965.0, 975.0, 36.6, 33.0)          # the second membrane
-# K06: the last breath
-S(980.5, 1004.0, F, 34.0)
+# K05: the escape of Kael (sections A–F, below Cero's world) is authored by author_act4_kael_escape.py (act4ke)
+S(926.0, 982.0, 42.0, 40.4)          # the roof under Cero's world
+# K06: the last breath — the escape comes up through the west end of its floor (x 982–990)
+S(990.0, 1004.0, F, 34.0)
 S(1004.0, 1006.0, 46.0, F)           # B01 is the duel (increment 6)
 for x0, x1, y0, y1, rnd in ((862.6, 866.8, 22.0, 38.0, .3), (856.0, 881.2, 22.0, 33.8, 1.2), (881.0, 904.2, 29.2, 33.8, .8),
                             (868.0, 872.0, 17.8, 22.0, .3), (856.0, 904.2, 10.0, 17.8, 1.2), (904.0, 908.0, 10.0, 29.2, .4),
-                            (906.0, 927.6, 29.2, 40.4, 1.5), (926.0, 982.2, 26.0, 40.4, 1.5), (980.0, 1004.2, 38.0, 46.0, 1.2)):
+                            (906.0, 927.6, 29.2, 40.4, 1.5), (980.0, 1004.2, 38.0, 46.0, 1.2)):
     g['cave']['carves'].append(t({'x0': x0, 'x1': x1, 'y0': y0, 'y1': y1, 'round': rnd}))
 
 # ------------------------------------------------------------------ entries
@@ -127,7 +122,6 @@ E = d['entries'].append
 L = lambda s, x: {'speaker': s, 'text': x}
 E(t({'type': 'checkpoint', 'id': 'act4.cp.k02', 'x': 858.0, 'y': 21.8}))
 E(t({'type': 'checkpoint', 'id': 'act4.cp.k05_start', 'x': 929.6, 'y': 35.8}))
-E(t({'type': 'checkpoint', 'id': 'act4.cp.k05_mid', 'x': 948.6, 'y': 33.8}))
 E(t({'type': 'sanctuary', 'id': 'act4.sanctuary.last_breath', 'label': 'Último Respiro', 'x': 992.5, 'y': F, 'style': 'shrine_petals',
      'requiresFlag': CHASE}))
 E(t({'type': 'mutagen', 'id': 'act4.mutagen.mandates_pit', 'x': 895.0, 'y': 10.6, 'amount': 3}))
@@ -135,18 +129,10 @@ E(t({'type': 'blocked', 'id': 'act4.block.b01_kael', 'label': 'B01 · Cámara de
 # the containment membranes (barrier opens them, a parry longer)
 E(t({'type': 'pressure_gate', 'id': 'act4.k01.membrane', 'x': 859.6, 'y': F, 'h': 4.2, 'tx': 2.6, 'ty': 7.0, 'style': 'west', 'label': WAVE_HINT}))
 E(t({'type': 'pressure_gate', 'id': 'act4.k02.membrane', 'x': 896.0, 'y': 29.0, 'h': 4.6, 'tx': 2.4, 'ty': 12.0, 'style': 'west'}))
-E(t({'type': 'pressure_gate', 'id': 'act4.k05.membrane_a', 'x': 952.4, 'y': 33.8, 'h': 6.4, 'tx': 2.2, 'ty': 9.0, 'style': 'west'}))
-E(t({'type': 'pressure_gate', 'id': 'act4.k05.membrane_b', 'x': 970.5, 'y': 36.6, 'h': 3.8, 'tx': 2.0, 'ty': 9.0, 'style': 'west'}))
 # K03: the record of the injection (examine)
 E(t({'type': 'echo', 'id': 'A4K_MandatesRecordSeen', 'label': 'un registro de contención', 'x': 884.0, 'y': 9.8, 'style': 'act3/window_lab', 'h': 2.6, 'lines': [
     L('Registro', 'Capacidad defensiva amplificada. Autonomía decreciente. Prioridad única: eliminar amenaza.'),
     L('Kael', 'Me dieron fuerza... a cambio de obedecer.')]}))
-# K05: the chase and the pieces it owns
-E(t({'type': 'collapse_chase', 'id': CHASE, 'x0': 932.0, 'x1': 982.5, 'y': 35.8, 'tx': 925.0, 'ty': F, 'h': 3.6, 'style': 'cyan',
-     'lines': [L('Kael', '¡No dejaré que decidas por mí!'), L('Eco de la inyección', 'Cumplir protocolo.')]}))
-for i, (x0, x1, top, art) in enumerate(((938.6, 941.6, 35.8, 'pad_c'), (943.0, 946.0, 33.8, 'pad_a'), (956.8, 959.8, 35.4, 'pad_b'),
-                                        (961.0, 964.0, 36.6, 'pad_d'), (976.0, 979.0, 35.8, 'pad_e')), 1):
-    E(t({'type': 'crumble', 'id': f'{CHASE}/{i:02d}', 'x0': x0, 'x1': x1, 'y': top, 'style': 'act4/' + art, 'h': .06}))
 N = d['enemies'].append
 N(t({'kind': 'spore', 'profile': 'a4_sprout', 'x': 876.0, 'y': 9.8, 'health': 5, 'zone': 1.0}))            # K03 (optional)
 N(t({'kind': 'immune', 'profile': 'a4_echo', 'x': 916.0, 'y': 29.0, 'health': 8, 'zone': 2.0}))           # K04, early in the route

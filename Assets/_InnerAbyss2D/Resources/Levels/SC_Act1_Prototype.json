@@ -131,7 +131,7 @@
    "id": "act4.area.sanctuary",
    "name": "Santuario del Pulso",
    "minX": 656.0,
-   "maxX": 1200.0,
+   "maxX": 1340.0,
    "color": "#D87893",
    "rockTint": "#FFEEF2",
    "terrain": "act4",
@@ -175,9 +175,9 @@
    "name": "Santuario del Pulso",
    "coreId": "act4.core.sanctuary",
    "x": 656,
-   "y": 4,
-   "w": 544,
-   "h": 134,
+   "y": -100,
+   "w": 684,
+   "h": 238,
    "_src": "act4a"
   }
  ],
@@ -2240,13 +2240,6 @@
    "_src": "act4k"
   },
   {
-   "type": "checkpoint",
-   "id": "act4.cp.k05_mid",
-   "x": 948.6,
-   "y": 33.8,
-   "_src": "act4k"
-  },
-  {
    "type": "sanctuary",
    "id": "act4.sanctuary.last_breath",
    "label": "Último Respiro",
@@ -2288,28 +2281,6 @@
    "_src": "act4k"
   },
   {
-   "type": "pressure_gate",
-   "id": "act4.k05.membrane_a",
-   "x": 952.4,
-   "y": 33.8,
-   "h": 6.4,
-   "tx": 2.2,
-   "ty": 9.0,
-   "style": "west",
-   "_src": "act4k"
-  },
-  {
-   "type": "pressure_gate",
-   "id": "act4.k05.membrane_b",
-   "x": 970.5,
-   "y": 36.6,
-   "h": 3.8,
-   "tx": 2.0,
-   "ty": 9.0,
-   "style": "west",
-   "_src": "act4k"
-  },
-  {
    "type": "echo",
    "id": "A4K_MandatesRecordSeen",
    "label": "un registro de contención",
@@ -2327,78 +2298,6 @@
      "text": "Me dieron fuerza... a cambio de obedecer."
     }
    ],
-   "_src": "act4k"
-  },
-  {
-   "type": "collapse_chase",
-   "id": "act4.chase.cyan",
-   "x0": 932.0,
-   "x1": 982.5,
-   "y": 35.8,
-   "tx": 925.0,
-   "ty": 37.8,
-   "h": 3.6,
-   "style": "cyan",
-   "lines": [
-    {
-     "speaker": "Kael",
-     "text": "¡No dejaré que decidas por mí!"
-    },
-    {
-     "speaker": "Eco de la inyección",
-     "text": "Cumplir protocolo."
-    }
-   ],
-   "_src": "act4k"
-  },
-  {
-   "type": "crumble",
-   "id": "act4.chase.cyan/01",
-   "x0": 938.6,
-   "x1": 941.6,
-   "y": 35.8,
-   "style": "act4/pad_c",
-   "h": 0.06,
-   "_src": "act4k"
-  },
-  {
-   "type": "crumble",
-   "id": "act4.chase.cyan/02",
-   "x0": 943.0,
-   "x1": 946.0,
-   "y": 33.8,
-   "style": "act4/pad_a",
-   "h": 0.06,
-   "_src": "act4k"
-  },
-  {
-   "type": "crumble",
-   "id": "act4.chase.cyan/03",
-   "x0": 956.8,
-   "x1": 959.8,
-   "y": 35.4,
-   "style": "act4/pad_b",
-   "h": 0.06,
-   "_src": "act4k"
-  },
-  {
-   "type": "crumble",
-   "id": "act4.chase.cyan/04",
-   "x0": 961.0,
-   "x1": 964.0,
-   "y": 36.6,
-   "style": "act4/pad_d",
-   "h": 0.06,
-   "_src": "act4k"
-  },
-  {
-   "type": "crumble",
-   "id": "act4.chase.cyan/05",
-   "x0": 976.0,
-   "x1": 979.0,
-   "y": 35.8,
-   "style": "act4/pad_e",
-   "h": 0.06,
    "_src": "act4k"
   },
   {
@@ -2493,8 +2392,41 @@
      "text": "0"
     },
     {
+     "speaker": "#shot",
+     "text": "Cinematics/ElCiclo/duel_arena_wide"
+    },
+    {
      "speaker": "#pause",
-     "text": "1.4"
+     "text": "2.2"
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:heavy_breath"
+    },
+    {
+     "speaker": "#closeup",
+     "text": "expr:agotamiento",
+     "mood": "right"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.6"
+    },
+    {
+     "speaker": "#shot",
+     "text": "Cinematics/ElCiclo/duel_faces"
+    },
+    {
+     "speaker": "#pause",
+     "text": "2.0"
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
     },
     {
      "speaker": "Cero",
@@ -2514,7 +2446,23 @@
      "text": "0.9"
     },
     {
-     "speaker": "#surge",
+     "speaker": "#pulse",
+     "text": ""
+    },
+    {
+     "speaker": "#seize",
+     "text": "3.2:resist_arm"
+    },
+    {
+     "speaker": "#shot",
+     "text": "Cinematics/ElCiclo/kael_resist"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.4"
+    },
+    {
+     "speaker": "#clear",
      "text": ""
     },
     {
@@ -2523,8 +2471,29 @@
      "mood": "perdida_control"
     },
     {
+     "speaker": "#closeup",
+     "text": "Cinematics/LaCreacion/cero_tear",
+     "mood": "left"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.2"
+    },
+    {
      "speaker": "Cero",
      "text": "Kael..."
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
+    },
+    {
+     "speaker": "#regain",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:heavy_breath"
     },
     {
      "speaker": "#pause",
@@ -2536,8 +2505,28 @@
      "mood": "determinacion"
     },
     {
+     "speaker": "#pulse",
+     "text": ""
+    },
+    {
+     "speaker": "#seize",
+     "text": "1.8:rigid"
+    },
+    {
+     "speaker": "#shot",
+     "text": "Cinematics/ElCiclo/kael_lost_control"
+    },
+    {
      "speaker": "#pause",
-     "text": "0.8"
+     "text": "1.4"
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:-"
     },
     {
      "speaker": "#music",
@@ -3433,6 +3422,1259 @@
    "style": "shrine_petals",
    "requiresFlag": "act4.chase.green",
    "_src": "act4e"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_a",
+   "x": 941.0,
+   "y": 35.8,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.a1",
+   "group": "act4.chase.cyan",
+   "x": 944.0,
+   "y": 37.8,
+   "w": 3.0,
+   "amount": 6,
+   "dx": 1,
+   "dy": 0,
+   "s0": 32.0,
+   "s1": 40.4,
+   "tx": 928.0,
+   "ty": 36.0,
+   "fx": 974.0,
+   "fy": 35.8,
+   "h": 3.6,
+   "zoom": 7.0,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": false,
+   "style": "cyan",
+   "lines": [
+    {
+     "speaker": "#music",
+     "text": "0"
+    },
+    {
+     "speaker": "#pulse",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:clutch_chest"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.2"
+    },
+    {
+     "speaker": "#closeup",
+     "text": "Cinematics/ElCiclo/kael_veins",
+     "mood": "right"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.4"
+    },
+    {
+     "speaker": "#pulse",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:kneel_pain"
+    },
+    {
+     "speaker": "#closeup",
+     "text": "expr:dolor",
+     "mood": "right"
+    },
+    {
+     "speaker": "#pause",
+     "text": "1.4"
+    },
+    {
+     "speaker": "#clear",
+     "text": ""
+    },
+    {
+     "speaker": "#reveal",
+     "text": ""
+    },
+    {
+     "speaker": "#seize",
+     "text": "2.6:resist_arm"
+    },
+    {
+     "speaker": "Kael",
+     "text": "¡No dejaré que decidas por mí!",
+     "mood": "determinacion"
+    },
+    {
+     "speaker": "Eco de la inyección",
+     "text": "Cumplir protocolo."
+    },
+    {
+     "speaker": "#pulse",
+     "text": ""
+    },
+    {
+     "speaker": "#regain",
+     "text": ""
+    },
+    {
+     "speaker": "#anim",
+     "text": "kael:-"
+    },
+    {
+     "speaker": "#music",
+     "text": "2"
+    }
+   ],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a1/01",
+   "x0": 960.0,
+   "x1": 965.5,
+   "y": 35.8,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a1/02",
+   "x0": 966.5,
+   "x1": 972.0,
+   "y": 35.8,
+   "style": "act4/pad_a",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.952.40",
+   "style": "act4.kesc.a1",
+   "x": 952.0,
+   "y": 40.0,
+   "h": 2.4,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.a2",
+   "group": "act4.chase.cyan",
+   "x": 973.0,
+   "y": 23.0,
+   "w": 6.0,
+   "amount": 4,
+   "dx": -1,
+   "dy": 0,
+   "s0": 18.0,
+   "s1": 30.0,
+   "tx": 980.0,
+   "ty": 24.0,
+   "fx": 941.5,
+   "fy": 22.0,
+   "h": 3.8,
+   "zoom": 6.6,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a2/01",
+   "x0": 952.0,
+   "x1": 958.0,
+   "y": 22.0,
+   "style": "act4/pad_b",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.962.30",
+   "style": "act4.kesc.a2",
+   "x": 962.0,
+   "y": 29.6,
+   "h": 2.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_a_mid",
+   "x": 944.0,
+   "y": 8.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.a3",
+   "group": "act4.chase.cyan",
+   "x": 941.0,
+   "y": 9.0,
+   "w": 6.0,
+   "amount": 4,
+   "dx": 1,
+   "dy": 0,
+   "s0": 4.0,
+   "s1": 16.0,
+   "tx": 934.0,
+   "ty": 10.0,
+   "fx": 974.0,
+   "fy": 8.0,
+   "h": 4.0,
+   "zoom": 6.6,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a3/01",
+   "x0": 956.0,
+   "x1": 961.0,
+   "y": 8.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.966.16",
+   "style": "act4.kesc.a3",
+   "x": 966.0,
+   "y": 15.6,
+   "h": 2.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.a4",
+   "group": "act4.chase.cyan",
+   "x": 973.0,
+   "y": -5.0,
+   "w": 6.0,
+   "amount": 4,
+   "dx": -1,
+   "dy": 0,
+   "s0": -10.0,
+   "s1": 2.0,
+   "tx": 980.0,
+   "ty": -4.0,
+   "fx": 941.5,
+   "fy": -6.0,
+   "h": 4.0,
+   "zoom": 6.6,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a4/01",
+   "x0": 948.0,
+   "x1": 953.0,
+   "y": -6.0,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.958.2",
+   "style": "act4.kesc.a4",
+   "x": 958.0,
+   "y": 1.6,
+   "h": 2.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.a5",
+   "group": "act4.chase.cyan",
+   "x": 941.0,
+   "y": -19.0,
+   "w": 6.0,
+   "amount": 4,
+   "dx": 1,
+   "dy": 0,
+   "s0": -24.0,
+   "s1": -12.0,
+   "tx": 932.0,
+   "ty": -18.0,
+   "fx": 1004.0,
+   "fy": -20.0,
+   "h": 4.2,
+   "zoom": 6.8,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a5/01",
+   "x0": 962.0,
+   "x1": 967.0,
+   "y": -20.0,
+   "style": "act4/pad_a",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.a5/02",
+   "x0": 980.0,
+   "x1": 985.0,
+   "y": -20.0,
+   "style": "act4/pad_e",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.972.-12",
+   "style": "act4.kesc.a5",
+   "x": 972.0,
+   "y": -12.4,
+   "h": 1.8,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.992.-12",
+   "style": "act4.kesc.a5",
+   "x": 992.0,
+   "y": -12.4,
+   "h": 2.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_b",
+   "x": 1010.0,
+   "y": -20.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.b",
+   "group": "act4.chase.cyan",
+   "x": 1017.0,
+   "y": -18.0,
+   "w": 26.0,
+   "amount": 4,
+   "dx": 0,
+   "dy": 1,
+   "s0": 1004.0,
+   "s1": 1030.0,
+   "tx": 1017.0,
+   "ty": -30.0,
+   "fx": 1025.0,
+   "fy": 10.4,
+   "h": 2.3,
+   "zoom": 7.6,
+   "kill": -26.0,
+   "lead": 6.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_b_mid",
+   "x": 1016.0,
+   "y": 0.4,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1005.-6",
+   "style": "act4.kesc.b",
+   "x": 1004.8,
+   "y": -6.0,
+   "h": 3.0,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1029.-1",
+   "style": "act4.kesc.b",
+   "x": 1029.2,
+   "y": -1.0,
+   "h": 3.2,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1005.7",
+   "style": "act4.kesc.b",
+   "x": 1004.8,
+   "y": 7.0,
+   "h": 2.8,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.1017.17",
+   "style": "act4.kesc.b",
+   "x": 1017.0,
+   "y": 17.4,
+   "h": 2.8,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_c",
+   "x": 1033.0,
+   "y": 10.6,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.c",
+   "group": "act4.chase.cyan",
+   "x": 1034.0,
+   "y": 11.6,
+   "w": 3.0,
+   "amount": 16,
+   "dx": 1,
+   "dy": 0,
+   "s0": -4.0,
+   "s1": 19.0,
+   "tx": 1022.0,
+   "ty": 8.0,
+   "fx": 1158.0,
+   "fy": 3.2,
+   "h": 3.9,
+   "zoom": 7.4,
+   "kill": 0.0,
+   "lead": 8.5,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c.bridge00",
+   "x0": 1038.0,
+   "x1": 1044.0,
+   "y": 10.6,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/01",
+   "x0": 1046.0,
+   "x1": 1052.0,
+   "y": 10.6,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c.bridge02",
+   "x0": 1057.0,
+   "x1": 1063.0,
+   "y": 11.4,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/02",
+   "x0": 1065.0,
+   "x1": 1071.0,
+   "y": 10.6,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/03",
+   "x0": 1081.0,
+   "x1": 1087.0,
+   "y": 11.4,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c.bridge06",
+   "x0": 1089.0,
+   "x1": 1095.0,
+   "y": 10.6,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/04",
+   "x0": 1100.0,
+   "x1": 1106.0,
+   "y": 10.6,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c.bridge08",
+   "x0": 1108.0,
+   "x1": 1114.0,
+   "y": 10.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/05",
+   "x0": 1116.0,
+   "x1": 1122.0,
+   "y": 9.4,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c.bridge10",
+   "x0": 1124.0,
+   "x1": 1130.0,
+   "y": 9.4,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.c/06",
+   "x0": 1132.0,
+   "x1": 1138.0,
+   "y": 8.6,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_c_mid",
+   "x": 1076.0,
+   "y": 12.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "pressure_gate",
+   "id": "act4.kesc.c.membrane",
+   "x": 1094.0,
+   "y": 0.0,
+   "h": 4.6,
+   "tx": 2.6,
+   "ty": 9.0,
+   "style": "west",
+   "label": "Una onda del derrumbe recorre el pasillo: protégete con la barrera (K) de cara cuando llegue.",
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1070.18",
+   "style": "act4.kesc.c",
+   "x": 1070.0,
+   "y": 18.4,
+   "h": 3.1,
+   "w": 14.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1120.18",
+   "style": "act4.kesc.c",
+   "x": 1120.0,
+   "y": 18.4,
+   "h": 2.9,
+   "w": 14.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1164.3",
+   "x": 1164.0,
+   "y": 3.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1167.3",
+   "x": 1167.0,
+   "y": 3.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_d",
+   "x": 1166.0,
+   "y": 3.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.d",
+   "group": "act4.chase.cyan",
+   "x": 1176.0,
+   "y": 4.0,
+   "w": 30.0,
+   "amount": 4,
+   "dx": 0,
+   "dy": -1,
+   "s0": 1160.0,
+   "s1": 1192.0,
+   "tx": 1176.0,
+   "ty": 14.0,
+   "fx": 1176.0,
+   "fy": -69.6,
+   "h": 2.6,
+   "zoom": 7.8,
+   "kill": 0.0,
+   "lead": 7.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.d/01",
+   "x0": 1180.0,
+   "x1": 1190.0,
+   "y": -13.0,
+   "style": "act4/pad_e",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.d/02",
+   "x0": 1172.0,
+   "x1": 1180.0,
+   "y": -24.0,
+   "style": "act4/pad_b",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1161.-12",
+   "style": "act4.kesc.d",
+   "x": 1160.8,
+   "y": -12.0,
+   "h": 3.0,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1191.-18",
+   "style": "act4.kesc.d",
+   "x": 1191.2,
+   "y": -18.0,
+   "h": 3.2,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.1176.18",
+   "style": "act4.kesc.d",
+   "x": 1176.0,
+   "y": 18.0,
+   "h": 2.4,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1200.-32",
+   "x": 1200.0,
+   "y": -32.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1204.-32",
+   "x": 1204.0,
+   "y": -32.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1164.-34",
+   "x": 1164.0,
+   "y": -34.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1167.-34",
+   "x": 1167.0,
+   "y": -34.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_d_mid",
+   "x": 1186.0,
+   "y": -34.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.d/11",
+   "x0": 1162.0,
+   "x1": 1168.0,
+   "y": -44.0,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.d/12",
+   "x0": 1184.0,
+   "x1": 1190.0,
+   "y": -52.0,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.d/13",
+   "x0": 1162.0,
+   "x1": 1168.0,
+   "y": -60.0,
+   "style": "act4/pad_c",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1191.-48",
+   "style": "act4.kesc.d",
+   "x": 1191.2,
+   "y": -48.0,
+   "h": 3.0,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_e",
+   "x": 1186.0,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.e",
+   "group": "act4.chase.cyan",
+   "x": 1196.0,
+   "y": -69.0,
+   "w": 4.0,
+   "amount": 8,
+   "dx": 1,
+   "dy": 0,
+   "s0": -74.0,
+   "s1": -58.0,
+   "tx": 1184.0,
+   "ty": -66.0,
+   "fx": 1300.0,
+   "fy": -70.0,
+   "h": 2.5,
+   "zoom": 7.0,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1198.-70",
+   "x": 1198.0,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1200.-70",
+   "x": 1200.5,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "pressure_gate",
+   "id": "act4.kesc.e.membrane",
+   "x": 1236.0,
+   "y": -70.0,
+   "h": 12.0,
+   "tx": 2.4,
+   "ty": 10.0,
+   "style": "west",
+   "label": "Una onda del derrumbe recorre el pasillo: protégete con la barrera (K) de cara cuando llegue.",
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_e_mid",
+   "x": 1242.0,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1246.-70",
+   "x": 1246.0,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1248.-70",
+   "x": 1248.5,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1262.-59",
+   "style": "act4.kesc.e",
+   "x": 1262.0,
+   "y": -58.6,
+   "h": 2.8,
+   "w": 14.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.e/01",
+   "x0": 1266.0,
+   "x1": 1271.0,
+   "y": -70.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.e/02",
+   "x0": 1273.0,
+   "x1": 1278.0,
+   "y": -70.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_wave",
+   "id": "act4.kesc.wave.1296.-70",
+   "style": "act4.kesc.e",
+   "x": 1296.0,
+   "y": -70.0,
+   "h": 4.4,
+   "w": 20.0,
+   "dx": -1.0,
+   "tx": 3.4,
+   "final": false,
+   "label": "Una onda del derrumbe recorre el pasillo: protégete con la barrera (K) de cara cuando llegue.",
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1284.-70",
+   "x": 1284.0,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1286.-70",
+   "x": 1286.5,
+   "y": -70.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_f",
+   "x": 1310.0,
+   "y": -40.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.f1",
+   "group": "act4.chase.cyan",
+   "x": 1310.0,
+   "y": -39.0,
+   "w": 4.0,
+   "amount": 6,
+   "dx": 0,
+   "dy": 1,
+   "s0": 1300.0,
+   "s1": 1330.0,
+   "tx": 1315.0,
+   "ty": -52.0,
+   "fx": 1310.0,
+   "fy": 21.8,
+   "h": 2.6,
+   "zoom": 8.2,
+   "kill": 0.0,
+   "lead": 8.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_wave",
+   "id": "act4.kesc.wave.1329.-40",
+   "style": "act4.kesc.f1",
+   "x": 1329.0,
+   "y": -40.0,
+   "h": 7.0,
+   "w": 30.0,
+   "dx": -1.0,
+   "tx": 5.2,
+   "final": true,
+   "label": "Una gran onda atraviesa el santuario: resiste con la barrera (K) de cara o te arrastrará.",
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1301.-14",
+   "style": "act4.kesc.f1",
+   "x": 1300.8,
+   "y": -14.0,
+   "h": 3.0,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1301.8",
+   "style": "act4.kesc.f1",
+   "x": 1300.8,
+   "y": 8.0,
+   "h": 3.0,
+   "w": 15.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.1312.28",
+   "style": "act4.kesc.f1",
+   "x": 1312.0,
+   "y": 27.6,
+   "h": 2.6,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2.gap1232",
+   "x0": 1232.0,
+   "x1": 1238.0,
+   "y": 22.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2.gap1120",
+   "x0": 1120.0,
+   "x1": 1126.0,
+   "y": 22.0,
+   "style": "act4/pad_d",
+   "h": 0.06,
+   "final": true,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_f2",
+   "x": 1294.0,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.f2",
+   "group": "act4.chase.cyan",
+   "x": 1296.0,
+   "y": 23.0,
+   "w": 4.0,
+   "amount": 5,
+   "dx": -1,
+   "dy": 0,
+   "s0": 19.0,
+   "s1": 28.5,
+   "tx": 1306.0,
+   "ty": 24.0,
+   "fx": 992.0,
+   "fy": 22.0,
+   "h": 4.3,
+   "zoom": 7.0,
+   "kill": 0.0,
+   "lead": 9.0,
+   "final": false,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2/01",
+   "x0": 1282.0,
+   "x1": 1288.0,
+   "y": 22.0,
+   "style": "act4/pad_a",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2/02",
+   "x0": 1214.0,
+   "x1": 1220.0,
+   "y": 22.0,
+   "style": "act4/pad_e",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2/03",
+   "x0": 1100.0,
+   "x1": 1106.0,
+   "y": 22.0,
+   "style": "act4/pad_a",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "crumble",
+   "id": "act4.kesc.f2/04",
+   "x0": 1012.0,
+   "x1": 1018.0,
+   "y": 22.0,
+   "style": "act4/pad_e",
+   "h": 0.06,
+   "final": false,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1258.28",
+   "style": "act4.kesc.f2",
+   "x": 1258.0,
+   "y": 28.2,
+   "h": 2.6,
+   "w": 13.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1166.28",
+   "style": "act4.kesc.f2",
+   "x": 1166.0,
+   "y": 28.2,
+   "h": 2.6,
+   "w": 13.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "spit_pod",
+   "id": "act4.kesc.pod.1076.28",
+   "style": "act4.kesc.f2",
+   "x": 1076.0,
+   "y": 28.2,
+   "h": 2.4,
+   "w": 13.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1186.22",
+   "x": 1186.0,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1188.22",
+   "x": 1188.5,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_wave",
+   "id": "act4.kesc.wave.1102.22",
+   "style": "act4.kesc.f2",
+   "x": 1102.0,
+   "y": 22.0,
+   "h": 4.2,
+   "w": 18.0,
+   "dx": 1.0,
+   "tx": 3.2,
+   "final": false,
+   "label": "",
+   "_src": "act4ke"
+  },
+  {
+   "type": "pressure_gate",
+   "id": "act4.kesc.f2.membrane",
+   "x": 1036.0,
+   "y": 22.0,
+   "h": 6.5,
+   "tx": 2.2,
+   "ty": 9.0,
+   "style": "east",
+   "label": "",
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.1140.28",
+   "style": "act4.kesc.f2",
+   "x": 1140.0,
+   "y": 28.2,
+   "h": 2.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "falling_hazard",
+   "id": "act4.kesc.fall.1010.28",
+   "style": "act4.kesc.f2",
+   "x": 1010.0,
+   "y": 28.2,
+   "h": 2.2,
+   "_src": "act4ke"
+  },
+  {
+   "type": "checkpoint",
+   "id": "act4.cp.kesc_f2_mid",
+   "x": 1144.0,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1000.22",
+   "x": 1000.0,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "node_energy",
+   "id": "act4.kesc.energy.1002.22",
+   "x": 1002.5,
+   "y": 22.0,
+   "_src": "act4ke"
+  },
+  {
+   "type": "collapse_section",
+   "id": "act4.kesc.f3",
+   "group": "act4.chase.cyan",
+   "x": 986.0,
+   "y": 23.0,
+   "w": 8.0,
+   "amount": 4,
+   "dx": 0,
+   "dy": 1,
+   "s0": 982.0,
+   "s1": 990.0,
+   "tx": 986.0,
+   "ty": 8.0,
+   "fx": 986.0,
+   "fy": 37.7,
+   "h": 2.8,
+   "zoom": 7.6,
+   "kill": 0.0,
+   "lead": 5.0,
+   "final": true,
+   "chained": true,
+   "style": "cyan",
+   "lines": [],
+   "_src": "act4ke"
   }
  ],
  "dialogues": [
@@ -6546,28 +7788,7 @@
     "_src": "act4k"
    },
    {
-    "x0": 936.0,
-    "x1": 982.0,
-    "top": 25.8,
-    "bottom": 22.0,
-    "_src": "act4k"
-   },
-   {
-    "x0": 947.2,
-    "x1": 956.0,
-    "top": 33.8,
-    "bottom": 30.0,
-    "_src": "act4k"
-   },
-   {
-    "x0": 965.0,
-    "x1": 975.0,
-    "top": 36.6,
-    "bottom": 33.0,
-    "_src": "act4k"
-   },
-   {
-    "x0": 980.5,
+    "x0": 990.0,
     "x1": 1004.0,
     "top": 37.8,
     "bottom": 34.0,
@@ -6814,8 +8035,8 @@
    {
     "x0": 1158.0,
     "x1": 1166.0,
-    "top": 44.0,
-    "bottom": 40.0,
+    "top": 52.4,
+    "bottom": 48.0,
     "_src": "act4e"
    },
    {
@@ -6957,6 +8178,321 @@
     "top": 62.0,
     "bottom": 43.2,
     "_src": "act4e"
+   },
+   {
+    "x0": 938.0,
+    "x1": 960.0,
+    "top": 35.8,
+    "bottom": 32.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 942.0,
+    "x1": 976.0,
+    "top": 22.0,
+    "bottom": 18.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 952.0,
+    "x1": 958.0,
+    "top": 19.4,
+    "bottom": 18.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 938.0,
+    "x1": 976.0,
+    "top": 8.0,
+    "bottom": 4.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 956.0,
+    "x1": 961.0,
+    "top": 5.4,
+    "bottom": 4.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 942.0,
+    "x1": 976.0,
+    "top": -6.0,
+    "bottom": -10.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 948.0,
+    "x1": 953.0,
+    "top": -8.6,
+    "bottom": -10.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 938.0,
+    "x1": 1030.0,
+    "top": -20.0,
+    "bottom": -24.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 962.0,
+    "x1": 967.0,
+    "top": -22.6,
+    "bottom": -24.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 980.0,
+    "x1": 985.0,
+    "top": -22.6,
+    "bottom": -24.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1002.0,
+    "x1": 1004.0,
+    "top": 18.0,
+    "bottom": -12.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1030.0,
+    "x1": 1032.0,
+    "top": 6.6,
+    "bottom": -24.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1020.0,
+    "x1": 1036.0,
+    "top": 10.6,
+    "bottom": 9.4,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1030.0,
+    "x1": 1150.0,
+    "top": 0.0,
+    "bottom": -4.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1148.0,
+    "x1": 1160.0,
+    "top": 3.2,
+    "bottom": -4.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1052.0,
+    "x1": 1056.0,
+    "top": 2.6,
+    "bottom": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1110.0,
+    "x1": 1114.0,
+    "top": 2.6,
+    "bottom": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1156.0,
+    "x1": 1160.0,
+    "top": -4.0,
+    "bottom": -72.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1192.0,
+    "x1": 1194.0,
+    "top": 19.0,
+    "bottom": -24.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1192.0,
+    "x1": 1194.0,
+    "top": -32.0,
+    "bottom": -60.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1160.0,
+    "x1": 1174.0,
+    "top": 3.2,
+    "bottom": 1.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1177.2,
+    "x1": 1192.0,
+    "top": 3.2,
+    "bottom": 1.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1194.0,
+    "x1": 1210.0,
+    "top": -32.0,
+    "bottom": -36.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1160.0,
+    "x1": 1174.0,
+    "top": -34.0,
+    "bottom": -36.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1177.2,
+    "x1": 1192.0,
+    "top": -34.0,
+    "bottom": -36.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1160.0,
+    "x1": 1330.0,
+    "top": -70.0,
+    "bottom": -74.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1266.0,
+    "x1": 1271.0,
+    "top": -72.6,
+    "bottom": -74.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1273.0,
+    "x1": 1278.0,
+    "top": -72.6,
+    "bottom": -74.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1330.0,
+    "x1": 1332.0,
+    "top": 28.5,
+    "bottom": -74.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1276.0,
+    "x1": 1300.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1270.0,
+    "x1": 1276.0,
+    "top": 19.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1238.0,
+    "x1": 1270.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1232.0,
+    "x1": 1238.0,
+    "top": 19.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1202.0,
+    "x1": 1232.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1196.0,
+    "x1": 1202.0,
+    "top": 19.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1126.0,
+    "x1": 1196.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1120.0,
+    "x1": 1126.0,
+    "top": 19.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1066.0,
+    "x1": 1120.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1060.0,
+    "x1": 1066.0,
+    "top": 19.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 990.0,
+    "x1": 1060.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1252.0,
+    "x1": 1255.0,
+    "top": 24.6,
+    "bottom": 22.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1150.0,
+    "x1": 1153.0,
+    "top": 24.8,
+    "bottom": 22.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1086.0,
+    "x1": 1089.0,
+    "top": 24.6,
+    "bottom": 22.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 976.0,
+    "x1": 982.0,
+    "top": 40.4,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 982.0,
+    "x1": 990.0,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
    }
   ],
   "platforms": [
@@ -8458,6 +9994,69 @@
     "_src": "act4e"
    },
    {
+    "x0": 1176.0,
+    "x1": 1180.0,
+    "top": 59.6,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1182.0,
+    "x1": 1186.0,
+    "top": 64.0,
+    "kind": "nodule",
+    "art": "act4/plat_small",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1176.0,
+    "x1": 1180.0,
+    "top": 68.4,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1182.0,
+    "x1": 1186.0,
+    "top": 72.8,
+    "kind": "nodule",
+    "art": "act4/plat_small",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1176.0,
+    "x1": 1180.0,
+    "top": 77.2,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1182.0,
+    "x1": 1186.0,
+    "top": 81.6,
+    "kind": "nodule",
+    "art": "act4/plat_small",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
+    "x0": 1176.0,
+    "x1": 1180.0,
+    "top": 86.0,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4e"
+   },
+   {
     "x0": 1178.0,
     "x1": 1188.0,
     "top": 124.0,
@@ -8465,6 +10064,141 @@
     "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4e"
+   },
+   {
+    "x0": 1020.0,
+    "x1": 1029.0,
+    "top": -16.6,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1005.0,
+    "x1": 1014.0,
+    "top": -13.2,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1005.0,
+    "x1": 1022.0,
+    "top": -9.8,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1020.0,
+    "x1": 1029.0,
+    "top": -6.4,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1005.0,
+    "x1": 1014.0,
+    "top": -3.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1012.0,
+    "x1": 1029.0,
+    "top": 0.4,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1005.0,
+    "x1": 1014.0,
+    "top": 3.8,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1013.0,
+    "x1": 1019.0,
+    "top": 7.2,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1073.0,
+    "x1": 1079.0,
+    "top": 12.2,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1140.0,
+    "x1": 1148.0,
+    "top": 7.6,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1162.0,
+    "x1": 1172.0,
+    "top": -6.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1162.0,
+    "x1": 1170.0,
+    "top": -20.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1306.0,
+    "x1": 1315.0,
+    "top": -40.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1317.0,
+    "x1": 1328.0,
+    "top": -36.6,
+    "kind": "nodule",
+    "art": "act4/plat_bud",
+    "artTop": 0.12,
+    "_src": "act4ke"
+   },
+   {
+    "x0": 1302.0,
+    "x1": 1310.0,
+    "top": -6.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
+    "_src": "act4ke"
    }
   ],
   "bridges": [
@@ -16310,6 +18044,592 @@
     "color": "#F0FFF4",
     "order": -3,
     "_src": "act4e"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_3",
+    "x": 956.0,
+    "y": 8.0,
+    "h": 18.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_6",
+    "x": 1017.0,
+    "y": -2.0,
+    "h": 16.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_1",
+    "x": 1096.0,
+    "y": 8.0,
+    "h": 14.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_4",
+    "x": 1176.0,
+    "y": -32.0,
+    "h": 22.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_5",
+    "x": 1246.0,
+    "y": -64.0,
+    "h": 10.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_6",
+    "x": 1315.0,
+    "y": -18.0,
+    "h": 20.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "landmark",
+    "style": "act4/bg_3",
+    "x": 1150.0,
+    "y": 25.0,
+    "h": 6.0,
+    "scale": 0.45,
+    "order": -80,
+    "color": "#A8909CB0",
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/heart_core",
+    "x": 958.0,
+    "y": 37.4,
+    "h": 3.0,
+    "order": -40,
+    "scale": 1,
+    "color": "#E0B8C8",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 950.0,
+    "y": 22.0,
+    "h": 3.6,
+    "order": -14,
+    "scale": 1,
+    "color": "#E8D8E0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 964.0,
+    "y": 8.0,
+    "h": 3.4,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8D8E0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 954.0,
+    "y": -6.0,
+    "h": 3.2,
+    "order": -14,
+    "scale": 1,
+    "color": "#E8D8E0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_mid",
+    "x": 990.0,
+    "y": -20.0,
+    "h": 4.0,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8D8E0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/wall_column_a",
+    "x": 1006.0,
+    "y": -20.0,
+    "h": 30.0,
+    "order": -14,
+    "scale": 1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/wall_column_a",
+    "x": 1028.0,
+    "y": -20.0,
+    "h": 30.0,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 1048.0,
+    "y": 0.0,
+    "h": 6.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 1070.0,
+    "y": 0.0,
+    "h": 6.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 1092.0,
+    "y": 0.0,
+    "h": 6.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 1114.0,
+    "y": 0.0,
+    "h": 6.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_vein_b",
+    "x": 1136.0,
+    "y": 0.0,
+    "h": 6.6,
+    "order": -14,
+    "scale": -1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/vessel_a",
+    "x": 1176.0,
+    "y": 17.4,
+    "h": 1.6,
+    "order": -10,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/valve_great",
+    "x": 1291.0,
+    "y": -70.0,
+    "h": 3.0,
+    "order": -12,
+    "scale": 1,
+    "color": "#D8F4F4",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/pillar_b",
+    "x": 1304.0,
+    "y": -70.0,
+    "h": 30.0,
+    "order": -16,
+    "scale": 1,
+    "color": "#E8C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1260.0,
+    "y": 22.0,
+    "h": 6.2,
+    "order": -16,
+    "scale": 1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1200.0,
+    "y": 22.0,
+    "h": 6.2,
+    "order": -16,
+    "scale": -1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1140.0,
+    "y": 22.0,
+    "h": 6.2,
+    "order": -16,
+    "scale": 1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1080.0,
+    "y": 22.0,
+    "h": 6.2,
+    "order": -16,
+    "scale": -1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/arch_great",
+    "x": 1020.0,
+    "y": 22.0,
+    "h": 6.2,
+    "order": -16,
+    "scale": 1,
+    "color": "#E0C8D0",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "piece",
+    "style": "act4/glow_sprouts",
+    "x": 1000.0,
+    "y": 22.0,
+    "h": 0.7,
+    "order": -4,
+    "scale": 1,
+    "color": "#FFFFFF",
+    "rot": 0.0,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 950.0,
+    "y": 36.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 958.0,
+    "y": 26.0,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.5,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 958.0,
+    "y": 12.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 958.0,
+    "y": -2.0,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.5,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 970.0,
+    "y": -16.0,
+    "w": 16,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1017.0,
+    "y": -4.0,
+    "w": 14,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.45,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1017.0,
+    "y": 10.0,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1090.0,
+    "y": 12.0,
+    "w": 26,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1094.0,
+    "y": 2.0,
+    "w": 6,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.55,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1176.0,
+    "y": -12.0,
+    "w": 14,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.45,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1176.0,
+    "y": -46.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.5,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1230.0,
+    "y": -64.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.45,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1291.0,
+    "y": -66.0,
+    "w": 5,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.6,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1315.0,
+    "y": -20.0,
+    "w": 16,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.45,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1315.0,
+    "y": 10.0,
+    "w": 12,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1200.0,
+    "y": 26.0,
+    "w": 20,
+    "scale": 0.8,
+    "color": "#D87893",
+    "speed": 0.3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1100.0,
+    "y": 26.0,
+    "w": 18,
+    "scale": 0.8,
+    "color": "#64DDD7",
+    "speed": 0.4,
+    "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 1000.0,
+    "y": 26.0,
+    "w": 10,
+    "scale": 0.8,
+    "color": "#E8FFFF",
+    "speed": 0.25,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 958,
+    "y": 10,
+    "w": 40,
+    "h": 40,
+    "count": 18,
+    "color": "#FFD8E0",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1017,
+    "y": -2,
+    "w": 24,
+    "h": 34,
+    "count": 18,
+    "color": "#D8FFFF",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1095,
+    "y": 8,
+    "w": 120,
+    "h": 18,
+    "count": 18,
+    "color": "#FFD8E0",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1176,
+    "y": -30,
+    "w": 30,
+    "h": 70,
+    "count": 18,
+    "color": "#D8FFFF",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1246,
+    "y": -64,
+    "w": 100,
+    "h": 10,
+    "count": 18,
+    "color": "#D8FFFF",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1315,
+    "y": -20,
+    "w": 28,
+    "h": 90,
+    "count": 18,
+    "color": "#D8FFFF",
+    "order": -3,
+    "_src": "act4ke"
+   },
+   {
+    "type": "motes",
+    "x": 1145,
+    "y": 25,
+    "w": 300,
+    "h": 6,
+    "count": 18,
+    "color": "#FFD8E0",
+    "order": -3,
+    "_src": "act4ke"
    }
   ],
   "pulses": [
@@ -16640,9 +18960,39 @@
     "x1": 1167.0,
     "y1": 86.0,
     "w": 3.0,
-    "speed": 2.6,
-    "pause": 1.0,
+    "speed": 3.2,
+    "pause": 2.6,
     "_src": "act4e"
+   },
+   {
+    "id": "act4.kesc.e.column",
+    "x0": 1301.0,
+    "y0": -70.0,
+    "x1": 1301.0,
+    "y1": -40.0,
+    "w": 4.0,
+    "speed": 3.0,
+    "pause": 1.4,
+    "requiresFlag": "act4.kesc.e.anchor",
+    "noLever": true,
+    "ride": true,
+    "label": "La columna de contención",
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.f3.column",
+    "x0": 983.0,
+    "y0": 22.0,
+    "x1": 983.0,
+    "y1": 37.8,
+    "w": 6.0,
+    "speed": 3.2,
+    "pause": 2.6,
+    "requiresFlag": "act4.kesc.f3.anchor",
+    "noLever": true,
+    "ride": true,
+    "label": "La última columna",
+    "_src": "act4ke"
    }
   ],
   "gates": [
@@ -16948,6 +19298,69 @@
     "h": 10.0,
     "w": 1.2,
     "_src": "act4e"
+   },
+   {
+    "id": "act4.kesc.d.plate1",
+    "kind": "fracture",
+    "x": 1175.6,
+    "y": 2.4,
+    "h": 0.8,
+    "w": 3.2,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.d.plate2",
+    "kind": "fracture",
+    "x": 1175.6,
+    "y": -34.8,
+    "h": 0.8,
+    "w": 3.2,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.e.crust1",
+    "kind": "cyst",
+    "x": 1207.0,
+    "y": -70.0,
+    "h": 12.0,
+    "w": 1.0,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.e.crust2",
+    "kind": "cyst",
+    "x": 1256.0,
+    "y": -70.0,
+    "h": 12.0,
+    "w": 1.0,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.e.anchor",
+    "kind": "anchor",
+    "x": 1291.0,
+    "y": -70.0,
+    "h": 1.2,
+    "w": 0.8,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.f2.crust",
+    "kind": "cyst",
+    "x": 1180.0,
+    "y": 22.0,
+    "h": 6.5,
+    "w": 1.0,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.f3.anchor",
+    "kind": "anchor",
+    "x": 995.0,
+    "y": 22.0,
+    "h": 1.2,
+    "w": 0.8,
+    "_src": "act4ke"
    }
   ],
   "acid": [
@@ -17737,14 +20150,6 @@
      "_src": "act4k"
     },
     {
-     "x0": 926.0,
-     "x1": 982.2,
-     "y0": 26.0,
-     "y1": 40.4,
-     "round": 1.5,
-     "_src": "act4k"
-    },
-    {
      "x0": 980.0,
      "x1": 1004.2,
      "y0": 38.0,
@@ -17883,7 +20288,7 @@
     {
      "x0": 1158.0,
      "x1": 1166.0,
-     "y0": 40.0,
+     "y0": 52.4,
      "y1": 58.0,
      "round": 0.4,
      "_src": "act4e"
@@ -17895,8 +20300,242 @@
      "y1": 37.0,
      "round": 0.4,
      "_src": "act4e"
+    },
+    {
+     "x0": 926.0,
+     "x1": 976.2,
+     "y0": 32.0,
+     "y1": 40.4,
+     "round": 1.2,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 972.0,
+     "x1": 976.2,
+     "y0": 22.0,
+     "y1": 40.4,
+     "round": 0.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 976.2,
+     "y0": 22.0,
+     "y1": 30.0,
+     "round": 1.0,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 952.0,
+     "x1": 958.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 942.2,
+     "y0": 8.0,
+     "y1": 30.0,
+     "round": 0.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 976.2,
+     "y0": 8.0,
+     "y1": 16.0,
+     "round": 1.0,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 956.0,
+     "x1": 961.2,
+     "y0": 5.4,
+     "y1": 8.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 972.0,
+     "x1": 976.2,
+     "y0": -6.0,
+     "y1": 16.0,
+     "round": 0.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 976.2,
+     "y0": -6.0,
+     "y1": 2.0,
+     "round": 1.0,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 948.0,
+     "x1": 953.2,
+     "y0": -8.6,
+     "y1": -5.8,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 942.2,
+     "y0": -20.0,
+     "y1": 2.0,
+     "round": 0.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 938.0,
+     "x1": 1004.2,
+     "y0": -20.0,
+     "y1": -12.0,
+     "round": 1.0,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 962.0,
+     "x1": 967.2,
+     "y0": -22.6,
+     "y1": -19.8,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 980.0,
+     "x1": 985.2,
+     "y0": -22.6,
+     "y1": -19.8,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1004.0,
+     "x1": 1030.2,
+     "y0": -20.0,
+     "y1": 18.0,
+     "round": 1.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1030.0,
+     "x1": 1160.2,
+     "y0": -4.0,
+     "y1": 19.0,
+     "round": 1.6,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1160.0,
+     "x1": 1192.2,
+     "y0": -70.0,
+     "y1": 19.0,
+     "round": 1.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1192.0,
+     "x1": 1210.2,
+     "y0": -32.0,
+     "y1": -24.0,
+     "round": 1.0,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1192.0,
+     "x1": 1300.2,
+     "y0": -70.0,
+     "y1": -58.0,
+     "round": 1.2,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1266.0,
+     "x1": 1271.2,
+     "y0": -72.6,
+     "y1": -69.8,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1273.0,
+     "x1": 1278.2,
+     "y0": -72.6,
+     "y1": -69.8,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1300.0,
+     "x1": 1330.2,
+     "y0": -70.0,
+     "y1": 28.5,
+     "round": 1.4,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1270.0,
+     "x1": 1276.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1232.0,
+     "x1": 1238.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1196.0,
+     "x1": 1202.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1120.0,
+     "x1": 1126.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 1060.0,
+     "x1": 1066.2,
+     "y0": 19.4,
+     "y1": 22.2,
+     "round": 0.3,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 982.0,
+     "x1": 1300.2,
+     "y0": 22.0,
+     "y1": 28.5,
+     "round": 1.2,
+     "_src": "act4ke"
+    },
+    {
+     "x0": 982.0,
+     "x1": 990.2,
+     "y0": 22.0,
+     "y1": 38.2,
+     "round": 0.6,
+     "_src": "act4ke"
     }
-   ]
+   ],
+   "anchorX": -76.1,
+   "anchorY": -77.05
   },
   "chamberAreas": [
    "awakening"
@@ -18128,6 +20767,26 @@
     "lift": 7.5,
     "descend": -1.6,
     "_src": "act4e"
+   },
+   {
+    "id": "act4.kesc.d.current",
+    "x0": 1168.0,
+    "x1": 1184.0,
+    "y0": -66.0,
+    "y1": -36.0,
+    "lift": -3.2,
+    "descend": -5.0,
+    "_src": "act4ke"
+   },
+   {
+    "id": "act4.kesc.f.current",
+    "x0": 1318.0,
+    "x1": 1328.0,
+    "y0": -36.0,
+    "y1": 25.0,
+    "lift": 7.2,
+    "descend": -1.6,
+    "_src": "act4ke"
    }
   ],
   "valves": [
@@ -19558,16 +22217,6 @@
    "_src": "act4k"
   },
   {
-   "id": "a4k05",
-   "name": "K05 · Derrumbe Cian",
-   "area": "sanctuary",
-   "x0": 926.0,
-   "x1": 982.0,
-   "y0": 22.0,
-   "y1": 40.4,
-   "_src": "act4k"
-  },
-  {
    "id": "a4k06",
    "name": "K06 · Último Respiro",
    "area": "sanctuary",
@@ -19656,6 +22305,66 @@
    "y0": 37.2,
    "y1": 56.0,
    "_src": "act4e"
+  },
+  {
+   "id": "a4k05a",
+   "name": "K05 · Derrumbe Cian — A · El santuario se rompe",
+   "area": "sanctuary",
+   "x0": 926.0,
+   "x1": 1004.0,
+   "y0": -24.0,
+   "y1": 40.4,
+   "_src": "act4ke"
+  },
+  {
+   "id": "a4k05b",
+   "name": "K05 · Derrumbe Cian — B · Ascenso defensivo",
+   "area": "sanctuary",
+   "x0": 1004.0,
+   "x1": 1030.0,
+   "y0": -20.0,
+   "y1": 18.0,
+   "_src": "act4ke"
+  },
+  {
+   "id": "a4k05c",
+   "name": "K05 · Derrumbe Cian — C · Los puentes que desaparecen",
+   "area": "sanctuary",
+   "x0": 1030.0,
+   "x1": 1160.0,
+   "y0": -4.0,
+   "y1": 19.0,
+   "_src": "act4ke"
+  },
+  {
+   "id": "a4k05d",
+   "name": "K05 · Derrumbe Cian — D · Descenso fracturado",
+   "area": "sanctuary",
+   "x0": 1160.0,
+   "x1": 1210.0,
+   "y0": -70.0,
+   "y1": 19.0,
+   "_src": "act4ke"
+  },
+  {
+   "id": "a4k05e",
+   "name": "K05 · Derrumbe Cian — E · Purificación y contención",
+   "area": "sanctuary",
+   "x0": 1192.0,
+   "x1": 1300.0,
+   "y0": -74.0,
+   "y1": -58.0,
+   "_src": "act4ke"
+  },
+  {
+   "id": "a4k05f",
+   "name": "K05 · Derrumbe Cian — F · La última contención",
+   "area": "sanctuary",
+   "x0": 982.0,
+   "x1": 1330.0,
+   "y0": -70.0,
+   "y1": 28.5,
+   "_src": "act4ke"
   }
  ],
  "links": [
@@ -20346,20 +23055,6 @@
    "_src": "act4k"
   },
   {
-   "a": "a4k04",
-   "b": "a4k05",
-   "kind": "vertical",
-   "requiresFlag": "act4.k04.anchor",
-   "_src": "act4k"
-  },
-  {
-   "a": "a4k05",
-   "b": "a4k06",
-   "kind": "path",
-   "requiresFlag": "act4.chase.cyan",
-   "_src": "act4k"
-  },
-  {
    "a": "a4k06",
    "b": "a4b01",
    "kind": "path",
@@ -20416,6 +23111,50 @@
    "kind": "path",
    "requiresFlag": "act4.chase.green",
    "_src": "act4e"
+  },
+  {
+   "a": "a4k04",
+   "b": "a4k05a",
+   "kind": "vertical",
+   "requiresFlag": "act4.k04.anchor",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05a",
+   "b": "a4k05b",
+   "kind": "path",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05b",
+   "b": "a4k05c",
+   "kind": "vertical",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05c",
+   "b": "a4k05d",
+   "kind": "vertical",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05d",
+   "b": "a4k05e",
+   "kind": "path",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05e",
+   "b": "a4k05f",
+   "kind": "vertical",
+   "_src": "act4ke"
+  },
+  {
+   "a": "a4k05f",
+   "b": "a4k06",
+   "kind": "vertical",
+   "requiresFlag": "act4.chase.cyan",
+   "_src": "act4ke"
   }
  ],
  "objectives": [

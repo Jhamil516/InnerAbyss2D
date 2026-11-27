@@ -204,16 +204,34 @@ namespace InnerAbyss2D.Gameplay
         public Vector2 FinishPoint => finishPoint;
         public int Hits { get; private set; }
 
+        // Active sections, registered on enable: hazards ask every frame whether their section runs, and a scene-wide
+        // FindObjectsByType per hazard per frame (dozens of hazards) slowed every frame of the whole game.
+        private static readonly List<CollapseChase2D> active = new List<CollapseChase2D>();
+
+        private void OnEnable() { if (!active.Contains(this)) active.Add(this); }
+        private void OnDisable() => active.Remove(this);
+
         public static CollapseChase2D Find(string chaseId)
         {
-            foreach (var c in FindObjectsByType<CollapseChase2D>()) if (c.id == chaseId) return c;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var c = active[i];
+                if (c == null) { active.RemoveAt(i); continue; }
+                if (c.id == chaseId) return c;
+            }
             return null;
         }
 
         public static List<CollapseChase2D> InGroup(string groupId)
         {
             var list = new List<CollapseChase2D>();
-            foreach (var c in FindObjectsByType<CollapseChase2D>()) if (c.group == groupId) list.Add(c);
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var c = active[i];
+                if (c == null) { active.RemoveAt(i); continue; }
+                if (c.group == groupId) list.Add(c);
+            }
+            list.Reverse();   // creation order, as the scene search returned it
             return list;
         }
 
@@ -300,6 +318,23 @@ namespace InnerAbyss2D.Gameplay
             // a chamber that seemed stable: one heartbeat, then one too many
             if (front != null) front.gameObject.SetActive(false);
             Vector2 here = director.Active != null ? (Vector2)director.Active.transform.position : triggerPoint;
+            // lines with directions are a scene (CinematicScript2D); a "#reveal" line splits it: before the collapse shows, after
+            DialogueLine2D[] before = null, after = lines;
+            bool scripted = false;
+            if (lines != null)
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (lines[i] != null && !string.IsNullOrEmpty(lines[i].speaker) && lines[i].speaker.StartsWith("#")) scripted = true;
+                    if (lines[i] != null && lines[i].speaker == "#reveal")
+                    {
+                        before = new DialogueLine2D[i];
+                        System.Array.Copy(lines, before, i);
+                        after = new DialogueLine2D[lines.Length - i - 1];
+                        System.Array.Copy(lines, i + 1, after, 0, after.Length);
+                    }
+                }
+            if (scripted) CinematicScript2D.ResetSkip();
+            if (before != null && before.Length > 0) yield return CinematicScript2D.Run(before);
             BossAudio2D.Play(BossCue2D.Heartbeat);
             BossCamera2D.Shake(.06f, .4f);
             yield return new WaitForSeconds(.9f);
@@ -321,9 +356,13 @@ namespace InnerAbyss2D.Gameplay
             for (int i = 0; i < 16; i++) SpawnDebris();
             yield return new WaitForSeconds(1.5f);
             if (cam != null) cam.OverridePosition = null;
-            bool done = lines == null || lines.Length == 0;
-            if (!done) director.PlayDialogue(lines, () => done = true);
-            while (!done) yield return null;
+            if (scripted) { if (after != null && after.Length > 0) yield return CinematicScript2D.Run(after); }
+            else
+            {
+                bool done = lines == null || lines.Length == 0;
+                if (!done) director.PlayDialogue(lines, () => done = true);
+                while (!done) yield return null;
+            }
             director.Unlock("chase-intro");
             Restart(false);
         }

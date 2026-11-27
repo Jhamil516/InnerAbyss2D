@@ -216,7 +216,11 @@ namespace InnerAbyss2D.EditorTests
             kael.TryWarpTo(new Vector2(266.0f, F + .1f));
             boss.ForceAttack(MotherAttack2D.ToxicCloud);
             yield return Wait(1.6f);
-            var cloud = Object.FindAnyObjectByType<MotherSporeCloud2D>();
+            // up to two clouds can float at once (one may be from an attack the boss chose herself while the test
+            // waited): the one checked is the cloud the forced attack grew at Kael's feet, not any cloud
+            MotherSporeCloud2D cloud = null;
+            foreach (var c in Object.FindObjectsByType<MotherSporeCloud2D>())
+                if (cloud == null || Mathf.Abs(c.transform.position.x - 266f) < Mathf.Abs(cloud.transform.position.x - 266f)) cloud = c;
             Assert.NotNull(cloud, "the toxic cloud matures");
             Capture("act2_d03_cloud");
             var loadout = kael.GetComponent<PowerLoadout2D>();

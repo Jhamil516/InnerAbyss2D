@@ -53,6 +53,8 @@ namespace InnerAbyss2D.Gameplay
         private static readonly string[] KaelRoute = { "FinalChoiceAvailable", "PreFinalChoiceSnapshot", "A4_TwoThresholdsSeen", "FinalRouteKael", "FinalChoiceCommitted", "FinalSeparationDone" };
         private static readonly string[] CeroChaseDone = { "A4C_ConduitSeen", "A4C_SpineSeen", "act4.c01.veil_a", "act4.c01.veil_b", "act4.c04.rupture_wall", "act4.chase.green" };
         private static readonly string[] KaelChaseDone = { "A4K_ContainmentSeen", "A4K_ColumnsSeen", "act4.k04.crust", "act4.k04.anchor", "act4.chase.cyan" };
+        private static readonly string[] CeroBeforeEscape = { "A4C_ConduitSeen", "A4C_SpineSeen", "act4.c01.veil_a", "act4.c01.veil_b", "act4.c04.rupture_wall" };
+        private static readonly string[] KaelBeforeEscape = { "A4K_ContainmentSeen", "A4K_ColumnsSeen", "act4.k04.crust", "act4.k04.anchor" };
 
         public static readonly StartPoint[] Points =
         {
@@ -69,6 +71,10 @@ namespace InnerAbyss2D.Gameplay
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, CeroRoute } },
             new StartPoint { Id = "act4.kael", Act = 4, Title = "ACTO IV · RUTA DE KAEL", Detail = "K01, tras elegir a Kael", Position = new Vector2(855.2f, 37.8f), Route = "kael",
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, KaelRoute } },
+            new StartPoint { Id = "act4.escape.cero", Act = 4, Title = "ACTO IV · HUIDA DE CERO", Detail = "C05, el Derrumbe Verde (tramos A–F)", Position = new Vector2(925.0f, 53.8f), Route = "cero",
+                             FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, CeroRoute, CeroBeforeEscape } },
+            new StartPoint { Id = "act4.escape.kael", Act = 4, Title = "ACTO IV · HUIDA DE KAEL", Detail = "K05, el Derrumbe Cian (tramos A–F)", Position = new Vector2(929.6f, 35.8f), Route = "kael",
+                             FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, KaelRoute, KaelBeforeEscape } },
             new StartPoint { Id = "act4.duel.cero", Act = 4, Title = "ACTO IV · DUELO (CERO)", Detail = "Antesala de la Espada, antes de B01", Position = new Vector2(1062.0f, 37.8f), Route = "cero",
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, CeroRoute, CeroChaseDone } },
             new StartPoint { Id = "act4.duel.kael", Act = 4, Title = "ACTO IV · DUELO (KAEL)", Detail = "Último Respiro, antes de B01", Position = new Vector2(992.5f, 37.8f), Route = "kael",
