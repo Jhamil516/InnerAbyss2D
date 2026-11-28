@@ -289,6 +289,17 @@
                                       },
                                       {
                                           "name":  "",
+                                          "id":  "62e8d004-f1f3-4076-95f4-acc0ab280386",
+                                          "path":  "\u003cGamepad\u003e/leftShoulder",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "Synchrony",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
                                           "id":  "0c9a99af-af2a-440e-8e9d-cebac51542c6",
                                           "path":  "\u003cKeyboard\u003e/escape",
                                           "interactions":  "",
@@ -333,6 +344,17 @@
                                       },
                                       {
                                           "name":  "",
+                                          "id":  "e4d7f1f1-48bf-44af-8acf-7239e665525e",
+                                          "path":  "\u003cGamepad\u003e/dpad/left",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot1",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
                                           "id":  "76b8f8f7-1d98-4ca8-8e6e-7fe961f1fa24",
                                           "path":  "\u003cKeyboard\u003e/2",
                                           "interactions":  "",
@@ -344,8 +366,30 @@
                                       },
                                       {
                                           "name":  "",
+                                          "id":  "b8313c25-a426-4bd8-bb28-7e15705419e0",
+                                          "path":  "\u003cGamepad\u003e/dpad/up",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot2",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
                                           "id":  "3a9b16ac-ebad-40e0-9700-ae769c580034",
                                           "path":  "\u003cKeyboard\u003e/3",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "Gameplay",
+                                          "action":  "PowerSlot3",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "e560be5c-3aa4-4790-b7cd-574c11db407b",
+                                          "path":  "\u003cGamepad\u003e/dpad/right",
                                           "interactions":  "",
                                           "processors":  "",
                                           "groups":  "Gameplay",

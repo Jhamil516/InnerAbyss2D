@@ -93,7 +93,7 @@ namespace InnerAbyss2D.Gameplay
             if (director == null || !director.IsActiveProtagonist(other)) return;
             hintCooldown = 8f;
             director.ShowMessage(GameSession.HasFlag(Synchrony2D.UnlockFlag)
-                ? "Una vesícula sellada late a dos ritmos: sincronizaos a su lado (F)."
+                ? "Una vesícula sellada late a dos ritmos: sincronizaos a su lado (F / LB)."
                 : "Una vesícula sellada late a dos ritmos, como si esperara a dos.", 3.5f);
         }
     }

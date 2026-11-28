@@ -82,7 +82,7 @@ namespace InnerAbyss2D.Gameplay
             if (!IsUnlocked && GameSession.HasSession && GameSession.HasFlag(AwakensAfterFlag))
             {
                 GameSession.SetFlag(UnlockFlag);
-                director?.ShowMessage("Sincronía despertada: junto a tu compañero, pulsa F para actuar a la vez.", 5f);
+                director?.ShowMessage("Sincronía despertada: junto a tu compañero, pulsa F (LB en el mando) para actuar a la vez.", 5f);
             }
         }
 
@@ -104,7 +104,7 @@ namespace InnerAbyss2D.Gameplay
             }
             if (!PartnersClose(out _, out _))
             {
-                Rejected?.Invoke($"Acércate a {NameOf(partner)} para sincronizaros (F).");
+                Rejected?.Invoke($"Acércate a {NameOf(partner)} para sincronizaros (F / LB).");
                 return false;
             }
             if (cooldownRemaining > 0f)

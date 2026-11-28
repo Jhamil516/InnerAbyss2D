@@ -419,7 +419,7 @@ namespace InnerAbyss2D.Gameplay
                     ? "Un anclaje de contención dormido: despiértalo con el Impacto de Kael (3)."
                     : "Un anclaje antiguo de contención. No responde a la espada.")
                 : Kind == "sync" ? (GameSession.HasFlag(Synchrony2D.UnlockFlag)
-                    ? "Un esfínter que late a dos ritmos: sincronizaos a su lado (F)."
+                    ? "Un esfínter que late a dos ritmos: sincronizaos a su lado (F / LB)."
                     : "Un esfínter que late a dos ritmos, como si esperara a dos.")
                 : "Un quiste calcificado. Hace falta un corte más profundo.";
             director.ShowMessage(text, 3f);

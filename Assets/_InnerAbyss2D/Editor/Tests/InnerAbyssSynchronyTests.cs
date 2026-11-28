@@ -6,6 +6,8 @@ using InnerAbyss2D.Gameplay;
 using InnerAbyss2D.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -171,8 +173,20 @@ namespace InnerAbyss2D.EditorTests
             CaptureAt("sync_03_vesicle_closed", v + new Vector2(0f, 1.2f));
             sync.ResetCooldown();
             int mutagenBefore = GameSession.Data.mutagen;
-            Assert.IsTrue(sync.TryPerform(), $"synchronize beside the vesicle | inRange={sync.PartnersInRange} locked={director.IsLocked} "
-                + $"cero={cero.transform.position} kael={kael.transform.position} active={director.Active?.name} cd={sync.CooldownNormalized}");
+            // pressed for real on a gamepad: LB is the Synchrony (2026-11-28; before, only F on the keyboard)
+            Assert.IsFalse(sync.IsPerforming);
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.LeftShoulder));
+                InputSystem.Update();
+                yield return null;
+                Assert.IsTrue(sync.IsPerforming, $"LB on a gamepad synchronizes beside the vesicle | inRange={sync.PartnersInRange} locked={director.IsLocked} "
+                    + $"cero={cero.transform.position} kael={kael.transform.position} active={director.Active?.name} cd={sync.CooldownNormalized}");
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                InputSystem.Update();
+            }
+            finally { InputSystem.RemoveDevice(pad); }
             yield return WaitRealtime(Synchrony2D.Preparation + .25f);
             Assert.IsTrue(vesicle.IsOpen, "the twin vesicle opens to the synchrony (persistent)");
             CollectiblePickup2D reward = null;

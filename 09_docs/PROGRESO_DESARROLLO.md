@@ -412,3 +412,15 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - Build final de Windows: Success.
 - Capturas en `09_docs/review_captures/sfx_vfx_2026-11-28/`. Informe en `09_docs/SFX_VFX_REPORT.md`.
 - Pendiente: la escucha humana y la revisión a velocidad normal.
+
+### 2026-11-28 — Mando: Sincronía y poderes
+- **Botones nuevos:** la Sincronía no tenía botón de mando (los puzles de Sincronía eran imposibles con mando), y la elección de poder 1/2/3 tampoco. Ahora la Sincronía va en **LB** y los poderes en la **cruceta ← ↑ →**, botones que no usaba ninguna acción.
+- **Cambios:**
+  - 4 entradas nuevas en `Input/InnerAbyss2D.inputactions`; no se tocó ningún identificador existente.
+  - Los avisos de la Sincronía dicen «F / LB».
+- **Pruebas:**
+  - El test nuevo `InnerAbyssInputTests` exige tecla y botón para cada acción de juego, sin dos acciones en el mismo botón.
+  - `Synchrony_JointWave_DoubleMechanism_Recharge` abre la vesícula pulsando LB en un mando virtual.
+- **Pendiente:**
+  - probarlo con un mando físico;
+  - que el HUD y los avisos muestren los botones del mando.
