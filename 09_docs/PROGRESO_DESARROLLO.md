@@ -2,7 +2,7 @@
 
 **Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
 
-**Última actualización:** 2026-11-27
+**Última actualización:** 2026-11-28
 **Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
 **Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
 **Entrega:** 3 de diciembre de 2026
@@ -321,6 +321,20 @@ Encargo «RUTA DEFINITIVA DE KAEL: EL CICLO CONTINÚA» + material de `09_docs/f
   - Comprobaciones de música añadidas a los tests de los tres jefes, las dos huidas, el duelo y los dos finales.
 - **Pendiente:** la escucha humana de la mezcla (volumen relativo de las 15 pistas, el bucle de cada una, la música bajo efectos y diálogos) y una pista para el menú principal, que ahora no tiene ninguna asignada.
 
+### Efectos de sonido y visuales de las bibliotecas CC0 (2026-11-28)
+- **Recursos:** 84 sonidos CC0 (Kenney, bart, EZduzziteh) en `Resources/Audio/Sfx/` y 13 hojas de efectos CC0 en `Resources/Fx/`. Las hojas se hicieron a partir de 9 recursos de la biblioteca y se convirtieron a blanco para teñirlas en el juego. Están descritas en `sfx_bank.json` y `fx_bank.json`, y se generan con `.claude/skills/enemy-boss-animation/tools/prepare_fx.py`.
+- **Sistemas:**
+  - `Sfx2D`: el único canal de efectos, con voces reutilizables, límite por señal, variación de tono, paneo y fondo de ambiente por acto.
+  - `Fx2D`: efectos reutilizables, con límite de 80, nunca fuera de cámara y con «REDUCIR DESTELLOS» respetado.
+  - `CharacterFeedback2D` y `EnemyFeedback2D`: responden a eventos reales, nunca a pulsaciones.
+  - `ActAmbience2D`: burbujas (I), esporas (II), polvo y laboratorios (III), energía y latido (IV).
+- **Integración:**
+  - las señales de `BossAudio2D` usan muestras reales cuando existen;
+  - las opciones tienen dos volúmenes nuevos, INTERFAZ y AMBIENTE;
+  - la música no se tocó.
+- **Detalle:** en `09_docs/SFX_VFX_REPORT.md`.
+- **Pendiente:** la escucha humana de todos los sonidos y de la mezcla, y la lectura de los efectos a velocidad normal con mando.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -389,3 +403,12 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Rendimiento:** la CPU por frame bajó de ~12,5 ms a ~7 ms en la build (60 fps estables).
 - **Suite completa:** 59/61. El combate del compañero pasa aislado (inestable conocido). El test de atmósfera medía antes de que el teletransporte se reflejara; corregido, pasa.
 - **Build de Windows:** ver `ESTADO_PROYECTO.md`.
+
+### 2026-11-28 — Efectos de sonido y visuales
+- Se integraron 84 sonidos CC0 y 13 hojas de efectos con un único canal para cada tipo (`Sfx2D` para el sonido, `Fx2D` para los efectos). Responden solo a eventos reales: movimiento, espada, defensa, poderes, enemigos, jefes, mecanismos, cinemáticas e interfaz. Cada acto tiene su ambiente.
+- Opciones: dos volúmenes nuevos, INTERFAZ y AMBIENTE. La música no se tocó.
+- Pruebas: la suite completa en batchmode pasó 63/63, incluidas las dos pruebas nuevas `InnerAbyssFxTests`.
+- Rendimiento: medido en una build con sonda temporal (ya borrada). 60 fps estables en 8 puntos. La CPU sube de unos 7,0 a unos 7,8 ms por frame; con el presupuesto de efectos lleno se añaden 0,2 ms más.
+- Build final de Windows: Success.
+- Capturas en `09_docs/review_captures/sfx_vfx_2026-11-28/`. Informe en `09_docs/SFX_VFX_REPORT.md`.
+- Pendiente: la escucha humana y la revisión a velocidad normal.

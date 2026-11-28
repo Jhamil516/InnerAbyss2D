@@ -190,6 +190,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void Awake()
         {
+            EnemyFeedback2D.Attach(gameObject, false);   // sound of its tells, hits and defeat
             body = GetComponent<Rigidbody2D>();
             health = GetComponent<CombatHealth2D>();
             visual = transform.Find("Visual");
@@ -798,6 +799,7 @@ namespace InnerAbyss2D.Gameplay
         private void Shoot(CharacterMotor2D target, Vector2 delta)
         {
             State = EnemyState2D.Attack;
+            Sfx2D.PlayAt("enemy.shot", (Vector2)transform.position + Vector2.up * .8f);
             var projectileObject = new GameObject("Spore Wisp - hostile spore");
             // spores burst from the glowing canopy of the rooted body
             projectileObject.transform.position = transform.position + new Vector3(Mathf.Sign(delta.x) * .45f, 1.25f, 0f);

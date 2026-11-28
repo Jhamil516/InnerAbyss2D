@@ -20,7 +20,8 @@ namespace InnerAbyss2D.UI
         {
             if (!source) source = GetComponent<AudioSource>();
             if (!source) return;
-            source.volume = baseVolume * (bus == AudioBus.Music ? AudioSettingsStore.Music : AudioSettingsStore.Sfx);
+            source.volume = baseVolume * (bus == AudioBus.Music ? AudioSettingsStore.Music : bus == AudioBus.Ui ? AudioSettingsStore.Ui
+                : bus == AudioBus.Ambient ? AudioSettingsStore.Ambient : AudioSettingsStore.Sfx);
         }
     }
 }

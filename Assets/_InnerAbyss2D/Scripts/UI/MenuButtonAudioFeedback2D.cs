@@ -8,6 +8,7 @@ namespace InnerAbyss2D.UI
     {
         public void OnPointerClick(PointerEventData eventData) => Play();
         public void OnSubmit(BaseEventData eventData) => Play();
-        private static void Play() => Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Ui);
+        // the interface sample works in every scene (the menus have no Act I audio object)
+        private static void Play() => Sfx2D.Play("ui.confirm");
     }
 }

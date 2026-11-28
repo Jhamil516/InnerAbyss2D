@@ -174,6 +174,7 @@ namespace InnerAbyss2D.Gameplay
             if (animate)
             {
                 openT = 0f;
+                Sfx2D.PlayAt("door.open", transform.position);
                 WorldArt2D.Flash("ring_cyan", transform.position, new Color(1f, .7f, .75f, 1f), 3.2f, .6f);
                 if (!string.IsNullOrEmpty(def.openMessage)) GameplayDirector2D.Instance?.ShowMessage(def.openMessage, 3.5f);
             }

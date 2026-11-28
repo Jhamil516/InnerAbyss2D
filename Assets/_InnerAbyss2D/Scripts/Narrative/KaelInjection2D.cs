@@ -150,6 +150,9 @@ namespace InnerAbyss2D.Gameplay
             if (anim != null && !string.IsNullOrEmpty(pose)) anim.Hold(pose, .15f);
             BossAudio2D.Play(BossCue2D.GuardRing);
             BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 1.1f, Cyan, 2.4f, .45f, true);
+            // the mandate takes him: a brief distortion around the chest, the injection's pulse
+            Sfx2D.PlayAt("energy.surge", (Vector2)transform.position + Vector2.up * 1.05f, .8f, .8f);
+            Fx2D.Play("fx_glow", (Vector2)transform.position + Vector2.up * 1.05f, 1.2f, Cyan, order: 62, follow: transform, flash: true);
         }
 
         /// <summary>He takes his body back: the pose releases, the eyes return.</summary>
@@ -168,6 +171,8 @@ namespace InnerAbyss2D.Gameplay
             BossVfx2D.Sparks(at, Cyan, 10);
             if (aura != null) aura.intensity = 1.8f;
             BossAudio2D.Play(BossCue2D.Heartbeat);
+            Sfx2D.PlayAt("kael.injection", at, .8f);
+            Fx2D.Play("fx_wave", at, 1.8f, new Color(Cyan.r, Cyan.g, Cyan.b, .85f), speed: 1.4f, order: 62, follow: transform);
         }
 
         private void FlowStep()
@@ -203,6 +208,8 @@ namespace InnerAbyss2D.Gameplay
             BossVfx2D.Ring(at, Magenta, 3.2f, .7f, true);
             BossCamera2D.Shake(.25f, .6f);
             BossAudio2D.Play(BossCue2D.GuardRing);
+            Sfx2D.PlayAt("energy.surge", at);
+            Fx2D.Play("fx_column", at + Vector2.up * .4f, 3f, new Color(Cyan.r, Cyan.g, Cyan.b, .9f), order: 62);
             for (float t = 0f; t < 1.4f; t += Time.deltaTime)
             {
                 grow = t / 1.4f;

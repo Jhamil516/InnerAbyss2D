@@ -15,7 +15,7 @@ namespace InnerAbyss2D.UI
         {
             transform.DOKill();
             transform.DOScale(on ? baseScale * 1.045f : baseScale, .14f).SetUpdate(true).SetLink(gameObject);
-            if (on) Gameplay.Act1ProceduralAudio2D.Instance?.Play(Gameplay.Act1AudioCue2D.Ui);
+            if (on) Gameplay.Sfx2D.Play("ui.move");
         }
 
         public void OnPointerEnter(PointerEventData eventData) => Highlight(true);

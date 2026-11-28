@@ -325,6 +325,14 @@ namespace InnerAbyss2D.Gameplay
             health.ApplyDamage(dealt, CombatTeam2D.Protagonists, Vector2.zero, source);
             health.ClearInvulnerability();
             routingNoduleDamage = false;
+            if (nodule.Broken)
+            {
+                // a nodule bursts: a wet tear and its green spray
+                Vector2 np = nodule.transform.position;
+                Sfx2D.PlayAt("membrane", np, 1f, .75f);
+                Fx2D.Play("fx_burst", np, 2.4f, new Color(.7f, 1f, .45f, .9f), order: 62);
+                Fx2D.Play("fx_splash", np, 1.8f, new Color(.75f, 1f, .5f, .9f), order: 62);
+            }
             BossAudio2D.Play(BossCue2D.Hurt, .1f);
             if (source is Component c && director != null && director.Active != null && c.gameObject == director.Active.gameObject)
                 GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit);
@@ -508,6 +516,7 @@ namespace InnerAbyss2D.Gameplay
                 case MotherAttack2D.RootEruption:
                 {
                     targets.Add(px);
+                    Sfx2D.PlayAt("boss.roots", new Vector2(px, floorY), .75f, .8f);   // the roots strain under the floor
                     int extra = IsPhaseTwo ? 3 : 2;
                     for (int i = 1; targets.Count < 1 + extra && i < 12; i++)
                     {
@@ -570,6 +579,7 @@ namespace InnerAbyss2D.Gameplay
                     break;
                 case MotherAttack2D.RootEruption:
                     for (int i = 0; i < targets.Count; i++) MotherRootSpike2D.Create(this, new Vector2(targets[i], floorY), i == 0 ? 0f : .08f * i);
+                    if (targets.Count > 0) Sfx2D.PlayAt("boss.roots", new Vector2(targets[0], floorY), 1f, 1.05f);
                     // follow-up roots chase where the protagonist is now (each with its own bulb first)
                     MotherRootChaser2D.Create(this, IsPhaseTwo ? 3 : 2);
                     BossCamera2D.Shake(.16f, .35f);

@@ -35,7 +35,7 @@ namespace InnerAbyss2D.UI
             "\"Chase\" Kevin MacLeod (incompetech.com)\n<size=70%><color=#B0A48C>Licensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/ · incompetech.com/music/royalty-free/index.html?isrc=USUAN1100399</color></size>\n\n" +
             "\"At Rest\" Kevin MacLeod (incompetech.com)\n<size=70%><color=#B0A48C>Licensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/ · incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748</color></size>\n\n" +
             "\"Rains Will Fall\" Kevin MacLeod (incompetech.com)\n<size=70%><color=#B0A48C>Licensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/ · incompetech.com/music/royalty-free/index.html?isrc=USUAN1100723</color></size>\n\n" +
-            "<color=#F03C50>— SONIDO —</color>\nEfectos y música procedural de respaldo: síntesis original\n\n" +
+            "<color=#F03C50>— SONIDO —</color>\nEfectos de sonido (CC0): Kenney Vleugels (kenney.nl) · bart · EZduzziteh (OpenGameArt)\nEfectos visuales (CC0): Kenney Vleugels · para · Mikodrak · superjoe · Soluna Software · rubberduck (OpenGameArt)\nVoces de los jefes y música procedural de respaldo: síntesis original\n\n" +
             "<color=#B0A48C>Gracias por tender la mano.</color>";
 
         public static AbyssCredits Create(Transform parent, Action back)

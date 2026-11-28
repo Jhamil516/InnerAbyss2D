@@ -128,6 +128,7 @@ namespace InnerAbyss2D.Gameplay
             var handoff = CreateHandoffSword(kaelRig);
             kaelAnim?.Hold("offer_sword", .35f);
             if (handoff != null) WorldArt2D.Flash("ring_green", handoff.position, new Color(.55f, 1f, .7f, .8f), 1.2f, .35f);
+            if (handoff != null) { Sfx2D.PlayAt("sword.draw", handoff.position); Fx2D.Play("fx_glow", handoff.position, .9f, new Color(.6f, 1f, .75f, 1f), order: 62); }
             yield return Say(director, Slice(5, 2));
 
             // 4. Cero reaches out; the sword travels from Kael's palm into Cero's grip.
@@ -136,6 +137,7 @@ namespace InnerAbyss2D.Gameplay
             yield return Transfer(handoff, ceroRig);
             GameSession.SetFlag(GameSession.CeroSwordFlag);
             director.ApplyWeaponState();
+            Sfx2D.PlayAt("sword.draw", cero.transform.position + Vector3.up, 1f, 1.1f);   // the blade settles in Cero's grip
             WorldArt2D.Flash("ring_green", ceroRig != null && ceroRig.Bone("hand_f") != null ? ceroRig.Bone("hand_f").position : cero.transform.position + Vector3.up,
                 new Color(.55f, 1f, .7f, .95f), 2.2f, .45f);
             kaelAnim?.Release(.4f);
@@ -144,6 +146,8 @@ namespace InnerAbyss2D.Gameplay
             ceroAnim?.Hold("test_swing", .12f);
             yield return new WaitForSeconds(.32f);
             BossVfx2D.Sparks((Vector2)cero.transform.position + new Vector2(cero.FacingDirection * 1.1f, 1.1f), new Color(.6f, 1f, .8f, .9f), 8);
+            Sfx2D.PlayAt("sword.swing", cero.transform.position + Vector3.up, .8f, 1.15f);
+            Fx2D.Play("fx_slash", (Vector2)cero.transform.position + new Vector2(cero.FacingDirection * 1f, 1f), .95f, new Color(.55f, 1f, .5f, .85f), 0f, cero.FacingDirection < 0, speed: 1.3f, order: 62);
             BossAudio2D.Play(BossCue2D.Chime);
             yield return new WaitForSeconds(.7f);
             ceroAnim?.Hold("sword_raise", .12f);

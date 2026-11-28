@@ -100,8 +100,8 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
 | F9-01 | Men?s, HUD m?nimo, objetivos, pausa y ajustes accesibles. | P0 | PREP-03, F4-01, F6-01 | Escala 1920?1080 adaptable; navegaci?n teclado/control y botones operan; estado refleja juego real. | Pendiente |
-| F9-02 | Audio de m?sica/ambiente/FX, sliders y feedback visual. | P1 | F9-01 | Vol?menes ajustan buses correctos y efectos acompa?an acciones sin errores de referencia. | En progreso (2026-11-27: música por contexto de Kevin MacLeod integrada y probada en tests, sliders y atenuaciones verificados; falta la escucha humana de la mezcla y pista del menú) |
-| F9-03 | Pulso, impactos, esporas, parallax e identidad visual por acto. | P1 | F3-01, F7-01 | Efectos son legibles, no ocultan amenazas y las paletas distinguen los actos. | Pendiente |
+| F9-02 | Audio de m?sica/ambiente/FX, sliders y feedback visual. | P1 | F9-01 | Vol?menes ajustan buses correctos y efectos acompa?an acciones sin errores de referencia. | En progreso (2026-11-27: música por contexto de Kevin MacLeod integrada y probada en tests, sliders y atenuaciones verificados; 2026-11-28: 84 efectos de sonido CC0 en eventos reales y volúmenes INTERFAZ/AMBIENTE; falta la escucha humana de la mezcla y pista del menú) |
+| F9-03 | Pulso, impactos, esporas, parallax e identidad visual por acto. | P1 | F3-01, F7-01 | Efectos son legibles, no ocultan amenazas y las paletas distinguen los actos. | En progreso (2026-11-28: 13 hojas CC0 en movimiento, combate, poderes, enemigos, jefes, ambientes y cinemáticas; capturas revisadas; falta revisión humana a velocidad normal) |
 
 ## Fase 10 ? Pruebas y distribuci?n Windows
 

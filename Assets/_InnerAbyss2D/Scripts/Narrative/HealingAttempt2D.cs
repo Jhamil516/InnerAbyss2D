@@ -170,6 +170,7 @@ namespace InnerAbyss2D.Gameplay
             BossVfx2D.Ring(at, CeroGreen, 7f, 1.1f, false);
             WorldArt2D.Flash("ring_green", at, Color.white, 5f, .7f);
             BossAudio2D.Play(BossCue2D.HopeChord);
+            Fx2D.Play("fx_ringspark", at + Vector2.down * .9f, 6f, new Color(CeroGreen.r, CeroGreen.g, CeroGreen.b, .8f), speed: .9f, order: 61);
             var lightGo = new GameObject("Healing light");
             lightGo.transform.SetParent(transform, false);
             lightGo.transform.position = new Vector3(Center.x, floor + 2.4f, 0f);
@@ -211,6 +212,8 @@ namespace InnerAbyss2D.Gameplay
             // the green energy runs through the cells and into the walls: the district starts to collapse
             if (cracks == null) BuildFractureLayer(0f);
             BossAudio2D.Play(BossCue2D.WallImpact);
+            Sfx2D.Play("collapse", .8f);
+            Sfx2D.Play("lab.alarm", 1f);   // the district's systems fail as the infection spreads
             BossCamera2D.Shake(.3f, .6f);
             ceroRecoil?.Hold("recoil", .15f);
             for (float t = 0f; t < 1.6f; t += Time.deltaTime)

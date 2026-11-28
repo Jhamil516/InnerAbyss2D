@@ -158,7 +158,9 @@ namespace InnerAbyss2D.Gameplay
             Vector2 center = ((Vector2)active.transform.position + (Vector2)partner.transform.position) * .5f + Vector2.up * .6f;
             WorldArt2D.Flash("ring_cyan", center, new Color(.75f, 1f, 1f, 1f), WaveRadius * 2f, .5f);
             WorldArt2D.Flash("ring_green", center, new Color(1f, .8f, .85f, .8f), WaveRadius * 1.3f, .35f);
-            Act1ProceduralAudio2D.Instance?.Play(Act1AudioCue2D.Impact);
+            Sfx2D.PlayAt("synchrony", center);
+            Fx2D.Play("fx_wave", center, WaveRadius * 2f, new Color(.45f, 1f, 1f, .9f), speed: 1.2f, order: 61);
+            Fx2D.Play("fx_ringspark", center + Vector2.down * .5f, WaveRadius * 1.6f, new Color(.55f, 1f, .5f, .85f), speed: 1.4f, order: 61);
             Release(center);
             Performed?.Invoke();
             if (!GameSession.HasFlag("synchrony.first_use")) GameSession.SetFlag("synchrony.first_use");

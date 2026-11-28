@@ -333,7 +333,44 @@ namespace InnerAbyss2D.Gameplay
                 return;
             }
             WorldArt2D.Flash(Kind == "veil" ? "ring_green" : "ring_cyan", transform.position, Color.white, 3.5f, .45f);
+            GateFeedback();
             dissolve = 0f;
+        }
+
+        // what each opening sounds and looks like: the infiltration column, a membrane torn by the Rupture, a plate
+        // broken by the Containment Impact, a purified crust, an anchor waking, a veil cut by the sword
+        private void GateFeedback()
+        {
+            Vector2 at = transform.position;
+            switch (Kind)
+            {
+                case "dense":
+                    Sfx2D.PlayAt("cero.infiltrate", at);
+                    Fx2D.Play("fx_column", at + Vector2.up * .4f, 2.8f, new Color(.55f, 1f, .5f, .95f), order: 62);
+                    break;
+                case "fragile":
+                    Sfx2D.PlayAt("membrane", at, 1f, .8f);
+                    Fx2D.Play("fx_splash", at, 2.4f, new Color(1f, .62f, .7f, .95f), order: 62);
+                    Fx2D.Play("fx_burst", at, 2.6f, new Color(.6f, 1f, .5f, .8f), order: 62);
+                    break;
+                case "fracture":
+                    Sfx2D.PlayAt("collapse", at, .8f);
+                    Fx2D.Play("fx_blast", at, 2.2f, new Color(.9f, .78f, .8f, .8f), life: .55f, grow: 1.5f, order: 62);
+                    BossVfx2D.Debris(at, 0, 10);
+                    break;
+                case "cyst":
+                    Sfx2D.PlayAt("membrane", at, .9f, 1.2f);
+                    Fx2D.Play("fx_splash", at, 1.8f, new Color(.55f, 1f, 1f, .9f), order: 62);
+                    break;
+                case "anchor":
+                    Sfx2D.PlayAt("energy.surge", at);
+                    Fx2D.Play("fx_wave", at, 3.4f, new Color(.45f, 1f, 1f, .9f), speed: 1.1f, order: 62);
+                    break;
+                case "veil":
+                    Sfx2D.PlayAt("membrane", at);
+                    Fx2D.Play("fx_splash", at, 1.6f, new Color(.6f, 1f, .55f, .85f), order: 62);
+                    break;
+            }
         }
 
         private void Update()

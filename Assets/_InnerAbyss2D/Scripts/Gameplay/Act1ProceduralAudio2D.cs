@@ -114,6 +114,20 @@ namespace InnerAbyss2D.Gameplay
 
         public void Play(Act1AudioCue2D cue)
         {
+            // with the effect library present: the body, sword and hits are played on their real events by
+            // CharacterFeedback2D / EnemyFeedback2D (never on a key press), the interface by its samples
+            if (Sfx2D.Has("land"))
+            {
+                switch (cue)
+                {
+                    case Act1AudioCue2D.Jump: case Act1AudioCue2D.Land: case Act1AudioCue2D.Dash:
+                    case Act1AudioCue2D.Attack: case Act1AudioCue2D.Impact: case Act1AudioCue2D.Damage:
+                        return;
+                    case Act1AudioCue2D.Pickup: Sfx2D.Play("ui.pickup"); return;
+                    case Act1AudioCue2D.Interact: Sfx2D.Play("ui.select"); return;
+                    case Act1AudioCue2D.Ui: Sfx2D.Play("ui.move"); return;
+                }
+            }
             if (cues.TryGetValue(cue, out AudioClip clip) && clip != null)
                 effectsSource?.PlayOneShot(clip);
         }

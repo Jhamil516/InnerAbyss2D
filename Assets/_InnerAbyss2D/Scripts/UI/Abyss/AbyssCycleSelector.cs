@@ -52,7 +52,7 @@ namespace InnerAbyss2D.UI
             Index = (Index + delta + options.Count) % options.Count;
             Refresh();
             onChanged?.Invoke(Index);
-            Gameplay.Act1ProceduralAudio2D.Instance?.Play(Gameplay.Act1AudioCue2D.Ui);
+            Gameplay.Sfx2D.Play("ui.select");
         }
 
         private void Refresh() => valueLabel.text = options.Count > 0 ? options[Index] : "—";

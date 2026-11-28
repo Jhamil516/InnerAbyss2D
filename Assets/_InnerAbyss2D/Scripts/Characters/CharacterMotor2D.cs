@@ -102,6 +102,15 @@ namespace InnerAbyss2D.Characters
         public float DashCooldownMultiplier { get; set; } = 1f;
         public float DashSpeedMultiplier { get; set; } = 1f;
         public bool IsDashing => dashRemaining > 0f;
+
+        // feedback only (sound, effects): the movement itself never depends on who listens
+        /// <summary>A jump left the ground (0) or used the n-th air jump (1 = double, 2 = Cero's triple jump).</summary>
+        public event System.Action<int> Jumped;
+        public event System.Action Dashed;
+        /// <summary>Back on the ground after a fall; the argument is the fastest fall speed of that flight (units/s).</summary>
+        public event System.Action<float> Landed;
+        private bool wasGroundedForFeedback = true;
+        private float flightTopY;
         private int airJumpsUsed;
         private float carriedVelocityX;
         /// <summary>The collider currently supporting the character (null when airborne).</summary>
@@ -187,6 +196,19 @@ namespace InnerAbyss2D.Characters
             }
             UpdateDroppedCollision();
             UpdateGrounded();
+            // the fall is measured by the height dropped since the top of the flight (the speed at the impact)
+            if (!isGrounded)
+            {
+                if (wasGroundedForFeedback) flightTopY = body.position.y;
+                else flightTopY = Mathf.Max(flightTopY, body.position.y);
+            }
+            else if (!wasGroundedForFeedback)
+            {
+                float drop = flightTopY - body.position.y;
+                float g = Mathf.Abs(Physics2D.gravity.y) * gravityScale;
+                if (drop > .3f) Landed?.Invoke(Mathf.Min(Mathf.Sqrt(2f * g * drop), maxFallSpeed));
+            }
+            wasGroundedForFeedback = isGrounded;
             if (isGrounded && body.linearVelocity.y <= .01f) coyoteRemaining = coyoteTime;
             else coyoteRemaining = Mathf.Max(0f, coyoteRemaining - Time.fixedDeltaTime);
 
@@ -204,11 +226,15 @@ namespace InnerAbyss2D.Characters
                     jumpBufferRemaining = Mathf.Max(jumpBufferTime, Time.fixedDeltaTime * 1.5f);
                 }
                 if (isGrounded || coyoteRemaining > 0f)
+                {
                     PerformJump();
+                    Jumped?.Invoke(0);
+                }
                 else if (airJumpsUsed < ExtraAirJumps)
                 {
                     airJumpsUsed++;
                     PerformJump();
+                    Jumped?.Invoke(airJumpsUsed);
                 }
                 else
                 {
@@ -561,6 +587,7 @@ namespace InnerAbyss2D.Characters
             dashRemaining = dashDuration;
             dashCooldownRemaining = dashCooldown * Mathf.Max(.1f, DashCooldownMultiplier);
             body.linearVelocity = new Vector2(facingDirection * dashSpeed * DashSpeedMultiplier, body.linearVelocity.y);
+            Dashed?.Invoke();
         }
 
         private float LimitFallSpeed(float verticalSpeed)

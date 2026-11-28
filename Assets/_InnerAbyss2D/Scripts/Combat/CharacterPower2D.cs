@@ -39,6 +39,11 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>Raised when Q is pressed but the power cannot fire (reason text for the HUD).</summary>
         public event System.Action<string> ActivationRejected;
         public event System.Action Activated;
+        /// <summary>
+        /// Feedback moments of the powers (sound, effects), with the world point they happen at: "pulse", "ward.on",
+        /// "ward.off", "purify", "rupture.charge", "rupture", "impact.fall", "impact". Gameplay never depends on it.
+        /// </summary>
+        public event System.Action<string, Vector2> PowerEvent;
         public Color AbilityColor => identity != null && identity.Id == CharacterId.Kael ? new Color(1f, .48f, .58f) : new Color(.35f, 1f, .72f);
 
         private void Awake()
@@ -70,7 +75,9 @@ namespace InnerAbyss2D.Gameplay
         private void Update()
         {
             cooldownRemaining = Mathf.Max(0f, cooldownRemaining - Time.deltaTime);
+            bool wardWasOn = wardRemaining > 0f;
             wardRemaining = Mathf.Max(0f, wardRemaining - Time.deltaTime);
+            if (wardWasOn && wardRemaining <= 0f) PowerEvent?.Invoke("ward.off", (Vector2)transform.position + Vector2.up * .65f);
             if (wardRemaining <= 0f && wardEffect != null)
             {
                 Destroy(wardEffect.gameObject);
@@ -143,6 +150,7 @@ namespace InnerAbyss2D.Gameplay
             int facing = motor.FacingDirection == 0 ? 1 : motor.FacingDirection;
             Vector2 origin = (Vector2)transform.position + new Vector2(facing * 1.1f, .9f);
             if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_fwd", .04f);
+            PowerEvent?.Invoke("purify", origin);
             WorldArt2D.Flash("shield_arc", origin, new Color(.55f, 1f, 1f, 1f), 2.8f, .32f);
             WorldArt2D.Flash("ring_cyan", origin, new Color(.75f, 1f, 1f, .9f), 2.2f, .28f);
             foreach (var gate in FindObjectsByType<AbilityGate2D>())
@@ -188,6 +196,7 @@ namespace InnerAbyss2D.Gameplay
             IsCasting = true;
             TryGetComponent(out CutoutAnimator2D anim);
             if (anim != null) anim.Play("rupture_charge", .06f);   // hunched, hands gathered at the chest
+            PowerEvent?.Invoke("rupture.charge", (Vector2)transform.position + Vector2.up * .9f);
             var charge = WorldArt2D.CreateSprite("glow_soft", transform, new Vector3(0f, .9f, 0f), .6f, new Color(.55f, 1f, .45f, .9f), 30);
             float t = 0f;
             while (t < RuptureCharge)
@@ -201,6 +210,7 @@ namespace InnerAbyss2D.Gameplay
             Destroy(charge.gameObject);
             if (anim != null) anim.Play("rupture_burst", .03f);    // the body opens: arms flung wide
             Vector2 origin = (Vector2)transform.position + Vector2.up * .8f;
+            PowerEvent?.Invoke("rupture", origin);
             WorldArt2D.Flash("ring_green", origin, new Color(.6f, 1f, .5f, 1f), RuptureRadius * 2.2f, .42f);
             WorldArt2D.Flash("glow_soft", origin, new Color(.75f, 1f, .55f, .9f), RuptureRadius * 1.6f, .3f);
             BossCamera2D.Shake(.18f, .25f);
@@ -247,6 +257,7 @@ namespace InnerAbyss2D.Gameplay
         {
             IsCasting = true;
             if (TryGetComponent(out CutoutAnimator2D anim)) anim.Play("attack_down", .04f);
+            PowerEvent?.Invoke("impact.fall", transform.position);
             float fall = 0f;
             while (!motor.IsGrounded && fall < 1.4f)
             {
@@ -255,6 +266,7 @@ namespace InnerAbyss2D.Gameplay
                 yield return null;
             }
             Vector2 origin = (Vector2)transform.position + Vector2.up * .2f;
+            PowerEvent?.Invoke("impact", origin);
             WorldArt2D.Flash("ring_cyan", origin + Vector2.up * .3f, new Color(.55f, 1f, 1f, 1f), ImpactRadius * 2.2f, .38f);
             WorldArt2D.Flash("shield_arc", origin + Vector2.up * .5f, new Color(.7f, 1f, 1f, .9f), ImpactRadius * 1.4f, .3f);
             BossCamera2D.Shake(.25f, .28f);
@@ -273,6 +285,7 @@ namespace InnerAbyss2D.Gameplay
         private void TriggerPulse()
         {
             float radius = pulseRadius * Mathf.Max(.1f, PulseRadiusMultiplier);
+            PowerEvent?.Invoke("pulse", transform.position);
             PlayEffect(ceroPulseSprite, new Color(.7f, 1f, .75f), Vector2.one * radius * 2f, .42f, transform.position, false);
             var hits = Physics2D.OverlapCircleAll(transform.position, radius, hostileLayers);
             foreach (var hit in hits)
@@ -289,6 +302,7 @@ namespace InnerAbyss2D.Gameplay
         {
             float duration = wardDuration + WardDurationBonus;
             wardRemaining = duration;
+            PowerEvent?.Invoke("ward.on", (Vector2)transform.position + Vector2.up * .65f);
             var effectObject = new GameObject("Kael - Protective Ward VFX");
             effectObject.transform.SetParent(transform, false);
             effectObject.transform.localPosition = new Vector3(0f, .65f, .15f);

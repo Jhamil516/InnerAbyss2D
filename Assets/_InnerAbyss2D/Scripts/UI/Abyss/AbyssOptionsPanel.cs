@@ -44,10 +44,13 @@ namespace InnerAbyss2D.UI
 
         private void Build(Transform frame)
         {
-            Section(frame, "— SONIDO —", 300);
-            var master = SliderRow(frame, "VOLUMEN GENERAL", AudioSettingsStore.Master, AudioSettingsStore.SetMaster, 250, AbyssTheme.Energy);
-            SliderRow(frame, "MÚSICA", AudioSettingsStore.Music, AudioSettingsStore.SetMusic, 190, AbyssTheme.Energy);
-            SliderRow(frame, "EFECTOS", AudioSettingsStore.Sfx, AudioSettingsStore.SetSfx, 130, AbyssTheme.Energy);
+            // five volumes: general, music, effects, interface and ambience (each bus apart from the others)
+            Section(frame, "— SONIDO —", 330);
+            var master = SliderRow(frame, "VOLUMEN GENERAL", AudioSettingsStore.Master, AudioSettingsStore.SetMaster, 290, AbyssTheme.Energy);
+            SliderRow(frame, "MÚSICA", AudioSettingsStore.Music, AudioSettingsStore.SetMusic, 246, AbyssTheme.Energy);
+            SliderRow(frame, "EFECTOS", AudioSettingsStore.Sfx, AudioSettingsStore.SetSfx, 202, AbyssTheme.Energy);
+            SliderRow(frame, "INTERFAZ", AudioSettingsStore.Ui, AudioSettingsStore.SetUi, 158, AbyssTheme.Energy);
+            SliderRow(frame, "AMBIENTE", AudioSettingsStore.Ambient, AudioSettingsStore.SetAmbient, 114, AbyssTheme.Energy);
             FirstSelectable = master.gameObject;
 
             Section(frame, "— PANTALLA —", 70);

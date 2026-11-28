@@ -91,18 +91,20 @@ namespace InnerAbyss2D.UI
             var top = Top;
             if (top != null)
             {
-                if (top.ClosableByBack) top.Close();
+                if (top.ClosableByBack) { top.Close(); Gameplay.Sfx2D.Play("ui.close"); }
                 return;
             }
             if (BlockedByFlow || Dialogue.IsOpen) return;
             Pause.Open();
+            Gameplay.Sfx2D.Play("ui.open");
         }
 
         private void OnMap(InputAction.CallbackContext context)
         {
-            if (Map.IsOpen) { Map.Close(); return; }
+            if (Map.IsOpen) { Map.Close(); Gameplay.Sfx2D.Play("ui.close"); return; }
             if (Top != null || BlockedByFlow || Dialogue.IsOpen) return;
             Map.Open();
+            Gameplay.Sfx2D.Play("ui.open");
         }
 
         internal void NotifyOpened(AbyssScreen screen)

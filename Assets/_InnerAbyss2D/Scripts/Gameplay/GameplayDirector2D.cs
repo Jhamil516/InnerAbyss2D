@@ -125,6 +125,8 @@ namespace InnerAbyss2D.Gameplay
             {
                 var motor = identity.GetComponent<CharacterMotor2D>();
                 if (motor == null) continue;
+                CharacterFeedback2D.Attach(identity.gameObject);   // sound and effects of movement, sword, defence, powers
+                ActAmbience2D.Ensure(transform);                   // the ambient life of the act around the camera
                 if (identity.Id == CharacterId.Cero) Cero = motor;
                 else Kael = motor;
             }

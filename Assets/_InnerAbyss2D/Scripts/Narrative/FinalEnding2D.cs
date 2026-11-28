@@ -631,6 +631,7 @@ namespace InnerAbyss2D.Gameplay
                     if (r != null) { var col = r.color; col.a = hands.Contains(r) ? Mathf.Min(body, hand) : body; r.color = col; }
             };
             Vector2 at = m.transform.position;
+            Sfx2D.PlayAt("energy.release", at + Vector2.up, .8f, .85f);
             // 1 · the infection lets go
             for (float t = 0f; t < 1.8f; t += Time.deltaTime * Speed)
             {
@@ -650,6 +651,7 @@ namespace InnerAbyss2D.Gameplay
             yield return W(1.8f);
             cinema?.Clear();
             // 5 · the particles rise slowly  6 · nothing is left
+            Fx2D.Play("fx_disintegrate", at + Vector2.up * 1.1f, 2.2f, new Color(.6f, 1f, .6f, .85f), order: 62, speed: .45f * Speed, drift: new Vector2(0f, .4f));
             for (float t = 0f; t < 3.6f; t += Time.deltaTime * Speed)
             {
                 float u = t / 3.6f;
@@ -714,6 +716,10 @@ namespace InnerAbyss2D.Gameplay
         {
             var rig = m.GetComponent<CutoutRig2D>();
             float t = 0f;
+            // the body comes apart: an energy release and the electric dissolution of the figure, in its tone
+            Sfx2D.PlayAt("energy.release", (Vector2)m.transform.position + Vector2.up, .9f);
+            Fx2D.Play("fx_disintegrate", (Vector2)m.transform.position + Vector2.up * 1.1f, 2.2f, new Color(tone.r, tone.g, tone.b, .85f), order: 62,
+                speed: Mathf.Max(.2f, 11f / 14f / Mathf.Max(.1f, seconds)) * Speed, drift: new Vector2(0f, .3f));
             while (t < seconds)
             {
                 t += Time.deltaTime * Speed;

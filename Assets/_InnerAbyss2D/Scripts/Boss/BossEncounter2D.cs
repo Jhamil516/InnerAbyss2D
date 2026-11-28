@@ -45,6 +45,7 @@ namespace InnerAbyss2D.Gameplay
                 return null;
             }
             var boss = UnityObjectExtensions2D.GetOrAdd<BossEncounter2D>(target);
+            EnemyFeedback2D.Attach(target, true);   // contact sparks of each blow (the boss keeps its own voice)
             boss.BossId = id;
             boss.DisplayName = displayName;
             boss.arenaMinX = arenaMinX;

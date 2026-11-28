@@ -497,6 +497,8 @@ namespace InnerAbyss2D.Gameplay
                 case GuardianAttack2D.Execution:
                 {
                     // the longest, universal tell: the whole lane across the arena, a flash and a rising sound
+                    Sfx2D.PlayAt("enemy.windup.blade", (Vector2)transform.position + Vector2.up * 1.6f, 1f, .75f);
+                    Fx2D.Play("fx_glow", (Vector2)transform.position + Vector2.up * 1.6f, 1.6f, new Color(1f, .82f, .55f, 1f), order: 62, flash: true);
                     float tell = DesperateActive ? 1.4f : ExecutionCount == 0 ? 1.6f : 1.15f;
                     dashTarget = Facing > 0 ? maxX - .6f : minX + .6f;
                     marker = TelegraphMarker2D.Zone(new Vector2((minX + maxX) * .5f, floorY), maxX - minX, tell + .3f, new Color(1f, .25f, .35f, .95f));
@@ -548,6 +550,8 @@ namespace InnerAbyss2D.Gameplay
                     Enter(GuardianState2D.Active, Tell(.38f) + .45f);
                     break;
                 case GuardianAttack2D.Execution:
+                    Sfx2D.PlayAt("sword.swing", (Vector2)transform.position + Vector2.up * 1.4f, 1f, .7f);
+                    Fx2D.Play("fx_slash", (Vector2)transform.position + new Vector2(Facing * 1.4f, 1.3f), 2.2f, new Color(1f, .85f, .6f, .9f), 0f, Facing < 0, speed: .9f, order: 62);
                     dashFrom = transform.position.x;
                     dashSpeed = DesperateActive ? 19f : 18f;
                     ExecutionCount++;

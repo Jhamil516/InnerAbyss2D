@@ -1,0 +1,764 @@
+{
+ "cues": {
+  "step.soft": {
+   "files": [
+    "Movement/footstep_grass_000",
+    "Movement/footstep_grass_001",
+    "Movement/footstep_grass_002"
+   ],
+   "volume": 0.22,
+   "pitch": 0.07,
+   "gap": 0.09,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "step.firm": {
+   "files": [
+    "Movement/footstep00",
+    "Movement/footstep01"
+   ],
+   "volume": 0.3,
+   "pitch": 0.07,
+   "gap": 0.09,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "step.muffled": {
+   "files": [
+    "Movement/footstep_carpet_000",
+    "Movement/footstep_carpet_001"
+   ],
+   "volume": 0.38,
+   "pitch": 0.07,
+   "gap": 0.09,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "jump.cero": {
+   "files": [
+    "Characters/Cero/cloth1",
+    "Characters/Cero/cloth2"
+   ],
+   "volume": 0.42,
+   "pitch": 0.06,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "jump.kael": {
+   "files": [
+    "Characters/Kael/cloth3",
+    "Characters/Cero/cloth1"
+   ],
+   "volume": 0.42,
+   "pitch": 0.05,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "jump.air": {
+   "files": [
+    "Movement/phaseJump1",
+    "Movement/phaseJump3"
+   ],
+   "volume": 0.3,
+   "pitch": 0.04,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "jump.triple": {
+   "files": [
+    "Movement/phaseJump2"
+   ],
+   "volume": 0.38,
+   "pitch": 0.03,
+   "gap": 0.08,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "land": {
+   "files": [
+    "Movement/impactGeneric_light_000",
+    "Movement/impactGeneric_light_001"
+   ],
+   "volume": 0.36,
+   "pitch": 0.08,
+   "gap": 0.1,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "land.heavy": {
+   "files": [
+    "Movement/impactPunch_medium_002"
+   ],
+   "volume": 0.4,
+   "pitch": 0.06,
+   "gap": 0.15,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "dash": {
+   "files": [
+    "Abilities/phaseJump4"
+   ],
+   "volume": 0.32,
+   "pitch": 0.06,
+   "gap": 0.1,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "membrane": {
+   "files": [
+    "Movement/slime_000"
+   ],
+   "volume": 0.38,
+   "pitch": 0.08,
+   "gap": 0.12,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "hurt.cero": {
+   "files": [
+    "Characters/Cero/impactSoft_medium_000"
+   ],
+   "volume": 0.62,
+   "pitch": 0.05,
+   "gap": 0.1,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "hurt.kael": {
+   "files": [
+    "Characters/Kael/impactSoft_medium_001"
+   ],
+   "volume": 0.62,
+   "pitch": 0.05,
+   "gap": 0.1,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "death.player": {
+   "files": [
+    "Abilities/phaserDown1"
+   ],
+   "volume": 0.5,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "respawn": {
+   "files": [
+    "Abilities/powerUp1"
+   ],
+   "volume": 0.34,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "sword.draw": {
+   "files": [
+    "Combat/drawKnife1",
+    "Combat/drawKnife2",
+    "Characters/Kael/metalClick"
+   ],
+   "volume": 0.45,
+   "pitch": 0.05,
+   "gap": 0.15,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "sword.swing": {
+   "files": [
+    "Combat/knifeSlice",
+    "Combat/knifeSlice2"
+   ],
+   "volume": 0.4,
+   "pitch": 0.08,
+   "gap": 0.06,
+   "voices": 3,
+   "bus": "sfx"
+  },
+  "hit.flesh": {
+   "files": [
+    "Enemies/squishsplat_impact",
+    "Combat/impactPunch_medium_000",
+    "Combat/impactPunch_medium_001"
+   ],
+   "volume": 0.5,
+   "pitch": 0.08,
+   "gap": 0.05,
+   "voices": 3,
+   "bus": "sfx"
+  },
+  "hit.armor": {
+   "files": [
+    "Combat/impactMetal_light_000"
+   ],
+   "volume": 0.5,
+   "pitch": 0.07,
+   "gap": 0.06,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "block": {
+   "files": [
+    "Combat/impactMetal_medium_000"
+   ],
+   "volume": 0.52,
+   "pitch": 0.06,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "parry": {
+   "files": [
+    "Bosses/Final_Duel/impactMetal_heavy_000"
+   ],
+   "volume": 0.62,
+   "pitch": 0.04,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "parry.perfect": {
+   "files": [
+    "Combat/impactBell_heavy_000"
+   ],
+   "volume": 0.48,
+   "pitch": 0.02,
+   "gap": 0.25,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "guard.break": {
+   "files": [
+    "Bosses/Final_Duel/impactGlass_heavy_000"
+   ],
+   "volume": 0.52,
+   "pitch": 0.04,
+   "gap": 0.15,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "clash": {
+   "files": [
+    "Bosses/Final_Duel/impactMetal_heavy_000",
+    "Combat/impactGlass_light_000"
+   ],
+   "volume": 0.58,
+   "pitch": 0.05,
+   "gap": 0.08,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "enemy.death": {
+   "files": [
+    "Enemies/squish_01",
+    "Enemies/squish_02",
+    "Enemies/squish_03"
+   ],
+   "volume": 0.5,
+   "pitch": 0.08,
+   "gap": 0.06,
+   "voices": 3,
+   "bus": "sfx"
+  },
+  "enemy.windup": {
+   "files": [
+    "Enemies/creak1"
+   ],
+   "volume": 0.32,
+   "pitch": 0.1,
+   "gap": 0.2,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "enemy.windup.blade": {
+   "files": [
+    "Bosses/Threshold_Guardian/drawKnife3"
+   ],
+   "volume": 0.34,
+   "pitch": 0.08,
+   "gap": 0.2,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "enemy.shot": {
+   "files": [
+    "Enemies/laserSmall_000"
+   ],
+   "volume": 0.3,
+   "pitch": 0.1,
+   "gap": 0.08,
+   "voices": 3,
+   "bus": "sfx"
+  },
+  "enemy.flyer": {
+   "files": [
+    "Enemies/spaceTrash1"
+   ],
+   "volume": 0.22,
+   "pitch": 0.1,
+   "gap": 0.6,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "cero.pulse": {
+   "files": [
+    "Abilities/zap1"
+   ],
+   "volume": 0.4,
+   "pitch": 0.04,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "cero.rupture.charge": {
+   "files": [
+    "Abilities/powerUp2"
+   ],
+   "volume": 0.38,
+   "pitch": 0.03,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "cero.rupture": {
+   "files": [
+    "Abilities/lowFrequency_explosion_000"
+   ],
+   "volume": 0.55,
+   "pitch": 0.03,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "cero.infiltrate": {
+   "files": [
+    "Movement/slime_000"
+   ],
+   "volume": 0.45,
+   "pitch": 0.06,
+   "gap": 0.15,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "kael.barrier": {
+   "files": [
+    "Abilities/forceField_000"
+   ],
+   "volume": 0.48,
+   "pitch": 0.03,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "kael.barrier.hit": {
+   "files": [
+    "Combat/impactGlass_light_000"
+   ],
+   "volume": 0.42,
+   "pitch": 0.08,
+   "gap": 0.06,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "kael.purify": {
+   "files": [
+    "Abilities/phaserUp1"
+   ],
+   "volume": 0.42,
+   "pitch": 0.04,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "kael.impact": {
+   "files": [
+    "Bosses/Crimson_Sentinel/lowFrequency_explosion_001"
+   ],
+   "volume": 0.6,
+   "pitch": 0.03,
+   "gap": 0.2,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "kael.injection": {
+   "files": [
+    "Bosses/Spore_Mother/heartbeat_fast_0"
+   ],
+   "volume": 0.5,
+   "pitch": 0.0,
+   "gap": 0.4,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "energy.surge": {
+   "files": [
+    "Cinematics/forceField_002"
+   ],
+   "volume": 0.45,
+   "pitch": 0.03,
+   "gap": 0.3,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "synchrony": {
+   "files": [
+    "Abilities/powerUp1"
+   ],
+   "volume": 0.45,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "boss.step": {
+   "files": [
+    "Bosses/Crimson_Sentinel/impactSoft_heavy_000"
+   ],
+   "volume": 0.62,
+   "pitch": 0.06,
+   "gap": 0.12,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.slam": {
+   "files": [
+    "Bosses/Crimson_Sentinel/lowFrequency_explosion_001"
+   ],
+   "volume": 0.62,
+   "pitch": 0.04,
+   "gap": 0.15,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.crash": {
+   "files": [
+    "Environments/Act_04/explosionCrunch_000"
+   ],
+   "volume": 0.55,
+   "pitch": 0.05,
+   "gap": 0.15,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.roots": {
+   "files": [
+    "Bosses/Spore_Mother/creak2",
+    "Environments/Act_02/creak3"
+   ],
+   "volume": 0.45,
+   "pitch": 0.08,
+   "gap": 0.2,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.spores": {
+   "files": [
+    "Bosses/Spore_Mother/forceField_001"
+   ],
+   "volume": 0.42,
+   "pitch": 0.05,
+   "gap": 0.2,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.dash": {
+   "files": [
+    "Bosses/Threshold_Guardian/phaserUp3"
+   ],
+   "volume": 0.4,
+   "pitch": 0.05,
+   "gap": 0.12,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "boss.guard": {
+   "files": [
+    "Bosses/Threshold_Guardian/impactBell_heavy_001"
+   ],
+   "volume": 0.45,
+   "pitch": 0.02,
+   "gap": 0.25,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "boss.energy": {
+   "files": [
+    "Bosses/Final_Duel/zap2"
+   ],
+   "volume": 0.42,
+   "pitch": 0.04,
+   "gap": 0.25,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "boss.death": {
+   "files": [
+    "Cinematics/explosionCrunch_002"
+   ],
+   "volume": 0.55,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "boss.phase": {
+   "files": [
+    "Cinematics/phaserUp4"
+   ],
+   "volume": 0.5,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "heartbeat.slow": {
+   "files": [
+    "Environments/Act_01/heartbeat_slow_0"
+   ],
+   "volume": 0.45,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "door.open": {
+   "files": [
+    "Cinematics/doorOpen_000",
+    "Cinematics/doorOpen_001"
+   ],
+   "volume": 0.42,
+   "pitch": 0.04,
+   "gap": 0.3,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "door.close": {
+   "files": [
+    "Environments/Act_01/doorClose_000"
+   ],
+   "volume": 0.42,
+   "pitch": 0.04,
+   "gap": 0.3,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "collapse": {
+   "files": [
+    "Cinematics/explosionCrunch_001",
+    "Environments/Act_04/explosionCrunch_000"
+   ],
+   "volume": 0.5,
+   "pitch": 0.05,
+   "gap": 0.25,
+   "voices": 2,
+   "bus": "sfx"
+  },
+  "lab.alarm": {
+   "files": [
+    "Environments/Act_03/error_001"
+   ],
+   "volume": 0.22,
+   "pitch": 0.0,
+   "gap": 0.3,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "lab.machine": {
+   "files": [
+    "Cinematics/computerNoise_001"
+   ],
+   "volume": 0.2,
+   "pitch": 0.0,
+   "gap": 1.0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "energy.release": {
+   "files": [
+    "Cinematics/spaceTrash2"
+   ],
+   "volume": 0.38,
+   "pitch": 0.03,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "amb.act1": {
+   "files": [
+    "Environments/Act_01/engineCircular_000"
+   ],
+   "volume": 0.1,
+   "pitch": 0.0,
+   "gap": 0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "amb.act2": {
+   "files": [
+    "Environments/Act_02/spaceEngineLow_000"
+   ],
+   "volume": 0.1,
+   "pitch": 0.0,
+   "gap": 0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "amb.act3": {
+   "files": [
+    "Environments/Act_03/engineCircular_001"
+   ],
+   "volume": 0.07,
+   "pitch": 0.0,
+   "gap": 0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "amb.labs": {
+   "files": [
+    "Environments/Act_03/computerNoise_000"
+   ],
+   "volume": 0.1,
+   "pitch": 0.0,
+   "gap": 0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "amb.act4": {
+   "files": [
+    "Environments/Act_04/spaceEngineLarge_000"
+   ],
+   "volume": 0.09,
+   "pitch": 0.0,
+   "gap": 0,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "accent.act1": {
+   "files": [
+    "Environments/Act_01/heartbeat_slow_0"
+   ],
+   "volume": 0.16,
+   "pitch": 0.03,
+   "gap": 1,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "accent.act2": {
+   "files": [
+    "Environments/Act_02/heartbeat_slow_reverb",
+    "Environments/Act_02/creak3"
+   ],
+   "volume": 0.15,
+   "pitch": 0.06,
+   "gap": 1,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "accent.act3": {
+   "files": [
+    "Environments/Act_03/error_001"
+   ],
+   "volume": 0.1,
+   "pitch": 0.0,
+   "gap": 1,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "accent.act4": {
+   "files": [
+    "Environments/Act_04/heartbeat_fast_reverb"
+   ],
+   "volume": 0.18,
+   "pitch": 0.02,
+   "gap": 1,
+   "voices": 1,
+   "bus": "ambient"
+  },
+  "ui.move": {
+   "files": [
+    "UI/tick_001"
+   ],
+   "volume": 0.35,
+   "pitch": 0.04,
+   "gap": 0.04,
+   "voices": 2,
+   "bus": "ui"
+  },
+  "ui.select": {
+   "files": [
+    "UI/select_001"
+   ],
+   "volume": 0.45,
+   "pitch": 0.03,
+   "gap": 0.05,
+   "voices": 2,
+   "bus": "ui"
+  },
+  "ui.confirm": {
+   "files": [
+    "UI/confirmation_001"
+   ],
+   "volume": 0.45,
+   "pitch": 0.0,
+   "gap": 0.08,
+   "voices": 1,
+   "bus": "ui"
+  },
+  "ui.back": {
+   "files": [
+    "UI/back_001"
+   ],
+   "volume": 0.45,
+   "pitch": 0.0,
+   "gap": 0.08,
+   "voices": 1,
+   "bus": "ui"
+  },
+  "ui.open": {
+   "files": [
+    "UI/open_001"
+   ],
+   "volume": 0.42,
+   "pitch": 0.0,
+   "gap": 0.1,
+   "voices": 1,
+   "bus": "ui"
+  },
+  "ui.close": {
+   "files": [
+    "UI/close_001"
+   ],
+   "volume": 0.42,
+   "pitch": 0.0,
+   "gap": 0.1,
+   "voices": 1,
+   "bus": "ui"
+  },
+  "ui.pickup": {
+   "files": [
+    "UI/pluck_001"
+   ],
+   "volume": 0.5,
+   "pitch": 0.05,
+   "gap": 0.05,
+   "voices": 2,
+   "bus": "ui"
+  },
+  "ui.checkpoint": {
+   "files": [
+    "UI/glass_001"
+   ],
+   "volume": 0.45,
+   "pitch": 0.0,
+   "gap": 0.5,
+   "voices": 1,
+   "bus": "ui"
+  }
+ }
+}

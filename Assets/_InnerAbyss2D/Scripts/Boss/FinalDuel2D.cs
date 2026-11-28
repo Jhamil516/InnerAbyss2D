@@ -536,6 +536,8 @@ namespace InnerAbyss2D.Gameplay
                         anim?.Release(.15f);
                         BossAudio2D.Play(BossCue2D.Step);
                         Enter(DuelState2D.GuardOpen, IsPhaseTwo ? .9f : 1.2f);   // waited out: an opening
+                        Sfx2D.PlayAt("guard.break", (Vector2)transform.position + Vector2.up * 1f);   // the guard breaks open
+                        Fx2D.Play("fx_flash", (Vector2)transform.position + Vector2.up * 1f, 1.2f, new Color(1f, .95f, .9f, .8f), life: .18f, grow: 1.5f, order: 62, flash: true);
                     }
                     break;
                 case DuelState2D.GuardOpen:

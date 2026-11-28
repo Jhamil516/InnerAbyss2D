@@ -100,6 +100,11 @@ namespace InnerAbyss2D.Gameplay
             if (solid != null) solid.enabled = false;
             BossAudio2D.Play(BossCue2D.WallImpact);
             WorldArt2D.Flash("ring_green", new Vector3((x0 + x1) * .5f, top, 0f), new Color(.7f, 1f, .6f, .8f), 1.8f, .35f);
+            // the tissue gives way: dust and a spray of fragments where it broke (skipped off screen)
+            Vector2 mid = new Vector2((x0 + x1) * .5f, top);
+            Fx2D.Play("fx_puff", mid + Vector2.left * .5f, .8f, new Color(.86f, .7f, .74f, .5f), life: .6f, grow: 1.8f, order: 0, drift: new Vector2(-.6f, -.4f));
+            Fx2D.Play("fx_puff", mid + Vector2.right * .5f, .8f, new Color(.86f, .7f, .74f, .5f), life: .6f, grow: 1.8f, order: 0, drift: new Vector2(.6f, -.4f));
+            Fx2D.Play("fx_splash", mid, 1.2f, new Color(1f, .7f, .76f, .7f), rotation: 180f, order: 0);
         }
 
         public void Restore()

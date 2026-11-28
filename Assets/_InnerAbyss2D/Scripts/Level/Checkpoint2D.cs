@@ -39,11 +39,21 @@ namespace InnerAbyss2D.Gameplay
             if (glow != null) glow.intensity = lit ? 1.1f : .35f;
         }
 
+        // the chime marks a new retry point once (walking back and forth through it stays silent)
+        private static string lastChimed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetChime() => lastChimed = null;
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             var director = GameplayDirector2D.Instance;
             if (director == null || director.IsDeathSequence || !director.IsActiveProtagonist(other)) return;
             director.SetRetryCheckpoint(Id, (Vector2)transform.position + Vector2.up * .1f, true);
+            if (lastChimed == Id) return;
+            lastChimed = Id;
+            Sfx2D.PlayAt("ui.checkpoint", transform.position);
+            Fx2D.Play("fx_wave", (Vector2)transform.position + Vector2.up * .6f, 1.4f, new Color(1f, .78f, .82f, .7f), speed: 1.2f, order: 0);
         }
     }
 }

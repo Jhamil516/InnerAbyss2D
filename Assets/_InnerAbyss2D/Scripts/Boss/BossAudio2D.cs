@@ -88,12 +88,51 @@ namespace InnerAbyss2D.Gameplay
             return s;
         }
 
+        // recorded samples of the CC0 library (Sfx2D) for the cues that have one: «replace» drops the synthesised
+        // sound, otherwise the sample is layered on it (voices, roars and chords stay the original synthesis)
+        private static readonly Dictionary<BossCue2D, (string id, float volume, float pitch, bool replace)> Samples =
+            new Dictionary<BossCue2D, (string, float, float, bool)>
+            {
+                { BossCue2D.Step, ("boss.step", 1f, 1f, true) },
+                { BossCue2D.Impact, ("boss.slam", 1f, 1f, true) },
+                { BossCue2D.WallImpact, ("boss.crash", 1f, 1f, true) },
+                { BossCue2D.Parry, ("parry", 1f, .95f, true) },
+                { BossCue2D.Heartbeat, ("heartbeat.slow", 1f, 1f, true) },
+                { BossCue2D.BladeWhoosh, ("sword.swing", 1f, .9f, true) },
+                { BossCue2D.BladeShing, ("clash", .8f, 1f, false) },
+                { BossCue2D.GuardRing, ("boss.guard", 1f, 1f, false) },
+                { BossCue2D.Orb, ("enemy.shot", .9f, .8f, false) },
+                { BossCue2D.Burst, ("boss.crash", .6f, 1.1f, false) },
+                { BossCue2D.Hiss, ("boss.spores", 1f, 1f, false) },
+                { BossCue2D.Swoosh, ("boss.dash", .8f, 1f, false) },
+                { BossCue2D.Hurt, ("hit.flesh", .7f, .8f, false) },
+                { BossCue2D.Stun, ("hit.armor", .8f, .8f, false) },
+                { BossCue2D.Charge, ("energy.surge", .6f, .9f, false) },
+                { BossCue2D.PhaseShift, ("boss.phase", 1f, 1f, false) },
+                { BossCue2D.Death, ("boss.death", 1f, 1f, false) },
+            };
+
+        /// <summary>The library sample a cue plays (null: synthesised only). Tests read it.</summary>
+        public static string SampleOf(BossCue2D cue) => Samples.TryGetValue(cue, out var s) && Sfx2D.Has(s.id) ? s.id : null;
+
+        private System.Collections.IEnumerator Delayed(string id, float delay, float volume, float pitch)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            Sfx2D.Play(id, volume, pitch);
+        }
+
         private void PlayInternal(BossCue2D cue, float delay)
         {
             if (!cues.TryGetValue(cue, out var clip) || clip == null) return;
             // avoid machine-gun repeats of the same cue in one frame burst
             if (lastPlayed.TryGetValue(cue, out float t) && Time.unscaledTime - t < .06f) return;
             lastPlayed[cue] = Time.unscaledTime;
+            if (Samples.TryGetValue(cue, out var sample) && Sfx2D.Has(sample.id))
+            {
+                if (delay <= 0f) Sfx2D.Play(sample.id, sample.volume, sample.pitch);
+                else StartCoroutine(Delayed(sample.id, delay, sample.volume, sample.pitch));
+                if (sample.replace) return;
+            }
             if (delay <= 0f) { sfx.pitch = 1f; sfx.PlayOneShot(clip); return; }
             var go = new GameObject("Boss cue (delayed)");
             go.transform.SetParent(transform, false);

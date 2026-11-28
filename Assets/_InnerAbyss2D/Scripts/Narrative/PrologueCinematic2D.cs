@@ -132,8 +132,11 @@ namespace InnerAbyss2D.Gameplay
             if (cam != null) { cam.OverrideSmoothTime = 2.2f; cam.OverridePosition = pod + new Vector2(0f, .9f); }
             BossCamera2D.Frame(3.2f, .9f);
             yield return WaitOrSkip(4.8f);
-            // 4. the capsule opens
+            // 4. the capsule opens: the seal hisses open, fluid spills from the pod
             BossAudio2D.Play(BossCue2D.Chime);
+            Sfx2D.Play("door.open", .9f, .85f);
+            Fx2D.Play("fx_splash", pod + Vector2.up * .6f, 2.2f, new Color(1f, .7f, .78f, .85f), order: 62);
+            Fx2D.Play("fx_bubbles", pod + Vector2.up * 1.4f, 1.6f, new Color(1f, .85f, .9f, .6f), life: 1.6f, grow: 1.4f, order: 62, drift: new Vector2(0f, .5f));
             WorldArt2D.Flash("ring_green", pod + Vector2.up * 1.1f, new Color(.6f, 1f, .8f, .9f), 3.4f, .8f);
             BossVfx2D.Sparks(pod + Vector2.up * 1.2f, new Color(.6f, 1f, .85f, .9f), 18);
             for (float t = 0f; t < 1.4f; t += Time.deltaTime)
