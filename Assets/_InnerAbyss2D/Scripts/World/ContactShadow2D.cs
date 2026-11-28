@@ -61,6 +61,7 @@ namespace InnerAbyss2D.Gameplay
         private void LateUpdate()
         {
             if (shadow == null || shadowRenderer.sprite == null) return;
+            if (!ViewCull2D.InView(transform.position, 4f)) return;   // off screen: no ray (refreshed as soon as it is seen)
             Vector2 origin = (Vector2)transform.position + new Vector2(0f, footOffset + .3f);
             int count = Physics2D.RaycastNonAlloc(origin, Vector2.down, hits, MaxHeight + .3f);
             float best = float.MaxValue;

@@ -132,7 +132,10 @@ namespace InnerAbyss2D.EditorTests
             {
                 Assert.IsTrue(cero.TryWarpTo(spot), $"warp to {spot}");
                 yield return new WaitForFixedUpdate();   // the body moves now; the transform follows on this physics step
-                yield return null;
+                // with an interpolated body the transform can still show the previous spot for a frame or two
+                // (frames now run faster than the physics step)
+                float settle = Time.realtimeSinceStartup + .5f;
+                do { yield return null; } while (Time.realtimeSinceStartup < settle && Vector2.Distance(cero.transform.position, spot) >= 1f);
                 Assert.Less(Vector2.Distance(cero.transform.position, spot), 1f, $"Cero stands at {spot}");
                 float t0 = Time.time, r0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - r0 < 6f && Vector2.Distance(Camera.main.transform.position, cero.transform.position) > 1.5f) yield return null;

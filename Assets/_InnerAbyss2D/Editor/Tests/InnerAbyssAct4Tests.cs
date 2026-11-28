@@ -621,6 +621,7 @@ namespace InnerAbyss2D.EditorTests
             Capture("act4_esc_a_intro");
             yield return WaitFor(() => sections[0].Current == CollapseChase2D.Phase.Running, 12f);
             Assert.AreEqual(CollapseChase2D.Phase.Running, sections[0].Current, "the first collapse");
+            yield return MusicExpect.Context(MusicContext2D.EscapeCero, "km_feral_chase");
             yield return RawFrames(.6f);
             Capture("act4_esc_a");
             var watched = Piece("act4.esc.a/02");
@@ -995,6 +996,7 @@ namespace InnerAbyss2D.EditorTests
             Capture("act4_kesc_a_knee");
             yield return WaitFor(() => sections[0].Current == CollapseChase2D.Phase.Running, 30f);
             Assert.AreEqual(CollapseChase2D.Phase.Running, sections[0].Current, "the sanctuary breaks");
+            yield return MusicExpect.Context(MusicContext2D.EscapeKael, "km_chase");
             Assert.Greater(injection.Seizures, seizures, "the injection takes his arm for a moment (IV-K05)");
             Assert.IsFalse(director.IsLocked, "and the escape is played");
             yield return RawFrames(.6f);
@@ -1295,12 +1297,14 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitState(rival, DuelState2D.Stalk, 3f);
             ceroHealth.RestoreFull(.1f);
 
+            yield return MusicExpect.Context(MusicContext2D.DuelPhaseOne, "km_halls_of_the_undead");
             // phase II: the injection opens (F02), once
             yield return ToPhaseTwo(cero, rival);
             Assert.IsTrue(rival.IsPhaseTwo, "phase II at half health");
             Assert.AreEqual(DuelState2D.PhaseShift, rival.State, "a single, brief transition");
             yield return RawFrames(.5f);
             Capture("act4_b01_cero_phase2");
+            yield return MusicExpect.Context(MusicContext2D.DuelPhaseTwo, "km_rising_game");
             yield return WaitFor(() => rival.State == DuelState2D.Stalk && !director.IsLocked, 10f);
             Assert.IsTrue(GameSession.HasFlag(FinalDuel2D.PhaseTwoSeenFlag), "F02");
             Assert.AreEqual(1, rival.PhaseTransitions);
@@ -1508,6 +1512,7 @@ namespace InnerAbyss2D.EditorTests
             var ending = FinalEnding2D.Instance;
             Assert.IsTrue(ending.Finished, "the ending plays to its end");
             CollectionAssert.AreEqual(new[] { "C1", "C2", "C3", "C4", "C5", "C6", "C7" }, ending.Stages, "the seven scenes in order");
+            yield return MusicExpect.Context(MusicContext2D.EndingCero, "km_despair_and_triumph");
             Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 18, "the montage: the infection, the scientists, the cities, the planet, Cero alone");
             Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 4, "the faces of Kael and the memories");
             Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael has fallen");
@@ -1618,6 +1623,7 @@ namespace InnerAbyss2D.EditorTests
             var ending = FinalEnding2D.Instance;
             Assert.IsTrue(ending.Finished);
             CollectionAssert.AreEqual(new[] { "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8" }, ending.Stages, "the eight scenes in order");
+            yield return MusicExpect.Context(MusicContext2D.EndingKaelEpilogue, "km_rains_will_fall");   // the epilogue (K6-K8)
             Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 24, "the storyboard: the encounter, the dissolve, the sacrifice, the organism, the scientists");
             Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 7, "the faces of Kael and the memory of the Act I");
             var inj = kael.GetComponent<KaelInjection2D>();
@@ -1649,6 +1655,7 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitFor(() => FinalEnding2D.Instance != null && FinalEnding2D.Instance.Stage == "K5", 160f);
             var ending = FinalEnding2D.Instance;
             Assert.AreEqual("K5", ending.Stage, "the ending reached the sacrifice");
+            yield return MusicExpect.Context(MusicContext2D.EndingKael, "km_at_rest");
             CinematicScript2D.ForceSkip();
             yield return WaitFor(() => ending.Finished, 10f);
             FinalEnding2D.Speed = 1f;

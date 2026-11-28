@@ -2,7 +2,7 @@
 
 **Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
 
-**Última actualización:** 2026-11-20
+**Última actualización:** 2026-11-27
 **Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
 **Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
 **Entrega:** 3 de diciembre de 2026
@@ -19,7 +19,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario del Pulso** | ✅ implementado (8 de 8) · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Suite completa 55/55 y build de Windows. Falta la prueba humana. |
-| Música | 🟡 código listo | `MusicDirector2D`: pista por contexto (menú, Acto I, Bosque Respirante, Membranas/Corazón de Esporas, cada jefe) con fundido; si falta el archivo suena la música procedural. 6 pistas CC0 de OpenGameArt elegidas y aprobadas (`09_docs/CREDITOS_MUSICA.md`); 🔴 falta copiarlas a `Resources/Audio/Music/` (la descarga automática está bloqueada). |
+| Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Falta la escucha humana de la mezcla y una pista para el menú. |
 | Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
@@ -288,6 +288,39 @@ Encargo «RUTA DEFINITIVA DE KAEL: EL CICLO CONTINÚA» + material de `09_docs/f
 - **Ayuda de pruebas:** «PROBAR UN ACTO» ofrece también «Huida de Cero» y «Huida de Kael».
 - **Rendimiento (afectaba a todo el juego):** cada peligro de las huidas (vainas, ondas, caídas de rocas) buscaba su sección con `FindObjectsByType` en cada frame. Con ~45 peligros, los frames se ralentizaban en todos los actos y fallaban tests sensibles al tiempo de los actos I y III (localizado por bisección del JSON). `CollapseChase2D.Find`/`InGroup` usan ahora un registro de secciones activas. Además, la cuadrícula de roca puede anclarse (`cave.anchorX/anchorY`) para que ampliar el mapa no desplace la roca de otros actos. Con la huida, el mundo tiene ~16 % más objetos (5212 componentes activos, 11 254 renderers) y, como todo el mapa vive a la vez, el frame subió de 12,1 a 14,3 ms (medido en modo batch); el test del compañero en la torre C15 empezó a fallar. La decoración animada (`DecorAnimator2D`, 2335 piezas) y las piezas de la Aldea (`VillagePiece2D`) ya solo se animan cerca de la cámara (`ViewCull2D`), igual que las motas: 12,3 ms con el mapa ampliado.
 
+### Música de Kevin MacLeod y rendimiento a 60 fps (2026-11-27)
+- **Música (CC BY 4.0, atribución obligatoria).** Las 15 pistas de Kevin MacLeod (incompetech.com) elegidas en `09_docs/Soundtrack_References/SOUNDTRACK_INDEX.md` se importan sin modificar, una copia por pista, en `Resources/Audio/Music/km_*.mp3`. Se reproducen en streaming, como Vorbis y sin precarga (`Editor/Tools/MusicImportRules.cs`). Los MP3 de `09_docs` siguen intactos. Las bandas sonoras comerciales son solo referencia y no se importan.
+- **Asignación por contexto** (`MusicDirector2D`, que sigue siendo el único reproductor):
+  - **Acto I:** Long Road Ahead; en la Aldea del Flujo, Ascending the Vale.
+  - **Acto II:** Ascending the Vale en el Bosque; Fairytale Waltz en las Membranas y el Corazón de Esporas.
+  - **Acto III:** Colorless Aura en la ciudad; Cryptic Sorrow en los Laboratorios. El Silencio tras el desastre sigue sin música.
+  - **Acto IV:** Halls of the Undead en IV00–IV06. Rising Game en el Atrio, las rutas y las antesalas. Despair and Triumph tras la inyección, en los Dos Umbrales.
+  - **Jefes:** Five Armies, The Descent y Division.
+  - **Duelo:** Halls of the Undead en la fase I y Rising Game en la fase II.
+  - **Huidas:** Feral Chase para Cero y Chase para Kael.
+  - **Finales:** Cero con Despair and Triumph; Kael con At Rest en K1–K5 y Rains Will Fall en K6–K8.
+  - **Propuesta:** el reparto Aldea/descubrimiento y el corte tensión/tragedia del Acto IV (x 802 y 852, bandera `KaelInjected`) los propuse yo; el índice no los fija.
+- **Transiciones** que responden a eventos reales:
+  - La pista entra y sale con el combate de jefe; en la fase II de un jefe hay un breve hueco de volumen.
+  - La música de huida va del aviso del derrumbe hasta 5 s después de la última sección.
+  - Durante la muerte, la pista baja y queda congelada, así que el reintento no la reinicia.
+  - También baja en pausa (35 %), diálogo (60 %), cinemática (75 %) y combate cercano (80 %).
+  - En el menú principal se apaga.
+  - Al volver a una región, su pista sigue donde iba; un cambio de sala no la reinicia.
+  - El volumen sigue la opción MÚSICA.
+- **Créditos:** la pantalla CRÉDITOS (`AbyssCredits.cs`) y `09_docs/CREDITOS_MUSICA.md` muestran título, autor, licencia y enlace de cada pista. Las 15 páginas de origen se comprobaron en navegador. Las pistas CC0 que se listaban antes nunca estuvieron en el proyecto.
+- **Rendimiento (build de Windows, 1920×1080, RTX 3050 Laptop, i5-12450H):**
+  - **Antes:** ~12,5 ms de CPU por frame (p95 hasta 21 ms) de los 16,7 ms disponibles. El Editor se quedaba sin margen.
+  - **Causa:** el mundo entero está cargado a la vez. Unas 2600 piezas de decoración y de la Aldea tenían su propio `Update`, ~65 enemigos pensaban en cada paso de física, 80 sombras lanzaban rayos y las piezas del derrumbe se comprobaban fuera de cámara.
+  - **Arreglo:** `ViewTicker2D` anima solo la decoración cercana a la cámara. Los enemigos lejanos duermen (`WaveEnemy2D.Dormant`; despiertan a 34 u o al entrar en cámara, con sentidos de ≤ 8 u). Las sombras, la animación de enemigos y las piezas frágiles no trabajan fuera de vista.
+  - **Después:** ~7 ms de CPU (p95 7,7–8,9 ms) y 60 fps estables en los 8 puntos medidos: los cuatro actos, los Dos Umbrales, las dos huidas y el duelo.
+  - **Pendiente de confirmar:** con la ventana en segundo plano hubo tirones aislados de ~0,5 s, sin relación con la CPU ni con el GC; falta comprobarlos jugando con la ventana activa.
+- **Tests:**
+  - `InnerAbyssMusicTests`: importación y tabla; en juego, los actos desde «PROBAR UN ACTO», salas sin reinicio, reanudar, cinemática, pausa, volumen, muerte y reintento, y menú. El audio suena de verdad en batchmode.
+  - `InnerAbyssPerformanceTests`: el mundo fuera de cámara duerme.
+  - Comprobaciones de música añadidas a los tests de los tres jefes, las dos huidas, el duelo y los dos finales.
+- **Pendiente:** la escucha humana de la mezcla (volumen relativo de las 15 pistas, el bucle de cada una, la música bajo efectos y diálogos) y una pista para el menú principal, que ahora no tiene ninguna asignada.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -350,3 +383,9 @@ Bestiario regional (5 criaturas nuevas en escena, aspecto regional para 9 existe
 
 ### 2026-11-20 — Acto II, zona D
 D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fases con 3 nódulos) y la **Membrana de la Elección**. Acto II completo en contenido. Test nuevo `InnerAbyssAct2ZoneDTests` (combate y elección de principio a fin).
+
+### 2026-11-27 — Música de Kevin MacLeod y rendimiento
+- **Música:** 15 pistas CC BY 4.0 integradas por contexto con créditos visibles.
+- **Rendimiento:** la CPU por frame bajó de ~12,5 ms a ~7 ms en la build (60 fps estables).
+- **Suite completa:** 59/61. El combate del compañero pasa aislado (inestable conocido). El test de atmósfera medía antes de que el teletransporte se reflejara; corregido, pasa.
+- **Build de Windows:** ver `ESTADO_PROYECTO.md`.

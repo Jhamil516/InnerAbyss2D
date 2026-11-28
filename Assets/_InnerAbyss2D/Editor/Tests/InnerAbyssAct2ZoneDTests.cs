@@ -204,6 +204,7 @@ namespace InnerAbyss2D.EditorTests
             yield return BreakWithCuts(boss.Nodules[1], 4);
             yield return WaitFor(() => boss.IsPhaseTwo, 1f);
             Assert.IsTrue(boss.IsPhaseTwo, "phase II at half health | hp=" + health.CurrentHealth);
+            yield return MusicExpect.Context(MusicContext2D.BossMother, "km_the_descent");
             Assert.AreEqual(1, boss.PhaseTransitions);
             Assert.IsTrue(boss.Nodules[0].Broken, "a broken nodule never comes back in phase II");
             yield return Wait(1.6f);

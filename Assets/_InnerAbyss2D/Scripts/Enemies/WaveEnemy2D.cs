@@ -169,6 +169,25 @@ namespace InnerAbyss2D.Gameplay
             ApplyBodySettings();
         }
 
+        /// <summary>Beyond these distances from the active character, and out of the camera's view, an enemy sleeps.</summary>
+        public const float WakeDistanceX = 34f, WakeDistanceY = 22f;
+        /// <summary>Asleep: far from the player and unseen (see <see cref="WakeDistanceX"/>).</summary>
+        public bool Dormant { get; private set; }
+
+        private bool CheckDormant()
+        {
+            var target = switcher != null ? switcher.ActiveCharacter : null;
+            if (target == null || hurtRemaining > 0f || chargeRemaining > 0f) { Dormant = false; return false; }
+            Vector2 d = (Vector2)(target.transform.position - transform.position);
+            Dormant = (Mathf.Abs(d.x) > WakeDistanceX || Mathf.Abs(d.y) > WakeDistanceY) && !ViewCull2D.InView(transform.position, 6f);
+            return Dormant;
+        }
+
+        /// <summary>Enabled enemies: the music director asks a few times a second whether a fight is on nearby.</summary>
+        public static readonly List<WaveEnemy2D> Enabled = new List<WaveEnemy2D>();
+        private void OnEnable() { if (!Enabled.Contains(this)) Enabled.Add(this); }
+        private void OnDisable() => Enabled.Remove(this);
+
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
@@ -266,6 +285,14 @@ namespace InnerAbyss2D.Gameplay
                 // fell out of the level (no kill zone below): die so waves and gates still complete
                 health.ClearInvulnerability();
                 health.ApplyDamage(health.CurrentHealth, CombatTeam2D.Protagonists);
+                return;
+            }
+            // far from the active character and out of the camera's reach: asleep (no patrol, no senses) until the
+            // player comes near. Nothing it does could be seen or felt from there, and the whole world's enemies
+            // thinking every physics step cost about 2 ms per frame. It wakes far beyond its senses (≤ 8 u).
+            if (CheckDormant())
+            {
+                body.linearVelocity = IsAerial ? Vector2.zero : new Vector2(0f, body.linearVelocity.y);
                 return;
             }
             float dt = Time.fixedDeltaTime;

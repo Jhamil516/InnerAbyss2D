@@ -27,6 +27,8 @@ namespace InnerAbyss2D.UI
         private InputAction pauseAction, mapAction;
         private float timeScaleBefore = 1f;
         private bool timePaused;
+        /// <summary>A screen that stops time is open (pause, map, options).</summary>
+        public bool TimePaused => timePaused;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Register() => GameplayDirector2D.UiFactory = Create;

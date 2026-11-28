@@ -736,6 +736,7 @@ namespace InnerAbyss2D.EditorTests
             yield return null;
             Assert.IsTrue(boss.IsPhaseTwo, "phase II at half health | hp=" + health.CurrentHealth);
             Assert.AreEqual(GuardianState2D.PhaseShift, boss.State);
+            yield return MusicExpect.Context(MusicContext2D.BossGuardian, "km_division");
             yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
             Capture("act3_c20_phase2");
             ceroHealth.ClearInvulnerability();

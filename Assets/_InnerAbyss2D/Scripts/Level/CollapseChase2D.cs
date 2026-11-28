@@ -117,7 +117,7 @@ namespace InnerAbyss2D.Gameplay
             switch (Current)
             {
                 case State.Solid:
-                    if (fragile && ActiveStandsOn()) Warn(FragileWarn);
+                    if (fragile && ViewCull2D.InView(transform.position, 4f) && ActiveStandsOn()) Warn(FragileWarn);
                     break;
                 case State.Warning:
                     timer -= Time.deltaTime;
@@ -233,6 +233,18 @@ namespace InnerAbyss2D.Gameplay
             }
             list.Reverse();   // creation order, as the scene search returned it
             return list;
+        }
+
+        /// <summary>Whether a section of the group is being revealed or run (the music of the escape follows it).</summary>
+        public static bool AnyRunning(string groupId)
+        {
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var c = active[i];
+                if (c == null) { active.RemoveAt(i); continue; }
+                if (c.group == groupId && (c.Current == Phase.Running || c.Current == Phase.Intro)) return true;
+            }
+            return false;
         }
 
         public float ProgressOf(Vector2 p) => Vector2.Dot(p, dir);

@@ -10,7 +10,7 @@ namespace InnerAbyss2D.Gameplay
     /// Each kind has a small sign of life: homes breathe, banners sway from their rod, mushrooms and
     /// the heart tree glow with a slow pulse. Banners hang from their top; everything else stands on y.
     /// </summary>
-    public sealed class VillagePiece2D : MonoBehaviour
+    public sealed class VillagePiece2D : MonoBehaviour, IViewTick2D
     {
         private Transform art;
         private Vector3 baseScale;
@@ -68,10 +68,14 @@ namespace InnerAbyss2D.Gameplay
             return piece;
         }
 
-        private void Update()
+        // animated by ViewTicker2D only while near the camera (hundreds of pieces live in the one-scene world)
+        private void OnEnable() => ViewTicker2D.Add(this, transform.position);
+        private void OnDisable() => ViewTicker2D.Remove(this);
+
+        public void ViewTick(float time)
         {
-            if (art == null || !ViewCull2D.InView(art.position, 10f)) return;
-            float t = Time.time + phase;
+            if (art == null) return;
+            float t = time + phase;
             switch (kind)
             {
                 case Kind.Home:

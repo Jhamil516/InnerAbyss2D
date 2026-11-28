@@ -290,6 +290,8 @@ namespace InnerAbyss2D.Gameplay
         private void LateUpdate()
         {
             if (warp == null || source == null) return;
+            // an enemy nobody can see is not animated (the state is picked up again when it comes into view)
+            if (!ViewCull2D.InView(transform.position, 8f)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             string state = source.AnimationState;

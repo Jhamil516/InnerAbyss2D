@@ -265,6 +265,7 @@ namespace InnerAbyss2D.EditorTests
             Capture("boss_08_phase_reveal");
             yield return WaitUntil(() => boss.State != BossState2D.PhaseTransition, 3f);
             Assert.IsTrue(boss.IsPhaseTwo && rigAnim.CoreVisible, "core exposed");
+            yield return MusicExpect.Context(MusicContext2D.BossSentinel, "km_five_armies");   // Five Armies through both phases
             Assert.AreEqual(2, BossAudio2D.MusicLevel, "music changes in phase II");
             boss.EnterPhaseTwo();
             Assert.AreEqual(1, boss.PhaseTransitions, "the transition runs only once");
