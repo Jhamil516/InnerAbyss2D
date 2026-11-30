@@ -129,6 +129,56 @@
    "cellW": 128,
    "cellH": 128,
    "note": "para air bubbles 01, one frame, alpha x2.2, whitened"
+  },
+  "fx_ward_loop": {
+   "cols": 6,
+   "rows": 6,
+   "frames": 33,
+   "fps": 20,
+   "mode": "flipbook",
+   "cellW": 128,
+   "cellH": 128,
+   "note": "zookeeper seamless looping forcefield (CC0), 33 frames shaped into a bubble: strong rim, faint interior"
+  },
+  "fx_ward_close": {
+   "cols": 5,
+   "rows": 3,
+   "frames": 13,
+   "fps": 26,
+   "mode": "flipbook",
+   "cellW": 160,
+   "cellH": 160,
+   "note": "gfroad barrier sprite sheet (CC0), 13 of 25 frames, whitened"
+  },
+  "fx_ward_open": {
+   "cols": 5,
+   "rows": 3,
+   "frames": 13,
+   "fps": 26,
+   "mode": "flipbook",
+   "cellW": 160,
+   "cellH": 160,
+   "note": "gfroad barrier sprite sheet (CC0) reversed, 13 of 25 frames, whitened"
+  },
+  "fx_cut": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "fps": 0,
+   "mode": "variant",
+   "cellW": 320,
+   "cellH": 136,
+   "note": "MetaShinryu high resolution slash effects (CC0), 6 crescents, whitened"
+  },
+  "fx_melt": {
+   "cols": 4,
+   "rows": 4,
+   "frames": 15,
+   "fps": 0,
+   "mode": "flipbook",
+   "cellW": 256,
+   "cellH": 256,
+   "note": "Screaming Brain Studios Animated Transitions, Melt (CC0), 15 frames as alpha masks: whole to nothing"
   }
  }
 }

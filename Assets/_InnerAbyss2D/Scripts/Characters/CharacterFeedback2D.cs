@@ -86,6 +86,15 @@ namespace InnerAbyss2D.Gameplay
         private bool Active => director == null || director.Active == null || director.Active == motor;
         private float Loud => Active ? 1f : .55f;
         private Vector2 Feet => (Vector2)transform.position + Vector2.up * .05f;
+        /// <summary>Sorting just behind the character's own rig (the barrier never covers Kael).</summary>
+        private (string layer, int order) Behind
+        {
+            get
+            {
+                var rig = GetComponent<CutoutRig2D>();
+                return rig != null && rig.Sorting != null ? (SortingLayer.IDToName(rig.Sorting.sortingLayerID), rig.Sorting.sortingOrder - 1) : ("Default", 1);
+            }
+        }
         private Vector2 Chest => (Vector2)transform.position + Vector2.up * .95f;
         private int Facing => motor != null && motor.FacingDirection < 0 ? -1 : 1;
 
@@ -171,7 +180,12 @@ namespace InnerAbyss2D.Gameplay
                 default: at = Chest + new Vector2(f * 1.05f, 0f); rot = 0f; break;
             }
             var c = Accent;
-            Fx2D.Play("fx_slash", at, kael ? 1.15f : .95f, new Color(c.r, c.g, c.b, .85f), rot, f < 0, speed: kael ? 1.1f : 1.4f, order: 60);
+            // the crescent of the blade (high-resolution CC0 cuts): Cero quick and light, Kael broader and heavier;
+            // a variant lives a fraction of the swing and fades, so the trail never outlasts the movement
+            if (Fx2D.Has("fx_cut"))
+                Fx2D.Play("fx_cut", at, kael ? .98f : .82f, new Color(c.r, c.g, c.b, kael ? .82f : .74f), rot, f < 0,
+                    life: kael ? .2f : .15f, grow: kael ? 1.1f : 1.16f, order: 60);
+            else Fx2D.Play("fx_slash", at, kael ? 1.15f : .95f, new Color(c.r, c.g, c.b, .85f), rot, f < 0, speed: kael ? 1.1f : 1.4f, order: 60);
         }
 
         private void OnDamaged(CombatHealth2D h, int amount, DamageContext2D context)
@@ -253,18 +267,29 @@ namespace InnerAbyss2D.Gameplay
                     Fx2D.Play("fx_glow", Chest, 1.8f, CeroGreen, order: 61, flash: true);
                     break;
                 case "ward.on":
+                {
+                    // the barrier rises round him (behind him), then the bubble holds (KaelWardVfx2D)
                     Sfx2D.PlayAt("kael.barrier", at);
-                    Fx2D.Play("fx_wave", at, 3f, KaelCyan, speed: 1.2f, order: 61);
+                    var (layer, order) = Behind;
+                    if (!Fx2D.Play("fx_ward_open", at + Vector2.up * .1f, 4.2f, new Color(KaelCyan.r, KaelCyan.g, KaelCyan.b, .32f), order: order, follow: transform, speed: 1.6f, layer: layer))
+                        Fx2D.Play("fx_wave", at, 3f, KaelCyan, speed: 1.2f, order: 61);
                     Fx2D.Play("fx_glow", at, 1.5f, KaelCyan, order: 61, flash: true);
                     break;
+                }
                 case "ward.off":
+                {
+                    // the barrier folds into a line and is gone
                     Sfx2D.PlayAt("kael.barrier", at, .5f, .8f);
-                    Fx2D.Play("fx_wave", at, 2.2f, new Color(KaelCyan.r, KaelCyan.g, KaelCyan.b, .45f), speed: 1.6f, order: 61);
+                    var (layer, order) = Behind;
+                    if (!Fx2D.Play("fx_ward_close", at + Vector2.up * .1f, 4.2f, new Color(KaelCyan.r, KaelCyan.g, KaelCyan.b, .3f), order: order, follow: transform, speed: 1.9f, layer: layer))
+                        Fx2D.Play("fx_wave", at, 2.2f, new Color(KaelCyan.r, KaelCyan.g, KaelCyan.b, .45f), speed: 1.6f, order: 61);
                     break;
+                }
                 case "purify":
                     Sfx2D.PlayAt("kael.purify", at);
                     Sfx2D.PlayAt("sword.swing", at, .8f, .85f);
-                    Fx2D.Play("fx_slash", at, 1.9f, KaelCyan, 0f, f < 0, speed: 1.2f, order: 62);
+                    if (Fx2D.Has("fx_cut")) Fx2D.Play("fx_cut", at, 1.5f, new Color(KaelCyan.r, KaelCyan.g, KaelCyan.b, .9f), 0f, f < 0, life: .28f, grow: 1.18f, order: 62);
+                    else Fx2D.Play("fx_slash", at, 1.9f, KaelCyan, 0f, f < 0, speed: 1.2f, order: 62);
                     Fx2D.Play("fx_sparks", at, 1.2f, KaelCyan, order: 62);
                     break;
                 case "rupture.charge":

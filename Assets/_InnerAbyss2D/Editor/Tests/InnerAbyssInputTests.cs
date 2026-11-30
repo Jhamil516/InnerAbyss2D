@@ -42,6 +42,19 @@ namespace InnerAbyss2D.EditorTests
             Assert.That(map.FindAction("PowerSlot1", true).bindings.Any(b => b.path == "<Gamepad>/dpad/left"), "power 1 on d-pad left");
             Assert.That(map.FindAction("PowerSlot2", true).bindings.Any(b => b.path == "<Gamepad>/dpad/up"), "power 2 on d-pad up");
             Assert.That(map.FindAction("PowerSlot3", true).bindings.Any(b => b.path == "<Gamepad>/dpad/right"), "power 3 on d-pad right");
+
+            // the menus (2026-11-30): A accepts and B goes back on a gamepad, Enter and Esc on the keyboard; the d-pad
+            // and the left stick move
+            var ui = asset.FindActionMap("UI", true);
+            var submit = ui.FindAction("Submit", true).bindings.Select(b => b.path).ToList();
+            var cancel = ui.FindAction("Cancel", true).bindings.Select(b => b.path).ToList();
+            var navigate = ui.FindAction("Navigate", true).bindings.Select(b => b.path).ToList();
+            CollectionAssert.Contains(submit, "<Gamepad>/buttonSouth", "A accepts");
+            CollectionAssert.Contains(submit, "<Keyboard>/enter", "Enter accepts");
+            CollectionAssert.Contains(cancel, "<Gamepad>/buttonEast", "B goes back");
+            CollectionAssert.Contains(cancel, "<Keyboard>/escape", "Esc goes back");
+            CollectionAssert.Contains(navigate, "<Gamepad>/dpad");
+            CollectionAssert.Contains(navigate, "<Gamepad>/leftStick");
         }
     }
 }

@@ -6,6 +6,7 @@ from PIL import Image
 ROOT = 'A:/Unity_Projects/InnerAbyss2D'
 SFX_SRC = ROOT + '/09_docs/Sound_Effects_Library'
 VFX_SRC = ROOT + '/09_docs/VFX_Library'
+ENH_SRC = ROOT + '/09_docs/Visual_Audio_Enhancements'   # second collection (2026-11-29); only a selection is used
 SFX_DST = ROOT + '/Assets/_InnerAbyss2D/Resources/Audio/Sfx'
 FX_DST = ROOT + '/Assets/_InnerAbyss2D/Resources/Fx'
 
@@ -67,6 +68,10 @@ SFX = {
     'boss.energy':      (['Bosses/Final_Duel/zap2.ogg'], .42, .04, .25, 1, B_SFX),
     'boss.death':       (['Cinematics/explosionCrunch_002.ogg'], .55, .0, .5, 1, B_SFX),
     'boss.phase':       (['Cinematics/phaserUp4.ogg'], .5, .0, .5, 1, B_SFX),
+    # second collection: a creature roar layered over the synthesised roar of the Crimson Sentinel, and a slow
+    # breath for the Spore Mother in her calm moments (both pending human listening)
+    'boss.roar.sentinel': (['Enhancements/Crimson_Sentinel/roar_02.ogg'], .5, .04, .3, 1, B_SFX),
+    'boss.breath':      (['Enhancements/Spore_Mother/ghostbreath.flac'], .45, .04, 1.5, 1, B_SFX),
     'heartbeat.slow':   (['Environments/Act_01/heartbeat_slow_0.wav'], .45, .0, .5, 1, B_SFX),
     # world and cinematics
     'door.open':        (['Cinematics/doorOpen_000.ogg', 'Cinematics/doorOpen_001.ogg'], .42, .04, .3, 1, B_SFX),
@@ -81,8 +86,10 @@ SFX = {
     'amb.act3':         (['Environments/Act_03/engineCircular_001.ogg'], .07, .0, 0, 1, B_AMB),
     'amb.labs':         (['Environments/Act_03/computerNoise_000.ogg'], .1, .0, 0, 1, B_AMB),
     'amb.act4':         (['Environments/Act_04/spaceEngineLarge_000.ogg'], .09, .0, 0, 1, B_AMB),
-    'accent.act1':      (['Environments/Act_01/heartbeat_slow_0.wav'], .16, .03, 1, 1, B_AMB),
-    'accent.act2':      (['Environments/Act_02/heartbeat_slow_reverb.wav', 'Environments/Act_02/creak3.ogg'], .15, .06, 1, 1, B_AMB),
+    'accent.act1':      (['Environments/Act_01/heartbeat_slow_0.wav', 'Enhancements/Act_01/loop_bubbles_02.ogg',
+                          'Enhancements/Act_01/loop_water_02.ogg'], .16, .03, 1, 1, B_AMB),
+    'accent.act2':      (['Environments/Act_02/heartbeat_slow_reverb.wav', 'Environments/Act_02/creak3.ogg',
+                          'Enhancements/Act_02/moving_leaves_stereo.ogg', 'Enhancements/Act_02/short_wind_sound.wav'], .15, .06, 1, 1, B_AMB),
     'accent.act3':      (['Environments/Act_03/error_001.ogg'], .1, .0, 1, 1, B_AMB),
     'accent.act4':      (['Environments/Act_04/heartbeat_fast_reverb.wav'], .18, .02, 1, 1, B_AMB),
     # interface
@@ -100,7 +107,7 @@ def build_sfx():
     used = sorted({f for v in SFX.values() for f in v[0]})
     os.makedirs(SFX_DST, exist_ok=True)
     for f in used:
-        src = os.path.join(SFX_SRC, f)
+        src = os.path.join(ENH_SRC, 'Missing_SFX', f[len('Enhancements/'):]) if f.startswith('Enhancements/') else os.path.join(SFX_SRC, f)
         assert os.path.exists(src), 'missing ' + src
         dst = os.path.join(SFX_DST, f)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -115,7 +122,7 @@ def build_sfx():
         for f in fs:
             if f.endswith(('.ogg', '.wav', '.mp3')):
                 all_src.append(os.path.relpath(os.path.join(r, f), SFX_SRC).replace('\\', '/'))
-    unused = sorted(set(all_src) - set(used))
+    unused = sorted(set(all_src) - {f for f in used if not f.startswith('Enhancements/')})
     print(f'SFX: {len(used)} files imported, {len(unused)} unused: {unused}')
 
 # ------------------------------------------------------------------------------------------------ VFX
@@ -183,8 +190,85 @@ def build_vfx():
     emit('fx_disintegrate', dis, 4, (63, 83), 14, 'flipbook', note='superjoe electrical disintegration, whitened')
     bub = grid_frames(f'{V}/Environment/Organic_Particles/air_bubbles_01.png', 8, 8, [40])
     emit('fx_bubbles', bub, 1, (128, 128), 0, 'variant', alpha_gain=2.2, note='para air bubbles 01, one frame, alpha x2.2, whitened')
+    build_enhancements()
     open(os.path.join(FX_DST, 'fx_bank.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps({'fx': FX}, indent=1) + '\n')
     print('VFX:', ', '.join(f"{k}({v['frames']})" for k, v in FX.items()))
+
+# ------------------------------------------------------------------------------------------------ second collection
+def smoothstep(e0, e1, x):
+    import numpy as np
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+def ward_shell(path, cell=128):
+    """A forcefield frame (tileable grey weave, no alpha) shaped into a bubble: strong rim, faint interior, so the
+    character inside stays readable. White; tinted cyan in game."""
+    import numpy as np
+    im = Image.open(path).convert('L').resize((cell, cell), Image.LANCZOS)
+    lum = np.asarray(im, dtype=np.float32) / 255.0
+    y, x = np.mgrid[0:cell, 0:cell].astype(np.float32)
+    r = np.hypot((x + .5) / cell * 2 - 1, (y + .5) / cell * 2 - 1)
+    rim = smoothstep(.62, .9, r) * (1 - smoothstep(.93, 1.0, r))
+    disc = 1 - smoothstep(.9, 1.0, r)
+    weave = np.clip((lum - .25) / .6, 0, 1) ** 1.3
+    a = disc * (.16 + .84 * rim) * (.35 + .65 * weave)
+    a = np.clip(a * 1.25, 0, 1)
+    v = (200 + 55 * weave).astype(np.uint8)
+    out = np.dstack([v, v, v, (a * 255).astype(np.uint8)])
+    return Image.fromarray(out, 'RGBA')
+
+def components(path, min_px=2000):
+    """Splits a sheet of separate shapes (the slash sheets) into one crop per shape, left to right, top to bottom.
+    The shapes touch through faint feathering, so cores (opaque, eroded) seed the split and every pixel goes to the
+    nearest core."""
+    import numpy as np
+    from scipy import ndimage
+    im = Image.open(path).convert('RGBA')
+    px = np.asarray(im)
+    a = px[:, :, 3]
+    seeds, n = ndimage.label(ndimage.binary_erosion(a > 60, iterations=2))
+    big = [i + 1 for i in range(n) if (seeds == i + 1).sum() >= min_px]
+    seeds = np.where(np.isin(seeds, big), seeds, 0)
+    _, (iy, ix) = ndimage.distance_transform_edt(seeds == 0, return_indices=True)
+    owner = np.where(a > 0, seeds[iy, ix], 0)
+    shapes = []
+    for k in big:
+        ys, xs = np.nonzero(owner == k)
+        shapes.append((ys.min(), xs.min(), ys.max() + 1, xs.max() + 1, k))
+    shapes.sort(key=lambda b: (b[0] // 80, b[1]))
+    out = []
+    for (y0, x0, y1, x1, k) in shapes:
+        m = px[y0:y1, x0:x1].copy()
+        m[:, :, 3] = np.where(owner[y0:y1, x0:x1] == k, m[:, :, 3], 0)
+        out.append(Image.fromarray(m, 'RGBA'))
+    return out
+
+def melt_mask(path, size=256):
+    """A melt transition frame (black/white, no alpha) as a smooth alpha mask for a SpriteMask."""
+    from PIL import ImageFilter
+    im = Image.open(path).convert('L').resize((size, size), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.2))
+    out = Image.new('RGBA', (size, size), (255, 255, 255, 0))
+    out.putalpha(im)
+    return out
+
+def build_enhancements():
+    E = ENH_SRC + '/Advanced_VFX'
+    # Kael's ward: the 33-frame forcefield loop as a bubble (looped while the ward lasts)
+    shells = [ward_shell(f'{E}/Kael_Forcefield_Loop/magic{i:02d}.png') for i in range(1, 34)]
+    emit('fx_ward_loop', shells, 6, (128, 128), 20, 'flipbook', white=False,
+         note='zookeeper seamless looping forcefield (CC0), 33 frames shaped into a bubble: strong rim, faint interior')
+    # its gate: the barrier sheet closes (a capsule that collapses into a line); reversed, it opens
+    gate = grid_frames(f'{E}/Kael_Barrier/barrier000.png', 5, 5)[::2]
+    emit('fx_ward_close', gate, 5, (160, 160), 26, 'flipbook', note='gfroad barrier sprite sheet (CC0), 13 of 25 frames, whitened')
+    emit('fx_ward_open', gate[::-1], 5, (160, 160), 26, 'flipbook', note='gfroad barrier sprite sheet (CC0) reversed, 13 of 25 frames, whitened')
+    # sword cuts: six crescents of the high-resolution slash sheets, one random per swing (they fade, never linger)
+    cuts = components(f'{E}/Slash_Sheets/Jab Sheet.png') + components(f'{E}/Slash_Sheets/Leap Sheet.png')
+    assert len(cuts) == 6, len(cuts)
+    emit('fx_cut', cuts, 3, (320, 136), 0, 'variant', note='MetaShinryu high resolution slash effects (CC0), 6 crescents, whitened')
+    # the melt transition as an alpha mask (Cero's last fade in the ending of Kael), from whole (14) to nothing (0)
+    melt = [melt_mask(f'{ENH_SRC}/Destruction/Melt_Mask/Melt01-{i:02d}-128x128.png') for i in range(15, 0, -1)]
+    emit('fx_melt', melt, 4, (256, 256), 0, 'flipbook', white=False,   # 4 columns: 1024x1024, the import limit
+         note='Screaming Brain Studios Animated Transitions, Melt (CC0), 15 frames as alpha masks: whole to nothing')
 
 if __name__ == '__main__':
     build_sfx()

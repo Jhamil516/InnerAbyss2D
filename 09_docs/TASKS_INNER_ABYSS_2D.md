@@ -46,22 +46,24 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 **Revisión de calidad del 9 de noviembre:** los clips guardados aún animan principalmente la transformación completa `AnimatedArt`; en los prefabs activos no hay `ArtRig` ni `SpriteSkin`. Las hojas de partes disponibles no permiten integrar un rig fiel: los recortes contienen etiquetas, piezas cortadas o fondos/halos, y la hoja original de Kael tiene fondo opaco. F3-01 y la locomoción articulada de F3-02 quedan Bloqueadas hasta recibir/exportar capas limpias y probar primero a Cero en Unity. Los estados visuales anteriores siguen funcionando según la prueba manual del usuario, pero eso no satisface el criterio de articulación actual. El ataque también aplica daño inmediatamente al pulsar, antes del corte visible; la sincronización y las animaciones de poderes siguen pendientes. Orden de trabajo y piezas exactas: `CHARACTER_ART_INTEGRATION_REPORT.md`.
 
+**Estado de entrega (2026-11-30):** la tabla se actualizó según la evidencia real: «Implementada» significa código en la rama `Feature_MasterPlan2D` y tests automáticos de Unity en verde (suite completa del 28/11 y tests dirigidos del 30/11), **no** prueba humana. Ninguna tarea se marca Completada hasta el recorrido humano con teclado y mando. F3 sigue Bloqueada: los personajes usan rigs de recortes de las láminas conceptuales, no capas limpias de producción. Detalle: `09_docs/INFORME_ENTREGA_2026-11-30.md`.
+
 ## Fase 4 ? Combate y habilidades
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F4-01 | Salud, da?o, aturdimiento, invulnerabilidad y checkpoints de combate. | P0 | F1-02 | Da?o respeta ventanas, UI/estado se actualiza y reaparici?n vuelve al checkpoint configurado. | Pendiente |
-| F4-02 | Ataques de espada, combo corto y lectura visual de impactos. | P0 | F3-03, F4-01 | Ataques aplican da?o una sola vez por impacto y muestran anticipaci?n/recuperaci?n legibles. | Pendiente |
-| F4-03 | Parry/barrera de Kael y esquiva/contraataque de Cero; habilidades por hitos. | P1 | F4-02 | Acciones propias difieren y cumplen ventanas, coste/recarga y feedback definidos. | Pendiente |
-| F4-04 | Implementar enemigos reutilizables y encuentros m?nimos de actos. | P0 | F4-02, F4-03 | Cada arquetipo tiene patr?n legible, da?o, recuperaci?n y derrota comprobados. | Pendiente |
+| F4-01 | Salud, da?o, aturdimiento, invulnerabilidad y checkpoints de combate. | P0 | F1-02 | Da?o respeta ventanas, UI/estado se actualiza y reaparici?n vuelve al checkpoint configurado. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F4-02 | Ataques de espada, combo corto y lectura visual de impactos. | P0 | F3-03, F4-01 | Ataques aplican da?o una sola vez por impacto y muestran anticipaci?n/recuperaci?n legibles. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F4-03 | Parry/barrera de Kael y esquiva/contraataque de Cero; habilidades por hitos. | P1 | F4-02 | Acciones propias difieren y cumplen ventanas, coste/recarga y feedback definidos. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F4-04 | Implementar enemigos reutilizables y encuentros m?nimos de actos. | P0 | F4-02, F4-03 | Cada arquetipo tiene patr?n legible, da?o, recuperaci?n y derrota comprobados. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
 
 ## Fase 5 ? Interacciones, puzles y Sincron?a
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F5-01 | Interacci?n contextual y mantener posici?n del compa?ero. | P0 | F2-02 | E funciona en rango; compa?ero mantiene placa/interruptor hasta liberar la orden. | Pendiente |
-| F5-02 | Mecanismos asim?tricos de alteraci?n de Cero y contenci?n de Kael. | P0 | F4-03, F5-01 | Cada mecanismo requiere la capacidad prevista y permite completar la ruta. | Pendiente |
-| F5-03 | Sincron?a para mecanismos dobles y acci?n cooperativa. | P1 | F2-01, F5-01 | F se activa con ambos cerca, tiene feedback/recarga y puede bloquearse en duelo final. | En progreso |
+| F5-01 | Interacci?n contextual y mantener posici?n del compa?ero. | P0 | F2-02 | E funciona en rango; compa?ero mantiene placa/interruptor hasta liberar la orden. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F5-02 | Mecanismos asim?tricos de alteraci?n de Cero y contenci?n de Kael. | P0 | F4-03, F5-01 | Cada mecanismo requiere la capacidad prevista y permite completar la ruta. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F5-03 | Sincron?a para mecanismos dobles y acci?n cooperativa. | P1 | F2-01, F5-01 | F se activa con ambos cerca, tiene feedback/recarga y puede bloquearse en duelo final. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
 
 **F7-04 / F8-01 (2026-11-24):** Acto IV implementado de principio a fin según `09_docs/Acto_4/INNER_ABYSS_Acto_IV_Guion_Completo.md` (que sitúa D2 en IV08, tras la zona común, no al comenzar el acto): 22 espacios, inyección de Kael, D2 con guardado protegido y confirmación, Tab bloqueado después, dos rutas con persecución, duelo de dos fases desde ambas perspectivas (el rival es el otro protagonista) y los dos finales con «Revive la decisión». Evidencia: `InnerAbyssAct4Tests` (8 casos) en verde en Unity batchmode. Sigue **En progreso** hasta la prueba humana en Play Mode (ritmo de persecuciones, duelo y cinemáticas). Detalle en `09_docs/PROGRESO_DESARROLLO.md` §5c.
 
@@ -75,40 +77,40 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F6-01 | Di?logos breves, subt?tulos y registro de hitos narrativos. | P0 | F3-02 | Di?logo avanza, muestra subt?tulos legibles y se puede cerrar/reanudar seg?n escena. | Pendiente |
-| F6-02 | Guardado de progreso, checkpoint y dos decisiones principales. | P0 | F4-01, F6-01 | Reiniciar conserva acto/checkpoint, elección sutil del Acto II y personaje fijado para el Acto IV. | Pendiente |
-| F6-03 | Definir y validar consecuencias de las dos decisiones y condiciones de los finales. | P0 | F6-02 | D1 produce consecuencia sutil; D2 fija personaje; ambos finales se prueban con ambas selecciones y derrota no determina el final. | Pendiente |
+| F6-01 | Di?logos breves, subt?tulos y registro de hitos narrativos. | P0 | F3-02 | Di?logo avanza, muestra subt?tulos legibles y se puede cerrar/reanudar seg?n escena. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F6-02 | Guardado de progreso, checkpoint y dos decisiones principales. | P0 | F4-01, F6-01 | Reiniciar conserva acto/checkpoint, elección sutil del Acto II y personaje fijado para el Acto IV. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F6-03 | Definir y validar consecuencias de las dos decisiones y condiciones de los finales. | P0 | F6-02 | D1 produce consecuencia sutil; D2 fija personaje; ambos finales se prueban con ambas selecciones y derrota no determina el final. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
 
 ## Fase 7 ? Actos I, II, III y IV
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F7-01 | Producir Acto I: Mar Carmes?, tutorial, comunidad y Centinela; barrera como puzle lineal. | P0 | F1-02, F2-01, F4-04, F5-02 | Ruta mínima completa; la barrera cooperativa no crea rama narrativa ni decisión persistente. | Pendiente |
-| F7-02 | Producir Acto II: Bosque Respirante, habilidades, Madre de las Esporas y decisión sutil D1. | P0 | F7-01, F4-03, F5-03 | Ruta/encuentro funcionan; D1 se registra y su efecto sutil aparece según la elección. | Pendiente |
-| F7-03 | Producir Acto III: Ciudad de Carne, indicios, revelación y guardián; verdad como trama lineal. | P0 | F7-02 | Evidencias/revelación y salida al Acto IV funcionan; no se registra elección de compartir u ocultar la verdad. | Pendiente |
-| F7-04 | Producir Acto IV: Santuario/Núcleo y elección irrevocable del protagonista controlable. | P0 | F7-03, F6-02 | Al comenzar el acto se elige Cero o Kael; el cambio se desactiva y la elección persiste hasta el cierre. | En progreso |
+| F7-01 | Producir Acto I: Mar Carmes?, tutorial, comunidad y Centinela; barrera como puzle lineal. | P0 | F1-02, F2-01, F4-04, F5-02 | Ruta mínima completa; la barrera cooperativa no crea rama narrativa ni decisión persistente. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F7-02 | Producir Acto II: Bosque Respirante, habilidades, Madre de las Esporas y decisión sutil D1. | P0 | F7-01, F4-03, F5-03 | Ruta/encuentro funcionan; D1 se registra y su efecto sutil aparece según la elección. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F7-03 | Producir Acto III: Ciudad de Carne, indicios, revelación y guardián; verdad como trama lineal. | P0 | F7-02 | Evidencias/revelación y salida al Acto IV funcionan; no se registra elección de compartir u ocultar la verdad. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F7-04 | Producir Acto IV: Santuario/Núcleo y elección irrevocable del protagonista controlable. | P0 | F7-03, F6-02 | Al comenzar el acto se elige Cero o Kael; el cambio se desactiva y la elección persiste hasta el cierre. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
 
 ## Fase 8 ? Jefe final Kael y dos desenlaces
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F8-01 | Duelo final de dos fases adaptado al protagonista elegido para Acto IV. | P0 | F4-04, F7-04 | Ambas selecciones tienen enfrentamiento legible y reintento desde checkpoint; matchup exacto se especifica antes de implementar. | En progreso |
-| F8-02 | Implementar «La creación» y «El ciclo continúa», epílogos y créditos. | P0 | F6-03, F8-01 | Condiciones basadas en las dos decisiones se prueban con Cero y Kael elegidos; derrota no elige final; créditos/retorno funcionan. | Pendiente |
+| F8-01 | Duelo final de dos fases adaptado al protagonista elegido para Acto IV. | P0 | F4-04, F7-04 | Ambas selecciones tienen enfrentamiento legible y reintento desde checkpoint; matchup exacto se especifica antes de implementar. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
+| F8-02 | Implementar «La creación» y «El ciclo continúa», epílogos y créditos. | P0 | F6-03, F8-01 | Condiciones basadas en las dos decisiones se prueban con Cero y Kael elegidos; derrota no elige final; créditos/retorno funcionan. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana |
 
 ## Fase 9 ? Interfaz definitiva, audio y efectos
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F9-01 | Men?s, HUD m?nimo, objetivos, pausa y ajustes accesibles. | P0 | PREP-03, F4-01, F6-01 | Escala 1920?1080 adaptable; navegaci?n teclado/control y botones operan; estado refleja juego real. | Pendiente |
-| F9-02 | Audio de m?sica/ambiente/FX, sliders y feedback visual. | P1 | F9-01 | Vol?menes ajustan buses correctos y efectos acompa?an acciones sin errores de referencia. | En progreso (2026-11-27: música por contexto de Kevin MacLeod integrada y probada en tests, sliders y atenuaciones verificados; 2026-11-28: 84 efectos de sonido CC0 en eventos reales y volúmenes INTERFAZ/AMBIENTE; falta la escucha humana de la mezcla y pista del menú) |
-| F9-03 | Pulso, impactos, esporas, parallax e identidad visual por acto. | P1 | F3-01, F7-01 | Efectos son legibles, no ocultan amenazas y las paletas distinguen los actos. | En progreso (2026-11-28: 13 hojas CC0 en movimiento, combate, poderes, enemigos, jefes, ambientes y cinemáticas; capturas revisadas; falta revisión humana a velocidad normal) |
+| F9-01 | Men?s, HUD m?nimo, objetivos, pausa y ajustes accesibles. | P0 | PREP-03, F4-01, F6-01 | Escala 1920?1080 adaptable; navegaci?n teclado/control y botones operan; estado refleja juego real. | Implementada · suite automática 63/63 el 28/11 · falta prueba humana (HUD y avisos aún muestran solo teclas) |
+| F9-02 | Audio de m?sica/ambiente/FX, sliders y feedback visual. | P1 | F9-01 | Vol?menes ajustan buses correctos y efectos acompa?an acciones sin errores de referencia. | Implementada · música por contexto (menú incluido el 30/11), 90 efectos CC0 en eventos reales; tests de música y efectos en verde el 30/11 · falta escucha humana de la mezcla |
+| F9-03 | Pulso, impactos, esporas, parallax e identidad visual por acto. | P1 | F3-01, F7-01 | Efectos son legibles, no ocultan amenazas y las paletas distinguen los actos. | Implementada · 18 hojas CC0 (barrera de Kael, cortes y fundido nuevos el 30/11, con capturas) · falta revisión humana a velocidad normal |
 
 ## Fase 10 ? Pruebas y distribuci?n Windows
 
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
-| F10-01 | Prueba de recorrido completo, regresi?n, guardado y ambos desenlaces. | P0 | F7-04, F8-02, F9-01 | Lista de pruebas pasa sin bloqueos; no hay errores cr?ticos en Console; defectos restantes est?n documentados. | Pendiente |
-| F10-02 | Build Windows, revisi?n de controles, rendimiento y licencias. | P0 | F10-01 | Build limpia inicia y completa recorrido en Windows; cr?ditos/licencias y configuraci?n de entrega revisados. | Pendiente |
+| F10-01 | Prueba de recorrido completo, regresi?n, guardado y ambos desenlaces. | P0 | F7-04, F8-02, F9-01 | Lista de pruebas pasa sin bloqueos; no hay errores cr?ticos en Console; defectos restantes est?n documentados. | En progreso · suite completa 63/63 el 28/11; la del 30/11 se detuvo y hay que repetirla; tests dirigidos del 30/11 en verde; falta el recorrido humano completo |
+| F10-02 | Build Windows, revisi?n de controles, rendimiento y licencias. | P0 | F10-01 | Build limpia inicia y completa recorrido en Windows; cr?ditos/licencias y configuraci?n de entrega revisados. | En progreso · build de entrega del 30/11 generada (Success) y arrancada sin errores; falta navegación verificada en persona, recorrido humano y mando físico |
 
 ## Vertical Slice — Primera versión jugable del Acto I
 

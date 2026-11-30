@@ -86,6 +86,15 @@ namespace InnerAbyss2D.UI
 
         private bool BlockedByFlow => Director == null || Director.IsDeathSequence || Death.IsOpen || Results.IsOpen;
 
+        /// <summary>B / circle on a gamepad closes the screen on top, like Esc / Start (Esc already closes it through Pause).</summary>
+        private void Update()
+        {
+            var top = Top;
+            if (top == null || !top.ClosableByBack || !AbyssTheme.BackPressed(keyboard: false)) return;
+            top.Close();
+            Gameplay.Sfx2D.Play("ui.close");
+        }
+
         private void OnPause(InputAction.CallbackContext context)
         {
             var top = Top;

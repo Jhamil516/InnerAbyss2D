@@ -367,6 +367,10 @@ namespace InnerAbyss2D.Gameplay
             if (history.Count > 40) history.RemoveAt(0);
         }
 
+        private float breathIn = 2.5f;
+        /// <summary>Breaths heard (tests).</summary>
+        public int Breaths { get; private set; }
+
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -386,6 +390,13 @@ namespace InnerAbyss2D.Gameplay
             }
             if (!engaged) return;   // the respawn reset takes care of an abandoned fight
             KeepCompanionInside();
+            // her breath, only in the calm between attacks (it never covers a telegraph)
+            breathIn -= dt;
+            if (breathIn <= 0f && State == MotherState2D.Observe && !director.IsLocked)
+            {
+                breathIn = Random.Range(6f, 9f);
+                if (Sfx2D.PlayAt("boss.breath", (Vector2)transform.position + Vector2.up * 3f, 1f, IsPhaseTwo ? 1.08f : .92f)) Breaths++;
+            }
             if (director.IsLocked && State != MotherState2D.Intro && State != MotherState2D.PhaseShift) return;
             stateTime += dt;
             switch (State)

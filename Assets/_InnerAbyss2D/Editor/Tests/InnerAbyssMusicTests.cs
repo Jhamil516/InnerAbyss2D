@@ -42,6 +42,7 @@ namespace InnerAbyss2D.EditorTests
         // context → expected file (SOUNDTRACK_INDEX.md)
         private static readonly Dictionary<MusicContext2D, string> Expected = new Dictionary<MusicContext2D, string>
         {
+            { MusicContext2D.Menu, "km_cryptic_sorrow" },
             { MusicContext2D.ActOne, "km_long_road_ahead" },
             { MusicContext2D.ActOneDiscovery, "km_ascending_the_vale" },
             { MusicContext2D.ForestBreath, "km_ascending_the_vale" },
@@ -255,8 +256,7 @@ namespace InnerAbyss2D.EditorTests
                     while (!menuLoad.isDone) yield return null;
                     yield return WaitFor(() => music.Context == MusicContext2D.Menu, 3f);
                     Assert.AreEqual(MusicContext2D.Menu, music.Context, "the menu context");
-                    yield return Wait(MusicDirector2D.FadeSeconds + .5f);
-                    Assert.AreEqual(0, music.PlayingSources, "the game track faded out in the menu (the menu has no track assigned)");
+                    yield return MusicExpect.Context(MusicContext2D.Menu, "km_cryptic_sorrow", MusicDirector2D.FadeSeconds + 3f);   // the menu has its own track
                     Note("menú principal");
                 }
             }

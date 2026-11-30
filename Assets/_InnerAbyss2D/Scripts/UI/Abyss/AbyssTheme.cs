@@ -87,6 +87,27 @@ namespace InnerAbyss2D.UI
             return canvas;
         }
 
+        /// <summary>The back gesture of the menus this frame: Esc, or B / circle on a gamepad.</summary>
+        public static bool BackPressed(bool keyboard = true)
+        {
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            return (keyboard && k != null && k.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame);
+        }
+
+        /// <summary>Presses the visible, interactable «VOLVER» (a button named Back) of a panel. False if there is none.</summary>
+        public static bool InvokeBack(GameObject panel)
+        {
+            if (panel == null) return false;
+            foreach (var b in panel.GetComponentsInChildren<Button>(false))
+            {
+                if (b.name != "Back" || !b.IsInteractable() || !b.gameObject.activeInHierarchy) continue;
+                b.onClick.Invoke();
+                return true;
+            }
+            return false;
+        }
+
         public static void EnsureEventSystem()
         {
             if (EventSystem.current != null || Object.FindAnyObjectByType<EventSystem>() != null) return;

@@ -19,8 +19,8 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario del Pulso** | ✅ implementado (8 de 8) · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Suite completa 55/55 y build de Windows. Falta la prueba humana. |
-| Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Falta la escucha humana de la mezcla y una pista para el menú. |
-| Build Windows | ✅ con los Actos I–III (2026-11-24, sin música aún) | `A:\Unity_Projects\InnerAbyss2D_Builds\Windows\InnerAbyss2D.exe` (fuera del repo). Script: `.claude/skills/unity-validate/tools/build_windows.py`. Rehacer cuando esté la música. |
+| Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Desde el 30/11 el menú usa «Cryptic Sorrow» (reutilizada). Falta la escucha humana de la mezcla. |
+| Build Windows | ✅ build de entrega (2026-11-30) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-11-30\InnerAbyss2D.exe` (fuera del repo): Success, arranca sin errores. La build anterior (`Windows\`) no se tocó. Falta la navegación comprobada en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
 
@@ -335,6 +335,24 @@ Encargo «RUTA DEFINITIVA DE KAEL: EL CICLO CONTINÚA» + material de `09_docs/f
 - **Detalle:** en `09_docs/SFX_VFX_REPORT.md`.
 - **Pendiente:** la escucha humana de todos los sonidos y de la mezcla, y la lectura de los efectos a velocidad normal con mando.
 
+### Pulido final y build de entrega (2026-11-30)
+Encargo «Pulido final, integración selectiva y build de entrega». Punto de recuperación: etiqueta `recovery/pre-entrega` (`a411581`). Informe: `09_docs/INFORME_ENTREGA_2026-11-30.md`.
+- **Recursos de la segunda colección (`09_docs/Visual_Audio_Enhancements/`):**
+  - Integrados: barrera de Kael en bucle con apertura y cierre, medias lunas de los tajos, máscara de fundido para la desaparición de Cero, rugido del Centinela, respiración de la Madre y acentos de agua, hojas y viento.
+  - Descartados: rugido de 7 s, respiración de 0,67 s, humo, máscaras de ruido y Shader Graph (importa sin errores, pero no hace falta).
+- **Kael:**
+  - `KaelWardVfx2D`: la burbuja dura exactamente lo que la barrera y se dibuja detrás de él.
+  - Sacrificio K5: nueva liberación de contención (`ContainmentRelease`) en lugar de la desintegración.
+- **Cero:** tajo verde ligero; en K3 se deshace en hebras (`SpriteMask` con `fx_melt`).
+- **Menús:**
+  - «PROBAR UN ACTO» solo en el Editor, builds de desarrollo o con `-innerabyss-actselect`.
+  - A acepta y B vuelve en los menús; Esc y B cierran Opciones, Créditos y ranuras; B cierra pantallas en el juego.
+  - Música del menú.
+- **Pruebas:** tests dirigidos en verde (nuevos `InnerAbyssDeliveryTests`: barrera, cortes, pausa con B y guardado completo con Continuar; final de Kael; efectos; música; mando). La suite completa se detuvo a petición del usuario y hay que repetirla.
+- **Rendimiento:** build con sonda, ya borrada: CPU de 7,1 a 8,1 ms por frame y 60 fps en 7 de 8 puntos; los tirones de unos 0,5 s coinciden con Windows bloqueado o la ventana sin foco.
+- **Build de entrega:** `InnerAbyss2D_Builds/Entrega_2026-11-30/`.
+- **Pendiente:** partida humana con mando físico, navegación de la build, escucha de los sonidos nuevos y repetir la suite.
+
 ## 6. Errores encontrados y corregidos
 
 | Fecha | Síntoma | Causa | Arreglo |
@@ -424,3 +442,10 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Pendiente:**
   - probarlo con un mando físico;
   - que el HUD y los avisos muestren los botones del mando.
+
+### 2026-11-30 — Pulido final y build de entrega
+- **Integrado:** barrera de Kael en bucle, medias lunas de los tajos, fundido orgánico de Cero y liberación de contención en el sacrificio de Kael. Además, rugido del Centinela, respiración de la Madre y acentos de ambiente.
+- **Menús y música:** menús con mando (A/B) y música del menú. «PROBAR UN ACTO» queda oculto en la build de entrega.
+- **Build:** build de entrega generada y arrancada (`InnerAbyss2D_Builds/Entrega_2026-11-30/`).
+- **Pruebas:** tests dirigidos en verde; la suite completa se detuvo y hay que repetirla.
+- **Detalle:** `09_docs/INFORME_ENTREGA_2026-11-30.md`.

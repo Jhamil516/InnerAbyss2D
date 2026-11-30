@@ -750,8 +750,30 @@
                                       },
                                       {
                                           "name":  "",
+                                          "id":  "d6c74c62-286e-4f61-b3bc-5f3513efd6e1",
+                                          "path":  "\u003cGamepad\u003e/buttonSouth",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "UI",
+                                          "action":  "Submit",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
                                           "id":  "d638e834-cc49-4ea2-8dc3-8b5831d1159f",
                                           "path":  "\u003cKeyboard\u003e/escape",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "UI",
+                                          "action":  "Cancel",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "9ea02e70-e886-447c-a230-b5bed021ac01",
+                                          "path":  "\u003cGamepad\u003e/buttonEast",
                                           "interactions":  "",
                                           "processors":  "",
                                           "groups":  "UI",

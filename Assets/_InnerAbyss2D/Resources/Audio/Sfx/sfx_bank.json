@@ -517,6 +517,26 @@
    "voices": 1,
    "bus": "sfx"
   },
+  "boss.roar.sentinel": {
+   "files": [
+    "Enhancements/Crimson_Sentinel/roar_02"
+   ],
+   "volume": 0.5,
+   "pitch": 0.04,
+   "gap": 0.3,
+   "voices": 1,
+   "bus": "sfx"
+  },
+  "boss.breath": {
+   "files": [
+    "Enhancements/Spore_Mother/ghostbreath"
+   ],
+   "volume": 0.45,
+   "pitch": 0.04,
+   "gap": 1.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
   "heartbeat.slow": {
    "files": [
     "Environments/Act_01/heartbeat_slow_0"
@@ -641,7 +661,9 @@
   },
   "accent.act1": {
    "files": [
-    "Environments/Act_01/heartbeat_slow_0"
+    "Environments/Act_01/heartbeat_slow_0",
+    "Enhancements/Act_01/loop_bubbles_02",
+    "Enhancements/Act_01/loop_water_02"
    ],
    "volume": 0.16,
    "pitch": 0.03,
@@ -652,7 +674,9 @@
   "accent.act2": {
    "files": [
     "Environments/Act_02/heartbeat_slow_reverb",
-    "Environments/Act_02/creak3"
+    "Environments/Act_02/creak3",
+    "Enhancements/Act_02/moving_leaves_stereo",
+    "Enhancements/Act_02/short_wind_sound"
    ],
    "volume": 0.15,
    "pitch": 0.06,

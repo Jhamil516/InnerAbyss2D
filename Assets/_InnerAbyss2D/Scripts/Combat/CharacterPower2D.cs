@@ -23,10 +23,12 @@ namespace InnerAbyss2D.Gameplay
         private InputAction abilityAction;
         private float cooldownRemaining;
         private float wardRemaining;
-        private PowerVfx2D wardEffect;
+        private KaelWardVfx2D wardEffect;
 
         public float CooldownNormalized => cooldown > 0f ? Mathf.Clamp01(cooldownRemaining / cooldown) : 0f;
         public bool IsWardActive => wardRemaining > 0f;
+        /// <summary>The barrier's look while it lasts (null when the ward is off). Tests read it.</summary>
+        public KaelWardVfx2D WardEffect => wardEffect;
         public string AbilityName => PowerIds.DisplayName(PowerId);
         public string PowerId => identity != null && identity.Id == CharacterId.Kael ? PowerIds.KaelBarrier : PowerIds.CeroPulse;
         public float CooldownRemaining => cooldownRemaining;
@@ -306,8 +308,8 @@ namespace InnerAbyss2D.Gameplay
             var effectObject = new GameObject("Kael - Protective Ward VFX");
             effectObject.transform.SetParent(transform, false);
             effectObject.transform.localPosition = new Vector3(0f, .65f, .15f);
-            wardEffect = effectObject.AddComponent<PowerVfx2D>();
-            wardEffect.Play(kaelWardSprite, new Color(1f, .68f, .76f, .8f), new Vector2(2.4f, 2.4f), duration, true);
+            wardEffect = effectObject.AddComponent<KaelWardVfx2D>();   // the cyan bubble for the whole duration
+            wardEffect.Play(kaelWardSprite, duration);
         }
 
         private void PlayEffect(Sprite sprite, Color tint, Vector2 size, float duration, Vector3 position, bool attached)

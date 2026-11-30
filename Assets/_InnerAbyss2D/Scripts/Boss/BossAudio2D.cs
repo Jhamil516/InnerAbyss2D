@@ -6,7 +6,7 @@ namespace InnerAbyss2D.Gameplay
 {
     public enum BossCue2D { Roar, Growl, Windup, Impact, WallImpact, Swoosh, Step, Charge, Burst, Orb, Hiss, Hurt, Parry, Stun, PhaseShift, Death, Heartbeat, Swell, Chime,
                             BladeShing, BladeWhoosh, GuardianVoice, GuardianCry, GuardRing, GuardianDeath,
-                            HopeChord, FriendshipPhrase }
+                            HopeChord, FriendshipPhrase, SentinelRoar }
 
     /// <summary>
     /// Original procedural audio for the Crimson Sentinel (no third-party samples): every cue is
@@ -110,6 +110,7 @@ namespace InnerAbyss2D.Gameplay
                 { BossCue2D.Charge, ("energy.surge", .6f, .9f, false) },
                 { BossCue2D.PhaseShift, ("boss.phase", 1f, 1f, false) },
                 { BossCue2D.Death, ("boss.death", 1f, 1f, false) },
+                { BossCue2D.SentinelRoar, ("boss.roar.sentinel", 1f, .9f, false) },   // a creature roar over the synthesised one
             };
 
         /// <summary>The library sample a cue plays (null: synthesised only). Tests read it.</summary>
@@ -165,6 +166,7 @@ namespace InnerAbyss2D.Gameplay
         private void Build()
         {
             cues[BossCue2D.Roar] = Roar("Sentinel roar", 1.6f, 70f, 1f);
+            cues[BossCue2D.SentinelRoar] = cues[BossCue2D.Roar];
             cues[BossCue2D.Growl] = Roar("Sentinel growl", .7f, 55f, .55f);
             cues[BossCue2D.Windup] = Rise("Wind-up creak", .55f, 90f, 260f, .5f);
             cues[BossCue2D.Charge] = Rise("Energy gather", .6f, 140f, 520f, .55f);

@@ -41,7 +41,10 @@ namespace InnerAbyss2D.Gameplay
         private CharacterCameraTarget2D cam;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { Instance = null; Speed = 1f; }
+        private static void ResetStatics() { Instance = null; Speed = 1f; MeltProgress = -1f; ReleaseProgress = -1f; }
+
+        /// <summary>Progress (0..1) of Cero's melt and of Kael's release while they play, -1 otherwise (tests capture them).</summary>
+        public static float MeltProgress = -1f, ReleaseProgress = -1f;
 
         public static FinalEnding2D Play(FinalDuel2D duel)
         {
@@ -93,6 +96,9 @@ namespace InnerAbyss2D.Gameplay
             if (Finished || skipped) return;
             skipped = true;
             StopAllCoroutines();
+            if (releaseBubble != null) Destroy(releaseBubble);
+            if (meltObject != null) Destroy(meltObject);
+            MeltProgress = ReleaseProgress = -1f;
             var ui = FindAnyObjectByType<AbyssUiRoot>();
             if (ui != null) for (int i = 0; i < 20 && ui.Dialogue.IsOpen; i++) ui.Dialogue.Skip();
             ui?.Cinema?.End();
@@ -540,7 +546,7 @@ namespace InnerAbyss2D.Gameplay
             Shot("k5_storm", 2.8f);
             yield return W(2.4f);
             screen?.ClearShots();
-            yield return Dissolve(kael, 4.2f, CyanTone);                              // he is given to it, entirely
+            yield return ContainmentRelease(kael, 4.2f);                              // he is given to it, entirely
             Shot("k5_dissolve", 3.4f, null, "spores");
             yield return W(3.0f);
             screen?.Veil(1f, .6f, true);
@@ -650,17 +656,71 @@ namespace InnerAbyss2D.Gameplay
             cinema?.CloseUp(Face("dolor"), AbyssCinemaOverlay.Side.Right, 700f, false, 2.2f);
             yield return W(1.8f);
             cinema?.Clear();
-            // 5 · the particles rise slowly  6 · nothing is left
+            // 5 · the particles rise slowly  6 · nothing is left: the body thins into strands, like tissue letting go
+            // (a melt mask over the figure), while the green motes rise
             Fx2D.Play("fx_disintegrate", at + Vector2.up * 1.1f, 2.2f, new Color(.6f, 1f, .6f, .85f), order: 62, speed: .45f * Speed, drift: new Vector2(0f, .4f));
+            var melt = BeginMelt(m, out var meltFrames);
+            meltObject = melt != null ? melt.gameObject : null;
             for (float t = 0f; t < 3.6f; t += Time.deltaTime * Speed)
             {
                 float u = t / 3.6f;
-                fade(Mathf.Lerp(.62f, 0f, u), 0f);
+                if (melt != null) { melt.sprite = meltFrames[Mathf.Min(meltFrames.Length - 1, (int)(u * meltFrames.Length))]; MeltProgress = u; }
+                fade(melt != null ? Mathf.Lerp(.62f, .3f, u) : Mathf.Lerp(.62f, 0f, u), 0f);
                 if (Random.value < .7f)
                     BossVfx2D.Sparks(at + new Vector2(Random.Range(-.5f, .5f), Random.Range(.3f, 2.2f) + u * 1.5f), Random.value < .5f ? Green : Color.white, 2);
                 yield return null;
             }
+            EndMelt(m, melt);
+            MeltProgress = -1f;
             Hide(m);
+        }
+
+        private GameObject releaseBubble, meltObject;
+
+        /// <summary>Last melt mask frame used (tests).</summary>
+        public static int MeltFramesShown { get; private set; }
+
+        /// <summary>
+        /// A melt mask (Resources/Fx/fx_melt, CC0 transition frames, whole to nothing) over the figure: only what is
+        /// inside it stays drawn. It lives in the rig's sorting group, so it touches nobody else. Null without the sheet.
+        /// </summary>
+        private static SpriteMask BeginMelt(CharacterMotor2D m, out Sprite[] frames)
+        {
+            frames = null;
+            var sheet = Fx2D.Get("fx_melt");
+            var rig = m.GetComponent<CutoutRig2D>();
+            if (sheet == null || sheet.Frames.Length == 0 || rig == null || rig.Sorting == null) return null;
+            // the body only: parts near the character (a stray renderer far away must not stretch the mask)
+            Vector2 root = m.transform.position;
+            Bounds b = default;
+            bool any = false;
+            foreach (var r in rig.Renderers)
+            {
+                if (r == null || !r.enabled || r.sprite == null || Vector2.Distance(r.bounds.center, root + Vector2.up) > 2.2f) continue;
+                if (!any) b = r.bounds; else b.Encapsulate(r.bounds);
+                any = true;
+            }
+            if (!any) b = new Bounds(root + Vector2.up, new Vector3(1f, 2f, 0f));
+            frames = sheet.Frames;
+            var go = new GameObject("Melt mask");
+            go.transform.position = new Vector3(b.center.x, b.center.y, 0f);
+            go.transform.localScale = Vector3.one * Mathf.Clamp(Mathf.Max(b.size.x, b.size.y) * 1.15f, 1.6f, 3.2f);   // one cell is one unit
+            go.transform.SetParent(rig.Sorting.transform, true);
+            var mask = go.AddComponent<SpriteMask>();
+            mask.sprite = frames[0];
+            mask.alphaCutoff = .45f;
+            foreach (var r in rig.Renderers) if (r != null) r.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            MeltFramesShown = 0;
+            return mask;
+        }
+
+        private static void EndMelt(CharacterMotor2D m, SpriteMask mask)
+        {
+            if (mask == null) return;
+            MeltFramesShown = System.Array.IndexOf(Fx2D.Get("fx_melt").Frames, mask.sprite) + 1;
+            var rig = m.GetComponent<CutoutRig2D>();
+            if (rig != null) foreach (var r in rig.Renderers) if (r != null) r.maskInteraction = SpriteMaskInteraction.None;
+            Destroy(mask.gameObject);
         }
 
         // ------------------------------------------------------------------ helpers
@@ -731,6 +791,81 @@ namespace InnerAbyss2D.Gameplay
                     BossVfx2D.Sparks((Vector2)m.transform.position + new Vector2(Random.Range(-.5f, .5f), Random.Range(.2f, 2f)), tone, 2);
                 yield return null;
             }
+            Hide(m);
+        }
+
+        /// <summary>Releases of the containment played (tests).</summary>
+        public static int ContainmentReleases { get; private set; }
+
+        /// <summary>
+        /// Kael's sacrifice: not the dissolution of the other ending in another colour, but all his containment given at
+        /// once. His barrier rises round him (the gate and the looping bubble, CC0), his body turns to cyan light, the
+        /// barrier folds into a line and the energy goes out in widening rings.
+        /// </summary>
+        private IEnumerator ContainmentRelease(CharacterMotor2D m, float seconds)
+        {
+            ContainmentReleases++;
+            var rig = m.GetComponent<CutoutRig2D>();
+            Vector2 c = (Vector2)m.transform.position + Vector2.up * 1.1f;
+            var light = new Color(.72f, 1f, 1f);
+            var loop = Fx2D.Get("fx_ward_loop");
+            SpriteRenderer bubble = null;
+            if (loop != null && loop.Frames.Length > 0)
+            {
+                var go = new GameObject("Containment bubble");
+                go.transform.position = c;
+                bubble = go.AddComponent<SpriteRenderer>();
+                if (Fx2D.Material != null) bubble.sharedMaterial = Fx2D.Material;
+                bubble.sortingLayerName = Fx2D.CharactersLayer;
+                bubble.sortingOrder = 58;
+                releaseBubble = go;
+            }
+            System.Action<Color, float> body = (tint, alpha) =>
+            {
+                if (rig == null) return;
+                foreach (var r in rig.Renderers) if (r != null) r.color = new Color(tint.r, tint.g, tint.b, alpha);
+            };
+            float gather = seconds * .62f, release = seconds - gather;
+            // 1 · the barrier rises and closes round him; the body fills with cyan light
+            Sfx2D.PlayAt("kael.barrier", c, 1f, .85f);
+            Sfx2D.PlayAt("energy.surge", c, .9f);
+            Fx2D.Play("fx_ward_open", c + Vector2.down * 1f, 5.4f, new Color(CyanTone.r, CyanTone.g, CyanTone.b, .7f), order: 57, speed: .8f * Speed);
+            for (float t = 0f; t < gather; t += Time.deltaTime * Speed)
+            {
+                float u = t / gather;
+                ReleaseProgress = u * .62f;
+                body(Color.Lerp(Color.white, light, u), 1f);
+                if (bubble != null)
+                {
+                    bubble.sprite = loop.Frames[(int)(t * loop.Fps) % loop.Frames.Length];
+                    bubble.transform.localScale = Vector3.one * Mathf.Lerp(1.2f, 3.4f, Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, u * 1.6f))) * (1f + .04f * Mathf.Sin(t * 10f));
+                    bubble.color = new Color(.55f, 1f, 1f, Mathf.Lerp(.2f, 1f, u));
+                }
+                if (Random.value < .45f) BossVfx2D.Sparks(c + Random.insideUnitCircle * 1.4f, Random.value < .6f ? CyanTone : Color.white, 1);
+                yield return null;
+            }
+            // 2 · the release: the barrier folds into a line, the energy goes out, nothing of him is left
+            Sfx2D.PlayAt("energy.release", c, 1f, .8f);
+            Fx2D.Play("fx_ward_close", c + Vector2.down * 1f, 5.4f, new Color(CyanTone.r, CyanTone.g, CyanTone.b, .85f), order: 59, speed: 1.1f * Speed);
+            Fx2D.Play("fx_glow", c, 3.2f, light, order: 60, flash: true);
+            for (int i = 0; i < 3; i++) Fx2D.Play("fx_wave", c, 4f + i * 3.5f, new Color(CyanTone.r, CyanTone.g, CyanTone.b, .8f - i * .2f), order: 59, speed: (.9f - i * .2f) * Speed);
+            BossVfx2D.Ring(c, CyanTone, 9f, 1.2f, false);
+            for (float t = 0f; t < release; t += Time.deltaTime * Speed)
+            {
+                float u = t / release;
+                ReleaseProgress = .62f + u * .38f;
+                body(Color.Lerp(light, Color.white, u), Mathf.Clamp01(1f - u * 1.7f));
+                if (bubble != null)
+                {
+                    bubble.sprite = loop.Frames[(int)((gather + t) * loop.Fps) % loop.Frames.Length];
+                    bubble.transform.localScale = Vector3.one * Mathf.Lerp(3.4f, 11f, 1f - (1f - u) * (1f - u));
+                    bubble.color = new Color(.55f, 1f, 1f, 1f - u);
+                }
+                if (Random.value < .6f) BossVfx2D.Sparks(c + Random.insideUnitCircle * (1f + u * 4f), CyanTone, 2);
+                yield return null;
+            }
+            if (bubble != null) Destroy(bubble.gameObject);
+            ReleaseProgress = -1f;
             Hide(m);
         }
 

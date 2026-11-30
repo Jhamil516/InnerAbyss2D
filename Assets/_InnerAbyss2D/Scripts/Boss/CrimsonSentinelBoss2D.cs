@@ -207,7 +207,7 @@ namespace InnerAbyss2D.Gameplay
             introFull = full;
             FaceTarget();
             Enter(BossState2D.Intro, full ? 2.3f : 1.1f);
-            BossAudio2D.Play(BossCue2D.Roar, .2f + (full ? .45f : .05f));
+            BossAudio2D.Play(BossCue2D.SentinelRoar, .2f + (full ? .45f : .05f));
         }
 
         /// <summary>Test/debug hook: starts a specific attack now (faces the target first).</summary>
@@ -638,7 +638,7 @@ namespace InnerAbyss2D.Gameplay
             switch (Attack)
             {
                 case SentinelAttack2D.Slam: DoSlamImpact(); break;
-                case SentinelAttack2D.Charge: BossAudio2D.Play(BossCue2D.Roar, .1f); break;
+                case SentinelAttack2D.Charge: BossAudio2D.Play(BossCue2D.SentinelRoar, .1f); break;
                 case SentinelAttack2D.Jump: Launch(); break;
                 case SentinelAttack2D.Burst: DoBurst(); break;
                 case SentinelAttack2D.Orbs: for (int i = 0; i < orbCount; i++) LaunchOrb(orbTargets[i], i * .06f); BossAudio2D.Play(BossCue2D.Orb); break;
@@ -791,7 +791,7 @@ namespace InnerAbyss2D.Gameplay
                 BossVfx2D.Shards(c, 0, 28);
                 BossVfx2D.Ring(c, new Color(1f, .55f, .45f, 1f), 7f, .5f, false);
                 BossCamera2D.Shake(.5f, .45f);
-                BossAudio2D.Play(BossCue2D.Roar, .35f);
+                BossAudio2D.Play(BossCue2D.SentinelRoar, .35f);
                 BossAudio2D.SetCombatMusic(2);
                 GetComponent<BossRigAnimator2D>()?.SetPhaseTwo(true, true);
                 PhaseTwoRevealed?.Invoke();

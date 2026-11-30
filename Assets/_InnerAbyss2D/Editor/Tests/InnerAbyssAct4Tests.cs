@@ -1461,9 +1461,13 @@ namespace InnerAbyss2D.EditorTests
             string lastStage = null;
             Sprite lastPlate = null;
             Sprite lastShot = null, lastClose = null;
+            int meltShots = 0, releaseShots = 0;
             for (float end = Time.realtimeSinceStartup + 300f; Time.realtimeSinceStartup < end && !ending.Finished;)
             {
                 var ui = Ui;
+                // the two new effects, half-way: Cero's melt (route of Kael, K3) and Kael's release (K5)
+                if (FinalEnding2D.MeltProgress > (meltShots == 0 ? .3f : .7f) && meltShots < 2) Capture($"{prefix}_melt_{meltShots++}");
+                if (FinalEnding2D.ReleaseProgress > (releaseShots == 0 ? .45f : .75f) && releaseShots < 2) Capture($"{prefix}_release_{releaseShots++}");
                 if (ui != null && ui.Dialogue.IsOpen) { yield return RawFrames(.1f); if (ui.Dialogue.IsOpen) ui.Dialogue.Skip(); }
                 if (ending.Stage != lastStage) { lastStage = ending.Stage; yield return RawFrames(.25f); Capture($"{prefix}_{lastStage}"); }
                 var plate = ui != null && ui.Ending != null ? ui.Ending.CurrentPlate : null;
@@ -1619,10 +1623,15 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(.5f);
             var cero = director.Cero;
             var kael = director.Kael;
+            int releasesBefore = FinalEnding2D.ContainmentReleases;
             yield return WatchEnding(kael, "act4_end_kael");
             var ending = FinalEnding2D.Instance;
             Assert.IsTrue(ending.Finished);
             CollectionAssert.AreEqual(new[] { "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8" }, ending.Stages, "the eight scenes in order");
+            Assert.GreaterOrEqual(FinalEnding2D.MeltFramesShown, 14, "Cero thins into strands to the last melt frame");
+            Assert.Greater(FinalEnding2D.ContainmentReleases, releasesBefore, "Kael's sacrifice is the release of the containment, not the dissolve");
+            Assert.IsNull(GameObject.Find("Containment bubble"), "nothing of the release is left over");
+            Assert.IsNull(GameObject.Find("Melt mask"));
             yield return MusicExpect.Context(MusicContext2D.EndingKaelEpilogue, "km_rains_will_fall");   // the epilogue (K6-K8)
             Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 24, "the storyboard: the encounter, the dissolve, the sacrifice, the organism, the scientists");
             Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 7, "the faces of Kael and the memory of the Act I");

@@ -46,7 +46,7 @@ namespace InnerAbyss2D.Gameplay
         // accepted file names per context, first found wins (one file per track: reused tracks share the same name)
         private static readonly Dictionary<MusicContext2D, string[]> Tracks = new Dictionary<MusicContext2D, string[]>
         {
-            { MusicContext2D.Menu, new[] { "echoes_of_the_past", "menu" } },
+            { MusicContext2D.Menu, new[] { "km_cryptic_sorrow", "echoes_of_the_past", "menu" } },   // reused: no new download
             { MusicContext2D.ActOne, new[] { "km_long_road_ahead", "dark_cavern_ambient_002", "act1" } },
             { MusicContext2D.ActOneDiscovery, new[] { "km_ascending_the_vale" } },
             { MusicContext2D.ForestBreath, new[] { "km_ascending_the_vale", "forest_2_0", "forest_2", "act2_forest" } },

@@ -30,6 +30,10 @@ namespace InnerAbyss2D.UI
         private GameObject overlay;
         private GameObject lastSelected;
 
+        /// <summary>«PROBAR UN ACTO» (testing aid): in the Editor, in development builds, or with -innerabyss-actselect.</summary>
+        public static bool ActSelectAvailable =>
+            Application.isEditor || Debug.isDebugBuild || Array.IndexOf(Environment.GetCommandLineArgs(), "-innerabyss-actselect") >= 0;
+
         public static AbyssMainMenu Create()
         {
             var canvas = AbyssTheme.CreateCanvas("[INNER ABYSS] Main menu", 100);
@@ -84,13 +88,17 @@ namespace InnerAbyss2D.UI
             endingsLine = AbyssTheme.TextAt("Endings seen", column, EndingsProfile.Summary(), 18, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                 new Vector2(0, -266), new Vector2(520, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
             marker = AbyssTheme.Image("Selection leaf", column, "icon_leaf", new Vector2(.5f, .5f), new Vector2(-250, 220), new Vector2(46, 46)).rectTransform;
-            // TEMPORARY testing aid: start at any act (test slot only)
-            actSelectButton = AbyssTheme.Button("Act select (test)", root, "PROBAR UN ACTO", new Vector2(360, 56), OpenActSelect);
-            var asRt = actSelectButton.GetComponent<RectTransform>();
-            asRt.anchorMin = asRt.anchorMax = new Vector2(1f, 0f);
-            asRt.anchoredPosition = new Vector2(-220, 52);
-            AbyssTheme.TextAt("Act select note", root, "modo de pruebas · usa la ranura de pruebas", 15, false, new Vector2(1f, 0f), new Vector2(.5f, .5f),
-                new Vector2(-220, 16), new Vector2(380, 22), TextAlignmentOptions.Center, new Color(1f, 1f, 1f, .4f));
+            // testing aid: start at any act (test slot only). Kept for the Editor, development builds and the
+            // -innerabyss-actselect switch; the delivery build does not show it
+            if (ActSelectAvailable)
+            {
+                actSelectButton = AbyssTheme.Button("Act select (test)", root, "PROBAR UN ACTO", new Vector2(360, 56), OpenActSelect);
+                var asRt = actSelectButton.GetComponent<RectTransform>();
+                asRt.anchorMin = asRt.anchorMax = new Vector2(1f, 0f);
+                asRt.anchoredPosition = new Vector2(-220, 52);
+                AbyssTheme.TextAt("Act select note", root, "modo de pruebas · usa la ranura de pruebas", 15, false, new Vector2(1f, 0f), new Vector2(.5f, .5f),
+                    new Vector2(-220, 16), new Vector2(380, 22), TextAlignmentOptions.Center, new Color(1f, 1f, 1f, .4f));
+            }
             AbyssTheme.TextAt("Footer", root, "INNER ABYSS · Unity 6 · Arte de interfaz provisional", 16, false, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30, 20), new Vector2(700, 24), TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .35f));
 
             var fade = AbyssTheme.Image("Fader", root, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, Color.black);
@@ -152,6 +160,8 @@ namespace InnerAbyss2D.UI
                 if (a.y > 1.05f) a = new Vector2(UnityEngine.Random.value, -.05f);
                 motes[i].anchorMin = motes[i].anchorMax = a;
             }
+            // back: Esc on the keyboard or B / circle on a gamepad closes the open panel (its own «VOLVER»)
+            if (overlay != null && AbyssTheme.BackPressed() && AbyssTheme.InvokeBack(overlay)) return;
             if (overlay == null && EventSystem.current != null)
             {
                 var selected = EventSystem.current.currentSelectedGameObject;

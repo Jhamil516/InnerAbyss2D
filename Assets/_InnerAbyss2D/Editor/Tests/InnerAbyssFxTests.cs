@@ -44,8 +44,8 @@ namespace InnerAbyss2D.EditorTests
                     files++;
                 }
             }
-            var imported = Directory.GetFiles(SfxFolder, "*.*", SearchOption.AllDirectories).Where(p => p.EndsWith(".ogg") || p.EndsWith(".wav") || p.EndsWith(".mp3")).ToList();
-            Assert.AreEqual(84, imported.Count, "84 library sounds imported (2 left out: 4.7 s and 5 s takes that cannot be cut without conversion)");
+            var imported = Directory.GetFiles(SfxFolder, "*.*", SearchOption.AllDirectories).Where(p => p.EndsWith(".ogg") || p.EndsWith(".wav") || p.EndsWith(".mp3") || p.EndsWith(".flac")).ToList();
+            Assert.AreEqual(84 + 6, imported.Count, "84 library sounds (2 left out: 4.7 s and 5 s takes that cannot be cut without conversion) + 6 of the second collection");
             foreach (var path in imported)
             {
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));
@@ -54,7 +54,8 @@ namespace InnerAbyss2D.EditorTests
                 bool bed = path.Contains("Environments") || path.Contains("computerNoise");
                 Assert.AreEqual(bed ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad, importer.defaultSampleSettings.loadType, path);
             }
-            foreach (var sheet in new[] { "fx_puff", "fx_flash", "fx_blast", "fx_wave", "fx_ringspark", "fx_burst", "fx_sparks", "fx_glow", "fx_splash", "fx_column", "fx_slash", "fx_disintegrate", "fx_bubbles" })
+            foreach (var sheet in new[] { "fx_puff", "fx_flash", "fx_blast", "fx_wave", "fx_ringspark", "fx_burst", "fx_sparks", "fx_glow", "fx_splash", "fx_column", "fx_slash", "fx_disintegrate", "fx_bubbles",
+                                              "fx_ward_loop", "fx_ward_open", "fx_ward_close", "fx_cut", "fx_melt" })
             {
                 var s = Fx2D.Get(sheet);
                 Assert.NotNull(s, sheet);
@@ -66,6 +67,10 @@ namespace InnerAbyss2D.EditorTests
             foreach (BossCue2D cue in new[] { BossCue2D.Step, BossCue2D.Impact, BossCue2D.Parry, BossCue2D.Hiss, BossCue2D.Death, BossCue2D.PhaseShift })
                 Assert.NotNull(BossAudio2D.SampleOf(cue), "boss cue with a recorded sample: " + cue);
             Assert.IsNull(BossAudio2D.SampleOf(BossCue2D.Roar), "the voices stay the original synthesis");
+            Assert.AreEqual("boss.roar.sentinel", BossAudio2D.SampleOf(BossCue2D.SentinelRoar), "the Sentinel's roar layers a creature roar");
+            Assert.AreEqual(33, Fx2D.Get("fx_ward_loop").Frames.Length, "the whole forcefield loop");
+            Assert.AreEqual(15, Fx2D.Get("fx_melt").Frames.Length, "the whole melt transition");
+            Assert.AreEqual(6, Fx2D.Get("fx_cut").Frames.Length, "six crescents");
             Debug.Log($"[Fx] {ids.Count} cues, {files} file references, {imported.Count} sounds imported");
         }
         // ------------------------------------------------------------------ in play
