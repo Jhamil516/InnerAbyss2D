@@ -79,7 +79,7 @@ Los originales no se tocaron. `prepare_fx.py` genera las hojas y copia los audio
     - Queda una segunda fuente de energía, solo con fps muy altos (200 fps en batchmode). Con el cuerpo quieto, la punta gana velocidad poco a poco y a veces sube hasta la raíz. La misma simulación fuera de Unity es estable, así que la causa sigue sin identificarse.
     - El test no se ha aflojado. Con la versión final pasó 2 de 5 veces. Un intento de integrar la cuerda a 60 Hz fijos no dio una mejora medible y se descartó.
     - A 60 fps, con sincronía vertical, no se ha observado; falta comprobarlo en la build con un monitor de alta frecuencia.
-- **La build de entrega es anterior a estas correcciones.** Solo afectan a la animación de los tentáculos y a un test; no cambian el juego.
+- **Build:** la de entrega regenerada el 01/12 (`Entrega_2026-12-01`, §7) incluye estas correcciones.
 - **Tests dirigidos en verde el 30/11** (sobre el código final o casi final):
   - `InnerAbyssInputTests`, `Fx_BanksLoadWithTheirImportSettings`, `Fx_GameplayFeedbackFollowsRealEvents`;
   - `Music_EachTrackImportedOnceStreamedAndMapped`, `Music_FollowsActsRoomsPauseDeathVolumeAndMenu`;
@@ -114,7 +114,10 @@ Los originales no se tocaron. `prepare_fx.py` genera las hojas y copia los audio
 
 ## 7. Build de Windows
 
-- **Ubicación:** `A:/Unity_Projects/InnerAbyss2D_Builds/Entrega_2026-11-30/InnerAbyss2D.exe`, 563 MB. La build anterior en `Windows/` no se tocó.
+- **Ubicación (build de entrega vigente):** `A:/Unity_Projects/InnerAbyss2D_Builds/Entrega_2026-12-01/InnerAbyss2D.exe`, 563 MB, generada desde el commit `e00a4d8` con la corrección de los tentáculos.
+  - `Build Finished, Result: Success`, con `manifest` y `lock` restaurados idénticos.
+  - Arranca en D3D12 y carga las escenas sin excepciones en `Player.log`. Sigue viva a los 20 s.
+- **Builds anteriores conservadas sin tocar:** `Entrega_2026-11-30/` (desde `74bec8e`, descrita abajo) y `Windows/`.
 - **Resultado:** `Build Finished, Result: Success`. Escenas: SC_Boot, SC_MainMenu y SC_Act1_Prototype. Incluye los cambios del mando. `manifest` y `lock` restaurados idénticos.
 - **Arranque:** el ejecutable inicia en D3D12 (RTX 3050), carga las escenas sin excepciones (`Player.log`) y sigue vivo.
 - **No se pudo comprobar:** la navegación interactiva. Windows estaba bloqueado: la captura muestra la pantalla de bloqueo y el sistema denegó las pulsaciones. Falta comprobarla en persona.

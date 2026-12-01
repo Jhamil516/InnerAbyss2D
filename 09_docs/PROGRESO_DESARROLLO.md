@@ -20,7 +20,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario del Pulso** | ✅ implementado (8 de 8) · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Suite completa 55/55 y build de Windows. Falta la prueba humana. |
 | Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Desde el 30/11 el menú usa «Cryptic Sorrow» (reutilizada). Falta la escucha humana de la mezcla. |
-| Build Windows | ✅ build de entrega (2026-11-30) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-11-30\InnerAbyss2D.exe` (fuera del repo): Success, arranca sin errores. La build anterior (`Windows\`) no se tocó. Falta la navegación comprobada en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
+| Build Windows | ✅ build de entrega (2026-12-01) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-01\InnerAbyss2D.exe` (fuera del repo), desde `e00a4d8`: Success, arranca sin errores. Se conservan las anteriores (`Entrega_2026-11-30\` y `Windows\`). Falta la navegación comprobada en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
 
@@ -355,7 +355,7 @@ Encargo «Pulido final, integración selectiva y build de entrega». Punto de re
     - Corregido el latigazo al girarse: la cuerda ahora se refleja con el sprite.
     - Queda una fuente sin identificar.
 - **Rendimiento:** build con sonda, ya borrada: CPU de 7,1 a 8,1 ms por frame y 60 fps en 7 de 8 puntos; los tirones de unos 0,5 s coinciden con Windows bloqueado o la ventana sin foco.
-- **Build de entrega:** `InnerAbyss2D_Builds/Entrega_2026-11-30/`.
+- **Build de entrega:** `InnerAbyss2D_Builds/Entrega_2026-12-01/`, regenerada con la corrección de los tentáculos. Se conserva la del 30/11.
 - **Pendiente:** partida humana con mando físico, navegación de la build y escucha de los sonidos nuevos. Revisar los tentáculos del parásito con un monitor de 144 Hz o más.
 
 ## 6. Errores encontrados y corregidos

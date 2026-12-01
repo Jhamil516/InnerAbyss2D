@@ -110,7 +110,7 @@ Prioridades: **P0** bloquea el recorrido m?nimo/entrega; **P1** forma parte de l
 | ID | Descripci?n | Prioridad | Dependencias | Criterio de aceptaci?n | Estado |
 |---|---|---|---|---|---|
 | F10-01 | Prueba de recorrido completo, regresi?n, guardado y ambos desenlaces. | P0 | F7-04, F8-02, F9-01 | Lista de pruebas pasa sin bloqueos; no hay errores cr?ticos en Console; defectos restantes est?n documentados. | En progreso · suite completa del 30/11: 65/67; test de enemigos del Acto I corregido; test de tentáculos intermitente con fps muy altos (previo a la entrega, causa parcial corregida); falta el recorrido humano completo |
-| F10-02 | Build Windows, revisi?n de controles, rendimiento y licencias. | P0 | F10-01 | Build limpia inicia y completa recorrido en Windows; cr?ditos/licencias y configuraci?n de entrega revisados. | En progreso · build de entrega del 30/11 generada (Success) y arrancada sin errores; falta navegación verificada en persona, recorrido humano y mando físico |
+| F10-02 | Build Windows, revisi?n de controles, rendimiento y licencias. | P0 | F10-01 | Build limpia inicia y completa recorrido en Windows; cr?ditos/licencias y configuraci?n de entrega revisados. | En progreso · build de entrega del 01/12 (`Entrega_2026-12-01`, desde e00a4d8) generada (Success) y arrancada sin errores; falta navegación verificada en persona, recorrido humano y mando físico |
 
 ## Vertical Slice — Primera versión jugable del Acto I
 
