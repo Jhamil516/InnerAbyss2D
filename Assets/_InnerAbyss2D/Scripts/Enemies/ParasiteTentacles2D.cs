@@ -46,7 +46,7 @@ namespace InnerAbyss2D.Gameplay
         private IAnimatedEnemy2D source;
         private CombatHealth2D health;
         private Vector2 lastBody;
-        private float fade = 1f, flail;
+        private float fade = 1f, flail, lastFacingSign;
 
         public int Count => ropes.Count;
         /// <summary>World position of a tentacle tip (tests / VFX).</summary>
@@ -165,10 +165,30 @@ namespace InnerAbyss2D.Gameplay
             Vector2 bodyVel = (body - lastBody) / dt;
             lastBody = body;
             float facing = Mathf.Sign(visual.lossyScale.x) * -1f;   // art faces left: +scale = facing left
+            // turning round mirrors the bell, so the roots jump to the other side in one frame; Verlet read that
+            // jump as speed (jump / dt: ~25 u/s at 200 fps) and flung the tentacles out sideways. Mirror the
+            // ropes with the sprite instead.
+            float sign = Mathf.Sign(visual.lossyScale.x);
+            if (lastFacingSign != 0f && sign != lastFacingSign)
+            {
+                float pivot = visual.position.x;
+                foreach (var r in ropes)
+                    for (int i = 0; i < Nodes; i++)
+                    {
+                        r.P[i].x = 2f * pivot - r.P[i].x;
+                        r.Prev[i].x = 2f * pivot - r.Prev[i].x;
+                    }
+            }
+            lastFacingSign = sign;
 
             foreach (var rope in ropes)
             {
                 Vector2 root = visual.TransformPoint(rope.Def.Root);
+                // teleport (spawn placement, respawn, scripted move): carry the whole rope along instead of
+                // letting the length constraint yank the chain across the gap into a long whip
+                Vector2 jump = root - rope.P[0];
+                if (jump.sqrMagnitude > 1f)
+                    for (int i = 0; i < Nodes; i++) { rope.P[i] += jump; rope.Prev[i] += jump; }
                 rope.P[0] = rope.Prev[0] = root;
                 // buoyant medium: weak gravity, viscous drag, a swimming undulation that grows toward
                 // the tip and calms down when the body moves fast (the motion drags the tentacles)

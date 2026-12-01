@@ -348,10 +348,15 @@ Encargo «Pulido final, integración selectiva y build de entrega». Punto de re
   - «PROBAR UN ACTO» solo en el Editor, builds de desarrollo o con `-innerabyss-actselect`.
   - A acepta y B vuelve en los menús; Esc y B cierran Opciones, Créditos y ranuras; B cierra pantallas en el juego.
   - Música del menú.
-- **Pruebas:** tests dirigidos en verde (nuevos `InnerAbyssDeliveryTests`: barrera, cortes, pausa con B y guardado completo con Continuar; final de Kael; efectos; música; mando). La suite completa se detuvo a petición del usuario y hay que repetirla.
+- **Pruebas:**
+  - Suite completa del 30/11: 65/67, con todos los `InnerAbyssDeliveryTests` en verde.
+  - Test de enemigos del Acto I: corregido. Contaba como atascados a los enemigos dormidos fuera de cámara.
+  - Test de tentáculos del parásito: sigue intermitente con fps muy altos; ya lo era antes de la entrega.
+    - Corregido el latigazo al girarse: la cuerda ahora se refleja con el sprite.
+    - Queda una fuente sin identificar.
 - **Rendimiento:** build con sonda, ya borrada: CPU de 7,1 a 8,1 ms por frame y 60 fps en 7 de 8 puntos; los tirones de unos 0,5 s coinciden con Windows bloqueado o la ventana sin foco.
 - **Build de entrega:** `InnerAbyss2D_Builds/Entrega_2026-11-30/`.
-- **Pendiente:** partida humana con mando físico, navegación de la build, escucha de los sonidos nuevos y repetir la suite.
+- **Pendiente:** partida humana con mando físico, navegación de la build y escucha de los sonidos nuevos. Revisar los tentáculos del parásito con un monitor de 144 Hz o más.
 
 ## 6. Errores encontrados y corregidos
 
@@ -447,5 +452,8 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Integrado:** barrera de Kael en bucle, medias lunas de los tajos, fundido orgánico de Cero y liberación de contención en el sacrificio de Kael. Además, rugido del Centinela, respiración de la Madre y acentos de ambiente.
 - **Menús y música:** menús con mando (A/B) y música del menú. «PROBAR UN ACTO» queda oculto en la build de entrega.
 - **Build:** build de entrega generada y arrancada (`InnerAbyss2D_Builds/Entrega_2026-11-30/`).
-- **Pruebas:** tests dirigidos en verde; la suite completa se detuvo y hay que repetirla.
+- **Pruebas:**
+  - Suite completa: 65/67.
+  - Test de enemigos: corregido.
+  - Tentáculos: intermitentes a fps muy altos, problema previo a la entrega y corregido en parte.
 - **Detalle:** `09_docs/INFORME_ENTREGA_2026-11-30.md`.

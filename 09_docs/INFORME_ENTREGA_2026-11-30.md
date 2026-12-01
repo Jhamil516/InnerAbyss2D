@@ -66,7 +66,20 @@ Los originales no se tocaron. `prepare_fx.py` genera las hojas y copia los audio
 
 ## 6. Pruebas automáticas (Unity 6000.5.5f1, batchmode)
 
-- **Suite completa:** se lanzó tras la build y **se detuvo a petición del usuario** cuando iba por los primeros tests del Acto I. Llegó a compilar todo el proyecto, tests incluidos, sin errores. La última suite completa en verde es la del 28/11 (63/63), anterior a estos cambios.
+- **Suite completa (30/11, sobre el commit de entrega `74bec8e`):** 65 de 67 en verde (75 min). Pasan los 3 tests de entrega, incluido el del menú con mando (A, B y cruceta), ambos finales, las huidas, los jefes, la música, los efectos y el guardado.
+- **Fallaron dos tests de enemigos.** Se repitieron sobre el código anterior a la entrega (`a411581`) en una copia aparte, ya borrada.
+  - **`Act1_PlacedEnemiesAreVisibleGroundedAndStable` (corregido):**
+    - Pasaba 2 de 2 antes de la entrega y fallaba 3 de 3 después, aunque la entrega no toca la IA.
+    - Causa: el test contaba como «atascado» el tiempo de los enemigos dormidos fuera de cámara (la optimización de 60 fps del 27/11), con hasta 110 s. Además, sumaba paradas sueltas en vez de medir una parada seguida. Los acentos de sonido nuevos cambian la secuencia aleatoria y destaparon el problema.
+    - Corrección del test: mide la racha continua más larga de un enemigo despierto. El límite de 2,5 s no cambia.
+    - Pasa en 7 ejecuciones seguidas.
+  - **`FloatingParasite_TentaclesAreArticulatedAndPhysical` (intermitente, ya lo era antes de la entrega):**
+    - Falla también sobre `a411581`, y las trazas del 27 y 28/11, cuando pasaba, ya mostraban los tentáculos agitándose.
+    - Causa encontrada y corregida en `ParasiteTentacles2D`: al girarse el parásito, las raíces saltaban 0,15 u en un frame y la integración Verlet lo convertía en un latigazo (unas 25 u/s a 200 fps). Ahora la cuerda se refleja con el sprite. También se arrastra entera en los teletransportes de más de 1 u.
+    - Queda una segunda fuente de energía, solo con fps muy altos (200 fps en batchmode). Con el cuerpo quieto, la punta gana velocidad poco a poco y a veces sube hasta la raíz. La misma simulación fuera de Unity es estable, así que la causa sigue sin identificarse.
+    - El test no se ha aflojado. Con la versión final pasó 2 de 5 veces. Un intento de integrar la cuerda a 60 Hz fijos no dio una mejora medible y se descartó.
+    - A 60 fps, con sincronía vertical, no se ha observado; falta comprobarlo en la build con un monitor de alta frecuencia.
+- **La build de entrega es anterior a estas correcciones.** Solo afectan a la animación de los tentáculos y a un test; no cambian el juego.
 - **Tests dirigidos en verde el 30/11** (sobre el código final o casi final):
   - `InnerAbyssInputTests`, `Fx_BanksLoadWithTheirImportSettings`, `Fx_GameplayFeedbackFollowsRealEvents`;
   - `Music_EachTrackImportedOnceStreamedAndMapped`, `Music_FollowsActsRoomsPauseDeathVolumeAndMenu`;
@@ -126,7 +139,8 @@ Los originales no se tocaron. `prepare_fx.py` genera las hojas y copia los audio
 
 ## 9. Pendientes conocidos
 
-- **Repetir la suite completa** (unos 80 min, con Unity cerrado) antes de dar la entrega por cerrada.
+- Test de tentáculos del parásito: intermitente con fps muy altos (ver §6). Origen anterior a la entrega; falta revisar a 144 Hz o más.
+- Después de las dos correcciones de enemigos no se volvió a pasar la suite completa; se repitieron los tests afectados.
 - Añadir a los créditos del juego los autores CC0 de la segunda colección (no es obligatorio en CC0). No se hizo para no cambiar código después de la build.
 
 - El HUD y los avisos muestran solo teclas (F, 1–3, «pulsa E»).

@@ -29,7 +29,8 @@ namespace InnerAbyss2D.EditorTests
             public int Flips, LastFacing;
             public readonly HashSet<string> States = new HashSet<string>();
             public bool Visible, Destroyed, SpawnedInRock;
-            public float StuckTime;
+            public float StuckTime;   // longest continuous stall while chasing (awake)
+            public float StuckStreak, StuckTotal;
             public Vector2 LastPos;
         }
 
@@ -90,7 +91,15 @@ namespace InnerAbyss2D.EditorTests
                 Vector2 p = t.Enemy.transform.position;
                 // stuck: chasing but not moving while the target is not within reach
                 bool chasing = t.Enemy.State == EnemyState2D.Chase;
-                if (chasing && (p - t.LastPos).sqrMagnitude < 1e-5f && Vector2.Distance(p, protagonist) > 2.2f) t.StuckTime += Time.fixedDeltaTime;
+                // an enemy asleep off-screen (WaveEnemy2D.Dormant, the 60 fps optimisation) keeps its last state by design;
+                // only a continuous stall while awake is a bug (the AI itself gives up after 1.2-1.4 s at a ledge or wall)
+                if (chasing && !t.Enemy.Dormant && (p - t.LastPos).sqrMagnitude < 1e-5f && Vector2.Distance(p, protagonist) > 2.2f)
+                {
+                    t.StuckStreak += Time.fixedDeltaTime;
+                    t.StuckTotal += Time.fixedDeltaTime;
+                    t.StuckTime = Mathf.Max(t.StuckTime, t.StuckStreak);
+                }
+                else t.StuckStreak = 0f;
                 t.LastPos = p;
                 t.MinY = Mathf.Min(t.MinY, p.y);
                 t.MaxHomeDistance = Mathf.Max(t.MaxHomeDistance, Vector2.Distance(p, t.Home));
@@ -289,7 +298,7 @@ namespace InnerAbyss2D.EditorTests
                 bool ground = t.Enemy != null ? !t.Enemy.IsAerial : t.Name.StartsWith("CorruptedFragment") || t.Name.StartsWith("ImmuneSentinel");
                 engaged.TryGetValue(t, out var eng);
                 float fall = t.Home.y - t.MinY;
-                report.AppendLine($"{t.Name,-44} visible={t.Visible} stuck={t.StuckTime:0.0}s fall={fall:0.00} maxHome={t.MaxHomeDistance:0.00} flipsBeside={eng.flipsBeside} flipsAbove={eng.flipsAbove} states=[{string.Join(",", t.States)}]{(t.Destroyed ? " DESTROYED" : "")}");
+                report.AppendLine($"{t.Name,-44} visible={t.Visible} stuck={t.StuckTime:0.0}s (total {t.StuckTotal:0.0}s) fall={fall:0.00} maxHome={t.MaxHomeDistance:0.00} flipsBeside={eng.flipsBeside} flipsAbove={eng.flipsAbove} states=[{string.Join(",", t.States)}]{(t.Destroyed ? " DESTROYED" : "")}");
                 if (!t.Visible) failures.Add($"{t.Name}: invisible (no sprite / warp mesh)");
                 if (t.SpawnedInRock) failures.Add($"{t.Name}: spawned inside living rock");
                 if (t.StuckTime > 2.5f) failures.Add($"{t.Name}: stuck chasing without moving for {t.StuckTime:0.0}s");
