@@ -281,7 +281,8 @@ namespace InnerAbyss2D.Gameplay
     /// </summary>
     public sealed class DuelRival2D : MonoBehaviour, IBossPhases2D, IStaggerable2D, IDamageModifier2D
     {
-        public const int MaxHealth = 28;
+        // the last boss of the game: 28 (the Act III guardian has 26) fell in 6-8 sword hits; 48 asks for ~15-22
+        public const int MaxHealth = 48;
         public const int FinalThreshold = 4;     // the last clash starts here (the rival never falls before it)
         private static readonly Color Cyan = new Color(.39f, .87f, .84f), Green = new Color(.55f, 1f, .45f), Magenta = new Color(.78f, .3f, .58f);
 

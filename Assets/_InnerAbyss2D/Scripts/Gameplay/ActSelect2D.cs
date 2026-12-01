@@ -28,18 +28,24 @@ namespace InnerAbyss2D.Gameplay
         private static readonly string[] Act1Done =
         {
             "act1.dialogue.alone", GameSession.CeroSwordFlag, SisterSwordCeremony2D.MeetingFlag, "act1.coop.first_steps", Synchrony2D.UnlockFlag,
-            "act1.reveal.heart", "act1.boss.crimson_sentinel", "act1.complete"
+            "act1.reveal.heart", "act1.boss.crimson_sentinel", "act1.complete",
+            // the act's objectives (Resources/Levels objectives.doneFlag): without them the HUD kept "Llega a la Aldea del Flujo"
+            "act1.dialogue.village", "act1.npc.daren", "act1.dialogue.conduits_enter", "act1.conduits.flow_restored",
+            "act1.dialogue.village_return", "act1.barrier.stabilized"
         };
 
         private static readonly string[] Act2Done =
         {
-            "act2.entered", "act2.mirador", "ability.double_jump", "act2.synchrony_solved", "act2.boss.spore_mother", "act2.boss_defeated", "act2.complete"
+            "act2.entered", "act2.mirador", "ability.double_jump", "act2.synchrony_solved", "act2.boss.spore_mother", "act2.boss_defeated", "act2.complete",
+            "act2.rest.first"
         };
 
         private static readonly string[] Act3Done =
         {
             "A3_ArrivalSeen", "A3_CityEntryAuthorized", "A3_CityHubVisited", "ability.triple_jump", "A3_GuardianDefeated", "act3.boss.threshold_guardian",
-            "A3_OriginRevealed", "A3_HealingAttemptDisasterComplete", "A3_CityAftermathSeen", "A3_ExitConversationSeen", "Act3Completed"
+            "A3_OriginRevealed", "A3_HealingAttemptDisasterComplete", "A3_CityAftermathSeen", "A3_ExitConversationSeen", "Act3Completed",
+            "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead", "act3.gate.threshold",
+            "A3_AfterTruthDialogue"
         };
 
         private static readonly string[] Act4CommonDone =
@@ -81,6 +87,14 @@ namespace InnerAbyss2D.Gameplay
                              FlagGroups = new[] { Act1Done, Act2Done, Act3Done, Act4CommonDone, KaelRoute, KaelChaseDone } },
         };
 
+        /// <summary>Capacity pickups of each act (Resources/Levels entries capacity_health / capacity_energy).</summary>
+        private static readonly (string id, int act, bool health)[] Capacities =
+        {
+            ("act1.capacity.health1", 1, true), ("act1.capacity.health2", 1, true), ("act1.capacity.energy1", 1, false),
+            ("act2.capacity.silent", 2, true), ("act2.capacity.echo", 2, false),
+            ("act3.capacity.keys", 3, true), ("act3.capacity.tower", 3, false)
+        };
+
         public static StartPoint Find(string id)
         {
             foreach (var p in Points) if (p.Id == id) return p;
@@ -107,6 +121,14 @@ namespace InnerAbyss2D.Gameplay
             }
             foreach (var id in PowerIds.Cero) if (PowerIds.UnlockAct(id) < point.Act || PowerIds.UnlockAct(id) <= 1) GameSession.UnlockPower(id);
             foreach (var id in PowerIds.Kael) if (PowerIds.UnlockAct(id) < point.Act || PowerIds.UnlockAct(id) <= 1) GameSession.UnlockPower(id);
+            // the capacities a playthrough has found by then: starting Act IV with the opening 3 health made the final duel
+            // a matter of three hits
+            foreach (var (id, act, health) in Capacities)
+                if (act < point.Act && GameSession.MarkCollected(id))
+                {
+                    if (health) GameSession.IncreaseMaxHealth();
+                    else GameSession.IncreaseMaxEnergy();
+                }
             if (point.HasPosition)
             {
                 if (point.Route != null)

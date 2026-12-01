@@ -6,6 +6,8 @@ using InnerAbyss2D.Gameplay;
 using InnerAbyss2D.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -1203,7 +1205,7 @@ namespace InnerAbyss2D.EditorTests
         {
             for (float end = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < end && !rival.IsPhaseTwo;)
             {
-                if (rival.State == DuelState2D.Stalk || rival.State == DuelState2D.Recover) Strike(player, rival, 2);
+                if (rival.State == DuelState2D.Stalk || rival.State == DuelState2D.Recover) Strike(player, rival, Mathf.Max(2, DuelRival2D.MaxHealth / 12));
                 yield return null;
             }
         }
@@ -1229,6 +1231,113 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(SavedFlag(FinalDuel2D.WonFlag), "saved");
             yield return RawFrames(1.0f);
             Capture(prefix + "_fall");
+        }
+
+        /// <summary>
+        /// The escape of Kael on foot: the route test warps to every trigger, so it never proved the way between them.
+        /// A climber that plays with a virtual gamepad (stick, A to jump and air jump: the player's own input) takes the ascent of B ledge by ledge and
+        /// the top of the east shaft of F1 (the current, then the landing onto the band of F2 — it was missing), and the
+        /// section of F2 must wake by itself when he walks into it.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act4_KaelEscape_ClimbsOnFoot_B_And_F1Top_WakeF2()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4kw_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadSanctuary(AfterChoiceKael);
+            yield return Wait(.6f);
+            var kael = director.Kael;
+            Assert.AreSame(kael, director.Active);
+            var health = director.HealthOf(kael);
+            const string group = "act4.chase.cyan";
+            GameSession.SetFlag(group);              // the fronts stay asleep while he climbs B (the climb itself is tested)
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                // B · the ascent, every ledge reached with a jump and an air jump
+                kael.TryWarpTo(new Vector2(1025.0f, -19.9f));
+                yield return Wait(.4f);
+                // the near edge of each ledge, where a player lands
+                var ledges = new[] { (1022.5f, -16.6f), (1015.5f, -13.2f), (1013.0f, -9.8f), (1021.5f, -6.4f), (1015.5f, -3.0f),
+                                     (1014.0f, 0.4f), (1012.5f, 3.8f), (1014.5f, 7.2f), (1022.0f, 10.6f) };
+                foreach (var (x, top) in ledges)
+                {
+                    health.GrantInvulnerability(10f);
+                    bool ok = false;
+                    yield return Climb(kael, pad, new Vector2(x, top), 7f, r => ok = r);
+                    Assert.IsTrue(ok, $"B: the ledge at y {top} is reachable on foot (stuck at {(Vector2)kael.transform.position})");
+                }
+                Capture("act4_kesc_walk_b_top");
+
+                // F1 · the current lifts him to the top of the east shaft; he walks off it onto the landing and the band of F2
+                GameSession.Data.flags.Remove(group);
+                var f2 = CollapseChase2D.Find("act4.kesc.f2");
+                Assert.NotNull(f2);
+                Assert.AreEqual(CollapseChase2D.Phase.Dormant, f2.Current);
+                kael.TryWarpTo(new Vector2(1322.5f, -36.5f));
+                health.GrantInvulnerability(30f);
+                yield return WaitFor(() => kael.transform.position.y > 21.5f, 14f);
+                Assert.Greater(kael.transform.position.y, 21.5f, "the current lifts him to the top of the shaft");
+                bool landed = false;
+                yield return Climb(kael, pad, new Vector2(1308.0f, 22.0f), 8f, r => landed = r);
+                Assert.IsTrue(landed, $"F1: a landing at the top of the shaft (stuck at {(Vector2)kael.transform.position})");
+                Capture("act4_kesc_walk_f1_top");
+                bool band = false;
+                yield return Climb(kael, pad, new Vector2(1295.0f, 22.0f), 6f, r => band = r);
+                Assert.IsTrue(band, "F1 → F2: on foot onto the band");
+                yield return WaitFor(() => f2.Current != CollapseChase2D.Phase.Dormant, 4f);
+                Assert.AreNotEqual(CollapseChase2D.Phase.Dormant, f2.Current, "walking into F2 wakes its section");
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>
+        /// Plays toward <paramref name="target"/> (x, floor top) with a virtual gamepad, like a player: the stick toward it,
+        /// A held through the rise when the ledge is near, released at the apex and pressed again for the air jump while still below it.
+        /// Done when he stands on it.
+        /// </summary>
+        private static IEnumerator Climb(CharacterMotor2D m, Gamepad pad, Vector2 target, float timeout, System.Action<bool> done)
+        {
+            var body = m.GetComponent<Rigidbody2D>();
+            bool south = false, rising = false;
+            float held = 0f, released = 0f;
+            // settle first: standing, A released (a press buffered on the landing would fire a short hop)
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            // (a real landing: grounded and no longer rising through a one-way ledge, so the air jump is back)
+            for (float settle = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < settle && !(m.IsGrounded && body.linearVelocity.y <= .01f);)
+                yield return new WaitForFixedUpdate();
+            for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
+            for (float end = Time.realtimeSinceStartup + timeout; Time.realtimeSinceStartup < end;)
+            {
+                Vector2 p = m.transform.position;
+                float dx = target.x - p.x;
+                bool above = target.y > p.y + .25f;
+                if (m.IsGrounded && body.linearVelocity.y <= .01f && Mathf.Abs(dx) < 1.2f && p.y > target.y - .3f && p.y < target.y + 1.5f)
+                {
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    done(true);
+                    yield break;
+                }
+                float dir = Mathf.Abs(dx) < .2f ? 0f : Mathf.Sign(dx);
+                bool wantGround = m.IsGrounded && above && Mathf.Abs(dx) < 6.5f;
+                bool wantAir = !m.IsGrounded && above && body.linearVelocity.y < 1.5f && p.y < target.y + .6f;
+                if (south)
+                {
+                    // held through the rise (an early release cuts the jump, as for a player), let go at the apex
+                    // (the press reaches the motor a few frames later: wait to see him rise before letting go)
+                    held += Time.fixedDeltaTime;
+                    if (body.linearVelocity.y > 2f) rising = true;
+                    if ((rising && body.linearVelocity.y < .5f) || held > 1.2f) { south = false; released = 0f; }
+                }
+                else if ((released += Time.fixedDeltaTime) > .06f && (wantGround || wantAir)) { south = true; rising = false; held = 0f; }   // a real release between presses
+                var state = new GamepadState { leftStick = new Vector2(dir, 0f) };
+                if (south) state = state.WithButton(GamepadButton.South);
+                InputSystem.QueueStateEvent(pad, state);
+                yield return new WaitForFixedUpdate();
+            }
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            done(false);
         }
 
         [UnityTest, Timeout(600000)]

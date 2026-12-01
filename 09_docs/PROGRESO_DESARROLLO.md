@@ -457,3 +457,22 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Test de enemigos: corregido.
   - Tentáculos: intermitentes a fps muy altos, problema previo a la entrega y corregido en parte.
 - **Detalle:** `09_docs/INFORME_ENTREGA_2026-11-30.md`.
+
+### 2026-12-01 — Errores de la huida y del duelo de Kael (informe del usuario)
+- **Hueco imposible en la cima del pozo F1.**
+  - La corriente sube a Kael hasta y 25 en x 1318–1328, pero la banda de F2 empezaba en x 1300: quedaban 18 u de vacío sin repisa, imposibles con doble salto y dash.
+  - Se añade el rellano que faltaba, `S(1300–1316,6, y 22)`; el frente de F1 ya terminaba en y 21,8 bajo él.
+  - La repisa de descanso de y −6 se amplía hasta x 1316, a 2 u de la corriente.
+- **Ascenso B.** Dos saltos en zigzag (6 u en horizontal y 3,4 u de subida) estaban al límite exacto del doble salto de Kael. Las repisas quedan a 3 u.
+- **Errores visuales.** El arte de plataforma se escala por igual a lo ancho y a lo alto. El bulbo `plat_bud` (104×100 px), estirado a repisas de 6 a 11 u, se dibujaba como una mancha borrosa de la misma altura que tapaba la subida (cuatro repisas de B y una de F1). Ahora usan `plat_long`.
+- **Objetivo equivocado en el HUD con «PROBAR UN ACTO».** Los flags de los actos anteriores no incluían los objetivos, así que el HUD mostraba «Llega a la Aldea del Flujo con Kael» en el Acto IV. Ahora se completan los 14 objetivos de los actos I–III.
+- **Duelo final.**
+  - El rival (Kael o Cero) tenía 28 de vida, casi lo mismo que el guardián del Acto III (26), y caía en 6–8 espadazos. Ahora tiene 48 y hacen falta unos 15–22.
+  - «PROBAR UN ACTO» empezaba el Acto IV con la vida inicial (3). Ahora da las cápsulas de los actos anteriores: 7 de vida y 6 de energía, como en una partida completa. Los valores siguen siendo propuesta y falta probarlos jugando.
+- **Pruebas.**
+  - Test nuevo `Act4_KaelEscape_ClimbsOnFoot_B_And_F1Top_WakeF2`: con un mando virtual, sin teletransporte, sube las 8 repisas de B, llega desde la corriente de F1 al rellano y a la banda, y F2 se activa sola. Sin el rellano falla, que es el error que se reportó.
+  - Acto IV completo, efectos, música, rendimiento y selector de actos: 17/17 en verde.
+- **Pendiente.**
+  - Las demás secuencias de la huida se revisaron por geometría (cada disparador queda en el camino natural), no recorriéndolas a pie.
+  - Falta la prueba humana del duelo con la vida nueva.
+  - La build `Entrega_2026-12-01` no incluye estos cambios.

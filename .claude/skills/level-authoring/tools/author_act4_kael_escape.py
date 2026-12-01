@@ -204,9 +204,13 @@ carve(1004.0, 1030.2, -20.0, 18.0, 1.4)
 S(1030.0, 1032.0, 6.6, -24.0)                                   # the east wall (the shaft opens at the top onto C)
 cp('act4.cp.kesc_b', 1010.0, -20.0)
 section('act4.kesc.b', (1017.0, -18.0), 26.0, 4, (0, 1), (1004.0, 1030.0), (1017.0, -30.0), (1025.0, 10.4), 2.3, 7.6, kill=-26.0, lead=6.0)
-B_LEDGES = [(1020.0, 1029.0, -16.6, 'plat_bud'), (1005.0, 1014.0, -13.2, 'plat_long'), (1005.0, 1022.0, -9.8, 'plat_long'),
-            (1020.0, 1029.0, -6.4, 'plat_bud'), (1005.0, 1014.0, -3.0, 'plat_long'), (1012.0, 1029.0, 0.4, 'plat_long'),
-            (1005.0, 1014.0, 3.8, 'plat_bud'), (1013.0, 1019.0, 7.2, 'plat_bud')]
+# platform art is scaled uniformly to the ledge width: the round bud (104 x 100 px) drawn 6-11 u wide became a blurred bulb
+# as tall as it was wide, hiding the climb. Wide ledges use the long ledge art (534 px).
+# the zigzag ledges overlap or sit 3 u apart: 6 u across and 3.4 up was the very edge of Kael's double jump (~5.6 u of
+# flight), with the front rising below
+B_LEDGES = [(1020.0, 1029.0, -16.6, 'plat_long'), (1005.0, 1017.0, -13.2, 'plat_long'), (1005.0, 1022.0, -9.8, 'plat_long'),
+            (1020.0, 1029.0, -6.4, 'plat_long'), (1005.0, 1017.0, -3.0, 'plat_long'), (1012.0, 1029.0, 0.4, 'plat_long'),
+            (1005.0, 1014.0, 3.8, 'plat_long'), (1013.0, 1019.0, 7.2, 'plat_long')]
 for x0, x1, top, art in B_LEDGES:
     P(x0, x1, top, art, art_top=.12)
 S(1020.0, 1036.0, 10.6, 9.4)                                    # the top of the shaft: the way into the bridges
@@ -314,7 +318,7 @@ g['movers'].append(t({'id': 'act4.kesc.e.column', 'x0': 1301.0, 'y0': -70.0, 'x1
 carve(1300.0, 1330.2, -70.0, 28.5, 1.4)
 S(1330.0, 1332.0, 28.5, -74.0)
 P(1306.0, 1315.0, -40.0, 'plat_long', art_top=.12)
-P(1317.0, 1328.0, -36.6, 'plat_bud', art_top=.12)
+P(1317.0, 1328.0, -36.6, 'plat_long', art_top=.12)
 cp('act4.cp.kesc_f', 1310.0, -40.0)
 section('act4.kesc.f1', (1310.0, -39.0), 4.0, 6, (0, 1), (1300.0, 1330.0), (1315.0, -52.0), (1310.0, 21.8), 2.6, 8.2, lead=8.0)
 wave('act4.kesc.f1', 1329.0, -40.0, 7.0, 30.0, True, 5.2, great=True, hint=GREAT_HINT)
@@ -322,7 +326,11 @@ g['currents'].append(t({'id': 'act4.kesc.f.current', 'x0': 1318.0, 'x1': 1328.0,
 pod('act4.kesc.f1', 1300.8, -14.0, 3.0)
 pod('act4.kesc.f1', 1300.8, 8.0, 3.0)
 falling('act4.kesc.f1', 1312.0, 27.6, 2.6)
-P(1302.0, 1310.0, -6.0, 'plat_long', art_top=.12)              # a breath on the way up (out of the current)
+P(1303.0, 1316.0, -6.0, 'plat_long', art_top=.12)              # a breath on the way up (out of the current, 2 u from it:
+                                                                # a plain jump takes him back in)
+# the top of the shaft: the current lifts him to y 25 at x 1318–1328, the band of F2 starts at x 1300 — the landing in
+# between was missing (18 u of nothing: no jump or dash crosses it). The front of f1 already stops at y 21.8 under it.
+S(1300.0, 1316.6, 22.0, 19.0)
 # F2 ← the long band (y 22) back west under Cero's world, to the shaft of K06
 # the floor of the band, cut by gaps: open ones need a dash, covered ones give way under him (a dip, never a trap)
 GAPS = [(1270.0, 1276.0, 'open'), (1232.0, 1238.0, 'fragile'), (1196.0, 1202.0, 'open'), (1120.0, 1126.0, 'fragile'), (1060.0, 1066.0, 'open')]

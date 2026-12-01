@@ -169,3 +169,11 @@ Los tests no sustituyen una partida: recorren la huida con teletransportes y ace
   - «El Bosque Respirante vuelve a respirar.»
 - **Sin Timeline ni Cinemachine.** Las escenas usan el sistema propio del proyecto: cámara por código, `CinematicScript2D` y pantalla de planos.
 - **«PROBAR UN ACTO»** sigue siendo una ayuda temporal.
+
+## Correcciones del 2026-12-01 (informe del usuario)
+- **Huida.**
+  - Faltaba el rellano en la cima del pozo F1; se añade en y 22, x 1300–1316,6.
+  - Las repisas del ascenso B quedan a 3 u: antes, 6 u + 3,4 u estaban al límite del doble salto.
+  - Las repisas anchas usan `plat_long` en lugar del bulbo `plat_bud` estirado.
+- **Duelo.** `DuelRival2D.MaxHealth` pasa de 28 a 48. «PROBAR UN ACTO» da las cápsulas de vida y energía de los actos anteriores y completa sus objetivos.
+- **Test a pie con mando virtual:** `Act4_KaelEscape_ClimbsOnFoot_B_And_F1Top_WakeF2`. Detalle en `PROGRESO_DESARROLLO.md` (bitácora del 01/12).

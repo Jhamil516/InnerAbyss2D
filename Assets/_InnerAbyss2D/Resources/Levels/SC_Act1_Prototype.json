@@ -8383,6 +8383,13 @@
     "_src": "act4ke"
    },
    {
+    "x0": 1300.0,
+    "x1": 1316.6,
+    "top": 22.0,
+    "bottom": 19.0,
+    "_src": "act4ke"
+   },
+   {
     "x0": 1276.0,
     "x1": 1300.0,
     "top": 22.0,
@@ -10070,13 +10077,13 @@
     "x1": 1029.0,
     "top": -16.6,
     "kind": "nodule",
-    "art": "act4/plat_bud",
+    "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4ke"
    },
    {
     "x0": 1005.0,
-    "x1": 1014.0,
+    "x1": 1017.0,
     "top": -13.2,
     "kind": "nodule",
     "art": "act4/plat_long",
@@ -10097,13 +10104,13 @@
     "x1": 1029.0,
     "top": -6.4,
     "kind": "nodule",
-    "art": "act4/plat_bud",
+    "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4ke"
    },
    {
     "x0": 1005.0,
-    "x1": 1014.0,
+    "x1": 1017.0,
     "top": -3.0,
     "kind": "nodule",
     "art": "act4/plat_long",
@@ -10124,7 +10131,7 @@
     "x1": 1014.0,
     "top": 3.8,
     "kind": "nodule",
-    "art": "act4/plat_bud",
+    "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4ke"
    },
@@ -10133,7 +10140,7 @@
     "x1": 1019.0,
     "top": 7.2,
     "kind": "nodule",
-    "art": "act4/plat_bud",
+    "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4ke"
    },
@@ -10187,13 +10194,13 @@
     "x1": 1328.0,
     "top": -36.6,
     "kind": "nodule",
-    "art": "act4/plat_bud",
+    "art": "act4/plat_long",
     "artTop": 0.12,
     "_src": "act4ke"
    },
    {
-    "x0": 1302.0,
-    "x1": 1310.0,
+    "x0": 1303.0,
+    "x1": 1316.0,
     "top": -6.0,
     "kind": "nodule",
     "art": "act4/plat_long",
