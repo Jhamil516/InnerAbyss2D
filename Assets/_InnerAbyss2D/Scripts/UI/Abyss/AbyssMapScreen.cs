@@ -14,7 +14,8 @@ namespace InnerAbyss2D.UI
     /// passages), faint outlines for chambers known but not entered, chamber names, sanctuaries,
     /// checkpoints, the main objective, the protagonists and custom markers. It never draws
     /// platforms or collision geometry.
-    /// Wheel / +/- zoom, WASD / arrows pan, left click places a marker, right click removes one.
+    /// Wheel / +/- zoom (from the whole map to 4x), WASD / arrows or a left-button drag pan, a left click places a marker
+    /// (12 at most), right click removes one.
     /// </summary>
     public sealed class AbyssMapScreen : AbyssScreen
     {
@@ -65,7 +66,32 @@ namespace InnerAbyss2D.UI
 
         public int AreaLabelCount => areaLabels.Count;
 
-        public float Zoom { get => zoom; set { zoom = targetZoom = Mathf.Clamp(value, .7f, 4f); ApplyTransform(); } }
+        public float Zoom { get => zoom; set { zoom = targetZoom = Mathf.Clamp(value, MinZoom, MaxZoom); ClampPan(); ApplyTransform(); } }
+
+        /// <summary>The farthest zoom shows the whole map in the view (0.7x left it a small strip in a dark field).</summary>
+        public float MinZoom
+        {
+            get
+            {
+                Vector2 view = viewport != null ? viewport.rect.size : Vector2.zero;
+                if (view.x <= 1f || view.y <= 1f || contentSize.x <= 1f || contentSize.y <= 1f) return 1f;
+                return Mathf.Min(MaxZoom, Mathf.Min(view.x / contentSize.x, view.y / contentSize.y));
+            }
+        }
+
+        public const float MaxZoom = 4f;
+        public Vector2 Pan => pan;
+        /// <summary>Size of the view and of the map at zoom 1 (tests).</summary>
+        public Vector2 ViewSize => viewport != null ? viewport.rect.size : Vector2.zero;
+        public Vector2 MapSize => contentSize;
+
+        /// <summary>Drag / click state of the left button (a drag pans, a click without moving places a marker).</summary>
+        private bool leftDown, dragging;
+        private Vector2 pressAt, lastPointer;
+        private const float DragThreshold = 8f, EdgeMargin = 80f;
+        private float legendFlash;
+        private const string LegendText =
+            "Rueda / + −  zoom   ·   Arrastra / WASD / flechas  desplazar   ·   Clic  marcador (clic derecho quita)   ·   M / Esc  cerrar";
 
         private Rect AreaScreenRect(AreaLabel a)
         {
@@ -110,7 +136,7 @@ namespace InnerAbyss2D.UI
             objectiveLabel.outlineWidth = .2f;
             objectiveLabel.outlineColor = new Color32(10, 2, 6, 230);
             legend = AbyssTheme.TextAt("Legend", frame,
-                "Rueda / + −  zoom   ·   WASD / flechas  desplazar   ·   Clic  marcador (clic derecho quita)   ·   M / Esc  cerrar",
+                LegendText,
                 19, false, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 44), new Vector2(1600, 28), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
         }
 
@@ -142,12 +168,14 @@ namespace InnerAbyss2D.UI
             string area = director.Layout != null && director.Active != null ? director.Layout.AreaNameAt(director.Active.transform.position.x) : null;
             title.text = (region ?? "MAPA").ToUpperInvariant() + (string.IsNullOrEmpty(area) ? string.Empty : "  ·  " + area.ToUpperInvariant());
             // center on player
-            zoom = targetZoom = Mathf.Max(zoom, 1.25f);
+            zoom = targetZoom = Mathf.Clamp(Mathf.Max(zoom, 1.25f), MinZoom, MaxZoom);
+            leftDown = dragging = false;
             if (director.Active != null)
             {
                 var n = director.Map.WorldToNormalized(director.Active.transform.position);
                 pan = -(n - new Vector2(.5f, .5f)) * size * zoom;
             }
+            ClampPan();
             ApplyTransform();
             RebuildRooms(size);
             RebuildIcons();
@@ -300,12 +328,12 @@ namespace InnerAbyss2D.UI
             if (mouse != null)
             {
                 float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > .01f) targetZoom = Mathf.Clamp(targetZoom * (scroll > 0 ? 1.18f : 1f / 1.18f), .7f, 4f);
+                if (Mathf.Abs(scroll) > .01f) targetZoom = Mathf.Clamp(targetZoom * (scroll > 0 ? 1.18f : 1f / 1.18f), MinZoom, MaxZoom);
             }
             if (keyboard != null)
             {
-                if (keyboard.equalsKey.isPressed || keyboard.numpadPlusKey.isPressed) targetZoom = Mathf.Clamp(targetZoom * (1f + dt * 1.8f), .7f, 4f);
-                if (keyboard.minusKey.isPressed || keyboard.numpadMinusKey.isPressed) targetZoom = Mathf.Clamp(targetZoom / (1f + dt * 1.8f), .7f, 4f);
+                if (keyboard.equalsKey.isPressed || keyboard.numpadPlusKey.isPressed) targetZoom = Mathf.Clamp(targetZoom * (1f + dt * 1.8f), MinZoom, MaxZoom);
+                if (keyboard.minusKey.isPressed || keyboard.numpadMinusKey.isPressed) targetZoom = Mathf.Clamp(targetZoom / (1f + dt * 1.8f), MinZoom, MaxZoom);
                 Vector2 move = Vector2.zero;
                 if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) move.x += 1;
                 if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) move.x -= 1;
@@ -323,15 +351,56 @@ namespace InnerAbyss2D.UI
                 pan = focus + (pan - focus) * (next / zoom);
                 zoom = next;
             }
-            // never lose the map off-screen
-            Vector2 half = contentSize * zoom * .5f, view = viewport.rect.size * .5f;
-            pan.x = Mathf.Clamp(pan.x, -half.x - view.x * .4f, half.x + view.x * .4f);
-            pan.y = Mathf.Clamp(pan.y, -half.y - view.y * .4f, half.y + view.y * .4f);
+            if (mouse != null) HandlePointer(mouse);
+            ClampPan();
             ApplyTransform();
-            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
-                HandleClick(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame);
+            if (legendFlash > 0f && (legendFlash -= dt) <= 0f) { legend.text = LegendText; legend.color = AbyssTheme.IvoryDim; }
             iconTimer -= dt;
             if (iconTimer <= 0f) { iconTimer = .25f; RebuildIcons(); }
+        }
+
+        /// <summary>Left button: press, then a drag pans the map with the pointer; a release without moving places a marker.
+        /// Right button: removes the marker under the pointer.</summary>
+        private void HandlePointer(Mouse mouse)
+        {
+            Vector2 at = mouse.position.ReadValue();
+            if (mouse.rightButton.wasPressedThisFrame) HandleClick(at, false);
+            if (mouse.leftButton.wasPressedThisFrame && RectTransformUtility.RectangleContainsScreenPoint(viewport, at, null))
+            {
+                leftDown = true;
+                dragging = false;
+                pressAt = lastPointer = at;
+            }
+            if (!leftDown) return;
+            if (mouse.leftButton.isPressed)
+            {
+                if (!dragging && (at - pressAt).sqrMagnitude > DragThreshold * DragThreshold) dragging = true;
+                if (dragging) DragBy(at - lastPointer);
+                lastPointer = at;
+                return;
+            }
+            leftDown = false;
+            if (!dragging) HandleClick(at, true);
+            dragging = false;
+        }
+
+        /// <summary>Moves the map with the pointer (screen pixels to canvas units), as a drag of the paper.</summary>
+        public void DragBy(Vector2 screenDelta)
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            float scale = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
+            pan += screenDelta / Mathf.Max(.01f, scale);
+            ClampPan();
+            ApplyTransform();
+        }
+
+        /// <summary>The map never leaves the view: larger than the view, its edges stop a margin inside it; smaller, it stays centred.</summary>
+        private void ClampPan()
+        {
+            if (viewport == null) return;
+            Vector2 half = contentSize * zoom * .5f, view = viewport.rect.size * .5f;
+            pan.x = half.x + EdgeMargin > view.x ? Mathf.Clamp(pan.x, view.x - half.x - EdgeMargin, half.x - view.x + EdgeMargin) : 0f;
+            pan.y = half.y + EdgeMargin > view.y ? Mathf.Clamp(pan.y, view.y - half.y - EdgeMargin, half.y - view.y + EdgeMargin) : 0f;
         }
 
         private void HandleClick(Vector2 screen, bool place)
@@ -341,9 +410,16 @@ namespace InnerAbyss2D.UI
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(content, screen, null, out var local)) return;
             var size = content.rect.size;
             var n = new Vector2(local.x / size.x + .5f, local.y / size.y + .5f);
+            if (n.x < 0f || n.x > 1f || n.y < 0f || n.y > 1f) return;   // outside the organism: no marker in the void
             var world = map.NormalizedToWorld(n);
-            if (place) map.AddMarker(world, 0);
-            else map.RemoveMarkerNear(world, 2.5f);
+            if (place && !map.AddMarker(world, 0))
+            {
+                legend.text = $"Ya hay {MapSystem2D.MaxMarkers} marcadores: quita uno con clic derecho para poner otro";
+                legend.color = new Color(1f, .78f, .55f, 1f);
+                legendFlash = 3f;
+            }
+            // the pin under the pointer: a radius of ~22 px on screen (2.5 world units was a speck next to a 34 px pin)
+            else if (!place) map.RemoveMarkerNear(world, 22f / Mathf.Max(.2f, zoom) / Mathf.Max(1f, size.x) * map.WorldBounds.width);
             RebuildIcons();
         }
 

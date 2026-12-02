@@ -131,7 +131,12 @@ namespace InnerAbyss2D.UI
             // ---- boss (bottom-center)
             bossGroup = Group("Boss", root);
             var bc = new Vector2(.5f, 0f);
-            bossName = AbyssTheme.TextAt("Boss name", bossGroup.transform, "CENTINELA CARMESÍ", 34, true, bc, new Vector2(.5f, .5f), new Vector2(0, 140), new Vector2(800, 50), TextAlignmentOptions.Center);
+            bossName = AbyssTheme.TextAt("Boss name", bossGroup.transform, "CENTINELA CARMESÍ", 34, true, bc, new Vector2(.5f, .5f), new Vector2(0, 140), new Vector2(1200, 50), TextAlignmentOptions.Center);
+            // one line, shrinking if needed: "CENTINELA CARMESÍ · GUARDIÁN DE LA BARRERA" wrapped onto the bar
+            bossName.textWrappingMode = TextWrappingModes.NoWrap;
+            bossName.enableAutoSizing = true;
+            bossName.fontSizeMin = 20f;
+            bossName.fontSizeMax = 34f;
             AbyssTheme.Image("Boss frame", bossGroup.transform, "boss_frame", bc, new Vector2(0, 95), new Vector2(800, 94));
             bossFill = AbyssTheme.Image("Boss fill", bossGroup.transform, "bar_boss_fill", bc, new Vector2(0, 95), new Vector2(630, 22));
             bossFill.preserveAspect = false; bossFill.type = Image.Type.Filled; bossFill.fillMethod = Image.FillMethod.Horizontal;

@@ -25,6 +25,29 @@ namespace InnerAbyss2D.Gameplay
             Refresh(health);
         }
 
+        /// <summary>
+        /// The bar sits just above the body, wherever it is. The fixed offsets of the wave prefabs were measured on their
+        /// first sprites (2.55 u for the Macrófago): with the final art the bar floated a metre over the enemy.
+        /// </summary>
+        public const float GapAboveBody = .45f;
+
+        private void LateUpdate()
+        {
+            if (barRoot == null || !barRoot.gameObject.activeSelf) return;
+            if (enemy == null) enemy = GetComponent<WaveEnemy2D>();
+            if (enemy != null && enemy.Dormant) return;   // asleep off-screen: nothing to place (the 60 fps rule)
+            if (body == null) body = GetComponent<Collider2D>();
+            if (body == null) return;
+            float top = body.bounds.max.y + GapAboveBody;
+            barRoot.position = new Vector3(body.bounds.center.x, top, transform.position.z - .1f);
+        }
+
+        /// <summary>World position of the bar (tests).</summary>
+        public Vector3 BarPosition => barRoot != null ? barRoot.position : transform.position;
+
+        private Collider2D body;
+        private WaveEnemy2D enemy;
+
         private void OnDestroy()
         {
             if (health != null)

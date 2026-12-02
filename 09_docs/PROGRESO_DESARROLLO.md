@@ -476,3 +476,23 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Las demás secuencias de la huida se revisaron por geometría (cada disparador queda en el camino natural), no recorriéndolas a pie.
   - Falta la prueba humana del duelo con la vida nueva.
   - La build `Entrega_2026-12-01` no incluye estos cambios.
+
+### 2026-12-02 — Mapa, barras de vida de los enemigos y nombre del jefe (capturas del usuario)
+- **Mapa (`AbyssMapScreen`, `MapSystem2D`).**
+  - El zoom máximo hacia fuera es el mapa entero (`MinZoom`); antes llegaba a 0,7× y el mapa quedaba como una franja pequeña en un fondo oscuro. El acercamiento sigue en 4×.
+  - El mapa no sale de la vista: cuando es más grande, sus bordes quedan como mucho 80 unidades dentro.
+  - Arrastrar con el clic izquierdo desplaza el mapa; un clic sin mover pone una marca.
+  - Máximo de 12 marcas, con aviso en la leyenda. No se ponen marcas fuera del mapa.
+  - El clic derecho quita la marca bajo el cursor: el radio es el del icono en pantalla, no 2,5 unidades de mundo.
+- **Barras de vida de los enemigos (`WorldHealthBar2D`).** Se colocan justo encima del cuerpo (0,45 u). El desfase fijo de los prefabs de oleada (2,55 u en el Macrófago) venía de un sprite antiguo y hacía flotar la barra un metro por encima. Los enemigos dormidos fuera de cámara se saltan.
+- **Nombre del jefe en el HUD.** Una sola línea que reduce la letra si hace falta. «CENTINELA CARMESÍ · GUARDIÁN DE LA BARRERA» se partía y pisaba la barra.
+- **Analizado sin cambios.**
+  - La bola roja de las capturas es el nodo de vida de la cueva; la barra que se ve encima es la del Fragmento que patrulla al lado.
+  - El enemigo «hundido» en la Aldea tiene el cuerpo en el suelo, pero su arte, más ancho, se mete en el escalón.
+- **Descartado.** Hacer que el compañero se aparte cuando se superpone al protagonista. Con ese cambio, `Companion_HelpsInFightsSafely` falló 3 de 3 veces, con enemigos distintos (sin él pasó 1 de 1), y se retiró.
+- **Pruebas.**
+  - Test nuevo `Map_ZoomStopsAtTheWholeMap_DragPans_MarkersCapped_BarsOverBodies`.
+  - En verde: mapa, nombres del mapa, enemigos colocados, jefe del Acto I, ambientación y reaparición de enemigos.
+  - Compila sin errores.
+  - Las pruebas del compañero se detuvieron a petición del usuario. En la última ejecución completa, «C15 torre» falló de forma intermitente, algo ya conocido.
+- **Pendiente.** Comprobar el arrastre y las marcas con el ratón real en el Editor o en la build, y regenerar la build de entrega.

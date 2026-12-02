@@ -231,11 +231,26 @@ namespace InnerAbyss2D.Gameplay
                 if (marker.scene == director.SceneName) yield return marker;
         }
 
-        public void AddMarker(Vector2 world, int type)
+        /// <summary>Custom markers per map: a handful of reminders, not a carpet of pins over the map.</summary>
+        public const int MaxMarkers = 12;
+
+        public int MarkerCount
         {
-            if (!GameSession.HasSession) return;
+            get
+            {
+                int n = 0;
+                foreach (var _ in Markers()) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Places a marker; false when the map already holds <see cref="MaxMarkers"/>.</summary>
+        public bool AddMarker(Vector2 world, int type)
+        {
+            if (!GameSession.HasSession || MarkerCount >= MaxMarkers) return false;
             GameSession.Data.markers.Add(new MapMarkerData { scene = director.SceneName, x = world.x, y = world.y, type = type });
             MapChanged?.Invoke();
+            return true;
         }
 
         public bool RemoveMarkerNear(Vector2 world, float radius)

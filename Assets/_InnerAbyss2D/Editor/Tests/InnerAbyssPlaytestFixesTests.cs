@@ -191,6 +191,61 @@ namespace InnerAbyss2D.EditorTests
         }
 
         [UnityTest, Timeout(240000)]
+        public IEnumerator Map_ZoomStopsAtTheWholeMap_DragPans_MarkersCapped_BarsOverBodies()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssFix7_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay();
+            var director = GameplayDirector2D.Instance;
+            var map = Ui.Map;
+            map.Open();
+            yield return Wait(.6f);
+
+            // the farthest zoom shows the whole map, never a small strip in a dark field (the report: 0.7x)
+            map.Zoom = .1f;
+            yield return null;
+            Assert.AreEqual(map.MinZoom, map.Zoom, 1e-4f, "zooming out stops at the whole map");
+            Vector2 shown = map.MapSize * map.Zoom, view = map.ViewSize;
+            Assert.LessOrEqual(shown.x, view.x + .5f, "the whole map fits the width");
+            Assert.LessOrEqual(shown.y, view.y + .5f, "and the height");
+            Assert.IsTrue(Mathf.Abs(shown.x - view.x) < 1f || Mathf.Abs(shown.y - view.y) < 1f, "and fills the view on one side");
+            yield return CaptureScreen("fix_map_whole");
+            map.Zoom = 99f;
+            Assert.AreEqual(AbyssMapScreen.MaxZoom, map.Zoom, 1e-4f);
+
+            // a drag moves the paper with the pointer, and never past its edges
+            map.Zoom = 3f;
+            yield return null;
+            Vector2 before = map.Pan;
+            map.DragBy(new Vector2(-240f, 0f));
+            Assert.Less(map.Pan.x, before.x - 50f, "dragging left moves the map left");
+            for (int i = 0; i < 200; i++) map.DragBy(new Vector2(-400f, 0f));
+            float edge = map.Pan.x;
+            map.DragBy(new Vector2(-400f, 0f));
+            Assert.AreEqual(edge, map.Pan.x, .01f, "the map stops at its edge");
+            Assert.GreaterOrEqual(map.Pan.x, map.ViewSize.x * .5f - map.MapSize.x * map.Zoom * .5f - 81f, "the edge stays a margin inside the view");
+
+            // a handful of reminders, not a carpet of pins
+            var system = director.Map;
+            int placed = 0;
+            for (int i = 0; i < MapSystem2D.MaxMarkers + 5; i++)
+                if (system.AddMarker(new Vector2(-40f + i * 6f, 0f), 0)) placed++;
+            Assert.AreEqual(MapSystem2D.MaxMarkers, placed, "12 markers at most");
+            Assert.AreEqual(MapSystem2D.MaxMarkers, system.MarkerCount);
+            Assert.IsTrue(system.RemoveMarkerNear(new Vector2(-40f, 0f), 1f));
+            Assert.IsTrue(system.AddMarker(new Vector2(100f, 0f), 0), "removing one frees a place");
+            map.Close();
+
+            // the vitality bar rides just above the body (the wave Macrófago's floated a metre over it)
+            var e = EnemyFactory2D.Spawn(WaveEnemyKind2D.MacrophageTracker, (Vector2)director.Active.transform.position + new Vector2(5f, 1f), 3f, 9);
+            yield return Wait(.6f);
+            var bar = e.GetComponent<WorldHealthBar2D>();
+            float top = e.GetComponent<Collider2D>().bounds.max.y;
+            Assert.AreEqual(top + WorldHealthBar2D.GapAboveBody, bar.BarPosition.y, .05f, "the bar sits just above the body");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(240000)]
         public IEnumerator Enemies_ResetOnTheirBeatAfterRespawn()
         {
             SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssFix4_" + System.Guid.NewGuid().ToString("N"));
