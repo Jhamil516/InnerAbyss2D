@@ -84,8 +84,32 @@ namespace InnerAbyss2D.Gameplay
         private static float fieldCell;
         private static int fieldNx, fieldNy;
 
+        // The field and the rock meshes depend only on the shapes carved (rooms, solids, scene ground): a later load with the
+        // same shapes (Continue, an act from the menu, back to the menu and in again) reuses them — ~5 s of every load.
+        private static int cachedKey;
+        private static float[,] cachedField;
+        private static List<(Mesh mesh, Material material, string name)> cachedChunks;
+        /// <summary>True when the last build reused the field and meshes of an earlier one (tests).</summary>
+        public static bool LastBuildReused { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => field = null;
+        private static void ResetStatics() { field = null; cachedField = null; cachedChunks = null; cachedKey = 0; }
+
+        private static int FieldKey(List<Shape> shapes, List<Rect> fills, List<float> fillRound, List<Rect> solidRock, List<Rect> wallRock,
+            GeoCave2D cave, Rect bounds, float cell, int nx, int ny)
+        {
+            // order-independent (the scene's colliders come in no guaranteed order): a sum of per-item hashes
+            unchecked
+            {
+                int sum = 0;
+                foreach (var s in shapes) sum += System.HashCode.Combine(s.Kind, s.R, s.A, s.B, s.Radius, s.Round, s.Noise, s.FloorFlat) * 31;
+                for (int k = 0; k < fills.Count; k++) sum += System.HashCode.Combine(fills[k], fillRound[k]) * 37;
+                foreach (var r in solidRock) sum += r.GetHashCode() * 41;
+                foreach (var r in wallRock) sum += r.GetHashCode() * 43;
+                return System.HashCode.Combine(sum, shapes.Count, fills.Count, solidRock.Count, wallRock.Count,
+                    System.HashCode.Combine(cave.wobble, cave.margin, bounds, cell, nx, ny));
+            }
+        }
 
         /// <summary>True inside the carved cave's rock (false where hollow or when no cave exists).</summary>
         public static bool IsRock(Vector2 p)
@@ -239,7 +263,12 @@ namespace InnerAbyss2D.Gameplay
                 bounds = Rect.MinMaxRect(sx, sy, bounds.xMax, bounds.yMax);
             }
             int nx = Mathf.CeilToInt(bounds.width / cell) + 1, ny = Mathf.CeilToInt(bounds.height / cell) + 1;
-            var f2 = new float[nx, ny];
+            int key = FieldKey(shapes, fills, fillRound, solidRock, wallRock, cave, bounds, cell, nx, ny);
+            bool reuse = cachedField != null && key == cachedKey && cachedField.GetLength(0) == nx && cachedField.GetLength(1) == ny;
+            LastBuildReused = reuse;
+            var f2 = reuse ? cachedField : new float[nx, ny];
+            if (!reuse)
+            {
             for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) f2[i, j] = 3f;
             float reach = 3f + cave.wobble;
             // the lobes depend on the point only: sampled once per cell and shared by every shape that reaches it
@@ -312,12 +341,19 @@ namespace InnerAbyss2D.Gameplay
             LoadTiming2D.Mark("cave:fills+rock");
             for (int i = 0; i < nx; i++) { f2[i, 0] = Mathf.Max(f2[i, 0], .5f); f2[i, ny - 1] = Mathf.Max(f2[i, ny - 1], .5f); }
             for (int j = 0; j < ny; j++) { f2[0, j] = Mathf.Max(f2[0, j], .5f); f2[nx - 1, j] = Mathf.Max(f2[nx - 1, j], .5f); }
+            }
+            if (!reuse) { cachedField = f2; cachedKey = key; cachedChunks = null; }
             field = f2; fieldOrigin = bounds.min; fieldCell = cell; fieldNx = nx; fieldNy = ny;
 
             var root = new GameObject("Living rock (carved caves)");
             root.transform.SetParent(parent, false);
             root.layer = LevelGeometry2D.GroundLayer;
-            BuildFill(root.transform, f2, nx, ny, bounds.min, cell);
+            if (reuse && cachedChunks != null && cachedChunks.TrueForAll(c => c.mesh != null)) PlaceFill(root.transform, cachedChunks);
+            else
+            {
+                cachedChunks = new List<(Mesh, Material, string)>();
+                BuildFill(root.transform, f2, nx, ny, bounds.min, cell, cachedChunks);
+            }
             LoadTiming2D.Mark($"cave:fill-mesh ({nx}x{ny})");
             var loops = Contours(f2, nx, ny, bounds.min, cell);
             LoadTiming2D.Mark("cave:contours");
@@ -450,7 +486,23 @@ namespace InnerAbyss2D.Gameplay
             return Mathf.Lerp(Mathf.Lerp(f[i, j], f[i + 1, j], u), Mathf.Lerp(f[i, j + 1], f[i + 1, j + 1], u), v);
         }
 
-        private static void BuildFill(Transform root, float[,] f, int nx, int ny, Vector2 origin, float cell)
+        /// <summary>The rock meshes of an earlier identical build, placed again.</summary>
+        private static void PlaceFill(Transform root, List<(Mesh mesh, Material material, string name)> chunks)
+        {
+            foreach (var (mesh, material, name) in chunks)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = material;
+                mr.sortingOrder = RockOrder;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        private static void BuildFill(Transform root, float[,] f, int nx, int ny, Vector2 origin, float cell,
+            List<(Mesh mesh, Material material, string name)> record = null)
         {
             var material = OrganicTerrain2D.Mat("mass");
             var poly = new List<(Vector2 p, float d)>(8);
@@ -536,6 +588,7 @@ namespace InnerAbyss2D.Gameplay
                     mesh.tangents = tangents;
                     mesh.RecalculateBounds();
                     mf.sharedMesh = mesh;
+                    record?.Add((mesh, mr.sharedMaterial, go.name));
                 }
         }
 

@@ -161,16 +161,29 @@ namespace InnerAbyss2D.UI
             // classify every pixel: 0 rock/unknown, 1 known (faint), 2 revealed; remember its room for tint
             var state = new byte[w * h];
             var tintIndex = new short[w * h];
+            // the rooms each pixel column can touch (a handful), in room order: every pixel tested ~200 rooms (2.4 s)
+            var columnRooms = new List<int>[w];
+            for (int x = 0; x < w; x++)
+            {
+                float wx = bounds.xMin + (x + .5f) / w * bounds.width;
+                var list = new List<int>();
+                for (int r = 0; r < rooms.Length; r++)
+                {
+                    var rr = rooms[r].Rect;
+                    if (wx >= rr.xMin - 1.6f && wx <= rr.xMax + 1.6f) list.Add(r);
+                }
+                columnRooms[x] = list;
+            }
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
                     var world = new Vector2(bounds.xMin + (x + .5f) / w * bounds.width, bounds.yMin + (y + .5f) / h * bounds.height);
                     if (CaveTerrain2D.IsRock(world)) continue;
                     int room = -1;
-                    for (int r = 0; r < rooms.Length; r++)
+                    foreach (int r in columnRooms[x])
                     {
                         var rr = rooms[r].Rect;
-                        if (world.x >= rr.xMin - 1.6f && world.x <= rr.xMax + 1.6f && world.y >= rr.yMin - 1.6f && world.y <= rr.yMax + 1.6f) { room = r; if (visitedRoom[r]) break; }
+                        if (world.y >= rr.yMin - 1.6f && world.y <= rr.yMax + 1.6f) { room = r; if (visitedRoom[r]) break; }
                     }
                     int i = y * w + x;
                     tintIndex[i] = (short)room;

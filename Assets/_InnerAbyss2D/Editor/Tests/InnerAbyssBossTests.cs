@@ -7,6 +7,8 @@ using InnerAbyss2D.Gameplay;
 using InnerAbyss2D.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -411,6 +413,69 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitRealtime(.3f);
             Assert.IsFalse(activeHealth.IsDead, "respawn revives");
 
+            yield return new ExitPlayMode();
+            SaveSystem.RootOverride = null;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+
+        /// <summary>
+        /// The report: "if it kills me it throws me out and there is no way back in". Fight, die inside the arena, wake at
+        /// the last pulse and walk back in with a gamepad (the player's own input): the membrane must be open, the
+        /// Sentinel must wake again, and the duel must be winnable from there.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Boss_DeathInTheArena_WalkBackIn()
+        {
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssBossRetry_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            yield return LoadArmedAct1();
+            var director = GameplayDirector2D.Instance;
+            BossEncounter2D encounter = null;
+            foreach (var be in Object.FindObjectsByType<BossEncounter2D>()) if (be.GetComponent<CrimsonSentinelBoss2D>() != null) encounter = be;
+            var boss = encounter.GetComponent<CrimsonSentinelBoss2D>();
+            var cero = director.Cero;
+            var health = director.HealthOf(cero);
+            // the way a player arrives: through the pre-boss checkpoint, then into the arena
+            cero.TryWarpTo(new Vector2(encounter.ArenaMinX - 2f, -3.1f));
+            yield return WaitRealtime(.6f);
+            cero.TryWarpTo(new Vector2(encounter.ArenaMinX + 5f, -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Intro, 3f);
+            yield return WaitUntil(() => boss.IntroDone, 6f);
+            Assert.IsTrue(boss.IntroDone, "the fight started");
+            // thrown past the sealed membrane (a blow, a charge): never left outside a fight that is still on
+            var arena = Object.FindAnyObjectByType<BossArena2D>();
+            cero.TryWarpTo(new Vector2(encounter.ArenaMinX - 3f, -3.1f));
+            yield return WaitRealtime(.4f);
+            Assert.Greater(cero.transform.position.x, encounter.ArenaMinX, "put back inside the sealed arena");
+            Assert.Greater(arena.ReturnedInside, 0);
+            health.ClearInvulnerability();
+            health.ApplyDamage(999, CombatTeam2D.Hostile);
+            yield return WaitRealtime(.6f);
+            Assert.IsTrue(director.IsDeathSequence, "killed in the arena");
+            director.RespawnAtCheckpoint();                     // «Despertar en el último pulso»
+            yield return WaitRealtime(1.0f);
+            Vector2 woke = cero.transform.position;
+            Capture("boss_retry_woke");
+            var pad = InputSystem.AddDevice<Gamepad>();
+            string blockers = "";
+            try
+            {
+                float target = encounter.ArenaMinX + 3f;
+                for (float end = Time.realtimeSinceStartup + 8f; Time.realtimeSinceStartup < end && cero.transform.position.x < target;)
+                {
+                    InputSystem.QueueStateEvent(pad, new GamepadState { leftStick = new Vector2(cero.transform.position.x < target ? 1f : 0f, 0f) });
+                    yield return new WaitForFixedUpdate();
+                }
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                foreach (var c in Physics2D.OverlapBoxAll(new Vector2(encounter.ArenaMinX - .35f, -1.2f), new Vector2(1.2f, 3.6f), 0f))
+                    if (!c.isTrigger) blockers += $" {c.name}";
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            Assert.Greater(cero.transform.position.x, encounter.ArenaMinX + 1f,
+                $"walks back into the arena after dying (woke at {woke}, stopped at {(Vector2)cero.transform.position}; solid at the entry:{blockers})");
+            yield return WaitUntil(() => boss.State == BossState2D.Intro || boss.IntroDone, 4f);
+            Assert.IsTrue(boss.State == BossState2D.Intro || boss.IntroDone || encounter.Engaged, "the Sentinel wakes again");
             yield return new ExitPlayMode();
             SaveSystem.RootOverride = null;
             if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);

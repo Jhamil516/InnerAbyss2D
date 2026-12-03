@@ -88,6 +88,8 @@ namespace InnerAbyss2D.Gameplay
         }
 
         private SpriteRenderer upperSeal;
+        /// <summary>Protagonists put back inside the sealed arena (tests).</summary>
+        public int ReturnedInside { get; private set; }
         private bool upperSealBuilt;
 
         private void Update()
@@ -96,6 +98,16 @@ namespace InnerAbyss2D.Gameplay
             float target = sealedIn ? .9f : 0f;
             entryAlpha = Mathf.MoveTowards(entryAlpha, target, Time.deltaTime * 2.5f);
             if (entryVisual != null) entryVisual.color = new Color(1f, .5f, .55f, entryAlpha);
+            // sealed in, the protagonists stay in: a blow, a charge or a squeeze past the membrane that leaves one outside
+            // would lock the player out of a fight that is still on (the report: thrown out, no way back in)
+            if (sealedIn && boss != null && director != null && !director.IsDeathSequence)
+                foreach (var motor in new[] { director.Active, director.Companion })
+                {
+                    if (motor == null || motor.transform.position.x > minX - .6f) continue;
+                    if (motor.transform.position.y < boss.transform.position.y - 3f || motor.transform.position.y > boss.transform.position.y + 9f) continue;
+                    motor.TryWarpTo(new Vector2(minX + .9f, boss.transform.position.y + .1f));
+                    ReturnedInside++;
+                }
             if (boss != null && encounter != null && encounter.Engaged && director?.Active != null)
             {
                 var camTarget = FindAnyObjectByType<CharacterCameraTarget2D>();

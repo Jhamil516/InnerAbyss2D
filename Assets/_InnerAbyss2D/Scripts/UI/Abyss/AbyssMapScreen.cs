@@ -92,6 +92,7 @@ namespace InnerAbyss2D.UI
         private string textureKey;
         private List<OrganicMapRenderer.Chamber> cachedChambers;
         public int TextureBuilds { get; private set; }
+        public long LastPaintMs { get; private set; }
 
         public const float MaxZoom = 4f;
         public Vector2 Pan => pan;
@@ -167,18 +168,23 @@ namespace InnerAbyss2D.UI
                 var b = director.Map.WorldBounds;
                 float aspect = b.height / Mathf.Max(1f, b.width);
                 size = new Vector2(1780f, 1780f * aspect);
-                texW = 1600; texH = Mathf.Clamp(Mathf.RoundToInt(1600 * aspect), 64, 1200);
+                // 1200 px across: half the pixels of 1600 for a first painting of ~1 s instead of ~2 s (the map is
+                // shown upscaled when zoomed in anyway)
+                texW = 1200; texH = Mathf.Clamp(Mathf.RoundToInt(1200 * aspect), 64, 1200);
             }
             else { texW = 1800; texH = 744; }
             string key = $"{director.SceneName}|{GameSession.Data?.visitedCells.Count}|{texW}x{texH}|{geographic}";
             if (organicTexture == null || key != textureKey)
             {
                 if (organicTexture != null) Destroy(organicTexture);
+                var paint = System.Diagnostics.Stopwatch.StartNew();
                 organicTexture = geographic ? OrganicMapRenderer.BuildGeographic(director, texW, texH, out chambers)
                                             : OrganicMapRenderer.Build(director, texW, texH, out chambers);
                 textureKey = key;
                 cachedChambers = chambers;
                 TextureBuilds++;
+                LastPaintMs = paint.ElapsedMilliseconds;
+                Debug.Log($"[LoadTiming] map paint {texW}x{texH}: {LastPaintMs} ms");
             }
             else chambers = cachedChambers;
             terrain.texture = organicTexture;

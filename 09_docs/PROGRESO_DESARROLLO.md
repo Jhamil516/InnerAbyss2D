@@ -542,3 +542,17 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Aspecto y colisiones de las cuevas sin cambios: la captura en reposo difiere en un 0,28 % de los píxeles.
 - **Pruebas.** En verde: jefe, humo del Acto I, mapa (2), compañero (3), enemigos colocados y oleadas, e integración del Acto I (3). Capturas en `09_docs/review_captures/acto1_pulido_2026-12-03/`.
 - **Pendiente.** Jugar la pelea en la arena nueva y medir la carga en la build.
+
+### 2026-12-03 (tarde) — Arena sin encierros, compañero que no se paraliza, enemigos que salen de los hoyos, cargas más rápidas
+- **Arena.** Con la membrana sellada, un protagonista que queda fuera (un golpe, una embestida) vuelve dentro (`BossArena2D.ReturnedInside`). El test nuevo `Boss_DeathInTheArena_WalkBackIn` muere en la arena, reaparece y vuelve a entrar andando con mando, y el jefe despierta de nuevo.
+- **Compañero.**
+  - Salta los charcos y peligros que caben en su salto, de hasta ~4,2 u. El límite antiguo de 3,2 u, medido desde su propio borde, lo dejaba parado ante una mancha de 2 u.
+  - Si no puede pasar, tras 3 s se reúne contigo (`ForceSafeRejoin`).
+- **Enemigos.** El que caía a un hoyo adoptaba el hoyo como su territorio para siempre.
+  - Ahora recuerda su sitio original y, tras 2,5 s atrapado y sin combatir, salta de vuelta con un salto calculado.
+  - Tras 3 intentos fallidos vuelve cuando no está en cámara.
+- **Cargas.**
+  - Cuevas en caché: el campo y las mallas de roca se reutilizan si las formas no cambian (huella independiente del orden). Las cargas siguientes de la misma sesión (continuar, probar un acto, volver del menú) bajan de 7,8 s a 1,6 s en el Editor.
+  - Mapa: las salas que toca cada columna de píxeles se calculan una sola vez, y se pinta a 1200 px. La primera apertura pasa de 2,35 s a 1,05 s; reabrirlo sin explorar es instantáneo.
+- **Pruebas.** En verde la arena (nuevo), el jefe completo, el compañero (2), enemigos colocados y hoyos, el mapa (2), el selector de actos y el humo del Acto I.
+- **Pendiente.** La primera carga de la sesión sigue en ~7,7 s en el Editor; falta medirla en la build.

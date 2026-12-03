@@ -41,6 +41,12 @@ namespace InnerAbyss2D.Gameplay
         private Transform visual;
         private Vector3 visualScale;
         private Vector2 home;
+        // where it was placed: a fall never makes a pit its territory for good (it leaps back out, see UpdateTrapped)
+        private Vector2 spawnHome;
+        private float trappedTime, leapCooldown;
+        private int leaps;
+        /// <summary>Leaps out of a pit it fell into (tests).</summary>
+        public int TrapLeaps { get; private set; }
         private float nextAttackTime;
         private float windupRemaining;
         private float hurtRemaining;
@@ -196,6 +202,7 @@ namespace InnerAbyss2D.Gameplay
             visual = transform.Find("Visual");
             if (visual != null) visualScale = visual.localScale;
             home = transform.position;
+            spawnHome = home;
             if (switcher == null) switcher = FindAnyObjectByType<CharacterSwitcher2D>();
             ApplyBodySettings();
             MakeFlyerNonBlocking();
@@ -216,6 +223,7 @@ namespace InnerAbyss2D.Gameplay
                     if (other != null) Physics2D.IgnoreCollision(mine, other, true);
             allBodies.AddRange(ownColliders);
             home = transform.position;
+            spawnHome = home;
             EnemyAnimator2D.AttachTo(this);
             // the animator may re-seat the Visual (Resources art in body space): read it again
             visual = transform.Find("Visual");
@@ -308,6 +316,7 @@ namespace InnerAbyss2D.Gameplay
                 return;
             }
             float dt = Time.fixedDeltaTime;
+            if (UpdateTrapped(dt)) return;
             if (hurtRemaining > 0f)
             {
                 hurtRemaining = Mathf.Max(0f, hurtRemaining - dt);
@@ -520,6 +529,61 @@ namespace InnerAbyss2D.Gameplay
         // ---------------------------------------------------------------- ground awareness (no walking off ledges / into walls)
         private readonly RaycastHit2D[] probeHits = new RaycastHit2D[8];
         private Collider2D bodyCollider;
+
+        /// <summary>
+        /// A ground enemy knocked or fallen into a hollow below its beat (the report: it fell into a pit and stayed there
+        /// forever, the pit adopted as its territory): after a moment at rest, not fighting, it leaps back toward where it
+        /// was placed; after three failed leaps it returns there once nobody is looking.
+        /// </summary>
+        private bool UpdateTrapped(float dt)
+        {
+            if (IsAerial || dead) return false;
+            if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+            if (bodyCollider == null) return false;
+            if (body.position.y > spawnHome.y - 1.4f)
+            {
+                if (leaps > 0 && Mathf.Abs(body.position.x - spawnHome.x) < 6f) home = spawnHome;   // back on its beat
+                trappedTime = 0f;
+                leaps = 0;
+                return false;
+            }
+            if (hurtRemaining > 0f || chargeRemaining > 0f || windupRemaining > 0f
+                || State is EnemyState2D.Chase or EnemyState2D.Attack or EnemyState2D.Recover or EnemyState2D.Detect or EnemyState2D.Windup)
+            {
+                trappedTime = 0f;
+                return false;
+            }
+            Bounds b = bodyCollider.bounds;
+            if (!SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f)) return false;   // still falling
+            trappedTime += dt;
+            leapCooldown -= dt;
+            if (trappedTime < 2.5f || leapCooldown > 0f) return false;
+            if (leaps >= 3)
+            {
+                if (!ViewCull2D.InView(transform.position, 2f) && !ViewCull2D.InView(spawnHome, 2f))
+                {
+                    body.position = spawnHome + Vector2.up * .05f;
+                    body.linearVelocity = Vector2.zero;
+                    home = spawnHome;
+                    trappedTime = 0f;
+                    leaps = 0;
+                }
+                return false;
+            }
+            // a ballistic leap that peaks 1.2 u above its home ledge and comes down on it
+            float g = Mathf.Abs(Physics2D.gravity.y) * Mathf.Max(.1f, body.gravityScale);
+            float rise = Mathf.Max(.5f, spawnHome.y - body.position.y + 1.2f);
+            float vy = Mathf.Sqrt(2f * g * rise);
+            float flight = vy / g + Mathf.Sqrt(2f * 1.2f / g);
+            float vx = Mathf.Clamp((spawnHome.x - body.position.x) / Mathf.Max(.2f, flight), -8f, 8f);
+            body.linearVelocity = new Vector2(vx, vy);
+            Face(vx >= 0f ? 1 : -1);
+            State = EnemyState2D.Patrol;
+            leaps++;
+            TrapLeaps++;
+            leapCooldown = 1.8f;
+            return true;
+        }
 
         private bool SolidHit(Vector2 origin, Vector2 direction, float distance)
         {

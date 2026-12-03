@@ -145,7 +145,7 @@ namespace InnerAbyss2D.Characters
         // liveliness: idle gestures, glances, evading telegraphed attacks
         private float idleTime, nextGestureAt = 4f, glanceTimer, evadeTimer;
         // idle life: a few unhurried steps beside the protagonist now and then (it stood frozen while waiting)
-        private float paceRemaining;
+        private float paceRemaining, hazardWaitTime;
         private int paceDirection;
         public int IdlePaces { get; private set; }
         private int evadeDir;
@@ -463,9 +463,12 @@ namespace InnerAbyss2D.Characters
             // hazards on the way (acid puddles, boss orbs, fall zones)
             if (dir != 0 && grounded && HazardAhead(dir, out float hazardWidth))
             {
-                bool jumpable = hazardWidth < 3.2f && HasGroundAt(me.x + dir * (hazardWidth + 1.6f), Feet, 1.2f) && HasHeadroom();
+                // a puddle it can clear is jumped (its reach is ~4.5 u; the old 3.2 u limit, measured from its own edge,
+                // left it frozen in front of a 2 u puddle); land on firm ground just past it
+                bool jumpable = hazardWidth < maximumJumpHorizontalDistance - .3f && HasGroundAt(me.x + dir * (hazardWidth + .9f), Feet, 1.2f) && HasHeadroom();
                 if (jumpable && jumpCooldownRemaining <= 0f)
                 {
+                    hazardWaitTime = 0f;
                     Jump(dir, speed);
                     return;
                 }
@@ -473,8 +476,13 @@ namespace InnerAbyss2D.Characters
                 motor.FaceDirection(dir);
                 LastDecision = "hazard: wait";
                 TrackProgress(false, dt);
+                // never frozen for long: a hazard it cannot cross (a wide pool, an orb that stays) and the protagonist moving
+                // on — it rejoins discreetly instead of standing there
+                hazardWaitTime += dt;
+                if (hazardWaitTime > 3f && Vector2.Distance(finalTarget, me) > startFollowingDistance + 1f) { hazardWaitTime = 0f; ForceSafeRejoin(); }
                 return;
             }
+            hazardWaitTime = 0f;
 
             bool jumpNow = false;
             if (grounded && jumpCooldownRemaining <= 0f && HasHeadroom())
