@@ -141,6 +141,7 @@ namespace InnerAbyss2D.Gameplay
                     r.enabled = false;
                     Debug.Log($"[LevelGeometry2D] hid scene placeholder '{r.name}' ({r.sprite.name}).");
                 }
+            LoadTiming2D.Mark("placeholders");
             // colliders first; visuals afterwards so touching blocks fuse into one continuous mass
             var masses = new List<Rect>();
             if (set.solids != null)
@@ -153,6 +154,7 @@ namespace InnerAbyss2D.Gameplay
             RestyleScenePlatforms(root, set.restyleMaxX, masses);
             BuildMasses(root, masses);
             Physics2D.SyncTransforms();
+            LoadTiming2D.Mark("solids");
             if (set.platforms != null)
                 foreach (var p in set.platforms)
                 {
@@ -166,16 +168,20 @@ namespace InnerAbyss2D.Gameplay
             if (set.currents != null) foreach (var c in set.currents) AirCurrent2D.Create(c, root);
             if (set.killZones != null) foreach (var k in set.killZones) KillZone(k, root);
             WorldEdges(layout, root);
+            LoadTiming2D.Mark("platforms+mechanisms");
             if (set.acid != null)
                 foreach (var a in set.acid)
                     for (float x = Mathf.Min(a.x0, a.x1) + .8f; x <= Mathf.Max(a.x0, a.x1) - .6f; x += 1.4f)
                         AcidPuddle2D.CreatePermanent(new Vector2(x, a.y)).transform.SetParent(root, true);
             if (set.decor != null) foreach (var d in set.decor) Decor(d, root);
+            LoadTiming2D.Mark("decor");
             if (set.doors != null) foreach (var d in set.doors) FlowDoor2D.Create(d, root);
             if (set.valves != null) foreach (var v in set.valves) FlowValve2D.Create(v, root);
             // last: the caves are carved around every walkable surface built above (and the scene's)
             Physics2D.SyncTransforms();
+            LoadTiming2D.Mark("doors+valves");
             CaveTerrain2D.Build(set.cave, layout?.rooms, layout, root);
+            LoadTiming2D.Mark("cave");
             if (set.backdrop) DeepBackdrop2D.Ensure();
             AtmosphereFx2D.Ensure(layout?.rooms);
         }

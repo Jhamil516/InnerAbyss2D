@@ -218,7 +218,7 @@
   {
    "type": "checkpoint",
    "id": "act1.cp.preboss",
-   "x": 75.4,
+   "x": 66.0,
    "y": -3.15
   },
   {
@@ -342,12 +342,12 @@
   },
   {
    "type": "node_health",
-   "x": 73.4,
+   "x": 64.2,
    "y": -3.15
   },
   {
    "type": "node_energy",
-   "x": 74.3,
+   "x": 65.1,
    "y": -3.15
   },
   {
@@ -6447,7 +6447,7 @@
   "id": "act1.boss.crimson_sentinel",
   "name": "Centinela Carmesí",
   "maxHealth": 22,
-  "arenaMinX": 77.2,
+  "arenaMinX": 68.0,
   "arenaMaxX": 85.5,
   "reward": 3,
   "relocate": true,
@@ -10461,7 +10461,7 @@
     "x": 54.5,
     "y": 2.6,
     "h": 6.2,
-    "scale": 0.45,
+    "scale": 0.12,
     "order": -28,
     "color": "#C4A9C6B4"
    },
@@ -10471,7 +10471,7 @@
     "x": 47.4,
     "y": 1.6,
     "h": 4.6,
-    "scale": 0.45,
+    "scale": 0.12,
     "order": -29,
     "color": "#B79CBBA8"
    },
@@ -20897,12 +20897,6 @@
    "health": 4
   },
   {
-   "kind": "immune",
-   "x": 66.0,
-   "y": -2.9,
-   "health": 6
-  },
-  {
    "kind": "parasite",
    "x": -5.5,
    "y": 10.6,
@@ -20922,13 +20916,6 @@
    "y": -11.75,
    "zone": 4.0,
    "health": 5
-  },
-  {
-   "kind": "fragment",
-   "x": 64.0,
-   "y": -2.9,
-   "health": 4,
-   "variant": "agile"
   },
   {
    "kind": "parasite",
@@ -21493,7 +21480,7 @@
    "name": "Membranas Ascendentes",
    "area": "barrier",
    "x0": 60,
-   "x1": 76.9,
+   "x1": 68.0,
    "y0": -4,
    "y1": 7
   },
@@ -21501,7 +21488,7 @@
    "id": "arena",
    "name": "Arena de la Barrera",
    "area": "barrier",
-   "x0": 76.9,
+   "x0": 68.0,
    "x1": 90,
    "y0": -4,
    "y1": 7

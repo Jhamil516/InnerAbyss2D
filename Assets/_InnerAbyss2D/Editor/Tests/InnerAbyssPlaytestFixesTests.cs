@@ -201,14 +201,21 @@ namespace InnerAbyss2D.EditorTests
             map.Open();
             yield return Wait(.6f);
 
-            // the farthest zoom shows the whole map, never a small strip in a dark field (the report: 0.7x)
+            // the farthest zoom frames what has been explored, never a speck in a dark strip (the reports: 0.7x, then
+            // the whole organism at the start of Act I)
             map.Zoom = .1f;
             yield return null;
-            Assert.AreEqual(map.MinZoom, map.Zoom, 1e-4f, "zooming out stops at the whole map");
-            Vector2 shown = map.MapSize * map.Zoom, view = map.ViewSize;
-            Assert.LessOrEqual(shown.x, view.x + .5f, "the whole map fits the width");
+            Assert.AreEqual(map.MinZoom, map.Zoom, 1e-4f, "zooming out stops at the explored map");
+            Vector2 shown = map.Explored.size * map.Zoom, view = map.ViewSize;
+            Assert.Greater(map.Zoom, map.ViewSize.x / map.MapSize.x + .05f, "early on, closer than the whole organism");
+            Assert.LessOrEqual(shown.x, view.x + .5f, "the explored part fits the width");
             Assert.LessOrEqual(shown.y, view.y + .5f, "and the height");
-            Assert.IsTrue(Mathf.Abs(shown.x - view.x) < 1f || Mathf.Abs(shown.y - view.y) < 1f, "and fills the view on one side");
+            int builds = map.TextureBuilds;
+            map.Close();
+            yield return null;
+            map.Open();
+            yield return null;
+            Assert.AreEqual(builds, map.TextureBuilds, "reopening without exploring reuses the painted map");
             yield return CaptureScreen("fix_map_whole");
             map.Zoom = 99f;
             Assert.AreEqual(AbyssMapScreen.MaxZoom, map.Zoom, 1e-4f);
@@ -223,7 +230,7 @@ namespace InnerAbyss2D.EditorTests
             float edge = map.Pan.x;
             map.DragBy(new Vector2(-400f, 0f));
             Assert.AreEqual(edge, map.Pan.x, .01f, "the map stops at its edge");
-            Assert.GreaterOrEqual(map.Pan.x, map.ViewSize.x * .5f - map.MapSize.x * map.Zoom * .5f - 81f, "the edge stays a margin inside the view");
+            Assert.GreaterOrEqual(-map.Pan.x / map.Zoom, map.Explored.xMin - 81f / map.Zoom, "the view stays inside the explored map");
 
             // a handful of reminders, not a carpet of pins
             var system = director.Map;

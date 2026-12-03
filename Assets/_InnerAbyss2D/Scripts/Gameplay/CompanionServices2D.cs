@@ -34,10 +34,11 @@ namespace InnerAbyss2D.Gameplay
             {
                 if (h == null || h.IsDead) continue;
                 Vector2 p = h.transform.position;
-                // fights the player is part of, or an enemy right on top of the companion (self-defence)
-                if (Vector2.Distance(p, active) > 4.5f && Vector2.Distance(p, companion) > 2.2f) continue;
+                // fights the player is part of (a little wider than before: it stood by while the player fought a few
+                // steps away or one step lower), or an enemy right on top of the companion (self-defence)
+                if (Vector2.Distance(p, active) > 7f && Vector2.Distance(p, companion) > 2.2f) continue;
                 float d = Vector2.Distance(p, companion);
-                if (d > 7f || Mathf.Abs(p.y - companion.y) > 1.6f || d >= bestDistance) continue;
+                if (d > 8f || Mathf.Abs(p.y - companion.y) > 2.2f || d >= bestDistance) continue;
                 best = h;
                 bestDistance = d;
             }

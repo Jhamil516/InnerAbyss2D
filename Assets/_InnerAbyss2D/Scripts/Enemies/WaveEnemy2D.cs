@@ -296,6 +296,17 @@ namespace InnerAbyss2D.Gameplay
                 body.linearVelocity = IsAerial ? Vector2.zero : new Vector2(0f, body.linearVelocity.y);
                 return;
             }
+            // a scene or a dialogue holds the protagonists (the meeting with Kael, a conversation, a revelation): no enemy
+            // winds up, lunges or strikes meanwhile — it holds its ground until the player has control again
+            if (respawnDirector != null && respawnDirector.IsLocked && !respawnDirector.IsDeathSequence)
+            {
+                if (windupRemaining > 0f) { windupRemaining = 0f; SetTelegraph(false); }
+                chargeRemaining = 0f;
+                pendingContact = false;
+                State = EnemyState2D.Idle;
+                body.linearVelocity = IsAerial ? Vector2.MoveTowards(body.linearVelocity, Vector2.zero, 10f * Time.fixedDeltaTime) : new Vector2(0f, body.linearVelocity.y);
+                return;
+            }
             float dt = Time.fixedDeltaTime;
             if (hurtRemaining > 0f)
             {

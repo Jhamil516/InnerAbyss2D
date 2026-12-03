@@ -107,7 +107,7 @@ namespace InnerAbyss2D.Gameplay
         {
             if (state != BossState2D.Intro) return;
             Seal();
-            BossCamera2D.Frame(5.6f);
+            BossCamera2D.Frame(6.2f);   // the arena doubled (68–85.5): a little more room in frame
             bool full = !GameSession.HasFlag(IntroSeenFlag);
             GameSession.SetFlag(IntroSeenFlag);
             StartCoroutine(IntroSequence(full));

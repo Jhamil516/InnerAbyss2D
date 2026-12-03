@@ -144,6 +144,10 @@ namespace InnerAbyss2D.Characters
         private int jumpAttempts;
         // liveliness: idle gestures, glances, evading telegraphed attacks
         private float idleTime, nextGestureAt = 4f, glanceTimer, evadeTimer;
+        // idle life: a few unhurried steps beside the protagonist now and then (it stood frozen while waiting)
+        private float paceRemaining;
+        private int paceDirection;
+        public int IdlePaces { get; private set; }
         private int evadeDir;
 
         // hold / command
@@ -869,6 +873,16 @@ namespace InnerAbyss2D.Characters
         private void UpdateIdleLife(float dt, Vector2 target, Vector2 me)
         {
             idleTime += dt;
+            if (paceRemaining > 0f)
+            {
+                paceRemaining -= dt;
+                float next = Mathf.Abs(me.x + paceDirection * .4f - target.x);
+                // a short walk that never leaves the follow distance, never toward a ledge, a wall or a hazard
+                if (next > startFollowingDistance - .25f || next < 1.1f || !HasGroundAhead(paceDirection, ledgeProbeDistance)
+                    || HasObstacleAhead(paceDirection) || HazardAhead(paceDirection, out _))
+                    paceRemaining = 0f;
+                else { motor.SetAutomatedInput(paceDirection * .4f); return; }
+            }
             if (glanceTimer > 0f)
             {
                 glanceTimer -= dt;
@@ -876,10 +890,19 @@ namespace InnerAbyss2D.Characters
             }
             if (Mathf.Abs(target.x - me.x) > .3f) motor.FaceDirection(target.x > me.x ? 1 : -1);
             if (idleTime < nextGestureAt) return;
-            nextGestureAt = idleTime + UnityEngine.Random.Range(4.5f, 9f);
+            nextGestureAt = idleTime + UnityEngine.Random.Range(2.5f, 5f);
             float roll = UnityEngine.Random.value;
-            if (roll < .45f) Context?.Gesture(gameObject, "look_around");
-            else if (roll < .8f)
+            if (roll < .35f && motor.IsGrounded && Context?.FindAssistTarget(body.position, target, out _) == null)
+            {
+                // shift its weight: a step or two to the other side of its spot beside the protagonist
+                float dx = me.x - target.x;
+                paceDirection = Mathf.Abs(dx) > desiredDistance ? (dx > 0f ? -1 : 1) : (dx > 0f ? 1 : -1);
+                paceRemaining = UnityEngine.Random.Range(.45f, .9f);
+                IdlePaces++;
+                return;
+            }
+            if (roll < .65f) Context?.Gesture(gameObject, "look_around");
+            else if (roll < .9f)
             {
                 glanceTimer = UnityEngine.Random.Range(1f, 1.8f);
                 motor.FaceDirection(target.x > me.x ? -1 : 1);   // glance away, at the cavern

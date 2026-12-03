@@ -225,6 +225,7 @@ namespace InnerAbyss2D.Gameplay
                     fillRound.Add(Mathf.Clamp(f.round, .4f, Mathf.Min(fr.width, fr.height) * .45f));
                 }
 
+            LoadTiming2D.Mark("cave:shapes");
             // 4) field: each shape is rasterised only around itself (fast), rock everywhere else
             Rect bounds = shapes[0].R;
             foreach (var s in shapes) bounds = Union(bounds, s.R);
@@ -241,18 +242,29 @@ namespace InnerAbyss2D.Gameplay
             var f2 = new float[nx, ny];
             for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) f2[i, j] = 3f;
             float reach = 3f + cave.wobble;
+            // the lobes depend on the point only: sampled once per cell and shared by every shape that reaches it
+            var lobeCache = new float[nx, ny];
+            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) lobeCache[i, j] = float.NaN;
             foreach (var s in shapes)
             {
                 int i0 = Mathf.Max(0, Mathf.FloorToInt((s.R.xMin - reach - bounds.xMin) / cell)), i1 = Mathf.Min(nx - 1, Mathf.CeilToInt((s.R.xMax + reach - bounds.xMin) / cell));
                 int j0 = Mathf.Max(0, Mathf.FloorToInt((s.R.yMin - reach - bounds.yMin) / cell)), j1 = Mathf.Min(ny - 1, Mathf.CeilToInt((s.R.yMax + reach - bounds.yMin) / cell));
+                // the lobes (Perlin noise) only ever dig deeper, by at most this much: where the plain distance minus it
+                // cannot beat the value already in the field, the noise is never sampled (most of each shape's margin)
+                float maxDig = cave.wobble * s.Noise * (s.Kind == Kind.Box ? 1f : .6f) * LobesMax;
                 for (int i = i0; i <= i1; i++)
                     for (int j = j0; j <= j1; j++)
                     {
                         var p = new Vector2(bounds.xMin + i * cell, bounds.yMin + j * cell);
-                        float d = Distance(s, p, cave.wobble);
+                        float plain = PlainDistance(s, p);
+                        if (plain - maxDig >= f2[i, j]) continue;
+                        float lobes = lobeCache[i, j];
+                        if (float.IsNaN(lobes)) lobeCache[i, j] = lobes = Lobes(p);
+                        float d = DistanceFrom(s, p, plain, cave.wobble, lobes);
                         if (d < f2[i, j]) f2[i, j] = d;
                     }
             }
+            LoadTiming2D.Mark("cave:field");
             for (int k = 0; k < fills.Count; k++)
             {
                 var fr = fills[k];
@@ -297,6 +309,7 @@ namespace InnerAbyss2D.Gameplay
                         f2[i, j] = Mathf.Max(f2[i, j], -(BoxDistance(p, wr, wround) + .2f * topKeep * Noise(p)));
                     }
             }
+            LoadTiming2D.Mark("cave:fills+rock");
             for (int i = 0; i < nx; i++) { f2[i, 0] = Mathf.Max(f2[i, 0], .5f); f2[i, ny - 1] = Mathf.Max(f2[i, ny - 1], .5f); }
             for (int j = 0; j < ny; j++) { f2[0, j] = Mathf.Max(f2[0, j], .5f); f2[nx - 1, j] = Mathf.Max(f2[nx - 1, j], .5f); }
             field = f2; fieldOrigin = bounds.min; fieldCell = cell; fieldNx = nx; fieldNy = ny;
@@ -305,7 +318,9 @@ namespace InnerAbyss2D.Gameplay
             root.transform.SetParent(parent, false);
             root.layer = LevelGeometry2D.GroundLayer;
             BuildFill(root.transform, f2, nx, ny, bounds.min, cell);
+            LoadTiming2D.Mark($"cave:fill-mesh ({nx}x{ny})");
             var loops = Contours(f2, nx, ny, bounds.min, cell);
+            LoadTiming2D.Mark("cave:contours");
             var info = root.AddComponent<CaveTerrainInfo2D>();
             info.Shapes = shapes.Count;
             foreach (var loop in loops)
@@ -386,6 +401,28 @@ namespace InnerAbyss2D.Gameplay
             return Vector2.Max(q, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - round;
         }
 
+        /// <summary>Upper bound of <see cref="Lobes"/> (1.7 · n^1.5 + .18 · fine, n and fine about 0..1).</summary>
+        private const float LobesMax = 2.2f;   // Unity's Perlin can overshoot 1 a little: a safe margin
+
+        private static float PlainDistance(Shape s, Vector2 p)
+        {
+            if (s.Kind == Kind.Box) return BoxDistance(p, s.R, s.Round);
+            Vector2 ab = s.B - s.A;
+            float t = Mathf.Clamp01(Vector2.Dot(p - s.A, ab) / Mathf.Max(1e-5f, ab.sqrMagnitude));
+            return Vector2.Distance(p, s.A + ab * t) - s.Radius;
+        }
+
+        /// <summary><see cref="Distance"/> from a plain distance and lobes already computed (same result).</summary>
+        private static float DistanceFrom(Shape s, Vector2 p, float plain, float wobble, float lobes)
+        {
+            if (s.Kind == Kind.Box)
+            {
+                float w = s.FloorFlat ? Mathf.Clamp01((p.y - s.R.yMin) / 1.4f) : 1f;
+                return plain - wobble * s.Noise * w * lobes;
+            }
+            return plain - wobble * s.Noise * .6f * lobes;
+        }
+
         private static float Distance(Shape s, Vector2 p, float wobble)
         {
             if (s.Kind == Kind.Box)
@@ -417,6 +454,14 @@ namespace InnerAbyss2D.Gameplay
         {
             var material = OrganicTerrain2D.Mat("mass");
             var poly = new List<(Vector2 p, float d)>(8);
+            // the region tint depends on x only: once per column, not per vertex (it parsed the colour of every area
+            // for ~20 million vertices: 17 s of every start)
+            var columnTint = new Color[nx];
+            for (int i = 0; i < nx; i++) columnTint[i] = RegionTint(Node(origin, cell, i, 0));
+            Color TintAt(Vector2 p) => columnTint[Mathf.Clamp(Mathf.RoundToInt((p.x - origin.x) / cell), 0, nx - 1)];
+            // deep inside the mass every corner has the same darkness: a column of such cells is one quad
+            const float Deep = 2.2f;
+            bool IsDeep(int i, int j) => f[i, j] > Deep && f[i + 1, j] > Deep && f[i, j + 1] > Deep && f[i + 1, j + 1] > Deep;
             for (int ci = 0; ci < nx - 1; ci += ChunkCells)
                 for (int cj = 0; cj < ny - 1; cj += ChunkCells)
                 {
@@ -424,9 +469,26 @@ namespace InnerAbyss2D.Gameplay
                     var colors = new List<Color>();
                     var uvs = new List<Vector2>();
                     var tris = new List<int>();
+                    int jEnd = Mathf.Min(cj + ChunkCells, ny - 1);
                     for (int i = ci; i < Mathf.Min(ci + ChunkCells, nx - 1); i++)
-                        for (int j = cj; j < Mathf.Min(cj + ChunkCells, ny - 1); j++)
+                        for (int j = cj; j < jEnd; j++)
                         {
+                            if (IsDeep(i, j))
+                            {
+                                int j1 = j;
+                                while (j1 + 1 < jEnd && IsDeep(i, j1 + 1)) j1++;
+                                int q = verts.Count;
+                                foreach (var c in new[] { Node(origin, cell, i, j), Node(origin, cell, i + 1, j), Node(origin, cell, i + 1, j1 + 1), Node(origin, cell, i, j1 + 1) })
+                                {
+                                    verts.Add(c);
+                                    uvs.Add(c / 5.5f);
+                                    colors.Add(new Color(.14f, .14f * .95f, .14f * .97f, 1f) * TintAt(c));
+                                }
+                                tris.Add(q); tris.Add(q + 2); tris.Add(q + 1);
+                                tris.Add(q); tris.Add(q + 3); tris.Add(q + 2);
+                                j = j1;
+                                continue;
+                            }
                             poly.Clear();
                             for (int k = 0; k < 4; k++)
                             {
@@ -446,9 +508,9 @@ namespace InnerAbyss2D.Gameplay
                                 uvs.Add(p / 5.5f);
                                 // lit flesh at the surface falling into deep shadow inside the mass
                                 float v = Mathf.Lerp(1f, .14f, Mathf.Clamp01(d / 2.2f));
-                                colors.Add(new Color(v, v * .95f, v * .97f, 1f) * RegionTint(p));
+                                colors.Add(new Color(v, v * .95f, v * .97f, 1f) * TintAt(p));
                             }
-                            for (int k = 1; k < poly.Count - 1; k++) tris.AddRange(new[] { baseIndex, baseIndex + k + 1, baseIndex + k });
+                            for (int k = 1; k < poly.Count - 1; k++) { tris.Add(baseIndex); tris.Add(baseIndex + k + 1); tris.Add(baseIndex + k); }
                         }
                     if (tris.Count == 0) continue;
                     var go = new GameObject($"Rock chunk {ci / ChunkCells},{cj / ChunkCells}");

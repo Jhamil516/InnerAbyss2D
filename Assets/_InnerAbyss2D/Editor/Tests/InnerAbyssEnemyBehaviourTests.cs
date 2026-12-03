@@ -238,7 +238,9 @@ namespace InnerAbyss2D.EditorTests
                 if (inRock) failures.Add($"wave {kv.Key.Kind} at {p} is inside living rock (stuck)");
                 if (!kv.Key.IsAerial && fall > 3f) failures.Add($"wave {kv.Key.Kind} spawned in the air and fell {fall:0.0} units");
             }
-            Assert.Greater(waveStart.Count, 0, "the scene waves spawned");
+            // the Aldea del Flujo, the strip after it and the Sentinel's arena are quiet: no scene wave appears there
+            foreach (var kv in waveStart)
+                Assert.IsFalse(EnemyWaveSpawner2D.InQuietZone(kv.Value), $"wave {kv.Key.Kind} spawned at {kv.Value}, inside the quiet zone of the village");
 
             // 0c) camera regression: standing in the Heart of the Conduit, right under the Sentinel's arena,
             // must not wake the boss nor pull the camera up toward it (bug reported 2026-11-15)

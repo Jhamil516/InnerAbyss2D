@@ -68,16 +68,30 @@ namespace InnerAbyss2D.UI
 
         public float Zoom { get => zoom; set { zoom = targetZoom = Mathf.Clamp(value, MinZoom, MaxZoom); ClampPan(); ApplyTransform(); } }
 
-        /// <summary>The farthest zoom shows the whole map in the view (0.7x left it a small strip in a dark field).</summary>
+        /// <summary>
+        /// The farthest zoom frames what has been explored, not the whole world: early in Act I the whole organism made
+        /// the known caves a speck in a dark strip. Never farther than the whole map, never closer than 3x.
+        /// </summary>
         public float MinZoom
         {
             get
             {
                 Vector2 view = viewport != null ? viewport.rect.size : Vector2.zero;
                 if (view.x <= 1f || view.y <= 1f || contentSize.x <= 1f || contentSize.y <= 1f) return 1f;
-                return Mathf.Min(MaxZoom, Mathf.Min(view.x / contentSize.x, view.y / contentSize.y));
+                float whole = Mathf.Min(view.x / contentSize.x, view.y / contentSize.y);
+                Vector2 known = explored.size;
+                float fit = known.x > 1f && known.y > 1f ? Mathf.Min(view.x / known.x, view.y / known.y) : whole;
+                return Mathf.Clamp(fit, whole, MaxZoom * .75f);
             }
         }
+
+        /// <summary>The explored part of the map, in map units at zoom 1 (centre origin): rooms visited and the protagonist.</summary>
+        public Rect Explored => explored;
+        private Rect explored;
+        // the painted map is kept between openings and rebuilt only when exploration changed (it took ~1 s every time)
+        private string textureKey;
+        private List<OrganicMapRenderer.Chamber> cachedChambers;
+        public int TextureBuilds { get; private set; }
 
         public const float MaxZoom = 4f;
         public Vector2 Pan => pan;
@@ -145,25 +159,32 @@ namespace InnerAbyss2D.UI
             var director = Root.Director;
             if (director?.Map == null) return;
             // topological record: the organism is stretched to the frame (readability over geography)
-            if (organicTexture != null) Destroy(organicTexture);
             Vector2 size = ContentSize;
-            if (CaveTerrain2D.HasCave)
+            bool geographic = CaveTerrain2D.HasCave;
+            if (geographic)
             {
                 // Ori-style geography: the real carved caves, aspect-correct, revealed by exploration
                 var b = director.Map.WorldBounds;
                 float aspect = b.height / Mathf.Max(1f, b.width);
                 size = new Vector2(1780f, 1780f * aspect);
                 texW = 1600; texH = Mathf.Clamp(Mathf.RoundToInt(1600 * aspect), 64, 1200);
-                organicTexture = OrganicMapRenderer.BuildGeographic(director, texW, texH, out chambers);
             }
-            else
+            else { texW = 1800; texH = 744; }
+            string key = $"{director.SceneName}|{GameSession.Data?.visitedCells.Count}|{texW}x{texH}|{geographic}";
+            if (organicTexture == null || key != textureKey)
             {
-                texW = 1800; texH = 744;
-                organicTexture = OrganicMapRenderer.Build(director, texW, texH, out chambers);
+                if (organicTexture != null) Destroy(organicTexture);
+                organicTexture = geographic ? OrganicMapRenderer.BuildGeographic(director, texW, texH, out chambers)
+                                            : OrganicMapRenderer.Build(director, texW, texH, out chambers);
+                textureKey = key;
+                cachedChambers = chambers;
+                TextureBuilds++;
             }
+            else chambers = cachedChambers;
             terrain.texture = organicTexture;
             contentSize = size;
             content.sizeDelta = size;
+            explored = ExploredRect(director, size);
             string region = director.Layout != null ? director.Layout.regionName : director.SceneName;
             string area = director.Layout != null && director.Active != null ? director.Layout.AreaNameAt(director.Active.transform.position.x) : null;
             title.text = (region ?? "MAPA").ToUpperInvariant() + (string.IsNullOrEmpty(area) ? string.Empty : "  ·  " + area.ToUpperInvariant());
@@ -395,12 +416,41 @@ namespace InnerAbyss2D.UI
         }
 
         /// <summary>The map never leaves the view: larger than the view, its edges stop a margin inside it; smaller, it stays centred.</summary>
+        /// <summary>The view never leaves the explored part: wider than the view, its edges stop a margin inside it;
+        /// narrower, it stays centred.</summary>
         private void ClampPan()
         {
             if (viewport == null) return;
-            Vector2 half = contentSize * zoom * .5f, view = viewport.rect.size * .5f;
-            pan.x = half.x + EdgeMargin > view.x ? Mathf.Clamp(pan.x, view.x - half.x - EdgeMargin, half.x - view.x + EdgeMargin) : 0f;
-            pan.y = half.y + EdgeMargin > view.y ? Mathf.Clamp(pan.y, view.y - half.y - EdgeMargin, half.y - view.y + EdgeMargin) : 0f;
+            Rect area = explored.width > 1f && explored.height > 1f ? explored : new Rect(-contentSize * .5f, contentSize);
+            Vector2 halfView = viewport.rect.size * .5f / Mathf.Max(.01f, zoom);
+            float margin = EdgeMargin / Mathf.Max(.01f, zoom);
+            Vector2 c = -pan / Mathf.Max(.01f, zoom);   // map point at the centre of the view
+            c.x = area.width * .5f + margin > halfView.x ? Mathf.Clamp(c.x, area.xMin + halfView.x - margin, area.xMax - halfView.x + margin) : area.center.x;
+            c.y = area.height * .5f + margin > halfView.y ? Mathf.Clamp(c.y, area.yMin + halfView.y - margin, area.yMax - halfView.y + margin) : area.center.y;
+            pan = -c * zoom;
+        }
+
+        /// <summary>Visited rooms and the protagonist, in map units at zoom 1 (centre origin), with a little air around.</summary>
+        private static Rect ExploredRect(GameplayDirector2D director, Vector2 size)
+        {
+            var map = director.Map;
+            bool any = false;
+            Vector2 min = Vector2.zero, max = Vector2.zero;
+            void Add(Vector2 world)
+            {
+                Vector2 local = (map.WorldToNormalized(world) - new Vector2(.5f, .5f)) * size;
+                if (!any) { min = max = local; any = true; return; }
+                min = Vector2.Min(min, local);
+                max = Vector2.Max(max, local);
+            }
+            foreach (var room in map.VisitedRooms()) { var r = room.Rect; Add(r.min); Add(r.max); }
+            if (director.Active != null) Add(director.Active.transform.position);
+            if (!any) return new Rect(-size * .5f, size);
+            Vector2 pad = new Vector2(Mathf.Max(60f, (max.x - min.x) * .06f), Mathf.Max(40f, (max.y - min.y) * .08f));
+            min -= pad; max += pad;
+            // never smaller than a readable frame (a single room is not a map)
+            Vector2 minSize = new Vector2(380f, 200f), c = (min + max) * .5f, s = Vector2.Max(max - min, minSize);
+            return new Rect(c - s * .5f, s);
         }
 
         private void HandleClick(Vector2 screen, bool place)

@@ -515,3 +515,30 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Pruebas.** En verde los tests del jefe, núcleo (18), humo del Acto I y Sincronía; hay capturas en `09_docs/review_captures/centinela_2026-12-03/`.
 - **Informe:** `09_docs/INFORME_CENTINELA_Y_MEJORAS_2026-12-03.md`.
 - **Pendiente.** Ver la transición a velocidad normal y probar el árbol en un santuario de cada acto. Si hace falta más calidad, arte por capas con bisagras.
+
+### 2026-12-03 — Pulido del Acto I: arena del Centinela, aldea tranquila, compañero, mapa y tiempo de carga
+- **Arena del Centinela.**
+  - Pasa de 8,3 u a 17,5 u (x 68–85,5). El jefe sigue esperando en x 82,6.
+  - El checkpoint previo y los nodos de vida y energía pasan a la franja de transición (x 64–66).
+  - El paralaje de los decorados lejanos de la aldea (plaza y terrazas) baja de 0,45 a 0,12, para que no asomen detrás del jefe.
+  - La cámara de la arena encuadra un poco más (6,2).
+- **Aldea tranquila.**
+  - Ninguna oleada de la escena aparece entre x 40 y 87: aldea, franja y arena (`EnemyWaveSpawner2D.InQuietZone`). Dos oleadas lo hacían en la puerta de la aldea (x 43–47) y dentro de la arena (x 68–74).
+  - Se quitaron los dos enemigos colocados a la salida de la aldea (x 64 y 66).
+- **Escenas.** Mientras una escena o un diálogo bloquea al director (por ejemplo, al conocer a Kael), ningún enemigo prepara, embiste ni golpea.
+- **Compañero.**
+  - Ayuda en peleas a hasta 7 u del protagonista y 2,2 u de desnivel (antes, 4,5 y 1,6).
+  - En reposo hace gestos cada 2,5–5 s y da algunos pasos a tu lado, sin salir de su distancia y sin acercarse a bordes ni peligros.
+  - Los tests del compañero pasan, también los dos que antes eran intermitentes.
+- **Mapa.**
+  - El zoom más alejado encuadra lo explorado, no el organismo entero.
+  - El mapa pintado se guarda entre aperturas y solo se repinta si hay salas nuevas visitadas.
+- **Tiempo de carga.**
+  - `LoadTiming2D` registra una línea por construcción del mundo: `[LoadTiming] world …`.
+  - En el Editor bajó de 27,9 s a 8,6 s. Las cuevas tardaban 24 s:
+    - el tinte de región se calculaba interpretando colores para unos 20 millones de vértices;
+    - ahora se calcula una vez por columna, y la roca profunda se fusiona en tiras (de 17 s a 1,3 s);
+    - el ruido del campo se calcula una vez por celda (de 5,7 s a 3,6 s).
+  - Aspecto y colisiones de las cuevas sin cambios: la captura en reposo difiere en un 0,28 % de los píxeles.
+- **Pruebas.** En verde: jefe, humo del Acto I, mapa (2), compañero (3), enemigos colocados y oleadas, e integración del Acto I (3). Capturas en `09_docs/review_captures/acto1_pulido_2026-12-03/`.
+- **Pendiente.** Jugar la pelea en la arena nueva y medir la carga en la build.

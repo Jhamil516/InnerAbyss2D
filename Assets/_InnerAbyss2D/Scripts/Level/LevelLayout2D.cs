@@ -242,8 +242,10 @@ namespace InnerAbyss2D.Gameplay
         public void Spawn(GameplayDirector2D director)
         {
             var root = new GameObject($"[INNER ABYSS] Level content ({scene})").transform;
+            LoadTiming2D.Begin();
             LevelGeometry2D.Build(geometry, root, this);
             BuildChambers(root);
+            LoadTiming2D.Mark("chambers");
             if (entries != null)
                 foreach (var entry in entries)
                 {
@@ -253,6 +255,7 @@ namespace InnerAbyss2D.Gameplay
                     if (!string.IsNullOrEmpty(entry.requiresFlag) || !string.IsNullOrEmpty(entry.hideFlag))
                         FlagPresence2D.Wrap(spawned, entry.requiresFlag, entry.hideFlag);
                 }
+            LoadTiming2D.Mark("entries");
             if (dialogues != null)
                 foreach (var dialogue in dialogues)
                 {
@@ -290,6 +293,7 @@ namespace InnerAbyss2D.Gameplay
                         trigger.transform.SetParent(root, true);
                     }
                 }
+            LoadTiming2D.Mark("dialogues");
             if (enemies != null)
                 foreach (var e in enemies)
                 {
@@ -319,6 +323,7 @@ namespace InnerAbyss2D.Gameplay
                     BossEncounter2D.Attach(target, boss.id, boss.name, boss.maxHealth, boss.arenaMinX, boss.arenaMaxX, boss.reward);
                 }
             }
+            LoadTiming2D.End("world " + scene);
         }
 
         private void BuildChambers(Transform root)

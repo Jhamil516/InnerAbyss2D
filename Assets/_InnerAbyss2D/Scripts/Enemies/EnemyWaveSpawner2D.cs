@@ -102,6 +102,15 @@ namespace InnerAbyss2D.Gameplay
             return d < 2.6f ? new Vector2(p.x, p.y + .1f - d + .05f) : p;
         }
 
+        /// <summary>
+        /// No scene wave appears between the approach to the Aldea del Flujo and the end of the Sentinel's arena: the
+        /// village is a refuge, and the strip and arena after it belong to the boss. Two Act I waves used to spawn at
+        /// its door (x 43–47) and inside what is now the arena (x 68–74).
+        /// </summary>
+        public const float QuietMinX = 40f, QuietMaxX = 87f;
+
+        public static bool InQuietZone(Vector2 p) => p.x >= QuietMinX && p.x <= QuietMaxX && p.y > -12f;
+
         private void Spawn(EnemyWaveDefinition2D wave)
         {
             int spawnedCount = 0;
@@ -114,6 +123,7 @@ namespace InnerAbyss2D.Gameplay
                     {
                         float direction = group.spawnLeftToRight ? 1f : -1f;
                         Vector2 position = group.firstPosition + Vector2.right * direction * group.horizontalSpacing * i;
+                        if (InQuietZone(position)) continue;
                         bool flyer = group.enemyPrefab.TryGetComponent(out WaveEnemy2D proto) && proto.IsAerial;
                         Instantiate(group.enemyPrefab, SafeSpawnPoint(position, flyer), Quaternion.identity);
                         spawnedCount++;
