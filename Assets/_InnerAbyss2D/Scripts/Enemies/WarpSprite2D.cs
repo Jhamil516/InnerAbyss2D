@@ -134,6 +134,23 @@ namespace InnerAbyss2D.Gameplay
             if (mesh != null) mesh.colors32 = colors;
         }
 
+        /// <summary>Number of mesh vertices and their position in the sprite (0..1, v from the bottom).</summary>
+        public int VertexCount => uv01 != null ? uv01.Length : 0;
+        public Vector2 VertexUV(int i) => uv01[i];
+
+        /// <summary>
+        /// Tint whose alpha changes over the mesh (per vertex, interpolated across the cells): a reveal that travels
+        /// through the body instead of fading the whole sprite. <paramref name="alpha"/> holds one value per vertex.
+        /// </summary>
+        public void SetTint(Color color, float[] alpha)
+        {
+            if (alpha == null || alpha.Length != colors.Length) { SetTint(color); return; }
+            tint = new Color(-1f, -1f, -1f, -1f);   // the next uniform tint always applies
+            for (int i = 0; i < colors.Length; i++)
+                colors[i] = new Color(color.r, color.g, color.b, color.a * Mathf.Clamp01(alpha[i]));
+            if (mesh != null) mesh.colors32 = colors;
+        }
+
         private static float Smooth(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
 
         private static float Mask(WarpDeformer2D d, Vector2 uv)

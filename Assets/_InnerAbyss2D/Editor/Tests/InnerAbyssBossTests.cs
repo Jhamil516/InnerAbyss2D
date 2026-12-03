@@ -261,10 +261,21 @@ namespace InnerAbyss2D.EditorTests
             int hpTransition = encounter.Health.CurrentHealth;
             encounter.Health.ApplyDamage(2, CombatTeam2D.Protagonists);
             Assert.AreEqual(hpTransition, encounter.Health.CurrentHealth, "invulnerable during the transformation");
-            yield return WaitRealtime(1.3f);
+            // the redesign (09_docs/Boss_Act1_Redesign): the same Sentinel opens — fissures under the closed shell first,
+            // then the shell breaks away from the core outward; never a fade between two creatures
+            Assert.IsTrue(rigAnim.UsesRedesign, "the redesigned Sentinel (Resources/Enemies/v3)");
+            yield return WaitRealtime(.75f);
+            Assert.Greater(rigAnim.CrackProgress, .3f, "fissures spread under the closed shell before it opens");
+            Assert.AreEqual(0f, rigAnim.RevealProgress, 1e-3f, "the shell is still closed");
+            Capture("boss_08a_cracks_closed");
+            yield return WaitUntil(() => rigAnim.RevealProgress > .45f, 2f);
+            Assert.Greater(rigAnim.ShardsThrown, 5, "chest plates break away when the shell opens");
+            Assert.Less(rigAnim.RevealProgress, 1f, "halfway: the opening travels through the body");
             Capture("boss_08_phase_reveal");
             yield return WaitUntil(() => boss.State != BossState2D.PhaseTransition, 3f);
             Assert.IsTrue(boss.IsPhaseTwo && rigAnim.CoreVisible, "core exposed");
+            Assert.AreEqual(1f, rigAnim.RevealProgress, 1e-3f, "fully opened when the transformation ends");
+            Capture("boss_08b_opened");
             yield return MusicExpect.Context(MusicContext2D.BossSentinel, "km_five_armies");   // Five Armies through both phases
             Assert.AreEqual(2, BossAudio2D.MusicLevel, "music changes in phase II");
             boss.EnterPhaseTwo();

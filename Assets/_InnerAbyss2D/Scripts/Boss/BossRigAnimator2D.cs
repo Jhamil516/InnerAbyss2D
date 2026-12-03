@@ -39,17 +39,28 @@ namespace InnerAbyss2D.Gameplay
         public string CurrentClipName => warpMode ? "sentinel." + warpState : clip?.Name;
         public CutoutRig2D Rig => rig;
         public bool CoreVisible => warpMode ? phaseTwo && warpB != null && warpBAlpha > .5f : core != null && core.enabled && core.color.a > .5f;
+        /// <summary>The 2026-12-03 redesign: one individual whose shell opens (Resources/Enemies/v3).</summary>
+        public bool UsesRedesign => redesign;
+        /// <summary>Phase II reveal progress 0..1 (the shell opening from the core outward).</summary>
+        public float RevealProgress => warpBAlpha;
+        /// <summary>Fissures under the closed shell before it opens (0..1).</summary>
+        public float CrackProgress => preCrack;
+        /// <summary>Shell fragments thrown when the shell opened (tests).</summary>
+        public int ShardsThrown { get; private set; }
         /// <summary>True when the visuals are built (concept-art warp meshes or the legacy cutout rig).</summary>
         public bool IsBuilt => warpMode ? warpA != null : rig != null && rig.IsBuilt;
         public bool UsesConceptArt => warpMode;
 
         public const string ConceptArtPath = "Enemies/v2/sentinel";
+        /// <summary>Redesign (09_docs/Boss_Act1_Redesign): phase I and phase II of the same body, same canvas.</summary>
+        public const string RedesignPath = "Enemies/v3/sentinel";
 
         public static BossRigAnimator2D Attach(CrimsonSentinelBoss2D boss)
         {
             // Act I concept sheet (2026-11-15): the Sentinel drawn by the art direction, animated as
             // two deforming meshes (shell / exposed core) driven by a procedural pose per state.
-            if (Resources.Load<Texture2D>(ConceptArtPath) != null && Resources.Load<Texture2D>(ConceptArtPath + "_core") != null)
+            bool redesignArt = Resources.Load<Texture2D>(RedesignPath + "_p1") != null && Resources.Load<Texture2D>(RedesignPath + "_p2") != null;
+            if (redesignArt || Resources.Load<Texture2D>(ConceptArtPath) != null && Resources.Load<Texture2D>(ConceptArtPath + "_core") != null)
             {
                 var concept = UnityObjectExtensions2D.GetOrAdd<BossRigAnimator2D>(boss.gameObject);
                 concept.InitializeConcept(boss);
@@ -127,6 +138,9 @@ namespace InnerAbyss2D.Gameplay
                 phaseTwo = on;
                 phaseReveal = on && animate ? 0f : -1f;
                 if (!animate) warpBAlpha = on ? 1f : 0f;
+                if (!on) preCrack = 0f;
+                if (redesign && on && animate) ThrowShards();
+                if (redesign) ApplyRevealTint(Color.white);
                 return;
             }
             phaseTwo = on;
@@ -291,6 +305,22 @@ namespace InnerAbyss2D.Gameplay
         private const int PY = 0, PLean = 1, PSquash = 2, PHead = 3, PBlade = 4, PPuff = 5, PX = 6;
         private const float HeightShell = 4.4f, HeightCore = 4.0f;
         private static readonly Vector2 CoreUV = new Vector2(.584f, .422f);
+        private Vector2 coreUV = CoreUV;
+
+        // ---- redesign (v3): the same body in both phases; phase II opens from the core outward, it never swaps creatures
+        private bool redesign;
+        private WarpSprite2D warpCracks;
+        private float[] revealOrder, alphaP1, alphaP2, alphaCracks;
+        private float preCrack;                       // fissures spreading under the closed shell (start of the transformation)
+        private const float RevealSeconds = 1.0f, RevealFront = .12f, CrackResidual = .32f;
+        private Texture2D shardTexture;
+        private readonly List<(Rect rect, Vector2 uv)> shardDefs = new List<(Rect, Vector2)>();
+        private float canvasHeightPx = 1f;
+        private Material artMaterial;
+        private int artLayer;
+
+        [System.Serializable] private sealed class ShardMeta { public float u, v, x, y, w, h; }
+        [System.Serializable] private sealed class RedesignMeta { public float width, height, coreU, coreV; public ShardMeta[] shards; }
 
         private void InitializeConcept(CrimsonSentinelBoss2D owner)
         {
@@ -318,14 +348,37 @@ namespace InnerAbyss2D.Gameplay
             artBody = new GameObject("Body (feet pivot)").transform;
             artBody.SetParent(artRoot, false);
 
-            warpA = BuildWarp("sentinel", HeightShell, material, layer, 15, out _);
-            warpB = BuildWarp("sentinel_core", HeightCore, material, layer, 16, out var sizeB);
-            AddDeformers(warpA, false);
-            AddDeformers(warpB, true);
+            artMaterial = material;
+            artLayer = layer;
+            redesign = Resources.Load<Texture2D>(RedesignPath + "_p1") != null && Resources.Load<Texture2D>(RedesignPath + "_p2") != null;
+            Vector2 sizeB;
+            if (redesign)
+            {
+                var metaAsset = Resources.Load<TextAsset>(RedesignPath + "_meta");
+                var meta = metaAsset != null ? JsonUtility.FromJson<RedesignMeta>(metaAsset.text) : null;
+                if (meta != null) { coreUV = new Vector2(meta.coreU, meta.coreV); canvasHeightPx = Mathf.Max(1f, meta.height); }
+                // three meshes on one grid and one set of deformers: they bend together, so they always line up
+                warpA = BuildWarp("v3/sentinel_p1", HeightShell, material, layer, 15, out _, 40, 26);
+                warpB = BuildWarp("v3/sentinel_p2", HeightShell, material, layer, 16, out sizeB, 40, 26);
+                if (Resources.Load<Texture2D>(RedesignPath + "_cracks") != null)
+                    warpCracks = BuildWarp("v3/sentinel_cracks", HeightShell, material, layer, 17, out _, 40, 26);
+                foreach (var w in new[] { warpA, warpB, warpCracks }) if (w != null) AddDeformers(w, true, coreUV);
+                BuildRevealOrder();
+                shardTexture = Resources.Load<Texture2D>(RedesignPath + "_shards");
+                if (meta?.shards != null && shardTexture != null)
+                    foreach (var s in meta.shards) shardDefs.Add((new Rect(s.x, s.y, s.w, s.h), new Vector2(s.u, s.v)));
+            }
+            else
+            {
+                warpA = BuildWarp("sentinel", HeightShell, material, layer, 15, out _);
+                warpB = BuildWarp("sentinel_core", HeightCore, material, layer, 16, out sizeB);
+                AddDeformers(warpA, false, CoreUV);
+                AddDeformers(warpB, true, CoreUV);
+            }
             // the exposed core of phase II carries its own light
             var coreObject = new GameObject("Exposed core light");
             coreObject.transform.SetParent(warpB.transform, false);
-            coreObject.transform.localPosition = new Vector3((CoreUV.x - .5f) * sizeB.x, (CoreUV.y - .5f) * sizeB.y, 0f);
+            coreObject.transform.localPosition = new Vector3((coreUV.x - .5f) * sizeB.x, (coreUV.y - .5f) * sizeB.y, 0f);
             conceptCoreLight = WorldPickup2D.AddGlow(coreObject, new Color(.35f, 1f, .85f), 3.2f, 0f);
             telegraphLight = WorldPickup2D.AddGlow(artBody.gameObject, new Color(1f, .25f, .25f), 5f, 0f);
             telegraphLight.transform.localPosition = new Vector3(0f, 2.2f, 0f);
@@ -333,11 +386,13 @@ namespace InnerAbyss2D.Gameplay
             UpdateConcept();
         }
 
-        private WarpSprite2D BuildWarp(string name, float height, Material material, int layer, int order, out Vector2 spriteSize)
+        private WarpSprite2D BuildWarp(string name, float height, Material material, int layer, int order, out Vector2 spriteSize,
+            int columns = 28, int rows = 18)
         {
-            var sprite = EnemyArt2D.Get("v2/" + name);
-            var normal = Resources.Load<Texture2D>("Enemies/v2/" + name + "_n");
-            var warp = WarpSprite2D.Create(artBody, sprite, material, layer, order, 28, 18, normal);
+            string path = name.Contains("/") ? name : "v2/" + name;
+            var sprite = EnemyArt2D.Get(path);
+            var normal = Resources.Load<Texture2D>("Enemies/" + path + "_n");
+            var warp = WarpSprite2D.Create(artBody, sprite, material, layer, order, columns, rows, normal);
             float scale = height / Mathf.Max(.01f, sprite.bounds.size.y);
             warp.transform.localScale = Vector3.one * scale;
             warp.transform.localPosition = new Vector3(0f, height * .5f, 0f);
@@ -345,14 +400,14 @@ namespace InnerAbyss2D.Gameplay
             return warp;
         }
 
-        private static void AddDeformers(WarpSprite2D warp, bool core)
+        private static void AddDeformers(WarpSprite2D warp, bool core, Vector2 coreAt)
         {
             // art faces right: trailing blades on the left half, head top-right
             warp.Deformers.Add(new WarpDeformer2D { Type = "wave", Channel = "blades", U0 = 0f, U1 = .6f, V0 = .25f, V1 = 1f, Feather = .1f, Frequency = 1.1f, Speed = 3.2f, TipFromStart = true });
             warp.Deformers.Add(new WarpDeformer2D { Type = "wave", Channel = "front", U0 = .6f, U1 = 1f, V0 = .15f, V1 = .85f, Feather = .08f, Frequency = 1.4f, Speed = 4f });
             warp.Deformers.Add(new WarpDeformer2D { Type = "bend", Channel = "head", U0 = .74f, U1 = 1f, V0 = .5f, V1 = 1f, Feather = .08f, PivotU = .76f, PivotV = .62f });
             warp.Deformers.Add(new WarpDeformer2D { Type = "inflate", Channel = "breathe", PivotU = .55f, PivotV = .5f, Radius = .45f });
-            if (core) warp.Deformers.Add(new WarpDeformer2D { Type = "inflate", Channel = "core", PivotU = CoreUV.x, PivotV = CoreUV.y, Radius = .12f });
+            if (core) warp.Deformers.Add(new WarpDeformer2D { Type = "inflate", Channel = "core", PivotU = coreAt.x, PivotV = coreAt.y, Radius = .12f });
         }
 
         /// <summary>Pose targets per animation state: crouch, lean, squash, head, blades, puff, shift.</summary>
@@ -381,12 +436,21 @@ namespace InnerAbyss2D.Gameplay
                 case "shoot": p[PLean] = -6f; p[PPuff] = .1f; p[PBlade] = .08f; break;
                 case "recover": p[PY] = -.12f; p[PLean] = -6f; p[PHead] = -10f; p[PBlade] = .025f; break;
                 case "stunned": p[PY] = -.35f; p[PLean] = -12f; p[PHead] = -22f + Mathf.Sin(t * 3f) * 4f; p[PBlade] = .015f; p[PSquash] = .06f; break;
-                case "phase": p[PLean] = Mathf.Sin(t * 30f) * 3f; p[PHead] = 20f; p[PPuff] = .1f; p[PBlade] = .12f; break;
+                case "phase":
+                    if (redesign && !phaseTwo)
+                    {
+                        // it stops and curls in on itself; the light pulses under the closed plates
+                        p[PY] = -.3f; p[PSquash] = .1f; p[PLean] = 7f + Mathf.Sin(t * 34f) * 1.5f; p[PHead] = -14f; p[PBlade] = .02f; p[PPuff] = -.03f;
+                    }
+                    else { p[PLean] = Mathf.Sin(t * 30f) * 3f; p[PHead] = 20f; p[PPuff] = .1f; p[PBlade] = .12f; }
+                    break;
                 case "hurt": p[PLean] = 8f; p[PHead] = 10f; break;
                 case "idle_enraged": p[PBlade] = .06f + .02f * Mathf.Sin(t * 6f); p[PPuff] = .04f * Mathf.Sin(t * 3.5f); break;
                 case "dying": p[PY] = -.9f * Mathf.Clamp01(t / 1.2f); p[PLean] = -24f * Mathf.Clamp01(t / 1.2f); p[PHead] = -30f; p[PBlade] = .01f; p[PSquash] = .1f; break;
                 case "dead": p[PY] = -.9f; p[PLean] = -24f; p[PHead] = -30f; p[PBlade] = 0f; p[PSquash] = .1f; break;
             }
+            // phase II stance: the same body lower and leaning in, claws forward (more pressure, same silhouette)
+            if (redesign && phaseTwo && s != "phase" && s != "dying" && s != "dead") { p[PY] -= .08f; p[PLean] -= 5f; p[PX] += .1f; }
         }
 
         private void UpdateConcept()
@@ -398,6 +462,8 @@ namespace InnerAbyss2D.Gameplay
             if (state != warpState) { warpState = state; stateClock = 0f; }
             stateClock += dt;
             PoseFor(warpState, warpState == "dying" ? stateClock : Time.time);
+            // the transformation begins under the closed shell: fissures spread from the core before it opens
+            if (redesign && warpState == "phase" && !phaseTwo) preCrack = Mathf.Clamp01(stateClock / RevealSeconds);
             bool strike = warpState is "slam" or "charge" or "burst" or "shoot" or "land" or "wall_hit";
             float k = strike ? 420f : 140f, d = strike ? 28f : 18f;
             int steps = Mathf.Clamp(Mathf.CeilToInt(dt * 240f), 1, 8);
@@ -423,12 +489,13 @@ namespace InnerAbyss2D.Gameplay
                 w.SetChannel("core", phaseTwo ? .08f + .05f * Mathf.Sin(Time.time * 6.5f) + (boss.IsTelegraphing ? .06f * Mathf.Sin(Time.time * 26f) : 0f) : 0f);
             }
 
-            // phase II: the shell gives way to the exposed core (cross-fade)
+            // phase II: v2 cross-fades the shell into the core view; the redesign opens the same body from the core outward
+            float revealSeconds = redesign ? RevealSeconds : .9f;
             if (phaseReveal >= 0f)
             {
                 phaseReveal += dt;
-                warpBAlpha = Mathf.Clamp01(phaseReveal / .9f);
-                if (phaseReveal >= .9f) phaseReveal = -1f;
+                warpBAlpha = Mathf.Clamp01(phaseReveal / revealSeconds);
+                if (phaseReveal >= revealSeconds) phaseReveal = -1f;
             }
             else if (phaseTwo) warpBAlpha = Mathf.MoveTowards(warpBAlpha, 1f, dt * 2f);
             if (fadeSpeed > 0f) fade = Mathf.Max(0f, fade - dt * fadeSpeed);
@@ -441,11 +508,117 @@ namespace InnerAbyss2D.Gameplay
             }
             if (boss.State == BossState2D.Stunned) m = Color.Lerp(m, new Color(.8f, .82f, 1f, 1f), .35f);
             if (hitFlash > 0f) m = Color.Lerp(m, Color.white, hitFlash);
-            warpA.SetTint(new Color(m.r, m.g, m.b, fade * (1f - warpBAlpha)));
-            warpB.SetTint(new Color(m.r, m.g, m.b, fade * warpBAlpha));
-            if (conceptCoreLight != null) conceptCoreLight.intensity = warpBAlpha * fade * (1.2f + .4f * Mathf.Sin(Time.time * 6.5f)) + (phaseReveal >= 0f ? 1.5f * (1f - warpBAlpha) : 0f);
+            if (redesign) ApplyRevealTint(new Color(m.r, m.g, m.b, fade));
+            else
+            {
+                warpA.SetTint(new Color(m.r, m.g, m.b, fade * (1f - warpBAlpha)));
+                warpB.SetTint(new Color(m.r, m.g, m.b, fade * warpBAlpha));
+            }
+            if (conceptCoreLight != null) conceptCoreLight.intensity = warpBAlpha * fade * (1.2f + .4f * Mathf.Sin(Time.time * 6.5f)) + (phaseReveal >= 0f ? 1.5f * (1f - warpBAlpha) : 0f)
+                // before it opens: the light beats under the closed plates, faster as the fissures spread
+                + (redesign && !phaseTwo ? preCrack * fade * (.5f + .5f * Mathf.Sin(Time.time * (8f + 10f * preCrack))) * 1.4f : 0f);
             if (telegraphLight != null) telegraphLight.intensity = Mathf.MoveTowards(telegraphLight.intensity, boss.IsTelegraphing ? 1.5f : 0f, dt * 8f);
             UpdateConceptStunSparks();
+        }
+
+        // ================================================================== redesign: reveal and shell fragments
+        /// <summary>Order in which each vertex opens: distance from the core (aspect-correct) plus a little grain, so the
+        /// front is ragged like a fracture, not a perfect circle.</summary>
+        private void BuildRevealOrder()
+        {
+            int n = warpB.VertexCount;
+            revealOrder = new float[n];
+            alphaP1 = new float[n];
+            alphaP2 = new float[n];
+            alphaCracks = new float[n];
+            float aspect = warpB.Size.x / Mathf.Max(.01f, warpB.Size.y);
+            float max = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 uv = warpB.VertexUV(i);
+                float d = Vector2.Distance(new Vector2(uv.x * aspect, uv.y), new Vector2(coreUV.x * aspect, coreUV.y));
+                revealOrder[i] = d;
+                max = Mathf.Max(max, d);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 uv = warpB.VertexUV(i);
+                float grain = Mathf.Repeat(Mathf.Sin(uv.x * 127.1f + uv.y * 311.7f) * 43758.5453f, 1f);
+                revealOrder[i] = Mathf.Clamp01(revealOrder[i] / Mathf.Max(.01f, max)) * .86f + grain * .14f;
+            }
+        }
+
+        private static float Smooth01(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+
+        /// <summary>
+        /// Phase I body, phase II body and the fissures, per vertex. Closed: only phase I. Opening: phase II spreads from the
+        /// core behind a glowing fracture front (each point switches once, locally — never the whole body at once). Open:
+        /// only phase II, the fissures still glowing faintly.
+        /// </summary>
+        private void ApplyRevealTint(Color m)
+        {
+            if (revealOrder == null) return;
+            bool settledClosed = !phaseTwo && preCrack <= 0f;
+            bool settledOpen = phaseTwo && phaseReveal < 0f && warpBAlpha >= 1f;
+            if (settledClosed)
+            {
+                warpA.SetTint(m);
+                warpB.SetTint(new Color(m.r, m.g, m.b, 0f));
+                warpCracks?.SetTint(new Color(m.r, m.g, m.b, 0f));
+                return;
+            }
+            if (settledOpen)
+            {
+                warpA.SetTint(new Color(m.r, m.g, m.b, 0f));
+                warpB.SetTint(m);
+                float pulse = CrackResidual + .1f * Mathf.Sin(Time.time * 6.5f) + (boss.IsTelegraphing ? .15f : 0f);
+                warpCracks?.SetTint(new Color(m.r, m.g, m.b, m.a * pulse));
+                return;
+            }
+            float front = phaseTwo ? warpBAlpha * (1f + RevealFront * 2f) : -1f;   // the opening front, past the far edge at 1
+            float crackReach = preCrack * .42f;                                     // fissures under the closed shell
+            for (int i = 0; i < revealOrder.Length; i++)
+            {
+                float r = revealOrder[i];
+                float open = phaseTwo ? Smooth01((front - r) / RevealFront) : 0f;
+                alphaP2[i] = open;
+                alphaP1[i] = 1f - open;
+                float under = Smooth01((crackReach - r) / .08f) * .95f;
+                float band = phaseTwo ? Mathf.Clamp01(1f - Mathf.Abs(front - r) / .16f) : 0f;
+                alphaCracks[i] = Mathf.Max(Mathf.Max(under * (1f - open), band), open * CrackResidual);
+            }
+            warpA.SetTint(m, alphaP1);
+            warpB.SetTint(m, alphaP2);
+            warpCracks?.SetTint(m, alphaCracks);
+        }
+
+        /// <summary>World point of a spot of the art (uv of the shared canvas).</summary>
+        private Vector3 ArtPoint(Vector2 uv) =>
+            warpA.transform.TransformPoint(new Vector3((uv.x - .5f) * warpA.Size.x, (uv.y - .5f) * warpA.Size.y, 0f));
+
+        /// <summary>The chest plates break away when the shell opens: real pieces of the phase-I shell, thrown outward.</summary>
+        private void ThrowShards()
+        {
+            if (shardTexture == null || shardDefs.Count == 0 || warpA == null) return;
+            Vector3 core = ArtPoint(coreUV);
+            float ppu = canvasHeightPx / HeightShell;
+            float facing = Mathf.Sign(artRoot.lossyScale.x);
+            foreach (var (rect, uv) in shardDefs)
+            {
+                var go = new GameObject("Shell fragment");
+                go.transform.position = ArtPoint(uv);
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = Sprite.Create(shardTexture, rect, new Vector2(.5f, .5f), ppu);
+                if (artMaterial != null) r.sharedMaterial = artMaterial;
+                r.sortingLayerID = artLayer;
+                r.sortingOrder = 18;
+                go.transform.localScale = new Vector3(facing, 1f, 1f);
+                Vector2 away = ((Vector2)(go.transform.position - core)).normalized;
+                if (away.sqrMagnitude < .01f) away = Vector2.up;
+                go.AddComponent<SentinelShard2D>().Launch(away * Random.Range(3.5f, 6.5f) + Vector2.up * Random.Range(2.5f, 5f),
+                    Random.Range(-420f, 420f));
+                ShardsThrown++;
+            }
         }
 
         private void UpdateConceptStunSparks()
