@@ -137,7 +137,9 @@ namespace InnerAbyss2D.UI
             {
                 var state = UpgradeCatalog.CanPurchase(GameSession.Data, pair.Key);
                 bool owned = state == UpgradePurchaseResult.AlreadyOwned;
-                bool lockedTier = state == UpgradePurchaseResult.RequiresPreviousTier;
+                // closed for now: the previous tier, a later act or a power not yet earned
+                bool lockedTier = state == UpgradePurchaseResult.RequiresPreviousTier || state == UpgradePurchaseResult.RequiresLaterAct
+                                  || state == UpgradePurchaseResult.RequiresPower;
                 bool isCero = pair.Key.StartsWith("cero");
                 pair.Value.ring.sprite = AbyssTheme.Sprite(owned ? (isCero ? "orb_energy" : "orb_health") : "orb_empty");
                 pair.Value.ring.color = owned ? new Color(1, 1, 1, .8f) : Color.white;
@@ -161,12 +163,23 @@ namespace InnerAbyss2D.UI
             {
                 UpgradePurchaseResult.AlreadyOwned => "ADQUIRIDA",
                 UpgradePurchaseResult.RequiresPreviousTier => "Requiere la mejora anterior de la rama",
+                UpgradePurchaseResult.RequiresLaterAct => $"Coste {def.Cost} · Disponible desde el Acto {Roman(def.MinAct)}",
+                UpgradePurchaseResult.RequiresPower => $"Coste {def.Cost} · Requiere {PowerName(def.RequiresPower)}",
                 UpgradePurchaseResult.NotEnoughMutagen => $"Coste {def.Cost} · Mutágeno insuficiente",
                 _ => allowPurchase ? $"Coste {def.Cost} · Pulsa para evolucionar" : $"Coste {def.Cost} · Disponible en un santuario"
             };
             detailTitle.text = $"{def.Owner.ToUpperInvariant()} · {def.Branch.ToUpperInvariant()} · {def.Name.ToUpperInvariant()}";
             detailBody.text = $"{def.Description}\n<size=80%><color=#B0A48C>{status}</color></size>";
         }
+
+        private static string Roman(int act) => act switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => act.ToString() };
+
+        private static string PowerName(string power) => power switch
+        {
+            PowerIds.CeroPulse => "el Pulso infeccioso",
+            PowerIds.KaelBarrier => "la Barrera de contención",
+            _ => "un poder que aún no ha despertado"
+        };
 
         private void TryBuy(string id)
         {

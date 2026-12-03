@@ -149,8 +149,19 @@ namespace InnerAbyss2D.EditorTests
         public void UpgradeCatalog_HasTwelveUpgradesWithSpecCosts()
         {
             Assert.AreEqual(12, UpgradeCatalog.All.Count);
+            int tree = 0;
+            var perAct = new int[5];
             foreach (var def in UpgradeCatalog.All)
-                Assert.AreEqual(def.Tier == 1 ? 2 : 4, def.Cost, def.Id);
+            {
+                Assert.AreEqual(def.Tier == 1 ? 4 : 8, def.Cost, def.Id);   // rebalance 2026-12-03
+                tree += def.Cost;
+                perAct[def.MinAct]++;
+                if (def.Tier == 2) Assert.GreaterOrEqual(def.MinAct, 2, def.Id + ": no tier 2 in Act I");
+            }
+            Assert.AreEqual(72, tree, "the whole tree");
+            Assert.AreEqual(4, perAct[1], "Act I opens four tier-1 upgrades");
+            Assert.AreEqual(4, perAct[2], "Act II four more");
+            Assert.AreEqual(4, perAct[3], "Act III the last four");
             int cero = 0, kael = 0;
             foreach (var def in UpgradeCatalog.All) if (def.Owner == "Cero") cero++; else kael++;
             Assert.AreEqual(6, cero);
@@ -161,15 +172,53 @@ namespace InnerAbyss2D.EditorTests
         public void UpgradePurchase_RequiresTierOrderAndMutagen()
         {
             var data = GameSession.Data;
-            data.mutagen = 10;
+            data.flags.Add("Act3Completed");                 // story act IV: every act gate open
+            data.powers.Add(PowerIds.KaelBarrier);
+            data.mutagen = 20;
             Assert.AreEqual(UpgradePurchaseResult.RequiresPreviousTier, UpgradeCatalog.TryPurchase(data, "kael.combate.2"));
             Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, "kael.combate.1"));
-            Assert.AreEqual(8, data.mutagen);
+            Assert.AreEqual(16, data.mutagen);
             Assert.AreEqual(UpgradePurchaseResult.AlreadyOwned, UpgradeCatalog.TryPurchase(data, "kael.combate.1"));
             Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, "kael.combate.2"));
-            Assert.AreEqual(4, data.mutagen);
-            data.mutagen = 1;
+            Assert.AreEqual(8, data.mutagen);
+            data.mutagen = 3;
             Assert.AreEqual(UpgradePurchaseResult.NotEnoughMutagen, UpgradeCatalog.TryPurchase(data, "cero.movilidad.1"));
+        }
+
+        [Test]
+        public void UpgradePurchase_RespectsStoryActAndPowers_KeepsOldPurchases()
+        {
+            var data = GameSession.Data;
+            data.mutagen = 99;
+            data.powers.Clear();   // a new game starts with the Pulse and the Barrier: take them away to see the gate
+            Assert.AreEqual(1, UpgradeCatalog.StoryAct(data), "a new game is in Act I");
+            // Act I: only the four tier-1 upgrades of the act; the Pulse passive waits for the Pulse
+            Assert.AreEqual(UpgradePurchaseResult.RequiresLaterAct, UpgradeCatalog.TryPurchase(data, "kael.combate.1"));
+            Assert.AreEqual(UpgradePurchaseResult.RequiresLaterAct, UpgradeCatalog.TryPurchase(data, "cero.supervivencia.1"));
+            Assert.AreEqual(UpgradePurchaseResult.RequiresPower, UpgradeCatalog.TryPurchase(data, "cero.evolucion.1"));
+            data.powers.Add(PowerIds.CeroPulse);
+            foreach (var id in new[] { "cero.evolucion.1", "cero.movilidad.1", "kael.defensa.1", "kael.resistencia.1" })
+                Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, id), id);
+            Assert.AreEqual(99 - 16, data.mutagen, "Act I spends at most 16");
+            Assert.AreEqual(UpgradePurchaseResult.RequiresLaterAct, UpgradeCatalog.TryPurchase(data, "cero.movilidad.2"));
+            // Act II (entering it, or closing Act I)
+            data.flags.Add("act1.complete");
+            Assert.AreEqual(2, UpgradeCatalog.StoryAct(data));
+            Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, "cero.movilidad.2"));
+            Assert.AreEqual(UpgradePurchaseResult.RequiresLaterAct, UpgradeCatalog.TryPurchase(data, "cero.evolucion.2"));
+            // Act III opens the rest; Barrera sostenida also needs the Barrier
+            data.flags.Add("A3_ArrivalSeen");
+            Assert.AreEqual(3, UpgradeCatalog.StoryAct(data));
+            Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, "cero.evolucion.2"));
+            Assert.AreEqual(UpgradePurchaseResult.Ok, UpgradeCatalog.TryPurchase(data, "kael.combate.1"));
+            Assert.AreEqual(UpgradePurchaseResult.RequiresPower, UpgradeCatalog.TryPurchase(data, "kael.combate.2"));
+            // an old save keeps what it bought under the old rules (nothing is taken away)
+            var old = new GameSaveData();
+            old.upgrades.Add("cero.supervivencia.2");
+            old.upgrades.Add("cero.supervivencia.1");
+            old.Sanitize();
+            Assert.Contains("cero.supervivencia.2", old.upgrades, "bought upgrades survive the rebalance");
+            Assert.AreEqual(UpgradePurchaseResult.AlreadyOwned, UpgradeCatalog.CanPurchase(old, "cero.supervivencia.2"));
         }
 
         [Test]

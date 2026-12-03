@@ -26,8 +26,9 @@ namespace InnerAbyss2D.Core
 
         public const int MemoryCoreFragmentCost = 2;
 
-        public const int UpgradeTierOneCost = 2;
-        public const int UpgradeTierTwoCost = 4;
+        // 2026-12-03 rebalance (09_docs/Balance_Act1_Upgrades): 4 / 8, the whole tree costs 72 instead of 36
+        public const int UpgradeTierOneCost = 4;
+        public const int UpgradeTierTwoCost = 8;
 
         public const float CompanionRecoverySeconds = 5f;
         public const int FallDamage = 1;

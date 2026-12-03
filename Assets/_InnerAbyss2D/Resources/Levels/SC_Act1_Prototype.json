@@ -241,7 +241,7 @@
    "label": "Vesícula gemela",
    "x": 14.6,
    "y": -1.0,
-   "amount": 3
+   "amount": 2
   },
   {
    "type": "mutagen",
@@ -290,7 +290,7 @@
    "id": "act1.mutagen.secret_crossing",
    "x": 63.4,
    "y": 5.25,
-   "amount": 3
+   "amount": 1
   },
   {
    "type": "memory",
@@ -551,7 +551,7 @@
    "id": "act1.mutagen.highchamber_secret",
    "x": -64.0,
    "y": 8.7,
-   "amount": 3
+   "amount": 1
   },
   {
    "type": "mutagen",
@@ -586,7 +586,7 @@
    "id": "act1.mutagen.alcove_secret",
    "x": 47.5,
    "y": 11.1,
-   "amount": 3
+   "amount": 1
   },
   {
    "type": "capacity_health",
@@ -654,7 +654,7 @@
    "id": "act1.mutagen.acid",
    "x": 16.0,
    "y": -10.6,
-   "amount": 2
+   "amount": 1
   },
   {
    "type": "mutagen",
@@ -747,7 +747,7 @@
    "id": "act1.mutagen.conduit_high",
    "x": 76.3,
    "y": -14.6,
-   "amount": 2
+   "amount": 1
   },
   {
    "type": "node_health",

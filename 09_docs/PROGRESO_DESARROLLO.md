@@ -496,3 +496,22 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Compila sin errores.
   - Las pruebas del compañero se detuvieron a petición del usuario. En la última ejecución completa, «C15 torre» falló de forma intermitente, algo ya conocido.
 - **Pendiente.** Comprobar el arrastre y las marcas con el ratón real en el Editor o en la build, y regenerar la build de entrega.
+
+### 2026-12-03 — Rediseño del Centinela Carmesí y rebalanceo de mejoras
+- **Centinela (`09_docs/Boss_Act1_Redesign/`).**
+  - Un solo individuo en las dos fases. La fase I y la fase II comparten lienzo, rejilla de deformación y pose.
+  - La transformación ya no funde dos ilustraciones:
+    - el jefe se encoge;
+    - las grietas brotan del pecho bajo la coraza cerrada;
+    - las placas del pecho saltan como fragmentos reales;
+    - la fase II se abre desde el núcleo con un frente de grietas.
+  - En fase II queda más bajo e inclinado.
+  - Combate, colliders y cajas de daño sin cambios.
+  - Arte en `Resources/Enemies/v3`, generado con `prepare_sentinel_v3.py`.
+- **Mejoras (`09_docs/Balance_Act1_Upgrades/`).**
+  - Costes 4/8 (el árbol completo cuesta 72).
+  - Acto mínimo por mejora: cuatro en el Acto I, cuatro en el II y cuatro en el III. Se comprueba en la compra, a partir de los flags de progreso.
+  - Mutágeno accesible en el Acto I: de 36 a 27. Se conservan los IDs y las partidas guardadas.
+- **Pruebas.** En verde los tests del jefe, núcleo (18), humo del Acto I y Sincronía; hay capturas en `09_docs/review_captures/centinela_2026-12-03/`.
+- **Informe:** `09_docs/INFORME_CENTINELA_Y_MEJORAS_2026-12-03.md`.
+- **Pendiente.** Ver la transición a velocidad normal y probar el árbol en un santuario de cada acto. Si hace falta más calidad, arte por capas con bisagras.
