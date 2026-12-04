@@ -293,5 +293,192 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(conduit.IsOpen, "the conduit towards the Ciudad de Carne opens");
             yield return new ExitPlayMode();
         }
+
+        /// <summary>Capture of the main camera moved to <paramref name="center"/> (orthographic size <paramref name="size"/>).</summary>
+        private static void CaptureView(string name, Vector2 center, float size)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var p = cam.transform.position;
+            float s = cam.orthographicSize;
+            cam.transform.position = new Vector3(center.x, center.y, p.z);
+            cam.orthographicSize = size;
+            Capture(name);
+            cam.transform.position = p;
+            cam.orthographicSize = s;
+        }
+
+        /// <summary>
+        /// The articulated Madre de las Esporas (Production_Assets, 48 pieces): built from the parts, petals moving each
+        /// on its own, root tips lagging their bases, the face keeping its place through the expressions, the four
+        /// nodule states (a destroyed nodule stays destroyed), the transformation on the same rig, phase II, the collapse
+        /// and the sprout — with Game View captures of each moment and the cost of the rig per frame.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act2_SporeMother_ArticulatedRig()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssMotherRig_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            GameSession.StartNew(SaveSystem.DebugSlot);
+            var previous = GameplayDirector2D.Instance;
+            var load = SceneManager.LoadSceneAsync("SC_Act1_Prototype");
+            while (!load.isDone) yield return null;
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (Time.realtimeSinceStartup < deadline && (GameplayDirector2D.Instance == null || GameplayDirector2D.Instance == previous || Ui == null))
+                yield return null;
+            yield return null;
+            PrologueCinematic2D.Skip();
+            yield return Wait(.4f);
+            foreach (var f in new[] { GameSession.CeroSwordFlag, SisterSwordCeremony2D.MeetingFlag, "act1.boss.crimson_sentinel", "act1.complete",
+                                      "act2.entered", "act2.mirador", "act2.synchrony_solved", Synchrony2D.UnlockFlag, "act2.dialogue.antechamber",
+                                      "act2.boss_intro_seen" })
+                GameSession.SetFlag(f);
+            var director = GameplayDirector2D.Instance;
+            director.ApplyWeaponState();
+            var cero = director.Cero;
+            var kael = director.Kael;
+            cero.GetComponent<CombatHealth2D>().GrantInvulnerability(200f);
+            kael.GetComponent<CombatHealth2D>().GrantInvulnerability(200f);
+            var boss = SporeMotherBoss2D.Instance;
+            Assert.NotNull(boss);
+            Assert.IsTrue(boss.UsesArticulatedRig, "the guardian is built from the production pieces");
+            var rig = boss.Rig;
+            Assert.GreaterOrEqual(rig.Pieces, 40, "base, six petals and their variants, body, core, crown, eight faces, six chains");
+            Assert.AreEqual(6, rig.ChainCount, "two root branches and four tentacles");
+            Vector2 centre = (Vector2)boss.transform.position + Vector2.up * 4.2f;
+
+            cero.TryWarpTo(new Vector2(263.4f, F + .1f));
+            kael.TryWarpTo(new Vector2(262.2f, F + .1f));
+            yield return WaitFor(() => boss.State != MotherState2D.Dormant, 2f);
+            boss.AutoAttacks = false;
+            yield return WaitFor(() => boss.State == MotherState2D.Observe, 6f);
+            yield return Wait(1.2f);
+
+            // 1. idle: six petals each with its own motion, root tips swinging wider and later than their bases
+            var a0 = new float[6];
+            for (int i = 0; i < 6; i++) a0[i] = rig.PetalAngle(i);
+            float baseMin = 999f, baseMax = -999f, tipMin = 999f, tipMax = -999f;
+            for (float t = 0f; t < 2.2f; t += Time.deltaTime)
+            {
+                float b = rig.SegmentAngle(2, 0), tip = rig.SegmentAngle(2, 2);
+                baseMin = Mathf.Min(baseMin, b); baseMax = Mathf.Max(baseMax, b);
+                tipMin = Mathf.Min(tipMin, tip); tipMax = Mathf.Max(tipMax, tip);
+                yield return null;
+            }
+            float dMin = 999f, dMax = -999f;
+            for (int i = 0; i < 6; i++)
+            {
+                float d = Mathf.DeltaAngle(a0[i], rig.PetalAngle(i)) * (i % 2 == 0 ? 1f : -1f);
+                dMin = Mathf.Min(dMin, d); dMax = Mathf.Max(dMax, d);
+            }
+            Assert.Greater(dMax - dMin, .8f, "the petals do not turn together by the same angle");
+            Assert.Greater(baseMax - baseMin, .5f, "the tentacle base moves");
+            Assert.Greater(tipMax - tipMin, (baseMax - baseMin) * 1.4f, "and its tip swings wider (segmented, lagging)");
+            Assert.AreEqual(MotherFace2D.Neutral, rig.Face, "calm phase I face");
+            CaptureView("mother_v2_01_idle_p1", centre, 5.4f);
+            CaptureView("mother_v2_02_closeup_face", centre + Vector2.up * 1.2f, 2.6f);
+
+            // 2. root eruption: the side's roots curl before the strike, then lash; the face prepares and attacks
+            float rest = rig.SegmentAngle(0, 1);
+            boss.ForceAttack(MotherAttack2D.RootEruption);
+            yield return Wait(.55f);
+            Assert.AreEqual(MotherState2D.Telegraph, boss.State);
+            Assert.AreEqual(MotherFace2D.Preparacion, rig.Face, "the anticipation shows on the face");
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(rest, rig.SegmentAngle(0, 1))), 4f, "the roots on the protagonist's side contract");
+            CaptureView("mother_v2_03_roots_telegraph", centre, 5.4f);
+            yield return WaitFor(() => boss.State == MotherState2D.Active, 2f);
+            yield return Wait(.14f);
+            Assert.AreEqual(MotherFace2D.Ataque, rig.Face);
+            CaptureView("mother_v2_04_roots_attack", centre, 5.4f);
+
+            // 3. the window: the buds open; a hit leaves a damaged nodule; a broken one stays destroyed
+            yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
+            yield return Wait(.3f);
+            foreach (var n in boss.Nodules) Assert.AreEqual(1, n.VisualState, "open, vulnerable");
+            var left = boss.Nodules[0];
+            Vector2 leftAt = left.transform.position;
+            CaptureView("mother_v2_05_nodule_open", leftAt, 1.6f);
+            left.OnSwordCut(null, Vector2.right);
+            yield return Wait(.12f);
+            Assert.AreEqual(2, left.VisualState, "a hurt nodule shows its damage");
+            Assert.AreEqual(MotherFace2D.Dolor, rig.Face, "and she winces");
+            yield return Wait(.15f);
+            CaptureView("mother_v2_06_nodule_damaged", leftAt, 1.6f);
+            yield return BreakWithCuts(left, 10);
+            Assert.IsTrue(left.Broken);
+            yield return Wait(.3f);
+            Assert.AreEqual(3, left.VisualState, "destroyed");
+            yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
+            yield return Wait(.3f);
+            Assert.AreEqual(3, left.VisualState, "it never looks whole again after the window closes");
+            Assert.AreEqual(0, boss.Nodules[1].VisualState, "the others close their buds");
+            CaptureView("mother_v2_07_nodule_destroyed", (Vector2)left.transform.position + Vector2.right * 1.2f, 2.2f);
+
+            // 4. the transformation on the same rig: same pieces, same places, gradual
+            Assert.Less(rig.PhaseBlend, .01f);
+            Vector2 faceBefore = rig.FacePosition - (Vector2)boss.transform.position;
+            int pieces = rig.Pieces;
+            Vector3 rightLocal = boss.Nodules[1].transform.localPosition;
+            boss.EnterPhaseTwo();
+            yield return Wait(.5f);
+            Assert.AreEqual(MotherFace2D.Dolor, rig.Face, "pain as it begins");
+            CaptureView("mother_v2_08a_transform_start", centre, 5.4f);
+            yield return Wait(.85f);
+            Assert.Greater(rig.PhaseBlend, .05f, "withering under way");
+            Assert.Less(rig.PhaseBlend, .95f, "gradually, not a swap");
+            CaptureView("mother_v2_08b_transform_mid", centre, 5.4f);
+            yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
+            yield return Wait(1.2f);
+            Assert.AreSame(rig, boss.Rig, "the same rig");
+            Assert.AreEqual(pieces, rig.Pieces, "no piece added or replaced by another body");
+            Assert.Greater(rig.PhaseBlend, .95f, "phase II pieces in place");
+            Assert.Less(Vector2.Distance(faceBefore, rig.FacePosition - (Vector2)boss.transform.position), .45f, "the face keeps its place");
+            Assert.AreEqual(rightLocal, boss.Nodules[1].transform.localPosition, "the nodules keep their anchors (hitboxes)");
+            Assert.AreEqual(3, left.VisualState, "the destroyed nodule stays destroyed in phase II");
+            Assert.IsTrue(rig.Face == MotherFace2D.Furia || rig.Face == MotherFace2D.Infeccion, "phase II face: " + rig.Face);
+            CaptureView("mother_v2_09_idle_p2", centre, 5.4f);
+            boss.ForceAttack(MotherAttack2D.PetalSweep);
+            yield return WaitFor(() => boss.State == MotherState2D.Active, 2f);
+            yield return Wait(.2f);
+            CaptureView("mother_v2_10_sweep_p2", centre, 5.4f);
+
+            // 5. the cost of the rig per frame (pieces, waves, cross-fades)
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 400; i++) rig.Tick(1f / 60f);
+            sw.Stop();
+            float perTick = (float)sw.Elapsed.TotalMilliseconds / 400f;
+            Debug.Log($"[MotherRig] {rig.Pieces} pieces, Tick {perTick:0.000} ms");
+            Assert.Less(perTick, .5f, "the rig costs well under a millisecond per frame");
+
+            // 6. defeat: collapse, the core dims, the sprout
+            var health = boss.GetComponent<CombatHealth2D>();
+            for (int round = 0; round < 10 && !health.IsDead; round++)
+            {
+                yield return WaitFor(() => boss.State == MotherState2D.Vulnerable || boss.State == MotherState2D.Observe || health.IsDead, 6f);
+                if (boss.State == MotherState2D.Observe)
+                {
+                    boss.ForceAttack(MotherAttack2D.SporeVolley);
+                    yield return WaitFor(() => boss.State == MotherState2D.Vulnerable || health.IsDead, 4f);
+                }
+                foreach (var n in boss.Nodules) if (!n.Broken && boss.State == MotherState2D.Vulnerable) yield return BreakWithCuts(n, 10);
+            }
+            Assert.IsTrue(health.IsDead, boss.History);
+            float glowAlive = .2f;
+            yield return Wait(1.1f);
+            Assert.AreEqual(MotherState2D.Dying, boss.State);
+            Assert.AreEqual(MotherFace2D.Agotamiento, rig.Face);
+            CaptureView("mother_v2_11_defeat_weakening", centre, 5.4f);
+            yield return Wait(1.4f);
+            Assert.AreEqual(MotherFace2D.Derrota, rig.Face);
+            Assert.Less(rig.CoreGlow, glowAlive, "the core goes out");
+            CaptureView("mother_v2_12_defeat_collapse", centre, 5.4f);
+            yield return WaitFor(() => GameObject.Find("Madre de las Esporas — brote superviviente") != null, 3f);
+            yield return Wait(.6f);
+            Assert.IsNotNull(GameObject.Find("Madre de las Esporas — brote superviviente"), "the sprout appears");
+            CaptureView("mother_v2_13_sprout", centre + Vector2.down * 1.5f, 4.2f);
+            yield return WaitFor(() => GameSession.HasFlag("act2.boss_defeated"), 10f);
+            Assert.IsTrue(GameSession.HasFlag("act2.boss_defeated"));
+            yield return new ExitPlayMode();
+        }
     }
 }

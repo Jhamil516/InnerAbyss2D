@@ -537,6 +537,16 @@
    "voices": 1,
    "bus": "sfx"
   },
+  "boss.mother.gasp": {
+   "files": [
+    "Enhancements/Spore_Mother/breath"
+   ],
+   "volume": 0.5,
+   "pitch": 0.04,
+   "gap": 1.5,
+   "voices": 1,
+   "bus": "sfx"
+  },
   "heartbeat.slow": {
    "files": [
     "Environments/Act_01/heartbeat_slow_0"

@@ -39,3 +39,9 @@ Current enemies and the Crimson Sentinel use art cut out of the user's Act I con
 2. Edit JSON minimally; validate it parses with Python `json.load`.
 3. For new enemy sprites: real alpha, left-facing (existing convention), placed in `Resources/Enemies/`; let Unity create the `.meta`.
 4. Validate with `unity-validate` (tests include `InnerAbyssBossTests` and can write in-engine captures with `INNER_ABYSS_CAPTURE_DIR`). User Game View is the visual approval.
+
+## Spore Mother articulated rig (Act II, 2026-12-04)
+- `Scripts/Boss/MotherRig2D.cs` draws the Madre de las Esporas from Codex's 48 pieces (`09_docs/Boss_Act2_Redesign/Production_Assets`), regenerated into `Resources/Npcs/Village/act2/boss_v2/` + `mother_rig.json` by `tools/prepare_mother_v2.py` (crop, ~160 px/u, joint feathering, base sunk into the floor, pivots from alpha). `SporeMotherBoss2D` keeps all fight logic; without the v2 art it falls back to the old `boss/mother_*.png` cut-outs.
+- Joints: a segment's exit fades over its child drawn just beneath (order chain*10 + (3 - i)); never draw the child on top or the tube mouths show.
+- Phase II = cross-fade of the same transforms to `*_withered/_infected` variants (outside→in), never a second body. Nodules: 4 states on one registration (`SporeNodule2D.VisualState`), destroyed stays destroyed until a fight reset.
+- The whole boss sits in a SortingGroup at order 2 (protagonists are 3–5). Test + captures: `InnerAbyssAct2ZoneDTests.Act2_SporeMother_ArticulatedRig`.

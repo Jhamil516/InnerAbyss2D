@@ -12,9 +12,11 @@ namespace InnerAbyss2D.Gameplay
 
     /// <summary>
     /// Madre de las Esporas (Acto II, D03 · Trono de la Madre): an anchored guardian of the lung, not a villain.
-    /// Built at runtime from the parts cut out of 09_docs/Acto_2/ACTO2_Madre_Esporas_Rig_Concept.png
-    /// (Resources/Npcs/Village/act2/boss/mother_*.png): roots, tentacles, six petals, body, crown and three nodules
-    /// covered by spore buds.
+    /// Drawn by the articulated rig <see cref="MotherRig2D"/> (48 production pieces: base, root branches and tentacles in
+    /// segments, six petals, receptacle, core, crown, an eight-expression face and four-state nodules) when its art is in
+    /// Resources/Npcs/Village/act2/boss_v2; otherwise by the earlier single-piece cut-outs of
+    /// 09_docs/Acto_2/ACTO2_Madre_Esporas_Rig_Concept.png (Resources/Npcs/Village/act2/boss/mother_*.png), kept as fallback
+    /// and for comparison.
     /// Fight (guion §7): Dormant → Intro → Observe → Telegraph → Active → Vulnerable → Observe; PhaseShift once at
     /// half health; Dying → Dead. Every attack is telegraphed on the floor or by the body and is always followed by a
     /// window in which the buds open and the three nodules (left, right, lower) can be cut. The nodules are the only
@@ -51,6 +53,14 @@ namespace InnerAbyss2D.Gameplay
         public IReadOnlyList<SporeNodule2D> Nodules => nodules;
         public int BrokenNodules { get { int n = 0; foreach (var x in nodules) if (x.Broken) n++; return n; } }
         public string History => string.Join(" > ", history);
+        /// <summary>The articulated rig (null with the earlier cut-outs).</summary>
+        public MotherRig2D Rig => rig;
+        public bool UsesArticulatedRig => rig != null;
+        internal float StateTime => stateTime;
+        internal float StateDuration => stateDuration;
+        internal float TelegraphSide => telegraphSide;
+        internal IReadOnlyList<float> AttackTargets => targets;
+        private MotherRig2D rig;
 
         private readonly List<SporeNodule2D> nodules = new List<SporeNodule2D>();
         private readonly List<string> history = new List<string>();
@@ -152,6 +162,19 @@ namespace InnerAbyss2D.Gameplay
 
         private void BuildRig()
         {
+            rig = MotherRig2D.TryCreate(this);
+            if (rig != null)
+            {
+                // the articulated guardian; the three nodules keep their places, colliders and health
+                rootsT = rig.Roots;
+                upper = rig.Upper;
+                crown = rig.Crown;
+                nodules.Add(SporeNodule2D.CreateArticulated(this, 0, upper, new Vector2(-1.75f, -.55f), rig.NoduleCanvas));
+                nodules.Add(SporeNodule2D.CreateArticulated(this, 1, upper, new Vector2(1.75f, -.55f), rig.NoduleCanvas));
+                nodules.Add(SporeNodule2D.CreateArticulated(this, 2, rootsT, new Vector2(0f, .95f), rig.NoduleCanvas));
+                foreach (var n in nodules) n.SetOpen(false, true);
+                return;
+            }
             // roots and tentacles anchored in the floor
             rootsT = new GameObject("Roots").transform;
             rootsT.SetParent(transform, false);
@@ -275,6 +298,7 @@ namespace InnerAbyss2D.Gameplay
             attackCursor = 0;
             sick = 0f;
             foreach (var n in nodules) n.Restore();
+            rig?.ResetVisuals();
             Seal(false);
             Enter(MotherState2D.Dormant, 0f);
             BossAudio2D.SetCombatMusic(0);
@@ -320,6 +344,7 @@ namespace InnerAbyss2D.Gameplay
                 return false;
             }
             if (!nodule.TryTakeHit(amount, out int dealt)) return false;
+            rig?.Hurt(nodule.transform.position);
             routingNoduleDamage = true;
             health.ClearInvulnerability();
             health.ApplyDamage(dealt, CombatTeam2D.Protagonists, Vector2.zero, source);
@@ -724,6 +749,20 @@ namespace InnerAbyss2D.Gameplay
         // ------------------------------------------------------------------ animation
         private void Animate(float dt)
         {
+            if (rig != null)
+            {
+                rig.Tick(dt);
+                if (entryVisual != null)
+                {
+                    var gate = entryVisual.color;
+                    gate.a = Mathf.MoveTowards(gate.a, Sealed ? .95f : 0f, dt * 2f);
+                    entryVisual.color = gate;
+                }
+                bool over = State == MotherState2D.Dying || State == MotherState2D.Dead;
+                if (IsPhaseTwo && !over && Random.value < dt * 2.2f)
+                    BossVfx2D.Sparks((Vector2)transform.position + new Vector2(Random.Range(-3.5f, 3.5f), Random.Range(.3f, 3.2f)), new Color(.72f, 1f, .42f, .75f), 2);
+                return;
+            }
             float t = Time.time;
             float breathRate = IsPhaseTwo ? 2.3f : 1.5f;
             float breath = Mathf.Sin(t * breathRate) + (IsPhaseTwo ? .35f * Mathf.Sin(t * 5.3f) : 0f);
@@ -801,6 +840,13 @@ namespace InnerAbyss2D.Gameplay
 
         private SporeMotherBoss2D boss;
         private SpriteRenderer core, bud, halo;
+        // articulated rig: closed, open, damaged, destroyed (one registration, cross-faded) and a crack overlay
+        private SpriteRenderer[] states;
+        private SpriteRenderer crack;
+        private int shown = -1, previous = -1;
+        private float stateBlend = 1f, pop;
+        /// <summary>Tests: 0 closed, 1 open, 2 damaged, 3 destroyed (articulated rig only; -1 otherwise).</summary>
+        public int VisualState => states != null ? shown : -1;
         private Light2D glow;
         private float openT, hitCooldown, deflectCooldown, flash;
 
@@ -816,6 +862,34 @@ namespace InnerAbyss2D.Gameplay
             n.halo = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, 1.9f, new Color(.4f, 1f, .95f, 0f), 6);
             n.core = boss.NodulePart(coreArt, go.transform, 1.0f, 7);
             n.bud = boss.NodulePart(budArt, go.transform, 1.35f, 8);
+            n.glow = WorldPickup2D.AddGlow(go, new Color(.35f, 1f, .95f), 2.2f, 0f);
+            var col = go.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = .72f;
+            return n;
+        }
+
+        /// <summary>A nodule drawn with the four production states (Production_Assets/Nodules), same place, collider and health.</summary>
+        internal static SporeNodule2D CreateArticulated(SporeMotherBoss2D boss, int index, Transform parent, Vector2 local, float canvas)
+        {
+            var go = new GameObject($"Nodule {index}");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = local;
+            var n = go.AddComponent<SporeNodule2D>();
+            n.boss = boss;
+            n.Index = index;
+            n.Health = SporeMotherBoss2D.NoduleHealth;
+            n.halo = WorldArt2D.CreateSprite("glow_soft", go.transform, Vector3.zero, 2.1f, new Color(.4f, 1f, .95f, 0f), 118);
+            var files = new[] { "nodule_cerrado", "nodule_abierto", "nodule_danado", "nodule_destruido" };
+            n.states = new SpriteRenderer[files.Length];
+            for (int i = 0; i < files.Length; i++)
+            {
+                n.states[i] = MotherRig2D.Sprite(files[i], go.transform, new Vector2(.5f, .5f), canvas, 120);
+                n.states[i].enabled = i == 0;
+            }
+            n.shown = 0;
+            n.crack = MotherRig2D.Sprite("nodule_crack", go.transform, new Vector2(.5f, .5f), canvas * 724f / 1024f, 124);
+            n.crack.color = new Color(1f, 1f, 1f, 0f);
             n.glow = WorldPickup2D.AddGlow(go, new Color(.35f, 1f, .95f), 2.2f, 0f);
             var col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
@@ -864,6 +938,46 @@ namespace InnerAbyss2D.Gameplay
             Health = SporeMotherBoss2D.NoduleHealth;
             IsOpen = false;
             openT = 0f;
+            if (states != null) { shown = 0; previous = -1; stateBlend = 1f; pop = 0f; }
+        }
+
+        /// <summary>The four production states: closed bud, open (vulnerable), damaged (open after taking hits) and
+        /// destroyed (for good: a broken nodule never looks whole again, also in phase II). A hit pops it, every change
+        /// is a short cross-fade over the previous state, never a bare swap.</summary>
+        private void UpdateArticulated(float dt, float pulse, bool sick)
+        {
+            int target = Broken ? 3 : IsOpen ? (Health < SporeMotherBoss2D.NoduleHealth ? 2 : 1) : 0;
+            if (target != shown)
+            {
+                previous = shown;
+                shown = target;
+                stateBlend = 0f;
+                if (target != 0) pop = 1f;
+            }
+            stateBlend = Mathf.MoveTowards(stateBlend, 1f, dt / .16f);
+            pop = Mathf.MoveTowards(pop, 0f, dt * 3.5f);
+            var tint = sick && !Broken ? new Color(.88f, 1f, .84f, 1f) : Color.white;
+            for (int i = 0; i < states.Length; i++)
+            {
+                var r = states[i];
+                if (i == shown) { r.enabled = true; r.sortingOrder = 121; r.color = new Color(tint.r, tint.g, tint.b, stateBlend); }
+                else if (i == previous && stateBlend < 1f) { r.enabled = true; r.sortingOrder = 120; r.color = tint; }
+                else r.enabled = false;
+            }
+            float s = 1f + .09f * Mathf.Sin(pop * Mathf.PI) + (IsOpen ? .035f * pulse : 0f) - .12f * flash;
+            transform.localScale = new Vector3(s, s, 1f);
+            // a closed bud that already took hits shows its crack (the damage is never forgotten)
+            float crackA = !Broken && !IsOpen && Health < SporeMotherBoss2D.NoduleHealth ? .9f : 0f;
+            var cc = crack.color;
+            crack.color = new Color(1f, 1f, 1f, Mathf.MoveTowards(cc.a, crackA, dt * 4f));
+            if (Broken)
+            {
+                halo.color = new Color(0f, 0f, 0f, 0f);
+                if (glow != null) glow.intensity = 0f;
+                return;
+            }
+            halo.color = (sick ? new Color(.55f, 1f, .6f, 1f) : new Color(.4f, 1f, .95f, 1f)) * new Color(1f, 1f, 1f, (.1f + .5f * openT) * (.6f + .4f * pulse));
+            if (glow != null) glow.intensity = .15f + 1.0f * openT * (.7f + .3f * pulse);
         }
 
         private void Update()
@@ -875,6 +989,7 @@ namespace InnerAbyss2D.Gameplay
             openT = Mathf.MoveTowards(openT, IsOpen ? 1f : 0f, dt * 4f);
             float pulse = .5f + .5f * Mathf.Sin(Time.time * (2.4f + Index * .9f));   // three distinct heartbeats
             bool sick = boss != null && boss.IsPhaseTwo;
+            if (states != null) { UpdateArticulated(dt, pulse, sick); return; }
             var live = sick ? new Color(.7f, 1f, .55f, 1f) : Color.white;
             if (Broken)
             {

@@ -582,3 +582,22 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Pendiente.**
   - Jugarlo a mano: la flecha en zonas con muchas salas superpuestas y la columna de luz en el Game View.
   - La nueva distribución del panel de Opciones con resolución real.
+
+### 2026-12-04 — Madre de las Esporas articulada (rig por piezas de Codex)
+- **Rig articulado.** `MotherRig2D` dibuja a la jefa del Acto II con 52 piezas sacadas de los 48 PNG de Codex:
+  - base, dos ramas de raíz y cuatro tentáculos de tres segmentos;
+  - seis pétalos con sus variantes marchitas;
+  - torso, núcleo, corona y rostro de 8 expresiones;
+  - nódulos de cuatro estados.
+- **Combate intacto.** `SporeMotherBoss2D` conserva estados, ataques, hitboxes, los 7 PV por nódulo, las fases, la derrota, D04 y D1.
+- **Animación por capas.**
+  - Respiración y pétalos independientes; ondas de raíz de la base a la punta; latido del núcleo; mirada.
+  - Anticipación y golpe de cada ataque existente.
+  - Transformación gradual sobre el mismo cuerpo: dolor, contracción, desgarros, raíces retorcidas, núcleo verde, marchitez de fuera hacia dentro y postura agresiva.
+  - Fase II irregular.
+  - Derrota en ocho pasos, hasta el brote.
+- **Uniones sin bocas ni huecos.** Cada segmento se desvanece sobre el siguiente. La base se hunde en el suelo.
+- **Audio.** Nueva cue `boss.mother.gasp`, con `breath.ogg` (CC0) en la transformación.
+- **Recuperación.** Tag `recovery/pre-mother-rig`. Informe: `09_docs/INFORME_MADRE_ESPORAS_2026-12-04.md`; capturas: `09_docs/review_captures/madre_v2_2026-12-04/`.
+- **Pruebas.** 5/5 del Acto II en verde, incluidos el combate completo con D04 y D1 y el test nuevo del rig (0,014 ms por fotograma).
+- **Pendiente.** Revisión humana en Game View a velocidad real y escucha del jadeo.
