@@ -177,6 +177,7 @@ namespace InnerAbyss2D.Gameplay
             Vector2 spawn = (Vector2)cero.transform.position + new Vector2(-side * 3.4f, .1f);
             var enemy = EnemyFactory2D.Spawn(WaveEnemyKind2D.CorruptedFragment, spawn, 4f, 2);
             enemy.ScriptedState = EnemyState2D.Detect;
+            enemy.FaceTowardX(cero.transform.position.x);   // it emerges looking at Cero (it advanced tail first)
             var body = enemy.GetComponent<Rigidbody2D>();
             var health = enemy.GetComponent<CombatHealth2D>();
             BossVfx2D.Dust(spawn, 12, 1.2f);
@@ -193,6 +194,7 @@ namespace InnerAbyss2D.Gameplay
             {
                 t += Time.deltaTime;
                 float gap = cero.transform.position.x - enemy.transform.position.x;
+                enemy.FaceTowardX(cero.transform.position.x);   // head and claws toward its prey, never its back
                 if (Mathf.Abs(gap) > 1.7f && enemy.ScriptedState == EnemyState2D.Chase)
                     body.linearVelocity = new Vector2(Mathf.Sign(gap) * 1.6f, body.linearVelocity.y);
                 else if (enemy.ScriptedState == EnemyState2D.Chase)

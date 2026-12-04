@@ -242,7 +242,7 @@ namespace InnerAbyss2D.UI
             RefreshSynchrony();
             RefreshBoss();
             RefreshArea();
-            if (objectiveText != null) objectiveText.text = director.CurrentObjective ?? string.Empty;
+            RefreshObjective();
 
             bool calm = Time.unscaledTime > activityUntil && director.ActiveBoss == null;
             statusGroup.alpha = Mathf.MoveTowards(statusGroup.alpha, calm ? AccessibilitySettings.HudOpacity : 1f, Time.unscaledDeltaTime * 1.5f);
@@ -250,6 +250,41 @@ namespace InnerAbyss2D.UI
             toastGroup.alpha = Mathf.MoveTowards(toastGroup.alpha, Time.unscaledTime < toastUntil ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             if (bannerGroup.alpha > 0f && Time.unscaledTime > bannerUntil)
                 bannerGroup.alpha = Mathf.MoveTowards(bannerGroup.alpha, 0f, Time.unscaledDeltaTime * 1.2f);
+        }
+
+        private string shownObjective, pendingObjectiveToast;
+        private float objectiveHighlightUntil;
+
+        /// <summary>
+        /// The objective line under the portrait; when the story moves on, the new step is announced ("NUEVO OBJETIVO")
+        /// and the line glows gold for a while (the report: in a new zone the player did not know what to do).
+        /// </summary>
+        private void RefreshObjective()
+        {
+            if (objectiveText == null) return;
+            string current = director.CurrentObjective ?? string.Empty;
+            if (current != shownObjective)
+            {
+                bool first = shownObjective == null;
+                shownObjective = current;
+                objectiveText.text = current;
+                if (!first && current.Length > 0)
+                {
+                    pendingObjectiveToast = "NUEVO OBJETIVO  ·  " + current;
+                    objectiveHighlightUntil = Time.unscaledTime + 8f;
+                    Ping();
+                }
+            }
+            // announced once the scene and any other message are over (an unlocked ability's message comes first)
+            if (pendingObjectiveToast != null && !director.IsLocked && Time.unscaledTime > toastUntil + .3f)
+            {
+                ShowToast(pendingObjectiveToast, 5f);
+                objectiveHighlightUntil = Mathf.Max(objectiveHighlightUntil, Time.unscaledTime + 6f);
+                pendingObjectiveToast = null;
+            }
+            objectiveText.color = Time.unscaledTime < objectiveHighlightUntil
+                ? Color.Lerp(AbyssTheme.IvoryDim, new Color(1f, .86f, .55f, 1f), .5f + .5f * Mathf.Sin(Time.unscaledTime * 3f))
+                : AbyssTheme.IvoryDim;
         }
 
         private bool ActiveIsKael => director.Active != null && director.Active == director.Kael;

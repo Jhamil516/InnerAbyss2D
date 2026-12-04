@@ -223,6 +223,7 @@ namespace InnerAbyss2D.Gameplay
                     if (other != null) Physics2D.IgnoreCollision(mine, other, true);
             allBodies.AddRange(ownColliders);
             home = transform.position;
+            if (IsAerial) home = LiftedAboveFloor(home);   // a flyer placed low hovered in the hollow like a fallen one
             spawnHome = home;
             EnemyAnimator2D.AttachTo(this);
             // the animator may re-seat the Visual (Resources art in body space): read it again
@@ -256,6 +257,9 @@ namespace InnerAbyss2D.Gameplay
             resetting = true;
             health.RestoreFull(0f);   // whole again (not a wound: no sparks, no flinch)
             resetting = false;
+            home = spawnHome;   // a pit it adopted after a fall is not where it belongs
+            trappedTime = 0f;
+            leaps = 0;
             body.position = home;
             transform.position = home;
             body.linearVelocity = Vector2.zero;
@@ -288,7 +292,13 @@ namespace InnerAbyss2D.Gameplay
         private void FixedUpdate()
         {
             if (dead) { State = EnemyState2D.Dead; return; }
-            if (ScriptedState.HasValue) return;   // a scripted scene moves this enemy
+            if (ScriptedState.HasValue)
+            {
+                // a scripted scene moves this enemy: it still looks where it goes (the Fragmento of the meeting with
+                // Kael advanced on Cero with its back turned, the tail first)
+                if (body != null && Mathf.Abs(body.linearVelocity.x) > .2f) Face(body.linearVelocity.x > 0f ? 1 : -1);
+                return;
+            }
             if (!IsAerial && body.position.y < home.y - 30f)
             {
                 // fell out of the level (no kill zone below): die so waves and gates still complete
@@ -531,34 +541,50 @@ namespace InnerAbyss2D.Gameplay
         private Collider2D bodyCollider;
 
         /// <summary>
-        /// A ground enemy knocked or fallen into a hollow below its beat (the report: it fell into a pit and stayed there
-        /// forever, the pit adopted as its territory): after a moment at rest, not fighting, it leaps back toward where it
-        /// was placed; after three failed leaps it returns there once nobody is looking.
+        /// A ground enemy knocked or fallen into a hollow below its beat, or standing in a hollow walled on both sides
+        /// (the report: it fell into a pit and stayed there forever, the pit adopted as its territory): after a moment at
+        /// rest it leaps back toward where it was placed, or out over the lower rim; after three failed leaps it returns
+        /// there once nobody is looking. Watching the protagonist on the ledge above (chase or detect without moving)
+        /// does not count as fighting: that was exactly the case of the second report, the player above the pit.
         /// </summary>
         private bool UpdateTrapped(float dt)
         {
-            if (IsAerial || dead) return false;
+            if (IsAerial || dead || IsNexus || kind == WaveEnemyKind2D.SporeWisp) return false;
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
             if (bodyCollider == null) return false;
-            if (body.position.y > spawnHome.y - 1.4f)
+            Bounds b = bodyCollider.bounds;
+            if (!SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f)) return false;   // still falling or leaping
+            bool below = body.position.y <= spawnHome.y - 1.4f;
+            bool boxed = WalledIn(b);
+            if (!below && !boxed)
             {
-                if (leaps > 0 && Mathf.Abs(body.position.x - spawnHome.x) < 6f) home = spawnHome;   // back on its beat
+                if (leaps > 0)
+                {
+                    // out of a hollow it was placed in: the rim it reached is its beat from now on
+                    if (spawnBoxed) home = spawnHome = body.position;
+                    else if (Mathf.Abs(body.position.x - spawnHome.x) < 6f && Mathf.Abs(body.position.y - spawnHome.y) < 1.4f) home = spawnHome;   // back on its beat
+                    else home = body.position;
+                }
                 trappedTime = 0f;
                 leaps = 0;
+                spawnBoxed = false;
                 return false;
             }
+            // really fighting (struck, winding up, striking, recovering) is not being stuck
             if (hurtRemaining > 0f || chargeRemaining > 0f || windupRemaining > 0f
-                || State is EnemyState2D.Chase or EnemyState2D.Attack or EnemyState2D.Recover or EnemyState2D.Detect or EnemyState2D.Windup)
+                || State is EnemyState2D.Attack or EnemyState2D.Recover or EnemyState2D.Windup or EnemyState2D.Block)
             {
                 trappedTime = 0f;
                 return false;
             }
-            Bounds b = bodyCollider.bounds;
-            if (!SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f)) return false;   // still falling
+            // chasing that makes progress is not being stuck either
+            if (State == EnemyState2D.Chase && Mathf.Abs(body.linearVelocity.x) > .6f && !boxed) { trappedTime = 0f; return false; }
+            if (trappedTime <= 0f) spawnBoxed = boxed && Vector2.Distance(body.position, spawnHome) < 2.5f;
             trappedTime += dt;
             leapCooldown -= dt;
-            if (trappedTime < 2.5f || leapCooldown > 0f) return false;
-            if (leaps >= 3)
+            if (trappedTime < 1.8f || leapCooldown > 0f) return false;
+            bool homeOutside = !spawnBoxed && (below || Vector2.Distance(body.position, spawnHome) > 2.5f);
+            if (leaps >= 3 && homeOutside)
             {
                 if (!ViewCull2D.InView(transform.position, 2f) && !ViewCull2D.InView(spawnHome, 2f))
                 {
@@ -570,12 +596,27 @@ namespace InnerAbyss2D.Gameplay
                 }
                 return false;
             }
-            // a ballistic leap that peaks 1.2 u above its home ledge and comes down on it
+            if (leaps >= 6) { leapCooldown = 6f; leaps = 3; return false; }   // a pit it cannot leave: rest, then try again
             float g = Mathf.Abs(Physics2D.gravity.y) * Mathf.Max(.1f, body.gravityScale);
-            float rise = Mathf.Max(.5f, spawnHome.y - body.position.y + 1.2f);
-            float vy = Mathf.Sqrt(2f * g * rise);
-            float flight = vy / g + Mathf.Sqrt(2f * 1.2f / g);
-            float vx = Mathf.Clamp((spawnHome.x - body.position.x) / Mathf.Max(.2f, flight), -8f, 8f);
+            float vx, vy;
+            if (homeOutside)
+            {
+                // a ballistic leap that peaks 1.2 u above its home ledge and comes down on it
+                float rise = Mathf.Max(.5f, spawnHome.y - body.position.y + 1.2f);
+                vy = Mathf.Sqrt(2f * g * rise);
+                float flight = vy / g + Mathf.Sqrt(2f * 1.2f / g);
+                vx = Mathf.Clamp((spawnHome.x - body.position.x) / Mathf.Max(.2f, flight), -8f, 8f);
+            }
+            else
+            {
+                // placed in the hollow: out over the lower rim (toward the protagonist first, then the other side)
+                int side = LowerRimSide(b);
+                if (leaps % 2 == 1) side = -side;
+                float rim = RimHeight(b, side);
+                float rise = Mathf.Clamp(rim - b.min.y + 1f, 1.2f, 4.5f);
+                vy = Mathf.Sqrt(2f * g * rise);
+                vx = side * 3.4f;
+            }
             body.linearVelocity = new Vector2(vx, vy);
             Face(vx >= 0f ? 1 : -1);
             State = EnemyState2D.Patrol;
@@ -583,6 +624,76 @@ namespace InnerAbyss2D.Gameplay
             TrapLeaps++;
             leapCooldown = 1.8f;
             return true;
+        }
+
+        private bool spawnBoxed;
+
+        /// <summary>
+        /// A pit: rising terrain at knee height on both sides within ~2 u (still true when it presses against one wall of
+        /// a flat-bottomed hollow) whose lower rim is within a leap (≤ 4.5 u). Drops on both sides are a small ledge and
+        /// stay its beat; a tall shaft is a room, not a pit.
+        /// </summary>
+        private bool WalledIn(Bounds b)
+        {
+            float reach = b.extents.x + 1.7f;
+            Vector2 knee = new Vector2(b.center.x, b.min.y + .35f);
+            if (!SolidHit(knee, Vector2.right, reach) || !SolidHit(knee, Vector2.left, reach)) return false;
+            return Mathf.Min(RimHeight(b, 1), RimHeight(b, -1)) - b.min.y <= 4.5f;
+        }
+
+        /// <summary>Highest solid point within 3 u to one side (probed from above), relative to world y.</summary>
+        private float RimHeight(Bounds b, int side)
+        {
+            float best = b.min.y;
+            for (int i = 1; i <= 4; i++)
+            {
+                Vector2 from = new Vector2(b.center.x + side * (b.extents.x + .6f * i), b.min.y + 5f);
+                int count = Physics2D.RaycastNonAlloc(from, Vector2.down, probeHits, 5.5f);
+                for (int h = 0; h < count; h++)
+                {
+                    var c = probeHits[h].collider;
+                    if (c == null || c.isTrigger || c.attachedRigidbody == body || c.GetComponentInParent<CombatHealth2D>() != null) continue;
+                    best = Mathf.Max(best, probeHits[h].point.y);
+                    break;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The side to leave a hollow by: toward the protagonist when one is near, else over the lower rim.</summary>
+        private int LowerRimSide(Bounds b)
+        {
+            var target = switcher != null ? switcher.ActiveCharacter : null;
+            if (target != null && Mathf.Abs(target.transform.position.x - b.center.x) < 10f && Mathf.Abs(target.transform.position.x - b.center.x) > .5f)
+                return target.transform.position.x > b.center.x ? 1 : -1;
+            return RimHeight(b, 1) <= RimHeight(b, -1) ? 1 : -1;
+        }
+
+        /// <summary>A flyer's resting point keeps air under it (≥ 1.6 u above the floor) when the ceiling allows.</summary>
+        private Vector2 LiftedAboveFloor(Vector2 p)
+        {
+            const float clearance = 1.6f;
+            int count = Physics2D.RaycastNonAlloc(p + Vector2.up * .2f, Vector2.down, probeHits, clearance + .2f);
+            float floor = float.NegativeInfinity;
+            for (int h = 0; h < count; h++)
+            {
+                var c = probeHits[h].collider;
+                if (c == null || c.isTrigger || c.attachedRigidbody == body || c.GetComponentInParent<CombatHealth2D>() != null) continue;
+                floor = probeHits[h].point.y;
+                break;
+            }
+            if (float.IsNegativeInfinity(floor)) return p;
+            float lift = floor + clearance - p.y;
+            if (lift <= 0f) return p;
+            count = Physics2D.RaycastNonAlloc(p, Vector2.up, probeHits, lift + .8f);
+            for (int h = 0; h < count; h++)
+            {
+                var c = probeHits[h].collider;
+                if (c == null || c.isTrigger || c.attachedRigidbody == body || c.GetComponentInParent<CombatHealth2D>() != null) continue;
+                lift = Mathf.Max(0f, probeHits[h].distance - .8f);   // a low ceiling: as high as it allows
+                break;
+            }
+            return p + Vector2.up * lift;
         }
 
         private bool SolidHit(Vector2 origin, Vector2 direction, float distance)
@@ -892,6 +1003,12 @@ namespace InnerAbyss2D.Gameplay
             collider.radius = .48f;
             var projectile = projectileObject.AddComponent<EnemyProjectile2D>();
             projectile.Launch(projectileBody, target.transform.position, contactDamage, .95f);
+        }
+
+        /// <summary>Scripted scenes: turn toward a world x (the meeting with Kael keeps the Fragmento facing Cero).</summary>
+        public void FaceTowardX(float worldX)
+        {
+            if (Mathf.Abs(worldX - transform.position.x) > .05f) Face(worldX > transform.position.x ? 1 : -1);
         }
 
         private void Face(int direction)

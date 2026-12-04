@@ -253,6 +253,15 @@ namespace InnerAbyss2D.Gameplay
             return true;
         }
 
+        /// <summary>Removes every marker of this map at once; returns how many there were.</summary>
+        public int ClearMarkers()
+        {
+            if (!GameSession.HasSession) return 0;
+            int removed = GameSession.Data.markers.RemoveAll(m => m.scene == director.SceneName);
+            if (removed > 0) MapChanged?.Invoke();
+            return removed;
+        }
+
         public bool RemoveMarkerNear(Vector2 world, float radius)
         {
             if (!GameSession.HasSession) return false;

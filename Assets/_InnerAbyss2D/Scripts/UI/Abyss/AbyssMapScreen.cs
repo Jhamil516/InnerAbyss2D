@@ -81,7 +81,9 @@ namespace InnerAbyss2D.UI
                 float whole = Mathf.Min(view.x / contentSize.x, view.y / contentSize.y);
                 Vector2 known = explored.size;
                 float fit = known.x > 1f && known.y > 1f ? Mathf.Min(view.x / known.x, view.y / known.y) : whole;
-                return Mathf.Clamp(fit, whole, MaxZoom * .75f);
+                // the map always spans the whole width of the view: no dark band beside the organism (the report)
+                float cover = view.x / contentSize.x;
+                return Mathf.Clamp(Mathf.Max(fit, cover), whole, MaxZoom * .75f);
             }
         }
 
@@ -106,7 +108,7 @@ namespace InnerAbyss2D.UI
         private const float DragThreshold = 8f, EdgeMargin = 80f;
         private float legendFlash;
         private const string LegendText =
-            "Rueda / + −  zoom   ·   Arrastra / WASD / flechas  desplazar   ·   Clic  marcador (clic derecho quita)   ·   M / Esc  cerrar";
+            "Rueda / + −  zoom   ·   Arrastra / WASD  desplazar   ·   Clic  marca (clic derecho quita, Supr / Y borra todas)   ·   M / Esc  cerrar";
 
         private Rect AreaScreenRect(AreaLabel a)
         {
@@ -123,11 +125,13 @@ namespace InnerAbyss2D.UI
         private int texW = 1800, texH = 744;
         private Vector2 contentSize = ContentSize;
         private TextMeshProUGUI objectiveLabel;
+        private Image dimImage;
 
         protected override void Build()
         {
             // full-screen painted cartography (no boxed panel): the map is the whole view
             var dim = AbyssTheme.Image("Dim", transform, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.025f, .008f, .018f, 1f));
+            dimImage = dim;
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.sizeDelta = Vector2.zero;
             dim.raycastTarget = true;
             viewport = AbyssTheme.Stretch("Viewport", transform);
@@ -188,6 +192,12 @@ namespace InnerAbyss2D.UI
             }
             else chambers = cachedChambers;
             terrain.texture = organicTexture;
+            // what lies beyond the painted organism takes the colour of its unexplored edge, never a black slab
+            if (dimImage != null && organicTexture != null && organicTexture.isReadable)
+            {
+                Color edge = organicTexture.GetPixel(2, organicTexture.height / 2);
+                if (edge.a > .5f) dimImage.color = new Color(edge.r, edge.g, edge.b, 1f);
+            }
             contentSize = size;
             content.sizeDelta = size;
             explored = ExploredRect(director, size);
@@ -367,6 +377,18 @@ namespace InnerAbyss2D.UI
                 if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) move.y -= 1;
                 if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) move.y += 1;
                 pan += move * 700f * dt;
+                if (keyboard.deleteKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame) ClearAllMarkers();
+            }
+            var pad = Gamepad.current;
+            if (pad != null)
+            {
+                // left stick / d-pad look around, triggers zoom, Y clears the player's own marks
+                Vector2 look = pad.leftStick.ReadValue() + pad.dpad.ReadValue();
+                if (look.sqrMagnitude > .04f) pan -= Vector2.ClampMagnitude(look, 1f) * 700f * dt;
+                float zoomIn = pad.rightTrigger.ReadValue(), zoomOut = pad.leftTrigger.ReadValue();
+                if (zoomIn > .1f) targetZoom = Mathf.Clamp(targetZoom * (1f + dt * 1.8f * zoomIn), MinZoom, MaxZoom);
+                if (zoomOut > .1f) targetZoom = Mathf.Clamp(targetZoom / (1f + dt * 1.8f * zoomOut), MinZoom, MaxZoom);
+                if (pad.buttonNorth.wasPressedThisFrame) ClearAllMarkers();
             }
             // eased zoom that keeps the point under the cursor (or the centre) fixed
             if (Mathf.Abs(targetZoom - zoom) > .0005f)
@@ -433,6 +455,11 @@ namespace InnerAbyss2D.UI
             Vector2 c = -pan / Mathf.Max(.01f, zoom);   // map point at the centre of the view
             c.x = area.width * .5f + margin > halfView.x ? Mathf.Clamp(c.x, area.xMin + halfView.x - margin, area.xMax - halfView.x + margin) : area.center.x;
             c.y = area.height * .5f + margin > halfView.y ? Mathf.Clamp(c.y, area.yMin + halfView.y - margin, area.yMax - halfView.y + margin) : area.center.y;
+            // and never past the edge of the organism itself: the view starts at the limit of the map (a black band
+            // showed beside the caves of the Despertar, at the western end of the world)
+            Rect whole = new Rect(-contentSize * .5f, contentSize);
+            c.x = whole.width > halfView.x * 2f ? Mathf.Clamp(c.x, whole.xMin + halfView.x, whole.xMax - halfView.x) : whole.center.x;
+            c.y = whole.height > halfView.y * 2f ? Mathf.Clamp(c.y, whole.yMin + halfView.y, whole.yMax - halfView.y) : whole.center.y;
             pan = -c * zoom;
         }
 
@@ -459,6 +486,24 @@ namespace InnerAbyss2D.UI
             return new Rect(c - s * .5f, s);
         }
 
+        /// <summary>Removes every mark the player placed on this map (Supr / Backspace / gamepad Y).</summary>
+        public int ClearAllMarkers()
+        {
+            var map = Root.Director?.Map;
+            if (map == null) return 0;
+            int removed = map.ClearMarkers();
+            FlashLegend(removed > 0 ? $"Marcas borradas ({removed})" : "No hay marcas que borrar");
+            RebuildIcons();
+            return removed;
+        }
+
+        private void FlashLegend(string text)
+        {
+            legend.text = text;
+            legend.color = new Color(1f, .78f, .55f, 1f);
+            legendFlash = 3f;
+        }
+
         private void HandleClick(Vector2 screen, bool place)
         {
             var map = Root.Director.Map;
@@ -468,12 +513,10 @@ namespace InnerAbyss2D.UI
             var n = new Vector2(local.x / size.x + .5f, local.y / size.y + .5f);
             if (n.x < 0f || n.x > 1f || n.y < 0f || n.y > 1f) return;   // outside the organism: no marker in the void
             var world = map.NormalizedToWorld(n);
-            if (place && !map.AddMarker(world, 0))
-            {
-                legend.text = $"Ya hay {MapSystem2D.MaxMarkers} marcadores: quita uno con clic derecho para poner otro";
-                legend.color = new Color(1f, .78f, .55f, 1f);
-                legendFlash = 3f;
-            }
+            if (place && AccessibilitySettings.MapSignals != AccessibilitySettings.SignalsAll)
+                FlashLegend("Las señales del mapa están ocultas (Opciones · Guía)");
+            else if (place && !map.AddMarker(world, 0))
+                FlashLegend($"Ya hay {MapSystem2D.MaxMarkers} marcas: quita una con clic derecho o bórralas todas con Supr");
             // the pin under the pointer: a radius of ~22 px on screen (2.5 world units was a speck next to a 34 px pin)
             else if (!place) map.RemoveMarkerNear(world, 22f / Mathf.Max(.2f, zoom) / Mathf.Max(1f, size.x) * map.WorldBounds.width);
             RebuildIcons();
@@ -487,6 +530,28 @@ namespace InnerAbyss2D.UI
             var map = director.Map;
             if (map == null) return;
             float inv = 1f / Mathf.Max(.2f, zoom);
+            int signals = AccessibilitySettings.MapSignals;
+            if (signals == AccessibilitySettings.SignalsAll)
+                AddPlaceSigns(director, map, inv);
+            // where to go now (Ori-style): a pulsing golden marker with its short line
+            var objective = StoryObjectives2D.Current(director.Layout);
+            if (objective != null && signals != AccessibilitySettings.SignalsNone)
+            {
+                float pulse = 1f + .25f * Mathf.Sin(Time.unscaledTime * 5f);
+                var at = new Vector2(objective.x, objective.y + .6f);
+                AddIcon(map, at, "orb_empty", 70 * inv * pulse, new Color(1f, .82f, .45f, .55f));
+                AddIcon(map, at, "map_marker", 44 * inv, new Color(1f, .86f, .5f, 1f));
+                // the objective's text lives in the footer only: an in-map label collided with region names
+            }
+            if (director.Companion != null)
+                AddIcon(map, director.Companion.transform.position, "orb_empty", 22 * inv, director.Companion == director.Kael ? AbyssTheme.KaelAccent : AbyssTheme.CeroAccent);
+            if (director.Active != null)
+                AddIcon(map, director.Active.transform.position, "map_player", 38 * inv, director.Active == director.Kael ? AbyssTheme.KaelAccent : AbyssTheme.CeroAccent);
+        }
+
+        /// <summary>Rests, sealed passages, checkpoints, the boss, hinted secrets and the player's own marks.</summary>
+        private void AddPlaceSigns(GameplayDirector2D director, MapSystem2D map, float inv)
+        {
             foreach (var (position, kind, label) in map.KnownPoints())
                 AddIcon(map, position, kind == "blocked" ? "map_blocked" : kind == "core" ? "icon_barrier" : "map_rest", 34 * inv, Color.white);
             // checkpoints in explored space, the main objective and suggested secrets
@@ -502,20 +567,6 @@ namespace InnerAbyss2D.UI
                     AddIcon(map, c.Room.Rect.center, "map_blocked", 20 * inv, new Color(.7f, 1f, .85f, .45f));
             foreach (var marker in map.Markers())
                 AddIcon(map, new Vector2(marker.x, marker.y), "map_marker", 34 * inv, AbyssTheme.Ivory);
-            // where to go now (Ori-style): a pulsing golden marker with its short line
-            var objective = StoryObjectives2D.Current(director.Layout);
-            if (objective != null)
-            {
-                float pulse = 1f + .25f * Mathf.Sin(Time.unscaledTime * 5f);
-                var at = new Vector2(objective.x, objective.y + .6f);
-                AddIcon(map, at, "orb_empty", 70 * inv * pulse, new Color(1f, .82f, .45f, .55f));
-                AddIcon(map, at, "map_marker", 44 * inv, new Color(1f, .86f, .5f, 1f));
-                // the objective's text lives in the footer only: an in-map label collided with region names
-            }
-            if (director.Companion != null)
-                AddIcon(map, director.Companion.transform.position, "orb_empty", 22 * inv, director.Companion == director.Kael ? AbyssTheme.KaelAccent : AbyssTheme.CeroAccent);
-            if (director.Active != null)
-                AddIcon(map, director.Active.transform.position, "map_player", 38 * inv, director.Active == director.Kael ? AbyssTheme.KaelAccent : AbyssTheme.CeroAccent);
         }
 
         /// <summary>A secret chamber is hinted once a chamber next to it has been explored.</summary>

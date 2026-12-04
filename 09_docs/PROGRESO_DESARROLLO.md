@@ -556,3 +556,29 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Mapa: las salas que toca cada columna de píxeles se calculan una sola vez, y se pinta a 1200 px. La primera apertura pasa de 2,35 s a 1,05 s; reabrirlo sin explorar es instantáneo.
 - **Pruebas.** En verde la arena (nuevo), el jefe completo, el compañero (2), enemigos colocados y hoyos, el mapa (2), el selector de actos y el humo del Acto I.
 - **Pendiente.** La primera carga de la sesión sigue en ~7,7 s en el Editor; falta medirla en la build.
+
+### 2026-12-03 (noche) — Guía de objetivos en toda la historia, mapa sin franja negra, enemigos fuera de las hondonadas
+- **Guía de objetivos.**
+  - Un paso que la historia ya dejó atrás deja de ser el objetivo. La subida opcional al Pozo seguía en el HUD después de conocer a Kael y mandaba al jugador de vuelta al inicio (la captura de la aldea).
+  - La flecha sigue las salas: usa la ruta más corta por los enlaces abiertos del nivel (sin pasadizos secretos ni atajos cerrados) y apunta a la puerta de la sala siguiente. Antes apuntaba en línea recta a través de la roca.
+  - Aparece al cambiar de objetivo (8 s), al cerrar el mapa, al reaparecer, al quedarse quieto 2,5 s y, si el destino está lejos, 3 s cada 18 s.
+  - Cuando el destino entra en pantalla se ve una columna de luz dorada sobre él.
+  - El HUD anuncia «NUEVO OBJETIVO» y la línea del objetivo brilla en dorado unos segundos.
+  - Dos huecos de la ruta tenían un tramo sin objetivo: tras el doble salto (nuevo `act2.obj.mirador`) y tras la Torre de Sincronía (nuevo `act4.obj.beyond_sync`). Los textos son de guía, sin cambios de historia.
+- **Opciones · Guía.**
+  - FLECHA AL OBJETIVO: Automática, Siempre o Desactivada.
+  - SEÑALES DEL MAPA: Todas, Solo el objetivo o Ninguna.
+- **Mapa.**
+  - La vista no pasa del borde del organismo; la franja negra a la izquierda de las Cavidades del Despertar desaparece. El zoom mínimo llena el ancho y el fondo toma el color del borde sin explorar.
+  - Supr, Retroceso o el botón Y del mando borran todas las marcas propias.
+  - Con mando, el stick o la cruceta mueven el mapa y los gatillos hacen zoom.
+- **Enemigos en hondonadas.**
+  - Antes, mirar al protagonista desde abajo contaba como combatir y cancelaba el rescate, y una hondonada donde el enemigo había nacido nunca contaba como trampa.
+  - Ahora sale saltando: hacia su sitio si está por debajo, o por el borde más bajo (o hacia el jugador) si nació dentro. El borde alcanzado pasa a ser su territorio.
+  - Al reaparecer el jugador, los enemigos vuelven a su sitio original, no al hoyo que habían adoptado.
+  - Los parásitos voladores colocados muy bajos flotan al menos 1,6 u sobre el suelo.
+- **Encuentro con Kael.** El Fragmento de la escena es guionizado y nunca se giraba hacia Cero: avanzaba y amagaba de espaldas, con la cola por delante. Ahora mira a Cero durante toda la escena, y cualquier enemigo guionizado mira hacia donde se mueve.
+- **Pruebas.** En verde en Unity (batchmode): el test nuevo Guide_FollowsTheStory_MapStartsAtItsEdge_EnemiesLeaveHollows (sigue la ruta de la historia completa sin huecos, flecha y opción, mapa desde su borde, borrar marcas, salida de una hondonada, enemigo guionizado que mira a su presa), los dos del mapa, enemigos colocados, reinicio de enemigos al reaparecer, humo del Acto I (escena con Kael), enemigos/mundo/menús del Acto I y el menú con mando (opciones). No se lanzó la suite completa (~75 min).
+- **Pendiente.**
+  - Jugarlo a mano: la flecha en zonas con muchas salas superpuestas y la columna de luz en el Game View.
+  - La nueva distribución del panel de Opciones con resolución real.

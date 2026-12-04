@@ -23241,6 +23241,15 @@
    "_src": "act2b"
   },
   {
+   "id": "act2.obj.mirador",
+   "text": "Sigue subiendo hasta el mirador de las Copas",
+   "x": 164.6,
+   "y": 20.4,
+   "doneFlag": "act2.mirador",
+   "requires": "ability.double_jump",
+   "_src": "guide"
+  },
+  {
    "id": "act2.obj.withered",
    "text": "Atraviesa las Membranas Marchitas",
    "x": 226.8,
@@ -23401,6 +23410,15 @@
    "doneFlag": "act4.gate.last_sync",
    "requires": "act4.seal.diastole",
    "_src": "act4a"
+  },
+  {
+   "id": "act4.obj.beyond_sync",
+   "text": "Seguid adelante más allá de la Torre de Sincronía",
+   "x": 811.5,
+   "y": 42.0,
+   "doneFlag": "KaelInjected",
+   "requires": "act4.gate.last_sync",
+   "_src": "guide"
   },
   {
    "id": "act4.obj.choice",

@@ -284,5 +284,141 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(killed == null || killed.GetComponent<CombatHealth2D>().IsDead, "the fallen stay fallen (no farming)");
             yield return new ExitPlayMode();
         }
+
+        /// <summary>
+        /// Playtest 2026-12-03: an enemy in a hollow with the protagonist watching from the rim above leaps out (it stayed
+        /// there forever: watching counted as fighting, and a hollow it was placed in was never a trap); a scripted enemy
+        /// looks where it goes (the Fragmento of the meeting with Kael advanced tail first); the map never shows the black
+        /// band beyond the west end of the organism and its marks can all be cleared at once; the guide skips steps the
+        /// story already passed (the optional Pozo stayed on the HUD after Kael), follows the chambers instead of a
+        /// straight line through rock, can be turned off, and the story route has no step without an objective.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Guide_FollowsTheStory_MapStartsAtItsEdge_EnemiesLeaveHollows()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssFix9_" + System.Guid.NewGuid().ToString("N"));
+            int guideMode = AccessibilitySettings.GuideMode, signals = AccessibilitySettings.MapSignals;
+            AccessibilitySettings.GuideMode = AccessibilitySettings.GuideAuto;
+            AccessibilitySettings.MapSignals = AccessibilitySettings.SignalsAll;
+            try
+            {
+                yield return new EnterPlayMode();
+                yield return LoadGameplay();
+                var director = GameplayDirector2D.Instance;
+                var layout = director.Layout;
+
+                // 1) where to go now: past steps are not offered again, and the arrow follows the caves
+                var objective = StoryObjectives2D.Current(layout);
+                Assert.NotNull(objective);
+                Assert.AreEqual("act3.obj.clinic", objective.id, "a step the story already left behind (the Pozo) is not the objective");
+                Vector2 from = new Vector2(-61f, -3.15f), goal = new Vector2(objective.x, objective.y);
+                var here = StoryObjectives2D.RoomAt(layout, from);
+                var there = StoryObjectives2D.RoomAt(layout, goal);
+                Assert.NotNull(here); Assert.NotNull(there);
+                var next = StoryObjectives2D.NextRoom(layout, here, there) ?? StoryObjectives2D.NextRoom(layout, here, there, true);
+                Assert.NotNull(next, "a route through the chambers reaches the objective (open, or past a story lock)");
+                Vector2 waypoint = StoryObjectives2D.Waypoint(layout, from, objective);
+                Assert.Greater(Vector2.Distance(waypoint, goal), 50f, "far away, the arrow aims at the next chamber, not through the rock");
+                Rect gate = next.Rect;
+                gate.min -= Vector2.one * .6f; gate.max += Vector2.one * .6f;
+                Assert.IsTrue(gate.Contains(waypoint) || here.Rect.Contains(waypoint), $"the waypoint {waypoint} is the doorway to {next.id}");
+
+                float deadline = Time.realtimeSinceStartup + 8f;
+                while (director.IsLocked && Time.realtimeSinceStartup < deadline)
+                {
+                    if (Ui.Dialogue.IsOpen) Ui.Dialogue.Skip();   // the opening words wait for a press; the arrow hides during scenes
+                    yield return null;
+                }
+                var guide = ObjectiveGuide2D.Ensure();
+                guide.Pulse(6f);
+                yield return Wait(1f);
+                Assert.Greater(guide.ArrowAlpha, .5f, $"the arrow shows when asked (locked {director.IsLocked}, death {director.IsDeathSequence}, "
+                    + $"timeScale {Time.timeScale}, active {director.Active}, objective {StoryObjectives2D.Current(layout)?.id}, mode {AccessibilitySettings.GuideMode}, "
+                    + $"guides {Object.FindObjectsByType<ObjectiveGuide2D>().Length}, at {director.Active?.transform.position})");
+                AccessibilitySettings.GuideMode = AccessibilitySettings.GuideOff;
+                yield return Wait(1f);
+                Assert.Less(guide.ArrowAlpha, .05f, "and the option turns it off");
+                AccessibilitySettings.GuideMode = AccessibilitySettings.GuideAuto;
+
+                // 2) the map starts at the edge of the organism (no black band at the western end) and its marks clear at once
+                director.Cero.TryWarpTo(from);
+                yield return Wait(.4f);
+                var map = Ui.Map;
+                map.Open();
+                yield return Wait(.5f);
+                map.Zoom = .1f;
+                yield return null;
+                Vector2 centre = -map.Pan / map.Zoom, half = map.ViewSize * .5f / map.Zoom;
+                Assert.GreaterOrEqual(centre.x - half.x, -map.MapSize.x * .5f - 1f, "the view never shows beyond the west edge of the map");
+                Assert.LessOrEqual(centre.x + half.x, map.MapSize.x * .5f + 1f, "nor beyond the east edge");
+                yield return CaptureScreen("guide_map_west_edge");
+                var system = director.Map;
+                system.ClearMarkers();
+                for (int i = 0; i < 3; i++) Assert.IsTrue(system.AddMarker(new Vector2(-50f + i * 5f, 0f), 0));
+                Assert.AreEqual(3, map.ClearAllMarkers(), "Supr / Y clears every mark");
+                Assert.AreEqual(0, system.MarkerCount);
+                map.Close();
+                yield return null;
+
+                // 3) a hollow with the protagonist watching from the rim: the enemy leaps out instead of staying forever
+                Vector2 o = new Vector2(-300f, -300f);
+                var blocks = new System.Collections.Generic.List<GameObject>();
+                void Block(Vector2 centreAt, Vector2 size)
+                {
+                    var go = new GameObject("Test hollow");
+                    go.transform.position = centreAt;
+                    go.AddComponent<BoxCollider2D>().size = size;
+                    blocks.Add(go);
+                }
+                Block(o + new Vector2(0f, -.25f), new Vector2(2.6f, .5f));       // floor of the hollow
+                Block(o + new Vector2(-4.15f, .65f), new Vector2(5.7f, 2.3f));    // west rim (top 1.8 above the floor)
+                Block(o + new Vector2(4.15f, .65f), new Vector2(5.7f, 2.3f));     // east rim
+                Physics2D.SyncTransforms();
+                director.Cero.GetComponent<CombatHealth2D>()?.GrantInvulnerability(60f);
+                director.Cero.TryWarpTo(o + new Vector2(4.6f, 2.6f));
+                var enemy = EnemyFactory2D.Spawn(WaveEnemyKind2D.CorruptedFragment, o + new Vector2(0f, .7f), 4f, 9);
+                float until = Time.realtimeSinceStartup + 12f;
+                while (Time.realtimeSinceStartup < until && (enemy.TrapLeaps == 0 || enemy.transform.position.y < o.y + 1.6f || enemy.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude > .05f))
+                {
+                    director.Cero.TryWarpTo(o + new Vector2(4.6f, 2.4f));   // stays on the rim, watching
+                    yield return null;
+                }
+                Assert.GreaterOrEqual(enemy.TrapLeaps, 1, "it leaps out of the hollow");
+                Assert.Greater(enemy.transform.position.y, o.y + 1.6f, "and stands on the rim");
+                Assert.Greater(enemy.Home.y, o.y + 1.4f, "the rim is its beat now, not the hollow");
+
+                // 4) a scripted enemy looks where it goes (and where the scene tells it to)
+                var scripted = EnemyFactory2D.Spawn(WaveEnemyKind2D.CorruptedFragment, o + new Vector2(-4f, 2.4f), 4f, 9);
+                scripted.ScriptedState = EnemyState2D.Chase;
+                yield return null;
+                scripted.FaceTowardX(scripted.transform.position.x - 5f);
+                Assert.AreEqual(-1, scripted.Facing, "it turns toward its prey");
+                scripted.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(2.5f, 0f);
+                yield return new WaitForFixedUpdate();
+                Assert.AreEqual(1, scripted.Facing, "moving right, it faces right (never advances tail first)");
+                foreach (var b in blocks) Object.Destroy(b);
+                yield return new ExitPlayMode();
+
+                // 5) the whole story has a "where to go" at every step (gaps after the double jump and after the Torre)
+                GameSession.StartNew(SaveSystem.DebugSlot);
+                var data = LevelLayout2D.Load("SC_Act1_Prototype");
+                var visited = new System.Collections.Generic.List<string>();
+                for (int guard = 0; guard < 200; guard++)
+                {
+                    var step = StoryObjectives2D.Current(data);
+                    if (step == null) break;
+                    visited.Add(step.id);
+                    GameSession.SetFlag(step.doneFlag);
+                }
+                foreach (var step in data.objectives)
+                    if (step.id != "act4.obj.kael_route" && step.id != "act4.obj.cero_route")
+                        Assert.Contains(step.id, visited, "the story route reaches " + step.id + " without a gap");
+            }
+            finally
+            {
+                AccessibilitySettings.GuideMode = guideMode;
+                AccessibilitySettings.MapSignals = signals;
+            }
+        }
     }
 }
