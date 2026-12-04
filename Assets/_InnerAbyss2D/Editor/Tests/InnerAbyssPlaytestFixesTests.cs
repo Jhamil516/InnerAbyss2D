@@ -413,6 +413,23 @@ namespace InnerAbyss2D.EditorTests
                 foreach (var step in data.objectives)
                     if (step.id != "act4.obj.kael_route" && step.id != "act4.obj.cero_route")
                         Assert.Contains(step.id, visited, "the story route reaches " + step.id + " without a gap");
+
+                // 6. the preparations of a shared door are guided one by one and in any order (the report: «una puerta
+                // que se abre con Kael y Cero juntos, no sé cómo»): the valve first leaves the veil as the next step
+                GameSession.StartNew(SaveSystem.DebugSlot);
+                for (int guard = 0; guard < 200; guard++)
+                {
+                    var step = StoryObjectives2D.Current(data);
+                    if (step == null || step.id == "act3.obj.samples_veil") break;
+                    GameSession.SetFlag(step.doneFlag);
+                }
+                Assert.AreEqual("act3.obj.samples_veil", StoryObjectives2D.Current(data)?.id, "first preparation of the Foso's sphincter");
+                GameSession.SetFlag("act3.valve.pressure");
+                Assert.AreEqual("act3.obj.samples_veil", StoryObjectives2D.Current(data)?.id, "the valve done first: the veil is still to do");
+                GameSession.SetFlag("act3.gate.sample_veil");
+                var together = StoryObjectives2D.Current(data);
+                Assert.AreEqual("act3.obj.samples", together?.id, "both done: now together");
+                StringAssert.Contains("F / LB", together.text, "the shared step says how");
             }
             finally
             {

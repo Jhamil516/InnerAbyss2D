@@ -23250,6 +23250,35 @@
    "_src": "guide"
   },
   {
+   "id": "act2.obj.twin_veil",
+   "text": "Con Cero, infíltrate por el conducto alto (Infiltración · 2)",
+   "x": 220.6,
+   "y": 30.6,
+   "doneFlag": "act2.gate.shadow_veil",
+   "requires": "act2.mirador",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
+   "id": "act2.obj.twin_crust",
+   "text": "Con Kael, limpia la costra infectada (Corte purificador · 2)",
+   "x": 223.6,
+   "y": 27.2,
+   "doneFlag": "act2.gate.shadow_crust",
+   "requires": "act2.mirador",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
+   "id": "act2.obj.twin_sync",
+   "text": "Juntos ante el esfínter gemelo: sincronizaos (F / LB)",
+   "x": 226.8,
+   "y": 27.2,
+   "doneFlag": "act2.gate.twin_sphincter",
+   "requires": "act2.mirador",
+   "_src": "guide"
+  },
+  {
    "id": "act2.obj.withered",
    "text": "Atraviesa las Membranas Marchitas",
    "x": 226.8,
@@ -23313,8 +23342,28 @@
    "_src": "act3c"
   },
   {
+   "id": "act3.obj.samples_veil",
+   "text": "Con Cero, cruza el velo del fondo del Foso (Infiltración · 2)",
+   "x": 440.6,
+   "y": 13.6,
+   "doneFlag": "act3.gate.sample_veil",
+   "requires": "A3_LabEntranceOpen",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
+   "id": "act3.obj.samples_valve",
+   "text": "Gira la válvula que contiene la presión del canal de muestras",
+   "x": 438.6,
+   "y": 29.4,
+   "doneFlag": "act3.valve.pressure",
+   "requires": "A3_LabEntranceOpen",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
    "id": "act3.obj.samples",
-   "text": "Abre el esfínter del Foso de las Muestras juntos",
+   "text": "Juntos ante el esfínter del Foso de las Muestras: sincronizaos (F / LB)",
    "x": 446.6,
    "y": 21.6,
    "doneFlag": "act3.gate.sample_sphincter",
@@ -23331,8 +23380,38 @@
    "_src": "act3c"
   },
   {
+   "id": "act3.obj.seal_anchor",
+   "text": "Con Kael, despierta el anclaje del fondo del Conducto (Impacto · 3)",
+   "x": 492.6,
+   "y": 11.6,
+   "doneFlag": "act3.seal.anchor",
+   "requires": "A3_ArchiveFragmentsRead",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
+   "id": "act3.obj.seal_fragile",
+   "text": "Con Cero, revienta la membrana frágil (Ruptura · 3)",
+   "x": 483.2,
+   "y": 31.8,
+   "doneFlag": "act3.seal.fragile",
+   "requires": "A3_ArchiveFragmentsRead",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
+   "id": "act3.obj.seal_high",
+   "text": "Sube con el triple salto y libera el sello alto",
+   "x": 487.6,
+   "y": 52.6,
+   "doneFlag": "act3.seal.high",
+   "requires": "A3_ArchiveFragmentsRead",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
    "id": "act3.obj.seals",
-   "text": "Libera los tres sellos del Conducto y abrid el Umbral",
+   "text": "Juntos ante el Umbral: sincronizaos (F / LB)",
    "x": 504.9,
    "y": 39.8,
    "doneFlag": "act3.gate.threshold",
@@ -23395,16 +23474,26 @@
   },
   {
    "id": "act4.obj.sanctuary",
-   "text": "Cruzad el Santuario del Pulso hacia su corazón",
-   "x": 790.0,
+   "text": "Cruzad el Santuario del Pulso y despertad su ancla del suelo (Impacto de Kael · 3)",
+   "x": 795.0,
    "y": 37.8,
    "doneFlag": "act4.seal.diastole",
    "requires": "Act3Completed",
    "_src": "act4a"
   },
   {
+   "id": "act4.obj.systole",
+   "text": "Con Cero, cruza el velo y abre la válvula sistólica (Infiltración · 2)",
+   "x": 783.6,
+   "y": 49.8,
+   "doneFlag": "act4.seal.systole",
+   "requires": "Act3Completed",
+   "parallel": true,
+   "_src": "guide"
+  },
+  {
    "id": "act4.obj.last_sync",
-   "text": "Abrid juntos la Torre de Sincronía",
+   "text": "Juntos ante la Torre de Sincronía: sincronizaos (F / LB)",
    "x": 799.0,
    "y": 37.8,
    "doneFlag": "act4.gate.last_sync",

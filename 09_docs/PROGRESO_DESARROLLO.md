@@ -601,3 +601,13 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación.** Tag `recovery/pre-mother-rig`. Informe: `09_docs/INFORME_MADRE_ESPORAS_2026-12-04.md`; capturas: `09_docs/review_captures/madre_v2_2026-12-04/`.
 - **Pruebas.** 5/5 del Acto II en verde, incluidos el combate completo con D04 y D1 y el test nuevo del rig (0,014 ms por fotograma).
 - **Pendiente.** Revisión humana en Game View a velocidad real y escucha del jadeo.
+
+### 2026-12-04 — Guía paso a paso de las puertas de los dos (Sincronía)
+- **Problema** (informe del usuario): en el Acto III no se sabía cómo abrir la puerta «de Kael y Cero juntos». El objetivo y la flecha solo señalaban la puerta final, no sus preparativos.
+- **Cambio.** Las cuatro puertas gemelas (`kind: sync`) tienen ahora un objetivo por preparativo, que dice quién lo hace y con qué poder y tecla, y un paso final «Juntos ante …: sincronizaos (F / LB)»:
+  - **Acto II, esfínter gemelo:** Infiltración de Cero por el conducto alto, Corte purificador de Kael en la costra.
+  - **Acto III, Foso de las Muestras:** velo del fondo (Infiltración), válvula de presión.
+  - **Acto III, Umbral:** anclaje (Impacto), membrana frágil (Ruptura), sello alto (triple salto).
+  - **Acto IV, Torre de Sincronía:** ancla del suelo (Impacto), válvula sistólica tras el velo (Infiltración).
+- **Orden libre.** Los objetivos tienen un campo `parallel`: los preparativos de una misma puerta se hacen en cualquier orden y la guía pasa al que falta.
+- **Pruebas.** En verde `Guide_FollowsTheStory…` (historia completa sin huecos; la válvula hecha antes que el velo deja el velo como siguiente paso) y los 5 tests del Acto III.

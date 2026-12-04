@@ -15,6 +15,7 @@ namespace InnerAbyss2D.Gameplay
         public float x, y;           // where to go (map marker, guide arrow)
         public string doneFlag;      // completed once this flag exists
         public string requires;      // only offered after this flag
+        public bool parallel;        // one of several preparations of the same goal, done in any order (twin sphincters)
     }
 
     /// <summary>
@@ -29,12 +30,14 @@ namespace InnerAbyss2D.Gameplay
             var list = layout?.objectives;
             if (list == null) return null;
             // a step the story has already moved past (a later step is done) is no longer "where to go now": the optional
-            // climb up the Pozo stayed on the HUD after the meeting with Kael and sent the player back to the start
+            // climb up the Pozo stayed on the HUD after the meeting with Kael and sent the player back to the start.
+            // Parallel preparations (the tasks before a twin sphincter) never pass over one another: doing the valve
+            // before the veil leaves the veil as the next step.
             int start = 0;
             for (int i = list.Length - 1; i >= 0; i--)
             {
                 var o = list[i];
-                if (o == null || string.IsNullOrEmpty(o.doneFlag) || !GameSession.HasFlag(o.doneFlag)) continue;
+                if (o == null || o.parallel || string.IsNullOrEmpty(o.doneFlag) || !GameSession.HasFlag(o.doneFlag)) continue;
                 start = i + 1;
                 break;
             }
