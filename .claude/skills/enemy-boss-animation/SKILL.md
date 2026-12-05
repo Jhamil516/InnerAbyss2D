@@ -51,3 +51,8 @@ Current enemies and the Crimson Sentinel use art cut out of the user's Act I con
 - Legs use two-bone IK (`SolveLeg`) toward ankle targets in Visual space; don't animate thigh/shin by hand.
 - The health component's hit flash restores the colours it captured: when testing a per-frame colour (cracks), sample a window, not one frame.
 - No hand-held sword: the Guardian cuts with wings/arms. Test + captures: `InnerAbyssAct3Tests.Act3_ThresholdGuardian_ArticulatedRig`.
+
+## Crimson Sentinel articulated rig (Act I, 2026-12-05)
+- `Scripts/Boss/CrimsonSentinelRig2D.cs` + `Resources/Enemies/v4/` (`sentinel_rig.json`, normals) from `tools/prepare_sentinel_v4.py`, which keeps every piece on Codex's 1528x1018 alignment canvas (sprite_data.json pivots) mapped like the v3 art (4.4 u, centred, bottom on the floor). `BossRigAnimator2D.Attach` prefers it (articulated mode) and still exposes UsesRedesign / CrackProgress / RevealProgress / ShardsThrown / CoreVisible for the tests.
+- Driven by `CrimsonSentinelBoss2D.AnimationState` strings plus the `AttackMoment` event (impact, land, launch, wall). Four IK legs (far ones = offset near art, darker), phase II on the same pieces.
+- Sorting: SortingGroup order 2 and root z = -0.25 so it wins the tie with the arena's entry membrane (order 2) while staying behind the protagonists.

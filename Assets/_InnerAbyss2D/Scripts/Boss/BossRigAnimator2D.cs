@@ -6,7 +6,12 @@ using UnityEngine.Rendering.Universal;
 namespace InnerAbyss2D.Gameplay
 {
     /// <summary>
-    /// Drives the Crimson Sentinel's hierarchical cutout rig (12 parts rebuilt from the boss
+    /// Draws the Crimson Sentinel. Three art paths, the first one present wins:
+    ///  1. the articulated rig (2026-12-05, <see cref="CrimsonSentinelRig2D"/>, Codex's production pieces in Resources/Enemies/v4):
+    ///     separate pelvis, thorax, neck/head, four IK legs, shells, core, membranes, eye lights; phase II on the same pieces;
+    ///  2. the redesign / concept sheets (Enemies/v3, v2): whole images deformed as meshes (kept as fallback and reference);
+    ///  3. the legacy 12-part cutout rig below.
+    /// Legacy description: drives the Crimson Sentinel's hierarchical cutout rig (12 parts rebuilt from the boss
     /// illustration, Resources/Characters/CrimsonSentinel_rig.json) with the "sentinel.*" clips:
     /// state clips with blending, an additive flinch layer when hit (never interrupts an attack),
     /// a pulsing tint while telegraphing, stun sparks, and the phase-II reveal (glowing fissures on
@@ -36,20 +41,25 @@ namespace InnerAbyss2D.Gameplay
         private bool phaseTwo;
         private Transform stunSparks;
 
-        public string CurrentClipName => warpMode ? "sentinel." + warpState : clip?.Name;
+        public string CurrentClipName => articulated != null || warpMode ? "sentinel." + warpState : clip?.Name;
         public CutoutRig2D Rig => rig;
-        public bool CoreVisible => warpMode ? phaseTwo && warpB != null && warpBAlpha > .5f : core != null && core.enabled && core.color.a > .5f;
-        /// <summary>The 2026-12-03 redesign: one individual whose shell opens (Resources/Enemies/v3).</summary>
-        public bool UsesRedesign => redesign;
+        public bool CoreVisible => articulated != null ? articulated.CoreVisible
+            : warpMode ? phaseTwo && warpB != null && warpBAlpha > .5f : core != null && core.enabled && core.color.a > .5f;
+        /// <summary>The redesign: one individual whose shell opens (the articulated rig, or the v3 images).</summary>
+        public bool UsesRedesign => redesign || articulated != null;
+        /// <summary>The articulated rig (null with the image-based or legacy art).</summary>
+        public CrimsonSentinelRig2D Articulated => articulated;
         /// <summary>Phase II reveal progress 0..1 (the shell opening from the core outward).</summary>
-        public float RevealProgress => warpBAlpha;
+        public float RevealProgress => articulated != null ? articulated.RevealProgress : warpBAlpha;
         /// <summary>Fissures under the closed shell before it opens (0..1).</summary>
-        public float CrackProgress => preCrack;
+        public float CrackProgress => articulated != null ? articulated.CrackProgress : preCrack;
         /// <summary>Shell fragments thrown when the shell opened (tests).</summary>
-        public int ShardsThrown { get; private set; }
-        /// <summary>True when the visuals are built (concept-art warp meshes or the legacy cutout rig).</summary>
-        public bool IsBuilt => warpMode ? warpA != null : rig != null && rig.IsBuilt;
-        public bool UsesConceptArt => warpMode;
+        public int ShardsThrown { get => articulated != null ? articulated.Shards : shardsThrown; private set => shardsThrown = value; }
+        private int shardsThrown;
+        /// <summary>True when the visuals are built (articulated rig, concept-art warp meshes or the legacy cutout rig).</summary>
+        public bool IsBuilt => articulated != null || (warpMode ? warpA != null : rig != null && rig.IsBuilt);
+        public bool UsesConceptArt => warpMode || articulated != null;
+        private CrimsonSentinelRig2D articulated;
 
         public const string ConceptArtPath = "Enemies/v2/sentinel";
         /// <summary>Redesign (09_docs/Boss_Act1_Redesign): phase I and phase II of the same body, same canvas.</summary>
@@ -57,6 +67,16 @@ namespace InnerAbyss2D.Gameplay
 
         public static BossRigAnimator2D Attach(CrimsonSentinelBoss2D boss)
         {
+            // the articulated Sentinel (Codex's production pieces, Resources/Enemies/v4) comes first
+            if (Resources.Load<TextAsset>(CrimsonSentinelRig2D.RigPath) != null)
+            {
+                var articulatedAnimator = UnityObjectExtensions2D.GetOrAdd<BossRigAnimator2D>(boss.gameObject);
+                if (articulatedAnimator.InitializeArticulated(boss))
+                {
+                    ContactShadow2D.Attach(boss.gameObject, 3.4f, 0f, .55f);
+                    return articulatedAnimator;
+                }
+            }
             // Act I concept sheet (2026-11-15): the Sentinel drawn by the art direction, animated as
             // two deforming meshes (shell / exposed core) driven by a procedural pose per state.
             bool redesignArt = Resources.Load<Texture2D>(RedesignPath + "_p1") != null && Resources.Load<Texture2D>(RedesignPath + "_p2") != null;
@@ -133,6 +153,7 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>Phase II look. <paramref name="animate"/> plays the cracking reveal.</summary>
         public void SetPhaseTwo(bool on, bool animate)
         {
+            if (articulated != null) { phaseTwo = on; articulated.SetPhaseTwo(on, animate); return; }
             if (warpMode)
             {
                 phaseTwo = on;
@@ -151,7 +172,46 @@ namespace InnerAbyss2D.Gameplay
             if (coreLight != null) coreLight.intensity = a * 1.2f;
         }
 
-        public void FadeOut(float seconds) => fadeSpeed = 1f / Mathf.Max(.05f, seconds);
+        public void FadeOut(float seconds)
+        {
+            fadeSpeed = 1f / Mathf.Max(.05f, seconds);
+            articulated?.FadeOut(seconds);
+        }
+
+        /// <summary>The articulated rig on its own art root (feet at the boss root, compensating the prefab's scale).</summary>
+        private bool InitializeArticulated(CrimsonSentinelBoss2D owner)
+        {
+            boss = owner;
+            health = GetComponent<CombatHealth2D>();
+            var legacyVisual = boss.transform.Find("Visual");
+            var lossy = boss.transform.lossyScale;
+            compensation = new Vector3(1f / Mathf.Max(.01f, Mathf.Abs(lossy.x)), 1f / Mathf.Max(.01f, Mathf.Abs(lossy.y)), 1f);
+            artRoot = new GameObject("Sentinel art (articulated)").transform;
+            artRoot.SetParent(boss.transform, false);
+            artRoot.localScale = compensation;
+            artBody = new GameObject("Body (feet pivot)").transform;
+            artBody.SetParent(artRoot, false);
+            articulated = CrimsonSentinelRig2D.Build(boss, artBody);
+            if (articulated == null)
+            {
+                Destroy(artRoot.gameObject);
+                artRoot = artBody = null;
+                return false;
+            }
+            if (legacyVisual != null)
+                foreach (var r in legacyVisual.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            warpState = boss.AnimationState;
+            UpdateArticulated();
+            return true;
+        }
+
+        private void UpdateArticulated()
+        {
+            if (boss == null || articulated == null) return;
+            warpState = boss.AnimationState;
+            artRoot.localScale = new Vector3(compensation.x * (boss.Facing >= 0 ? 1f : -1f), compensation.y, 1f);   // art faces right
+            articulated.Tick(Time.deltaTime);
+        }
 
         private void PlayState(string state)
         {
@@ -169,6 +229,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void LateUpdate()
         {
+            if (articulated != null) { UpdateArticulated(); return; }
             if (warpMode) { UpdateConcept(); return; }
             if (boss == null || rig == null || !rig.IsBuilt) return;
             float dt = Time.deltaTime;

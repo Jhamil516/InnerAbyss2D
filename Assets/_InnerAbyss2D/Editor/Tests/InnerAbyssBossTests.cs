@@ -605,5 +605,206 @@ namespace InnerAbyss2D.EditorTests
             SaveSystem.RootOverride = null;
             if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
         }
+
+        private static void CaptureView(string name, Vector2 center, float size)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var p = cam.transform.position;
+            float s = cam.orthographicSize;
+            cam.transform.position = new Vector3(center.x, center.y, p.z);
+            cam.orthographicSize = size;
+            Capture(name);
+            cam.transform.position = p;
+            cam.orthographicSize = s;
+        }
+
+        /// <summary>
+        /// The articulated Crimson Sentinel (Codex's production pieces, Resources/Enemies/v4): built from the parts, feet
+        /// planted, membranes alive, the five patterns with anticipation/strike/recovery, a hurt reaction, the transformation
+        /// on the same rig (fissures under the closed shell, then the opening), phase II, the defeat and the green anomaly —
+        /// with Game View captures of each moment and the rig's cost per frame.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Boss_Sentinel_ArticulatedRig()
+        {
+            tempRoot = Path.Combine(Path.GetTempPath(), "InnerAbyssSentinelRig_" + System.Guid.NewGuid().ToString("N"));
+            SaveSystem.RootOverride = tempRoot;
+            yield return new EnterPlayMode();
+            yield return LoadArmedAct1();
+            var director = GameplayDirector2D.Instance;
+            BossEncounter2D encounter = null;
+            foreach (var be in Object.FindObjectsByType<BossEncounter2D>()) if (be.GetComponent<CrimsonSentinelBoss2D>() != null) encounter = be;
+            var boss = encounter.GetComponent<CrimsonSentinelBoss2D>();
+            var rigAnim = boss.GetComponent<BossRigAnimator2D>();
+            var rig = rigAnim.Articulated;
+            Assert.NotNull(rig, "the Sentinel is built from the production pieces");
+            Assert.GreaterOrEqual(rig.Pieces, 45, "pelvis, thorax, neck, head, six eyes, three cores, shells and variants, plates, fissures, five membranes and variants, four legs");
+            Assert.AreEqual(22, encounter.Health.MaximumHealth, "22 points of life, unchanged");
+            var cero = director.Cero;
+            var kael = director.Kael;
+            director.HealthOf(cero).GrantInvulnerability(300f);
+            director.HealthOf(kael).GrantInvulnerability(300f);
+            cero.TryWarpTo(new Vector2(79.6f, -3.1f));
+            yield return WaitUntil(() => boss.State == BossState2D.Intro, 2f);
+            boss.AutoAttacks = false;
+            yield return WaitRealtime(.7f);
+            CaptureView("sentinel_v4_00_roar", (Vector2)boss.transform.position + Vector2.up * 2.1f, 3.4f);
+            yield return WaitUntil(() => boss.IntroDone, 5f);
+            yield return WaitUntil(() => !director.IsLocked, 2f);
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            float floorY = boss.transform.position.y;
+            Vector2 Frame() => (Vector2)boss.transform.position + Vector2.up * 2.1f;
+            yield return WaitRealtime(.6f);
+
+            // 1. idle: heavy breath, planted feet, the membranes moving each on its own
+            float footDrift = 0f, memMin = 999f, memMax = -999f;
+            Vector2 near0 = rig.FootPosition(0) - (Vector2)boss.transform.position, fore0 = rig.FootPosition(1) - (Vector2)boss.transform.position;
+            for (float t = 0f; t < 2f; t += Time.deltaTime)
+            {
+                if (boss.State == BossState2D.Idle)
+                {
+                    footDrift = Mathf.Max(footDrift, Mathf.Abs((rig.FootPosition(0) - (Vector2)boss.transform.position).y - near0.y),
+                        Mathf.Abs((rig.FootPosition(1) - (Vector2)boss.transform.position).y - fore0.y));
+                    memMin = Mathf.Min(memMin, rig.MembraneAngle(1)); memMax = Mathf.Max(memMax, rig.MembraneAngle(1));
+                }
+                yield return null;
+            }
+            Assert.Less(footDrift, .12f, "the feet stay planted while it breathes");
+            Assert.Greater(memMax - memMin, .8f, "the membranes move");
+            Assert.AreEqual("alert", rig.Eye);
+            CaptureView("sentinel_v4_01_idle_p1", Frame(), 3.4f);
+            float side = boss.transform.position.x - 3f > 69f ? -1f : 1f;   // the arena starts at x = 68 (boss.arenaMinX)
+
+            // 2. ground slam: the near foreleg rises, then strikes with the impact
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 2.2f, -3.1f));
+            yield return WaitRealtime(.2f);
+            float foreIdle = rig.LegAngle(1, 0);
+            boss.ForceAttack(SentinelAttack2D.Slam);
+            yield return WaitRealtime(.45f);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(foreIdle, rig.LegAngle(1, 0))), 10f, "the foreleg is raised for the slam");
+            Assert.AreEqual("attack", rig.Eye);
+            CaptureView("sentinel_v4_02_slam_windup", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.08f);
+            CaptureView("sentinel_v4_03_slam_impact", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Idle, 4f);
+
+            // 3. charge: low and loaded, then the gallop
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 6f, -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Charge);
+            yield return WaitRealtime(.5f);
+            CaptureView("sentinel_v4_04_charge_windup", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.2f);
+            CaptureView("sentinel_v4_05_charge", Frame(), 3.8f);
+            yield return WaitUntil(() => boss.State == BossState2D.Idle, 5f);
+
+            // 4. jump: crouch, take off with the hind legs, tucked in the air, four-foot landing
+            boss.ForceAttack(SentinelAttack2D.Jump);
+            yield return WaitRealtime(.4f);
+            CaptureView("sentinel_v4_06_jump_windup", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.AnimationState == "jump", 2f);
+            yield return WaitRealtime(.12f);
+            float tucked = Mathf.Abs(Mathf.DeltaAngle(foreIdle, rig.LegAngle(1, 0)));
+            CaptureView("sentinel_v4_07_jump_air", Frame(), 4.2f);
+            yield return WaitUntil(() => boss.AnimationState == "land", 3f);
+            yield return WaitRealtime(.05f);
+            CaptureView("sentinel_v4_08_jump_land", Frame(), 3.4f);
+            Assert.Greater(tucked, 8f, "the legs fold in the air");
+            yield return WaitUntil(() => boss.State == BossState2D.Idle, 4f);
+
+            // 5. defensive burst: the shell closes over the core, then flares open with the pulse
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 2f, -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Burst);
+            yield return WaitRealtime(.42f);
+            CaptureView("sentinel_v4_09_burst_windup", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.1f);
+            Assert.Greater(rig.ShellOpen, .25f, "the plates flare open with the pulse");
+            CaptureView("sentinel_v4_10_burst", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Idle, 4f);
+
+            // 6. orbs: the neck draws back, the core charges, the orbs leave
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 5f, -3.1f));
+            yield return WaitRealtime(.2f);
+            boss.ForceAttack(SentinelAttack2D.Orbs);
+            yield return WaitRealtime(.45f);
+            CaptureView("sentinel_v4_11_orbs_windup", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.1f);
+            CaptureView("sentinel_v4_12_orbs", Frame() + new Vector2(side * 1.2f, .4f), 3.8f);
+            yield return WaitUntil(() => boss.State == BossState2D.Idle, 4f);
+
+            // 7. a hurt reaction
+            yield return WaitUntil(() => !boss.Invulnerable && boss.State == BossState2D.Idle, 3f);
+            encounter.Health.ApplyDamage(1, CombatTeam2D.Protagonists);
+            yield return WaitRealtime(.08f);
+            CaptureView("sentinel_v4_13_hurt", Frame(), 3.4f);
+
+            // 8. the transformation on the same rig: fissures under the closed shell, then the shell opens
+            int pieces = rig.Pieces;
+            Vector2 headBefore = rig.HeadPosition - (Vector2)boss.transform.position;
+            yield return WaitUntil(() => !boss.Invulnerable && boss.State != BossState2D.Stunned, 3f);
+            yield return WaitRealtime(.6f);   // past the hit's brief invulnerability
+            encounter.Health.ClearInvulnerability();
+            int toHalf = encounter.Health.CurrentHealth - encounter.Health.MaximumHealth / 2;
+            encounter.Health.ApplyDamage(Mathf.Max(1, toHalf), CombatTeam2D.Protagonists);
+            yield return null;
+            Assert.AreEqual(BossState2D.PhaseTransition, boss.State, boss.State + " hp " + encounter.Health.CurrentHealth);
+            yield return WaitRealtime(.75f);
+            Assert.Greater(rigAnim.CrackProgress, .3f, "fissures first");
+            Assert.AreEqual(0f, rigAnim.RevealProgress, 1e-3f, "the shell still closed");
+            Assert.AreEqual("transform", rig.Eye);
+            CaptureView("sentinel_v4_14_phase_cracks", Frame(), 3.4f);
+            yield return WaitUntil(() => rigAnim.RevealProgress > .45f, 2f);
+            Assert.GreaterOrEqual(rigAnim.ShardsThrown, 8, "the eight shell fragments break away");
+            CaptureView("sentinel_v4_15_phase_opening", Frame(), 3.4f);
+            yield return WaitUntil(() => boss.State != BossState2D.PhaseTransition, 3f);
+            yield return WaitRealtime(.8f);
+            Assert.AreSame(rig, rigAnim.Articulated, "the same rig");
+            Assert.AreEqual(pieces, rig.Pieces, "no piece replaced by another body");
+            Assert.AreEqual(1f, rigAnim.RevealProgress, 1e-3f);
+            Assert.IsTrue(rigAnim.CoreVisible, "core exposed");
+            Assert.AreEqual("fury", rig.Eye);
+            Assert.Less(Vector2.Distance(headBefore, rig.HeadPosition - (Vector2)boss.transform.position), .6f, "the same head in its place");
+            CaptureView("sentinel_v4_16_idle_p2", Frame(), 3.4f);
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 2.2f, -3.1f));
+            boss.ForceAttack(SentinelAttack2D.Slam);
+            yield return WaitUntil(() => boss.State == BossState2D.Attack, 2f);
+            yield return WaitRealtime(.06f);
+            CaptureView("sentinel_v4_17_slam_p2", Frame(), 3.4f);
+
+            // 9. cost of the rig
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 400; i++) rig.Tick(1f / 60f);
+            sw.Stop();
+            float perTick = (float)sw.Elapsed.TotalMilliseconds / 400f;
+            Debug.Log($"[SentinelRig] {rig.Pieces} pieces, Tick {perTick:0.000} ms");
+            Assert.Less(perTick, .6f, "well under a millisecond per frame");
+
+            // 10. defeat: a support gives, the collapse, the core fades, the anomaly; the arena opens, the victory saved
+            yield return WaitUntil(() => !boss.Invulnerable, 4f);
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + side * 5f, -3.1f));
+            encounter.Health.ClearInvulnerability();
+            encounter.Health.ApplyDamage(99, CombatTeam2D.Protagonists);
+            yield return WaitUntil(() => boss.State == BossState2D.Dying, 2f);
+            yield return WaitRealtime(.9f);
+            Assert.AreEqual("exhausted", rig.Eye);
+            CaptureView("sentinel_v4_18_defeat_give", Frame(), 3.4f);
+            yield return WaitRealtime(.9f);
+            CaptureView("sentinel_v4_19_defeat_collapse", Frame(), 3.4f);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<GreenAnomaly2D>() != null, 3f);
+            var anomaly = Object.FindAnyObjectByType<GreenAnomaly2D>();
+            Assert.NotNull(anomaly, "the green anomaly appears");
+            yield return WaitRealtime(1.3f);
+            CaptureView("sentinel_v4_20_anomaly", (Vector2)anomaly.transform.position + Vector2.up * .6f, 1.8f);
+            yield return WaitUntil(() => encounter.Arena.Finished && !encounter.Arena.Sealed, 4f);
+            Assert.IsTrue(encounter.Arena.Finished && !encounter.Arena.Sealed, "the arena opens after the victory");
+            Assert.IsTrue(GameSession.HasFlag("act1.boss.crimson_sentinel"), "victory recorded");
+            yield return new ExitPlayMode();
+        }
     }
 }

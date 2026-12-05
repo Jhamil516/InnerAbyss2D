@@ -922,13 +922,18 @@ namespace InnerAbyss2D.Gameplay
         private SpriteRenderer core;
         private float t;
 
+        private bool painted;
+
         private void Start()
         {
             core = gameObject.AddComponent<SpriteRenderer>();
-            core.sprite = WorldArt2D.Get("glow_soft");
-            core.color = new Color(.45f, 1f, .55f, .9f);
+            // the painted anomaly of the articulated Sentinel (Codex's Green_Anomaly, its dark halo cleaned) when present
+            var tex = Resources.Load<Texture2D>(CrimsonSentinelRig2D.ArtPath + "green_anomaly");
+            painted = tex != null;
+            core.sprite = painted ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), tex.height / .85f) : WorldArt2D.Get("glow_soft");
+            core.color = painted ? Color.white : new Color(.45f, 1f, .55f, .9f);
             core.sortingOrder = 22;
-            transform.localScale = Vector3.one * (.55f / Mathf.Max(.01f, core.sprite.bounds.size.x));
+            if (!painted) transform.localScale = Vector3.one * (.55f / Mathf.Max(.01f, core.sprite.bounds.size.x));
             WorldPickup2D.AddGlow(gameObject, new Color(.4f, 1f, .5f), 1.6f, 1.1f);
             var motes = new GameObject("Anomaly motes");
             motes.transform.SetParent(transform.parent, false);
@@ -940,7 +945,15 @@ namespace InnerAbyss2D.Gameplay
         {
             t += Time.deltaTime;
             float pulse = .85f + .15f * Mathf.Sin(t * 3.1f) + .06f * Mathf.Sin(t * 11f);
-            if (core != null) core.color = new Color(.45f, 1f, .55f, .9f * pulse);
+            if (core == null) return;
+            if (painted)
+            {
+                // it grows in over a second, then breathes slowly
+                float grow = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 1.1f));
+                core.color = new Color(1f, 1f, 1f, grow * (.85f + .15f * pulse));
+                transform.localScale = Vector3.one * (grow * (1f + .04f * Mathf.Sin(t * 2.2f)));
+            }
+            else core.color = new Color(.45f, 1f, .55f, .9f * pulse);
         }
     }
 }

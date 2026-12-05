@@ -629,3 +629,23 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación.** Tag `recovery/pre-guardian-rig`. Informe: `09_docs/INFORME_GUARDIAN_UMBRAL_2026-12-05.md`; capturas: `09_docs/review_captures/guardian_v2_2026-12-05/`.
 - **Pruebas.** Test nuevo `Act3_ThresholdGuardian_ArticulatedRig` (0,014 ms por fotograma) y 12/12 de regresión: Acto III, Centinela, Madre y bugfix del jefe.
 - **Pendiente.** Revisión humana en movimiento y aprobación de la anatomía reconstruida por Codex.
+
+### 2026-12-05 — Centinela Carmesí articulado (rig por piezas de Codex)
+- **Rig.** `CrimsonSentinelRig2D` sustituye la "foto deformada" del jefe del Acto I por 46 piezas de los 50 PNG de Codex:
+  - cuatro patas con cinemática inversa;
+  - cuello y cabeza;
+  - corazas;
+  - núcleo, tres estados;
+  - cinco membranas;
+  - seis luces de ojo.
+- **Combate intacto.** El jefe conserva 22 PV, las dos fases y los cinco patrones con sus tiempos, la hitbox, la arena y el guardado. `BossRigAnimator2D` lo usa con prioridad y conserva las imágenes v3/v2 como respaldo.
+- **Animación:**
+  - cinco ataques con anticipación, impacto (sincronizado con el evento del jefe) y recuperación;
+  - transformación sobre el mismo cuerpo (fisuras, placas agrietadas, ocho fragmentos, apertura, núcleo expuesto, membranas deshilachadas);
+  - derrota;
+  - anomalía verde con el arte de Codex.
+- **Retoques localizados en copias.** Uniones de patas difuminadas, borde suave de placas abiertas y halo de la anomalía eliminado.
+- **Capa.** El jefe queda detrás de los protagonistas y delante de la membrana de la arena.
+- **Recuperación.** Tag `recovery/pre-sentinel-rig`. Informe: `09_docs/INFORME_CENTINELA_ARTICULADO_2026-12-05.md`; capturas: `09_docs/review_captures/sentinel_v4_2026-12-05/`.
+- **Pruebas.** Test nuevo `Boss_Sentinel_ArticulatedRig` y 11/11 de regresión (combate completo del Centinela, Acto I, Madre, Guardián).
+- **Pendiente.** Revisión humana en movimiento.
