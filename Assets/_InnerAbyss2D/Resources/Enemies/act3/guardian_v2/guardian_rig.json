@@ -1,0 +1,217 @@
+{
+ "source": "09_docs/Boss_Act3_Redesign/Production_Assets",
+ "compositionPxPerUnit": 269.838,
+ "texturePxPerUnit": 180.0,
+ "figureHeight": 3.4,
+ "parts": [
+  {
+   "id": "wing_root",
+   "file": "wing_root",
+   "x": 0.4002,
+   "y": 2.864,
+   "pivotX": 0.0496,
+   "pivotY": 0.841,
+   "height": 0.2646,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "wing_mid",
+   "file": "wing_membrane",
+   "x": 1.1759,
+   "y": 2.8053,
+   "pivotX": 0.0296,
+   "pivotY": 0.8811,
+   "height": 0.3135,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "wing_tip",
+   "file": "wing_tip",
+   "x": 2.0913,
+   "y": 2.7139,
+   "pivotX": 0.98,
+   "pivotY": 0.8011,
+   "height": 0.2519,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "wing_tip_damaged",
+   "file": "wing_tip_damaged",
+   "x": 2.0913,
+   "y": 2.7139,
+   "pivotX": 0.9805,
+   "pivotY": 0.8008,
+   "height": 0.2513,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "thigh",
+   "file": "thigh",
+   "x": 0.2186,
+   "y": 1.578,
+   "pivotX": 0.8522,
+   "pivotY": 0.9465,
+   "height": 0.665,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "shin",
+   "file": "shin",
+   "x": 0.3938,
+   "y": 0.9643,
+   "pivotX": 0.5,
+   "pivotY": 0.97,
+   "height": 0.7403,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "foot",
+   "file": "foot",
+   "x": 0.3991,
+   "y": 0.2676,
+   "pivotX": 0.8215,
+   "pivotY": 0.967,
+   "height": 0.2786,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "upper_arm",
+   "file": "upper_arm",
+   "x": 0.4151,
+   "y": 2.7602,
+   "pivotX": 0.8511,
+   "pivotY": 0.9365,
+   "height": 0.6382,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "forearm",
+   "file": "forearm",
+   "x": 0.5344,
+   "y": 2.1865,
+   "pivotX": 0.7309,
+   "pivotY": 0.9557,
+   "height": 0.6227,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "hand",
+   "file": "hand",
+   "x": 0.605,
+   "y": 1.6072,
+   "pivotX": 0.5401,
+   "pivotY": 0.9758,
+   "height": 0.3486,
+   "flipX": true,
+   "rot": 0.0
+  },
+  {
+   "id": "pelvis",
+   "file": "pelvis",
+   "x": 0.0,
+   "y": 1.7907,
+   "pivotX": 0.5,
+   "pivotY": 0.9309,
+   "height": 1.0368,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "torso",
+   "file": "torso",
+   "x": 0.0,
+   "y": 1.7088,
+   "pivotX": 0.5,
+   "pivotY": 0.0793,
+   "height": 1.5367,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "shoulder_plate",
+   "file": "shoulder_plate",
+   "x": 0.3839,
+   "y": 2.6913,
+   "pivotX": 0.2996,
+   "pivotY": 0.45,
+   "height": 0.2672,
+   "flipX": false,
+   "rot": -8.0
+  },
+  {
+   "id": "head",
+   "file": "head",
+   "x": 0.0,
+   "y": 2.8981,
+   "pivotX": 0.5,
+   "pivotY": 0.099,
+   "height": 0.5632,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "visor",
+   "file": "visor",
+   "x": 0.0,
+   "y": 3.0863,
+   "pivotX": 0.4918,
+   "pivotY": 0.4841,
+   "height": 0.1693,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "visor_p2",
+   "file": "visor_p2",
+   "x": 0.0,
+   "y": 3.0863,
+   "pivotX": 0.4731,
+   "pivotY": 0.5,
+   "height": 0.1881,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "core",
+   "file": "core",
+   "x": 0.0,
+   "y": 2.7602,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "height": 0.2261,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "core_p2",
+   "file": "core_p2",
+   "x": 0.0,
+   "y": 2.7602,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "height": 0.2257,
+   "flipX": false,
+   "rot": 0.0
+  },
+  {
+   "id": "cracks",
+   "file": "cracks",
+   "x": 0.0,
+   "y": 2.2006,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "height": 1.1646,
+   "flipX": false,
+   "rot": 0.0
+  }
+ ]
+}

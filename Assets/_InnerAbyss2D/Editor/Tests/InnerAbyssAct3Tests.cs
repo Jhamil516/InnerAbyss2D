@@ -1007,5 +1007,213 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(GameSession.Save("silence"));
             yield return new ExitPlayMode();
         }
+
+        private static void CaptureView(string name, Vector2 center, float size)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var p = cam.transform.position;
+            float s = cam.orthographicSize;
+            cam.transform.position = new Vector3(center.x, center.y, p.z);
+            cam.orthographicSize = size;
+            Capture(name);
+            cam.transform.position = p;
+            cam.orthographicSize = s;
+        }
+
+        /// <summary>
+        /// The articulated Guardián del Umbral (Codex's production pieces): built without errors, the mask and the core keep
+        /// their places, the wings move on their own (never mirror images), arms and legs articulate, feet planted, the five
+        /// patterns with their anticipation/strike/recovery, the guard and riposte, a hurt reaction, the transformation on
+        /// the same rig, phase II, the defeat — with Game View captures of each moment and the rig's cost per frame.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act3_ThresholdGuardian_ArticulatedRig()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssGuardianRig_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadCity(true);
+            foreach (var f in new[] { "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead",
+                                      "ability.triple_jump", "act3.gate.threshold", "A3_ThreeSealsOpen", "A3_PreBossTalkSeen" })
+                GameSession.SetFlag(f);
+            const float FT = 39.8f;
+            var cero = director.Cero;
+            var kael = director.Kael;
+            cero.GetComponent<CombatHealth2D>().GrantInvulnerability(300f);
+            kael.GetComponent<CombatHealth2D>().GrantInvulnerability(300f);
+            var boss = ThresholdGuardianBoss2D.Instance;
+            Assert.NotNull(boss);
+            Assert.IsTrue(boss.UsesArticulatedRig, "the Guardian is built from the production pieces");
+            var rig = boss.Rig;
+            Assert.GreaterOrEqual(rig.Pieces, 26, "pelvis, torso, head, visor, core, cracks, 2 plates, 2×3 arm, 2×3 leg, 2×3 wing segments and variants");
+            var health = boss.GetComponent<CombatHealth2D>();
+            Assert.AreEqual(26, health.MaximumHealth, "26 points of life, unchanged");
+            cero.TryWarpTo(new Vector2(525.0f, FT + .1f));
+            kael.TryWarpTo(new Vector2(523.6f, FT + .1f));
+            yield return WaitFor(() => boss.State != GuardianState2D.Dormant, 2f);
+            boss.AutoAttacks = false;
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 5f);
+            yield return Wait(.8f);
+            Vector2 Frame() => (Vector2)boss.transform.position + Vector2.up * 1.9f;
+
+            // 1. idle: the wings on their own rhythms, the mask and the core in place, the feet planted
+            float diffMax = 0f, visorMove = 0f, coreMove = 0f, footDrift = 0f;
+            Vector2 visor0 = rig.VisorPosition - (Vector2)boss.transform.position, core0 = rig.CorePosition - (Vector2)boss.transform.position;
+            float r0 = rig.WingAngle(true, 1), l0 = rig.WingAngle(false, 1);
+            for (float t = 0f; t < 2f; t += Time.deltaTime)
+            {
+                diffMax = Mathf.Max(diffMax, Mathf.Abs((rig.WingAngle(true, 1) - r0) - (rig.WingAngle(false, 1) - l0)));
+                if (boss.State == GuardianState2D.Stalk && Mathf.Abs(boss.transform.position.x - (cero.transform.position.x)) > 1.7f)
+                {
+                    visorMove = Mathf.Max(visorMove, Vector2.Distance(visor0, rig.VisorPosition - (Vector2)boss.transform.position));
+                    coreMove = Mathf.Max(coreMove, Vector2.Distance(core0, rig.CorePosition - (Vector2)boss.transform.position));
+                }
+                footDrift = Mathf.Max(footDrift, Mathf.Abs(rig.FootPosition(true).y - FT), Mathf.Abs(rig.FootPosition(false).y - FT));
+                yield return null;
+            }
+            Assert.Greater(diffMax, 1.5f, "the two wings never move as mirror images");
+            Assert.Less(visorMove, .35f, "the mask keeps its place");
+            Assert.Less(coreMove, .3f, "the core stays aligned with the torso");
+            Assert.Less(footDrift, .35f, "the feet stay on the floor");
+            Assert.LessOrEqual(Mathf.Abs(core0.x), .55f, "the core inside the 1.1 u hurtbox");
+            CaptureView("guardian_v2_01_idle_p1", Frame(), 3.4f);
+
+            // 2. corte de avance: drawn back (anticipation), then the lunge with the front blade-wing and arm
+            float freeSide = boss.transform.position.x - 4.5f > boss.ArenaMinX + .8f ? -1f : 1f;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + freeSide * 4.5f, FT + .1f));
+            yield return Wait(.3f);
+            float armIdle = rig.ArmAngle(true, 0), wingIdle = rig.WingAngle(true, 0);
+            boss.ForceAttack(GuardianAttack2D.DashCut);
+            yield return Wait(.4f);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(wingIdle, rig.WingAngle(true, 0))), 15f, "the front blade-wing is drawn back for the cut");
+            CaptureView("guardian_v2_02_dash_anticipation", Frame(), 3.6f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return Wait(.07f);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(armIdle, rig.ArmAngle(true, 0))), 40f, "the arm thrusts forward in the lunge");
+            CaptureView("guardian_v2_03_dash_cut", Frame(), 3.8f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+
+            // 3. caída perforante: rises with its legs tucked and wings up, drops, the red impact on the real landing
+            float legIdle = rig.LegAngle(true, 1);
+            boss.ForceAttack(GuardianAttack2D.PiercingFall);
+            yield return Wait(.75f);
+            Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(legIdle, rig.LegAngle(true, 1))), 10f, "the legs tuck while it hovers");
+            CaptureView("guardian_v2_04_fall_rise", Frame() + Vector2.up * 2.4f, 4.2f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 3f);
+            yield return null;
+            CaptureView("guardian_v2_05_fall_impact", Frame(), 3.6f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+
+            // 4. cortes cruzados: the front wing low and forward, then the back wing high over the shoulder
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + freeSide * 2.0f, FT + .1f));
+            yield return Wait(.3f);
+            boss.ForceAttack(GuardianAttack2D.CrossCuts);
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return Wait(.08f);
+            float frontLow = rig.WingAngle(true, 0), backFirst = rig.WingAngle(false, 0);
+            CaptureView("guardian_v2_06_cross_low", Frame(), 3.6f);
+            yield return WaitFor(() => boss.SecondCut, 2f);
+            yield return Wait(.1f);
+            Assert.Greater(rig.WingAngle(false, 0) - backFirst, 10f, "the second cut is the other wing, high");
+            Assert.Less(frontLow, 0f, "the first cut swept the front wing low");
+            CaptureView("guardian_v2_07_cross_high", Frame(), 3.6f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+
+            // 5. guard and counter: the struck guard answers with the riposte
+            boss.ForceAttack(GuardianAttack2D.Guard);
+            yield return Wait(.45f);
+            Assert.AreEqual(GuardianState2D.Guard, boss.State);
+            CaptureView("guardian_v2_08_guard", Frame(), 3.4f);
+            health.ClearInvulnerability();
+            health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.AreEqual(GuardianState2D.Riposte, boss.State, "striking the guard triggers the riposte");
+            Assert.AreEqual(26, health.CurrentHealth, "the guard took no damage");
+            yield return Wait(.26f);
+            CaptureView("guardian_v2_09_riposte", Frame(), 3.6f);
+
+            // 6. a hurt reaction in the opening (a flinch and the cracks flash; no change to the real windows)
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 2f);
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + freeSide * 3.2f, FT + .1f));
+            int before = health.CurrentHealth;
+            health.ClearInvulnerability();
+            health.ApplyDamage(1, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+            Assert.Less(health.CurrentHealth, before, "the opening takes damage as before");
+            // (the health component's own .09 s hit flash restores the colours it saw: sample a short window)
+            float cracksPeak = 0f;
+            for (float w = 0f; w < .25f; w += Time.deltaTime)
+            {
+                cracksPeak = Mathf.Max(cracksPeak, rig.CracksAlpha);
+                if (w > .1f && w - Time.deltaTime <= .1f) CaptureView("guardian_v2_10_hurt", Frame(), 3.4f);
+                yield return null;
+            }
+            Assert.Greater(cracksPeak, .2f, "the cracks flash with the hit");
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 4f);
+
+            // 7. the transformation on the same rig, progressive
+            Assert.Less(rig.PhaseBlend, .05f, "phase I look");
+            int pieces = rig.Pieces;
+            Vector2 visorBefore = rig.VisorPosition - (Vector2)boss.transform.position;
+            boss.EnterPhaseTwo();
+            yield return Wait(.55f);
+            CaptureView("guardian_v2_11_transform_fold", Frame(), 3.4f);
+            yield return Wait(.5f);
+            Assert.Greater(rig.PhaseBlend, .1f, "the change is under way");
+            Assert.Less(rig.PhaseBlend, .95f, "progressive, not a swap");
+            CaptureView("guardian_v2_12_transform_mid", Frame(), 3.4f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
+            yield return Wait(.9f);
+            Assert.AreSame(rig, boss.Rig, "the same rig");
+            Assert.AreEqual(pieces, rig.Pieces, "no piece replaced by another body");
+            Assert.Greater(rig.PhaseBlend, .9f, "visor, core, torn tips and cracks in place");
+            Assert.Less(Vector2.Distance(visorBefore, rig.VisorPosition - (Vector2)boss.transform.position), .5f, "the same mask, in its place");
+            CaptureView("guardian_v2_13_phase2_idle", Frame(), 3.4f);
+
+            // 8. Ejecución del Umbral: the long tell (wings close the corridor, the core swells), then the crossing
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + (boss.Facing > 0 ? 5f : -5f), FT + .1f));
+            yield return Wait(.2f);
+            boss.ForceAttack(GuardianAttack2D.Execution);
+            yield return Wait(.9f);
+            CaptureView("guardian_v2_14_execution_tell", Frame(), 3.8f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Active, 2f);
+            yield return Wait(.12f);
+            CaptureView("guardian_v2_15_execution_cut", Frame(), 4.2f);
+            yield return WaitFor(() => boss.State == GuardianState2D.Recover, 3f);
+            yield return Wait(.3f);
+            CaptureView("guardian_v2_16_execution_recover", Frame(), 3.4f);
+
+            // 9. the cost of the rig per frame
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 400; i++) rig.Tick(1f / 60f);
+            sw.Stop();
+            float perTick = (float)sw.Elapsed.TotalMilliseconds / 400f;
+            Debug.Log($"[GuardianRig] {rig.Pieces} pieces, Tick {perTick:0.000} ms");
+            Assert.Less(perTick, .5f, "well under a millisecond per frame");
+
+            // 10. the defeat: the last desperate Execution, then the final hit; the collapse; the records open
+            for (int guard = 0; guard < 12 && !health.IsDead; guard++)
+            {
+                yield return WaitFor(() => boss.Vulnerable || health.IsDead, 6f);
+                if (health.IsDead) break;
+                health.ClearInvulnerability();
+                health.ApplyDamage(30, CombatTeam2D.Protagonists, Vector2.zero, cero.GetComponent<MeleeAttack2D>());
+                yield return Wait(.2f);
+                if (!health.IsDead && !boss.Vulnerable && boss.State == GuardianState2D.Stalk) boss.ForceAttack(GuardianAttack2D.DashCut);
+            }
+            Assert.IsTrue(health.IsDead, "the Guardian falls | " + boss.History);
+            Assert.IsTrue(boss.DesperateDone, "after its last Execution, as designed");
+            // the protagonists step aside so the captures show the fall
+            float away = boss.transform.position.x > (boss.ArenaMinX + boss.ArenaMaxX) * .5f ? -5f : 5f;
+            cero.TryWarpTo(new Vector2(boss.transform.position.x + away, FT + .1f));
+            kael.TryWarpTo(new Vector2(boss.transform.position.x + away * 1.3f, FT + .1f));
+            yield return Wait(.95f);
+            Assert.AreEqual(GuardianState2D.Dying, boss.State);
+            CaptureView("guardian_v2_17_defeat_stand", Frame(), 3.4f);
+            yield return Wait(.95f);
+            CaptureView("guardian_v2_18_defeat_collapse", Frame(), 3.4f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_GuardianDefeated"), 3f);
+            Assert.IsTrue(GameSession.HasFlag("A3_GuardianDefeated"), "the way to the Registros del Origen opens");
+            yield return new ExitPlayMode();
+        }
     }
 }

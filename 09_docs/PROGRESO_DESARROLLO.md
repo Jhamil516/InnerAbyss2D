@@ -611,3 +611,21 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - **Acto IV, Torre de Sincronía:** ancla del suelo (Impacto), válvula sistólica tras el velo (Infiltración).
 - **Orden libre.** Los objetivos tienen un campo `parallel`: los preparativos de una misma puerta se hacen en cualquier orden y la guía pasa al que falta.
 - **Pruebas.** En verde `Guide_FollowsTheStory…` (historia completa sin huecos; la válvula hecha antes que el velo deja el velo como siguiente paso) y los 5 tests del Acto III.
+
+### 2026-12-05 — Guardián del Umbral articulado (rig por piezas de Codex)
+- **Rig.** `GuardianRig2D` dibuja al jefe del Acto III con 30 piezas de Codex:
+  - pelvis, torso, cabeza, visor, núcleo y grietas;
+  - brazos, piernas y alas de tres segmentos, con el lado trasero reflejado;
+  - piernas con cinemática inversa y pies apoyados.
+- **Combate intacto.** `ThresholdGuardianBoss2D` conserva 26 PV, las dos fases, los cinco patrones, las hitboxes y las ventanas.
+- **Animación por estado:**
+  - anticipación, golpe y recuperación de los cinco ataques;
+  - guardia y contraataque;
+  - reacciones al daño, sin interrumpir los ataques comprometidos;
+  - transformación con alas en capullo y visor, núcleo y puntas de fase II sobre el mismo rig;
+  - fase II más tensa;
+  - derrota en siete pasos.
+- **Arma de Codex.** No se añadió la espada: el Guardián corta con alas y brazos.
+- **Recuperación.** Tag `recovery/pre-guardian-rig`. Informe: `09_docs/INFORME_GUARDIAN_UMBRAL_2026-12-05.md`; capturas: `09_docs/review_captures/guardian_v2_2026-12-05/`.
+- **Pruebas.** Test nuevo `Act3_ThresholdGuardian_ArticulatedRig` (0,014 ms por fotograma) y 12/12 de regresión: Acto III, Centinela, Madre y bugfix del jefe.
+- **Pendiente.** Revisión humana en movimiento y aprobación de la anatomía reconstruida por Codex.

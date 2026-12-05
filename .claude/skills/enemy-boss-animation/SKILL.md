@@ -45,3 +45,9 @@ Current enemies and the Crimson Sentinel use art cut out of the user's Act I con
 - Joints: a segment's exit fades over its child drawn just beneath (order chain*10 + (3 - i)); never draw the child on top or the tube mouths show.
 - Phase II = cross-fade of the same transforms to `*_withered/_infected` variants (outside→in), never a second body. Nodules: 4 states on one registration (`SporeNodule2D.VisualState`), destroyed stays destroyed until a fight reset.
 - The whole boss sits in a SortingGroup at order 2 (protagonists are 3–5). Test + captures: `InnerAbyssAct2ZoneDTests.Act2_SporeMother_ArticulatedRig`.
+
+## Threshold Guardian articulated rig (Act III, 2026-12-05)
+- `Scripts/Boss/GuardianRig2D.cs` + `Resources/Enemies/act3/guardian_v2/` (`guardian_rig.json`, normals) from `tools/prepare_guardian_v2.py`, which recomputes Codex's `build_package.py` composition exactly. Canonical RIGHT side only; the left side is a side group with scale.x = -1 (R = front/facing side). Side-chain angles: + = outward/upward.
+- Legs use two-bone IK (`SolveLeg`) toward ankle targets in Visual space; don't animate thigh/shin by hand.
+- The health component's hit flash restores the colours it captured: when testing a per-frame colour (cracks), sample a window, not one frame.
+- No hand-held sword: the Guardian cuts with wings/arms. Test + captures: `InnerAbyssAct3Tests.Act3_ThresholdGuardian_ArticulatedRig`.

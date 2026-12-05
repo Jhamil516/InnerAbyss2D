@@ -12,8 +12,11 @@ namespace InnerAbyss2D.Gameplay
 
     /// <summary>
     /// Guardián del Umbral (Acto III, C20 · Arena del Guardián): the defender of the records that hide Cero's origin.
-    /// A fast organic duelist, 1.6–1.9 × Cero's height, built from the reference figure cut into a body and two groups of
-    /// blade-wings that swing from the shoulders (Resources/Enemies/act3/guardian_*.png). Script §7:
+    /// A fast organic duelist, 1.6–1.9 × Cero's height. Drawn by the articulated rig <see cref="GuardianRig2D"/> (Codex's
+    /// production pieces in Resources/Enemies/act3/guardian_v2: pelvis, torso, head and visor, red core, arms and legs in
+    /// three segments, three-link blade-wings, phase II visor/core/torn tips and cracks) when its art is present; otherwise
+    /// by the earlier reference figure cut into a body and two blade-wing groups (Resources/Enemies/act3/guardian_*.png),
+    /// kept as fallback and for comparison. Script §7:
     ///  1. Corte de avance: shoulder back + blade flash → a fast line → recovery with its back exposed.
     ///  2. Caída perforante: leaps, marks its landing on the floor (the mark follows the protagonist, then LOCKS), drops
     ///     straight down on the mark — never homing after the lock.
@@ -58,6 +61,14 @@ namespace InnerAbyss2D.Gameplay
         public bool FallMarkLocked { get; private set; }
         public float StateTime => stateTime;
         public string History => string.Join(" > ", history);
+        /// <summary>The articulated rig (null with the earlier cut-out figure).</summary>
+        public GuardianRig2D Rig => rig;
+        public bool UsesArticulatedRig => rig != null;
+        internal float StateDuration => stateDuration;
+        internal float Hover => hover;
+        /// <summary>Cortes cruzados: the second cut (high, over the shoulder) has started.</summary>
+        public bool SecondCut => secondCut;
+        private GuardianRig2D rig;
 
         private readonly List<string> history = new List<string>();
         private CombatHealth2D health;
@@ -165,6 +176,13 @@ namespace InnerAbyss2D.Gameplay
             float cx = w * .62f;
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
+            rig = GuardianRig2D.TryCreate(this, visual);
+            if (rig != null)
+            {
+                coreLight = WorldPickup2D.AddGlow(rig.CoreAnchor.gameObject, new Color(1f, .3f, .4f), 1.6f, .9f);
+                ContactShadow2D.Attach(gameObject, 1.4f, 0f, .6f);
+                return;
+            }
             Vector2 shoulderL = new Vector2(w * .57f, h * .78f), shoulderR = new Vector2(w * .68f, h * .78f);
             wingLR = Part("wing_l", visual, shoulderL, new Vector2((shoulderL.x - cx) / ppu, shoulderL.y / ppu), ppu, 13);
             wingRR = Part("wing_r", visual, shoulderR, new Vector2((shoulderR.x - cx) / ppu, shoulderR.y / ppu), ppu, 13);
@@ -239,6 +257,7 @@ namespace InnerAbyss2D.Gameplay
             Attack = GuardianAttack2D.None;
             hover = 0f;
             transform.position = origin;
+            rig?.ResetVisuals();
             Seal(false);
             Enter(GuardianState2D.Dormant, 0f);
             BossAudio2D.SetCombatMusic(0);
@@ -608,6 +627,7 @@ namespace InnerAbyss2D.Gameplay
                         GroundWave2D.SpawnFor(p, 1, IsPhaseTwo ? 4f : 3f, this);
                         GroundWave2D.SpawnFor(p, -1, IsPhaseTwo ? 4f : 3f, this);
                         BossVfx2D.Dust(p, 14, 1.6f);
+                        if (rig != null) GuardianRig2D.Impact(p);
                         BossCamera2D.Shake(.35f, .3f);
                         BossAudio2D.Play(BossCue2D.Impact);
                         ClearMarker();
@@ -709,6 +729,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void Afterimage(Color tint)
         {
+            if (rig != null) { rig.Afterimage(tint); return; }
             if (bodyR == null || bodyR.sprite == null) return;
             var go = new GameObject("Guardian afterimage");
             go.transform.position = bodyT.position;
@@ -724,6 +745,12 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>A blade arc drawn as its own sprite (never painted on the body): flipped by facing, rotated per cut, fading fast.</summary>
         private void SlashArc(Vector2 local, float angle, float size, Color tint)
         {
+            if (rig != null)
+            {
+                // the painted cut arc, centred where every cut's hit box is (same local point, size and angle)
+                GuardianRig2D.SlashArc((Vector2)transform.position + new Vector2(local.x * Facing, local.y), angle, size, tint, Facing);
+                return;
+            }
             var go = new GameObject("Guardian slash");
             go.transform.position = (Vector2)transform.position + new Vector2(local.x * Facing, local.y);
             go.transform.rotation = Quaternion.Euler(0f, 0f, angle * Facing);
@@ -739,6 +766,7 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>A long streak along a dash (corte de avance, Ejecución).</summary>
         private void Streak(float fromX, float toX, float y, Color tint, float thickness)
         {
+            if (rig != null) { GuardianRig2D.Streak(fromX, toX, y, tint, thickness); return; }
             var go = new GameObject("Guardian streak");
             go.transform.position = new Vector3((fromX + toX) * .5f, y, 0f);
             var r = go.AddComponent<SpriteRenderer>();
@@ -800,6 +828,15 @@ namespace InnerAbyss2D.Gameplay
         private void Animate(float dt)
         {
             if (visual == null) return;
+            if (rig != null)
+            {
+                visual.localScale = new Vector3(Facing, 1f, 1f);
+                transform.position = new Vector3(transform.position.x, floorY + hover, 0f);
+                rig.Tick(dt);
+                if (coreLight != null) coreLight.intensity = Mathf.Max(0f, rig.Glow);
+                if (State == GuardianState2D.Dead && stateTime > .1f) visual.gameObject.SetActive(false);
+                return;
+            }
             float t = Time.time;
             float tLean = 0f, tCrouch = 0f, tWingL = 0f, tWingR = 0f, tGlow = .9f;
             bool tell = State == GuardianState2D.Telegraph;
