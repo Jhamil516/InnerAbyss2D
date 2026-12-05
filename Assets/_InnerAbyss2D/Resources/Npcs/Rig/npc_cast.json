@@ -1,0 +1,499 @@
+{
+ "looks": [
+  {
+   "id": "act3.npc.guard_arch",
+   "rig": "Guard",
+   "behaviour": "guard",
+   "face": "",
+   "portrait": "Guard",
+   "accessories": [
+    "Guard_Shoulder_Heavy",
+    "Guard_Waist_Crest"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.guard_post",
+   "rig": "Guard",
+   "behaviour": "guard",
+   "face": "",
+   "portrait": "Guard",
+   "accessories": [
+    "Guard_Waist_Crest"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.porter_a",
+   "rig": "Citizen",
+   "behaviour": "porter",
+   "face": "Face_Alert",
+   "portrait": "Porter",
+   "accessories": [
+    "Porter_Harness"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.porter_b",
+   "rig": "Citizen",
+   "behaviour": "porter",
+   "face": "Face_Alert",
+   "portrait": "Porter",
+   "accessories": [
+    "Porter_Harness"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.porter_c",
+   "rig": "Citizen",
+   "behaviour": "porter",
+   "face": "Face_Alert",
+   "portrait": "Porter",
+   "accessories": [
+    "Porter_Harness"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.weaver",
+   "rig": "Citizen",
+   "behaviour": "weaver",
+   "face": "",
+   "portrait": "Common",
+   "accessories": [
+    "Weaver_Coil"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.echo_vendor",
+   "rig": "Citizen",
+   "behaviour": "citizen",
+   "face": "",
+   "portrait": "Common",
+   "accessories": [
+    "Citizen_Scarf"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.family_parent",
+   "rig": "Citizen",
+   "behaviour": "family",
+   "face": "",
+   "portrait": "Family",
+   "accessories": [
+    "Family_Wrap"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.family_sick",
+   "rig": "Citizen",
+   "behaviour": "patient",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Exhausted_Veil"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.garden_parent",
+   "rig": "Citizen",
+   "behaviour": "family",
+   "face": "",
+   "portrait": "Family",
+   "accessories": [
+    "Family_Wrap"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.garden_child",
+   "rig": "Citizen",
+   "behaviour": "child",
+   "face": "",
+   "portrait": "Family",
+   "accessories": [
+    "Child_Bonnet"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.merchant",
+   "rig": "Citizen",
+   "behaviour": "merchant",
+   "face": "",
+   "portrait": "Merchant",
+   "accessories": [
+    "Merchant_Satchel"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.healer",
+   "rig": "Healer",
+   "behaviour": "healer",
+   "face": "",
+   "portrait": "Healer",
+   "accessories": [
+    "Healer_Tending"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.patient_0",
+   "rig": "Citizen",
+   "behaviour": "patient",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Patient_Patch"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.patient_1",
+   "rig": "Citizen",
+   "behaviour": "sleeper",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Patient_Patch",
+    "Exhausted_Veil"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.crisis_patient_0",
+   "rig": "Citizen",
+   "behaviour": "patient",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Patient_Patch"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.crisis_patient_1",
+   "rig": "Citizen",
+   "behaviour": "patient",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Exhausted_Veil"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.crisis_patient_2",
+   "rig": "Citizen",
+   "behaviour": "sleeper",
+   "face": "Face_Ill",
+   "portrait": "Patient",
+   "accessories": [
+    "Patient_Patch",
+    "Exhausted_Veil"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.crisis_carer",
+   "rig": "Healer",
+   "behaviour": "carer",
+   "face": "",
+   "portrait": "Caregiver",
+   "accessories": [
+    "Caregiver_Shelter"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.refugee_carer",
+   "rig": "Healer",
+   "behaviour": "carer",
+   "face": "",
+   "portrait": "Caregiver",
+   "accessories": [
+    "Caregiver_Shelter"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.refugee_patient",
+   "rig": "Citizen",
+   "behaviour": "refugee",
+   "face": "Face_Ill",
+   "portrait": "Refugee",
+   "accessories": [
+    "Refugee_Shawl",
+    "Patient_Patch"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.refugee_parent",
+   "rig": "Citizen",
+   "behaviour": "refugee",
+   "face": "Face_Ill",
+   "portrait": "Refugee",
+   "accessories": [
+    "Refugee_Shawl"
+   ],
+   "scale": 1.0
+  },
+  {
+   "id": "act3.npc.refugee_child",
+   "rig": "Citizen",
+   "behaviour": "child",
+   "face": "Face_Alert",
+   "portrait": "Refugee",
+   "accessories": [
+    "Child_Bonnet",
+    "Refugee_Shawl"
+   ],
+   "scale": 1.0
+  }
+ ],
+ "defaults": [
+  {
+   "id": "Citizen",
+   "rig": "Citizen",
+   "behaviour": "citizen",
+   "face": "",
+   "portrait": "Common",
+   "accessories": [],
+   "scale": 1.0
+  },
+  {
+   "id": "CityGuard",
+   "rig": "Guard",
+   "behaviour": "guard",
+   "face": "",
+   "portrait": "Guard",
+   "accessories": [],
+   "scale": 1.0
+  },
+  {
+   "id": "Healer",
+   "rig": "Healer",
+   "behaviour": "healer",
+   "face": "",
+   "portrait": "Healer",
+   "accessories": [],
+   "scale": 1.0
+  }
+ ],
+ "moods": [
+  {
+   "speaker": "Luma",
+   "text": "¡Kael! ¿Trajiste a alguien nuevo?",
+   "mood": "Joy",
+   "gesture": "Wave"
+  },
+  {
+   "speaker": "Luma",
+   "text": "¡Qué nombre tan raro!",
+   "mood": "Curiosity",
+   "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "Entonces tendrás que conocer el Puente de Venas. ¡Es el mejor lugar para ver el flujo!",
+   "mood": "Joy",
+   "gesture": "Point"
+  },
+  {
+   "speaker": "Luma",
+   "text": "Y yo te mostraré los nombres de todo lo demás.",
+   "mood": "Joy",
+   "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "En el Puente de Venas crece una flor lumen que nunca he podido alcanzar.",
+   "mood": "Sadness",
+   "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "¿¡De verdad!?",
+   "mood": "Joy",
+   "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "¿Ya viste las flores que brillan junto a mi casa? Se llaman lumenes. Como yo... casi.",
+   "mood": "Curiosity",
+   "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "¡Las luces volvieron!",
+   "mood": "Joy",
+   "gesture": "Wave"
+  },
+  {
+   "speaker": "Luma",
+   "text": "¡La flor lumen! ¡Brilla todavía más que las mías!",
+   "mood": "Joy",
+   "gesture": "Flower"
+  },
+  {
+   "speaker": "Luma",
+   "text": "Entonces ya conoces el mejor lugar para ver el flujo. ¡Gracias, Cero!",
+   "mood": "Hope",
+   "gesture": "Flower"
+  },
+  {
+   "speaker": "Daren",
+   "text": "Kael. Tenemos problemas en los conductos.",
+   "mood": "Worried",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "Esta vez es diferente. Algo está bloqueando la barrera.",
+   "mood": "Vigilant",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "¿Y él?",
+   "mood": "Vigilant",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "Entonces es responsabilidad tuya.",
+   "mood": "Determined",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "El esfínter de la barrera no se abrirá sin flujo. Los Conductos Profundos empiezan bajo la Cueva Inferior: abriré su compuerta.",
+   "mood": "Determined",
+   "gesture": "Point"
+  },
+  {
+   "speaker": "Daren",
+   "text": "Si vas a acompañarlo, tendrás que aprender por dónde se puede pasar.",
+   "mood": "Neutral",
+   "gesture": "Point"
+  },
+  {
+   "speaker": "Daren",
+   "text": "La compuerta de la Cueva Inferior ya está abierta. Restableced el flujo en el corazón del conducto.",
+   "mood": "Determined",
+   "gesture": "Point"
+  },
+  {
+   "speaker": "Daren",
+   "text": "Buen trabajo. Pero la barrera principal sigue bloqueada.",
+   "mood": "Vigilant",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "Los conductos llevan más historias de las que imaginamos.",
+   "mood": "Nostalgic",
+   "gesture": "Memory"
+  },
+  {
+   "speaker": "Sira",
+   "text": "El flujo está cambiando.",
+   "mood": "Worried",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "No todos los cambios son malos. Pero algunos dejan huellas.",
+   "mood": "Serene",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "Recuerdos que el propio organismo conserva. Los Núcleos de Memoria guardan el contorno de cada sector: con dos Fragmentos, el de la aldea despertará.",
+   "mood": "Nostalgic",
+   "gesture": "Memory"
+  },
+  {
+   "speaker": "Sira",
+   "text": "El mapa (M) recuerda por dónde pasas. Lo que no hayas visto, seguirá en sombra.",
+   "mood": "Calm",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "Si pierdes el rumbo, abre el mapa con M.",
+   "mood": "Calm",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "Algunas heridas no aparecen donde comenzó el daño.",
+   "mood": "Sad",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "Explora y aprende. No todo se consigue peleando.",
+   "mood": "Explaining",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "Todo ser cambia para sobrevivir.",
+   "mood": "Serene",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "Especialmente alguien que todavía está descubriéndose.",
+   "mood": "Joy",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "Descansa en el santuario cuando lo necesites. El Mutágeno que encuentres te ayudará a adaptarte.",
+   "mood": "Explaining",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "Escucha el pulso, pequeño. Siempre dice la verdad.",
+   "mood": "Serene",
+   "gesture": ""
+  }
+ ],
+ "defaultMoods": [
+  {
+   "speaker": "Luma",
+   "text": "",
+   "mood": "Neutral",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "",
+   "mood": "Neutral",
+   "gesture": ""
+  },
+  {
+   "speaker": "Sira",
+   "text": "",
+   "mood": "Calm",
+   "gesture": ""
+  },
+  {
+   "speaker": "Orven",
+   "text": "",
+   "mood": "Serene",
+   "gesture": ""
+  }
+ ]
+}

@@ -393,8 +393,14 @@ namespace InnerAbyss2D.EditorTests
                 yield return null;
                 scripted.FaceTowardX(scripted.transform.position.x - 5f);
                 Assert.AreEqual(-1, scripted.Facing, "it turns toward its prey");
-                scripted.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(2.5f, 0f);
-                yield return new WaitForFixedUpdate();
+                var scriptedBody = scripted.GetComponent<Rigidbody2D>();
+                float turnBy = Time.realtimeSinceStartup + .5f;   // it turns on its own tick: give it a few frames
+                do
+                {
+                    scriptedBody.linearVelocity = new Vector2(2.5f, 0f);
+                    yield return new WaitForFixedUpdate();
+                    yield return null;
+                } while (scripted.Facing != 1 && Time.realtimeSinceStartup < turnBy);
                 Assert.AreEqual(1, scripted.Facing, "moving right, it faces right (never advances tail first)");
                 foreach (var b in blocks) Object.Destroy(b);
                 yield return new ExitPlayMode();

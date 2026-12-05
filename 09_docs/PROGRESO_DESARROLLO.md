@@ -649,3 +649,19 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación.** Tag `recovery/pre-sentinel-rig`. Informe: `09_docs/INFORME_CENTINELA_ARTICULADO_2026-12-05.md`; capturas: `09_docs/review_captures/sentinel_v4_2026-12-05/`.
 - **Pruebas.** Test nuevo `Boss_Sentinel_ArticulatedRig` y 11/11 de regresión (combate completo del Centinela, Acto I, Madre, Guardián).
 - **Pendiente.** Revisión humana en movimiento.
+
+### 2026-12-05 — NPC articulados: aldea y Ciudad de Carne (piezas de Codex)
+- **Aldea.** `NpcRig2D` sustituye el concept deformado de Luma, Daren, Sira y Orven por las piezas separadas de `09_docs/NPC_Redesign`. Cada uno tiene su animación procedural:
+  - **Luma:** saltitos con piernas y manto, emociones y cuidado de la flor lumen.
+  - **Daren:** patrulla con piernas y capa, indicaciones, peligro y postura protectora.
+  - **Sira:** flotación con tres velos desfasados y recuerdo con motas de luz.
+  - **Orven:** respiración lenta, explicación y descanso.
+- **Expresiones.** `npc_cast.json` asigna ánimo y gesto a las 30 líneas de los aldeanos por su texto exacto (los diálogos no cambian). El retrato del cuadro de diálogo, de los 27 de Codex, y el cuerpo en escena cambian juntos. Cara neutra por defecto.
+- **Estados preparados sin activar.** Luma enferma (`SetIll`) y Daren protector (`SetProtective`), para el regreso a la aldea del Acto III.
+- **Flor de Luma.** Tras la entrega, Luma la sostiene y la cuida. La misión no cambia.
+- **Ciudad.** Los 23 habitantes usan las anatomías Citizen, Healer y Guard con la cara, los accesorios y el comportamiento de su rol (9 roles) y retrato de rol. Conservan ID, posición, ruta, diálogo y el desastre (se van 7, aparecen 4 refugiados, persiste al cargar).
+- **Respaldo.** `NpcSpeaker2D` construye el rig primero y conserva el warp del concept como respaldo.
+- **Coste.** Los rigs solo calculan pose en pantalla: 0,037 ms los cuatro aldeanos y 0,146 ms los 23 de la ciudad.
+- **Recuperación.** Tag `recovery/pre-npc-rigs`. Informe: `09_docs/INFORME_NPC_ARTICULADOS_2026-12-05.md`; capturas: `09_docs/review_captures/npc_rigs_2026-12-05/`.
+- **Pruebas.** `InnerAbyssNpcRigTests` (2 tests, comprobaciones 1–24) en verde. Regresión de los Actos I–III: 29/30. El fallo es el test del mapa, que solo falla sin gráficos, igual que con el código anterior.
+- **Pendiente.** Revisión humana en movimiento. Los defectos de arte que señalaba Codex siguen sin repintar: codos y rodillas de Daren, velos de Sira y silueta compartida de los ciudadanos.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using InnerAbyss2D.Characters;
 using InnerAbyss2D.Core;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace InnerAbyss2D.Gameplay
 {
@@ -52,6 +53,7 @@ namespace InnerAbyss2D.Gameplay
             npc.flagId = id;
             npc.phase = Random.Range(0f, 6f);
             npc.home = position;
+            npc.style = art;
             npc.persona = id != null && id.EndsWith("luma") ? Persona.Luma : id != null && id.EndsWith("daren") ? Persona.Daren
                 : id != null && id.EndsWith("sira") ? Persona.Sira : id != null && id.EndsWith("orven") ? Persona.Orven : Persona.Villager;
             if (!string.IsNullOrEmpty(art))
@@ -191,6 +193,7 @@ namespace InnerAbyss2D.Gameplay
 
         private bool BuildArticulated()
         {
+            if (BuildRig()) return true;
             string path = $"{Folder}/concept";
             if (persona == Persona.Villager || !NpcArt2D.Exists(path)) return false;
             var texture = Resources.Load<Texture2D>("Npcs/" + path);
@@ -244,7 +247,7 @@ namespace InnerAbyss2D.Gameplay
                 case Persona.Luma:
                 {
                     // excited hops when someone is near: anticipation squash, stretch in the air, landing squash
-                    hopPhase += dt * (near || talking ? 2.1f : .8f);
+                    hopPhase += dt * (rig != null && rig.Ill ? 0f : near || talking ? 2.1f : .8f);
                     float c = Mathf.Repeat(hopPhase, 1f);
                     if (c < .18f) squash = -.14f * Mathf.Sin(c / .18f * Mathf.PI);
                     else if (c < .62f)
@@ -292,6 +295,7 @@ namespace InnerAbyss2D.Gameplay
                     lastX = transform.position.x;
                     if (!near && Mathf.Abs(vx) > .05f) facing = vx > 0f ? 1 : -1;
                     float stride = Mathf.Clamp01(Mathf.Abs(vx) / .5f);
+                    walkStride = stride;
                     if (guard)
                     {
                         // a portico guard: planted, alert, a slow breath and a weight shift; perks up when someone comes
@@ -321,6 +325,7 @@ namespace InnerAbyss2D.Gameplay
                     lastX = transform.position.x;
                     if (!near && Mathf.Abs(vx) > .05f) facing = vx > 0f ? 1 : -1;
                     float stride = Mathf.Clamp01(Mathf.Abs(vx) / .5f);
+                    walkStride = stride;
                     offset.y = Mathf.Abs(Mathf.Sin(t * 6f)) * .035f * stride;
                     sway = -3f * stride + 1.2f * Mathf.Sin(t * 6f) * stride;
                     antenna = 4f * Mathf.Sin(t * 2.4f) + (near ? 3f : 0f);   // antennae perk up when alert
@@ -328,6 +333,11 @@ namespace InnerAbyss2D.Gameplay
                     flutter = .005f + .006f * stride;
                     break;
                 }
+            }
+            if (rig != null)
+            {
+                DriveRig(dt, offset, squash, near, talking, toPlayer);
+                return;
             }
             if (talking)
             {
@@ -348,17 +358,188 @@ namespace InnerAbyss2D.Gameplay
             warp.SetChannel("flutter", flutter);
         }
 
+        // ------------------------------------------------------------------ articulated rigs (2026-12-05)
+        // Codex's separated pieces (Resources/Npcs/Rig) animated by NpcRig2D: the four villagers with their own poses,
+        // the 23 people of the Ciudad de Carne with the Citizen / Healer / Guard anatomy of their role (npc_cast.json).
+        // This component keeps everything else: trigger, lines, routes, flags, presence. The warp above is the fallback.
+        public const string LumaFlowerDelivered = "act1.quest.luma_flower.done";
+        private static readonly List<NpcSpeaker2D> live = new List<NpcSpeaker2D>();
+        private static Material spriteMaterial;
+        private NpcRig2D rig;
+        private NpcLook2D look;
+        private string style;
+        private Light2D heartGlow;
+        private float walkStride, cueGrace, flagCheck, lastHop;
+        private bool cueing;
+
+        /// <summary>The inhabitant in conversation with the protagonists (null when nobody is).</summary>
+        public static NpcSpeaker2D Speaking { get; private set; }
+        public NpcRig2D Rig => rig;
+        public NpcLook2D Look => look;
+
+        private void OnEnable() => live.Add(this);
+
+        private void OnDisable()
+        {
+            live.Remove(this);
+            if (Speaking == this) Speaking = null;
+        }
+
+        private void EndTalk()
+        {
+            if (Speaking == this) Speaking = null;
+        }
+
+        private bool BuildRig()
+        {
+            string rigId = persona == Persona.Custom ? null : persona == Persona.Villager ? null : persona.ToString();
+            float scale = 1f;
+            if (persona == Persona.Custom)
+            {
+                look = NpcCast2D.LookOf(flagId, style);
+                if (look == null) return false;
+                rigId = look.rig;
+                scale = look.scale > 0f ? look.scale : 1f;
+            }
+            if (rigId == null || !NpcRig2D.Available(rigId)) return false;
+            worldHeight = persona switch { Persona.Luma => 1.0f, Persona.Orven => 1.5f, Persona.Sira => 1.6f, Persona.Custom => customHeight * scale, _ => 1.65f };
+            if (spriteMaterial == null) spriteMaterial = SpriteMaterial();
+            articulated = true;
+            body = new GameObject("Body").transform;
+            body.SetParent(transform, false);
+            torso = new GameObject("Torso").transform;
+            torso.SetParent(body, false);
+            rig = NpcRig2D.Create(torso, rigId, worldHeight, 12, spriteMaterial, look?.accessories, look?.behaviour);
+            if (rig == null)
+            {
+                Destroy(body.gameObject);
+                body = torso = null;
+                articulated = false;
+                return false;
+            }
+            if (!string.IsNullOrEmpty(look?.face)) rig.SetFace(look.face);
+            lastX = transform.position.x;
+            bodyBase = body.localPosition;
+            float shadow = persona switch { Persona.Luma => .7f, Persona.Orven => 1.2f, Persona.Custom => Mathf.Clamp(worldHeight * .6f, .5f, 1.1f), _ => .9f };
+            ContactShadow2D.Attach(gameObject, shadow, 0f, .5f);
+            var glow = new GameObject("Heart glow");
+            glow.transform.SetParent(torso, false);
+            glow.transform.localPosition = new Vector3(0f, worldHeight * (persona == Persona.Luma ? .3f : .5f), 0f);
+            // the pale city cells would wash out under the full inner light: theirs is softer and warmer
+            bool cell = rigId == "Citizen";
+            heartGlow = WorldPickup2D.AddGlow(glow, persona == Persona.Orven ? new Color(1f, .78f, .4f) : cell ? new Color(1f, .62f, .74f) : new Color(.55f, 1f, .95f),
+                                              worldHeight * .8f, cell ? .22f : .45f);
+            rig.AttachGlow(heartGlow);
+            return true;
+        }
+
+        private void DriveRig(float dt, Vector3 offset, float squash, bool near, bool talking, float toPlayer)
+        {
+            // Luma's hops move the body (the rig tucks the legs and lands); everyone else floats / walks inside the rig
+            bool hops = persona == Persona.Luma;
+            float hop = hops ? offset.y : 0f;
+            if (hops && lastHop > .02f && hop <= .001f) rig.Land();
+            lastHop = hop;
+            if (near || talking) facing = toPlayer >= 0f ? 1 : -1;
+            body.localPosition = bodyBase + new Vector3(0f, hop, 0f);
+            body.localScale = new Vector3(facing, 1f, 1f);   // the art faces right
+            torso.localScale = Vector3.one;
+
+            // the conversation: while a line of it is on screen the pose holds; it eases back a moment after
+            var director = GameplayDirector2D.Instance;
+            if (director != null && director.IsLocked && (cueing || Speaking == this)) cueGrace = 1f;
+            else if (cueing && (cueGrace -= dt) <= 0f)
+            {
+                cueing = false;
+                rig.ClearCue();
+            }
+            if (persona == Persona.Luma && (flagCheck -= dt) <= 0f)
+            {
+                flagCheck = 1f;
+                rig.SetHoldingFlower(GameSession.HasFlag(LumaFlowerDelivered));
+            }
+            // off screen only the walk goes on (no pose work)
+            if (!ViewCull2D.InView(transform.position, 2.5f)) return;
+            rig.SetNear(near || talking);
+            rig.SetMotion(persona == Persona.Daren || persona == Persona.Custom ? walkStride : 0f,
+                          hops ? Mathf.Clamp01(hop / .3f) : 0f, hops ? squash : 0f);
+            rig.Tick(dt);
+        }
+
+        /// <summary>The nearest inhabitant called <paramref name="name"/> (the one in conversation first).</summary>
+        public static NpcSpeaker2D Find(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            name = name.Trim();
+            if (Speaking != null && Speaking.isActiveAndEnabled && Speaking.NpcName == name) return Speaking;
+            var director = GameplayDirector2D.Instance;
+            Vector2 from = director != null && director.Active != null ? (Vector2)director.Active.transform.position
+                : Camera.main != null ? (Vector2)Camera.main.transform.position : Vector2.zero;
+            NpcSpeaker2D best = null;
+            float bestD = 30f * 30f;
+            foreach (var n in live)
+            {
+                if (n == null || n.NpcName != name) continue;
+                float d = ((Vector2)n.transform.position - from).sqrMagnitude;
+                if (d < bestD)
+                {
+                    best = n;
+                    bestD = d;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The role portrait (Resources/Npcs/Rig/City/portraits) of the city inhabitant called <paramref name="speaker"/>.</summary>
+        public static string RolePortraitOf(string speaker)
+        {
+            var npc = Find(speaker);
+            return npc != null && npc.rig != null && npc.look != null && !string.IsNullOrEmpty(npc.look.portrait) ? npc.look.portrait : null;
+        }
+
+        /// <summary>
+        /// A line of a conversation is on screen (raised by the dialogue box, whoever started it): its speaker takes the
+        /// emotion and gesture of the line, the inhabitant in conversation listens to the others.
+        /// </summary>
+        public static void CueLine(DialogueLine2D line, string mood, string gesture)
+        {
+            if (line == null) return;
+            var speaker = Find(line.speaker);
+            var emotion = NpcRig2D.EmotionOf(mood);
+            var g = NpcRig2D.GestureOf(gesture);
+            float seconds = Mathf.Clamp((line.text != null ? line.text.Length : 0) * .03f + .6f, 1f, 4.5f);
+            if (speaker != null && speaker.rig != null)
+            {
+                speaker.rig.Cue(emotion, g, true, seconds);
+                speaker.cueing = true;
+                speaker.cueGrace = 1f;
+                speaker.talkTimer = Mathf.Max(speaker.talkTimer, seconds + 1f);
+            }
+            if (Speaking != null && Speaking != speaker && Speaking.rig != null)
+            {
+                Speaking.rig.Cue(emotion, g, false, 0f);
+                Speaking.cueing = true;
+                Speaking.cueGrace = 1f;
+                Speaking.talkTimer = Mathf.Max(Speaking.talkTimer, 2f);
+            }
+        }
+
         public void Interact(CharacterMotor2D actor)
         {
             var director = GameplayDirector2D.Instance;
             if (director == null) return;
             talkTimer = 4f;
+            Speaking = this;
             if (GameSession.HasFlag(flagId) && !string.IsNullOrEmpty(repeatLine))
             {
-                director.PlayDialogue(new[] { new DialogueLine2D { speaker = NpcName, text = repeatLine } });
+                director.PlayDialogue(new[] { new DialogueLine2D { speaker = NpcName, text = repeatLine } }, EndTalk);
                 return;
             }
-            director.PlayDialogue(lines, () => GameSession.SetFlag(flagId));
+            director.PlayDialogue(lines, () =>
+            {
+                GameSession.SetFlag(flagId);
+                EndTalk();
+            });
         }
     }
 }

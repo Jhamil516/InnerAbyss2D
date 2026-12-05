@@ -57,13 +57,16 @@ namespace InnerAbyss2D.UI
         {
             var line = lines[index];
             LineShown?.Invoke(line);
+            // the inhabitants: the expression of the line (npc_cast.json) drives both the portrait and the body in the world
+            string npcMood = NpcCast2D.MoodOf(line, out string gesture);
+            NpcSpeaker2D.CueLine(line, npcMood, gesture);
             string who = string.IsNullOrEmpty(line.speaker) ? string.Empty : line.speaker;
             speaker.text = who.ToUpperInvariant();
             bool kael = who.StartsWith("Kael", StringComparison.OrdinalIgnoreCase);
             bool cero = who.StartsWith("Cero", StringComparison.OrdinalIgnoreCase);
             // protagonists use their UI portraits; NPCs a head-and-shoulders cut of their illustrated art
             // (Resources/Npcs/<Name>/portrait.png). A speaker without a portrait shows no empty frame.
-            Sprite face = kael ? (MoodPortrait("Kael", line.mood) ?? AbyssTheme.Sprite("portrait_kael")) : cero ? AbyssTheme.Sprite("portrait_cero") : NpcPortrait(who);
+            Sprite face = kael ? (MoodPortrait("Kael", line.mood) ?? AbyssTheme.Sprite("portrait_kael")) : cero ? AbyssTheme.Sprite("portrait_cero") : NpcFace(who, npcMood);
             portrait.gameObject.SetActive(face != null);
             frame.gameObject.SetActive(face != null);
             if (face != null)
@@ -99,6 +102,31 @@ namespace InnerAbyss2D.UI
             var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
             sprite.name = key;
             moodPortraits[key] = sprite;
+            return sprite;
+        }
+
+        /// <summary>
+        /// The face of an inhabitant for one line: the expression of a villager (Resources/Npcs/&lt;Name&gt;/expressions/&lt;mood&gt;,
+        /// Codex's portraits), the portrait of a city inhabitant's role (Resources/Npcs/Rig/City/portraits), or its single portrait.
+        /// </summary>
+        public static Sprite NpcFace(string speakerName, string mood)
+        {
+            if (string.IsNullOrEmpty(speakerName)) return null;
+            string who = speakerName.Trim();
+            if (!string.IsNullOrEmpty(mood) && LoadPortrait("Npcs/" + who + "/expressions/" + mood) is Sprite expression) return expression;
+            if (NpcSpeaker2D.RolePortraitOf(who) is string role && LoadPortrait(NpcRig2D.ArtPath + "City/portraits/" + role) is Sprite rolePortrait)
+                return rolePortrait;
+            return NpcPortrait(who);
+        }
+
+        private static Sprite LoadPortrait(string path)
+        {
+            if (moodPortraits.TryGetValue(path, out var cached) && cached != null) return cached;
+            var tex = Resources.Load<Texture2D>(path);
+            if (tex == null) return null;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
+            sprite.name = path;
+            moodPortraits[path] = sprite;
             return sprite;
         }
 
