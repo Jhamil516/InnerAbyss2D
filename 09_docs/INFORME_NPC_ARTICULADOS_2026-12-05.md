@@ -225,4 +225,4 @@ Todo se ejecutó en Unity 6000.5.5f1 en batchmode con Play Mode.
   - solo Citizen tiene tres caras.
 - **Retratos de la ciudad:** son uno por rol, no por emoción.
 
-Commit local  en  (sin push).
+Commit local `bc6f6a4` en `Feature_MasterPlan2D` (sin push).
