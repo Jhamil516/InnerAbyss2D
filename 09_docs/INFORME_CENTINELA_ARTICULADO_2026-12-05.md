@@ -145,6 +145,6 @@ Están en `09_docs/review_captures/sentinel_v4_2026-12-05/` (21 capturas de la c
   - las raíces de membrana y los reversos de placa no están pintados, por lo que se mantuvieron ángulos moderados;
   - las placas abiertas tienen borde suavizado, no repintado.
 - **Expresiones:** son luces de ojo sobre la misma cara, sin párpados.
-- **Capa de dibujo:** el jefe queda ahora detrás de Cero y Kael (antes se pintaba delante) para que no los tape en el cuerpo a cuerpo. Si prefieres el comportamiento anterior, es un cambio de una línea.
+- **Capa de dibujo:** el jefe queda ahora detrás de Cero y Kael (antes se pintaba delante) para que no los tape en el cuerpo a cuerpo. **Confirmado por el usuario el 2026-12-05**, igual que en la Madre y el Guardián.
 - **Anomalía:** su posición y tamaño los decide el código existente; no hay pruebas de fondo claro.
 - **Colapso:** las puntas de las membranas pueden rozar el borde del suelo en el último segundo antes de desvanecerse.
