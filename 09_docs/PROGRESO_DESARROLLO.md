@@ -680,3 +680,19 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación y documentación.** Tag `recovery/pre-endings-redesign`. Informe: `ACT4_CERO_ROUTE_REPORT.md` y `ACT4_KAEL_ROUTE_REPORT.md` (apartado del 06/12); capturas en `review_captures/endings_redesign_2026-12-06/`.
 - **Pruebas.** Acto IV, entrega, música y rendimiento: 19/19, incluido el test nuevo a velocidad real.
 - **Pendiente.** Revisión humana con sonido. Las partes jugables del final siguen en la arena roja.
+
+### 2026-12-06 — Enemigos comunes del Acto I articulados (piezas de Codex)
+- **Cambio.** `EnemyRig2D` sustituye la ilustración deformada de Fragmento, Macrófago, Inmunológico, Entidad de Esporas y Parásito por las 60 piezas de `Enemies_Act1_Redesign`, 12 por especie. Las poses siguen el estado real de `WaveEnemy2D`:
+  - **Marcha:** avanza con la distancia recorrida, sin patinar.
+  - **Ataques:** cada uno con anticipación, golpe y recuperación.
+  - **Variantes del Fragmento:** visibles (blindada oscura con placa, ágil clara con aletas finas).
+  - **Escudo:** sostenido por la mano del Inmunológico.
+  - **Tentáculos del Parásito:** con inercia.
+  - **Muerte:** el cuerpo se marchita por su cuenta.
+- **Entidad de Esporas.** Se contrae, carga el bulbo, abre la corona sobre sus bisagras y lanza la semilla hasta el punto real del disparo; después se cierra. Al morir se marchita.
+- **Uniones.** Los discos de corte de Codex se borran en las copias.
+- **Sin cambios.** Mecánicas, estadísticas, hitboxes, IA, apariciones y oleadas.
+- **Rendimiento.** 0,27 ms por fotograma para los 26 rigs.
+- **Recuperación y documentación.** Tag `recovery/pre-act1-enemy-rigs`. Informe: `09_docs/INFORME_ENEMIGOS_ACTO1_ARTICULADOS_2026-12-06.md`; capturas en `review_captures/enemigos_acto1_articulados_2026-12-06/`.
+- **Pruebas.** `InnerAbyssEnemyRigTests` (3) en verde y regresión del Acto I, jefes incluido el Centinela, enemigos, efectos y entrega en verde. El fallo aleatorio de la Madre pasa al repetirlo, y se corrigió el recuento de sonidos que no incluía su jadeo.
+- **Problema de jugabilidad previo, no corregido.** La espora de la Entidad nace dentro de su propio cuerpo y se destruye al instante.

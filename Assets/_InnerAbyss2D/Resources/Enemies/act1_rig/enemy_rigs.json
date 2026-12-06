@@ -1,0 +1,705 @@
+{
+ "source": "09_docs/Enemies_Act1_Redesign (Codex)",
+ "rigs": [
+  {
+   "id": "fragment",
+   "worldHeight": 1.05,
+   "figurePx": 410.57,
+   "width": 1.3217,
+   "parts": [
+    {
+     "id": "Torso_Caparazon",
+     "parent": "",
+     "kind": "base",
+     "x": -0.02276,
+     "y": 0.52715,
+     "pivotX": 0.4476,
+     "pivotY": 0.349,
+     "h": 0.42347,
+     "order": 0
+    },
+    {
+     "id": "Cabeza",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": 0.28803,
+     "y": 0.56025,
+     "pivotX": 0.161,
+     "pivotY": 0.3617,
+     "h": 0.41663,
+     "order": 18
+    },
+    {
+     "id": "Mandibula",
+     "parent": "Cabeza",
+     "kind": "base",
+     "x": 0.34858,
+     "y": 0.45043,
+     "pivotX": 0.1369,
+     "pivotY": 0.6683,
+     "h": 0.16279,
+     "order": 19
+    },
+    {
+     "id": "Cuello",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": 0.19109,
+     "y": 0.52778,
+     "pivotX": 0.154,
+     "pivotY": 0.4777,
+     "h": 0.21767,
+     "order": 12
+    },
+    {
+     "id": "Pata_Delantera_Superior",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": 0.30946,
+     "y": 0.39563,
+     "pivotX": 0.6949,
+     "pivotY": 0.8111,
+     "h": 0.27211,
+     "order": 14
+    },
+    {
+     "id": "Pata_Delantera_Inferior",
+     "parent": "Pata_Delantera_Superior",
+     "kind": "base",
+     "x": 0.26355,
+     "y": 0.29808,
+     "pivotX": 0.556,
+     "pivotY": 0.9528,
+     "h": 0.30501,
+     "order": 15
+    },
+    {
+     "id": "Pata_Trasera_Superior",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": -0.15283,
+     "y": 0.39884,
+     "pivotX": 0.7555,
+     "pivotY": 0.7678,
+     "h": 0.29172,
+     "order": -8
+    },
+    {
+     "id": "Pata_Trasera_Inferior",
+     "parent": "Pata_Trasera_Superior",
+     "kind": "base",
+     "x": -0.30225,
+     "y": 0.25932,
+     "pivotX": 0.2277,
+     "pivotY": 0.8992,
+     "h": 0.29159,
+     "order": -7
+    },
+    {
+     "id": "Aletas_Dorsales",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": -0.04938,
+     "y": 0.75574,
+     "pivotX": 0.521,
+     "pivotY": 0.2205,
+     "h": 0.31717,
+     "order": 8
+    },
+    {
+     "id": "Cola",
+     "parent": "Torso_Caparazon",
+     "kind": "base",
+     "x": -0.3146,
+     "y": 0.54237,
+     "pivotX": 0.9091,
+     "pivotY": 0.5,
+     "h": 0.21269,
+     "order": -10
+    },
+    {
+     "id": "Armadura_Variante",
+     "parent": "Torso_Caparazon",
+     "kind": "armored",
+     "x": 0.01937,
+     "y": 0.61515,
+     "pivotX": 0.5105,
+     "pivotY": 0.3155,
+     "h": 0.30527,
+     "order": 9
+    },
+    {
+     "id": "Aletas_Agile",
+     "parent": "Torso_Caparazon",
+     "kind": "agile",
+     "x": -0.04955,
+     "y": 0.77179,
+     "pivotX": 0.521,
+     "pivotY": 0.2072,
+     "h": 0.18977,
+     "order": 9
+    }
+   ]
+  },
+  {
+   "id": "macrophage",
+   "worldHeight": 1.45,
+   "figurePx": 390.58,
+   "width": 1.482,
+   "parts": [
+    {
+     "id": "Torso_Muscular",
+     "parent": "",
+     "kind": "base",
+     "x": -0.05316,
+     "y": 0.54487,
+     "pivotX": 0.4584,
+     "pivotY": 0.3312,
+     "h": 0.49751,
+     "order": 0
+    },
+    {
+     "id": "Craneo_Mandibula_Superior",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": 0.30038,
+     "y": 0.63417,
+     "pivotX": 0.1635,
+     "pivotY": 0.4249,
+     "h": 0.3721,
+     "order": 18
+    },
+    {
+     "id": "Mandibula_Inferior",
+     "parent": "Craneo_Mandibula_Superior",
+     "kind": "base",
+     "x": 0.35863,
+     "y": 0.52787,
+     "pivotX": 0.1189,
+     "pivotY": 0.6993,
+     "h": 0.21271,
+     "order": 19
+    },
+    {
+     "id": "Cuello",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": 0.13565,
+     "y": 0.52426,
+     "pivotX": 0.1052,
+     "pivotY": 0.3706,
+     "h": 0.23448,
+     "order": 12
+    },
+    {
+     "id": "Pata_Delantera_Superior",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": 0.33801,
+     "y": 0.45044,
+     "pivotX": 0.6979,
+     "pivotY": 0.7959,
+     "h": 0.34882,
+     "order": 14
+    },
+    {
+     "id": "Pata_Delantera_Inferior",
+     "parent": "Pata_Delantera_Superior",
+     "kind": "base",
+     "x": 0.2035,
+     "y": 0.284,
+     "pivotX": 0.2677,
+     "pivotY": 0.9665,
+     "h": 0.2867,
+     "order": 15
+    },
+    {
+     "id": "Pata_Trasera_Superior",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": -0.38091,
+     "y": 0.39906,
+     "pivotX": 0.3001,
+     "pivotY": 0.7644,
+     "h": 0.32193,
+     "order": -8
+    },
+    {
+     "id": "Pata_Trasera_Inferior",
+     "parent": "Pata_Trasera_Superior",
+     "kind": "base",
+     "x": -0.39536,
+     "y": 0.26864,
+     "pivotX": 0.2364,
+     "pivotY": 0.9774,
+     "h": 0.27594,
+     "order": -7
+    },
+    {
+     "id": "Placa_Espalda",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": -0.00512,
+     "y": 0.76198,
+     "pivotX": 0.5104,
+     "pivotY": 0.1972,
+     "h": 0.2981,
+     "order": 8
+    },
+    {
+     "id": "Apendice_Lateral",
+     "parent": "Torso_Muscular",
+     "kind": "base",
+     "x": -0.33519,
+     "y": 0.543,
+     "pivotX": 0.8365,
+     "pivotY": 0.4771,
+     "h": 0.17069,
+     "order": -9
+    },
+    {
+     "id": "Membrana_Alerta",
+     "parent": "Cuello",
+     "kind": "alert",
+     "x": 0.23735,
+     "y": 0.45219,
+     "pivotX": 0.1423,
+     "pivotY": 0.5,
+     "h": 0.22351,
+     "order": 13
+    },
+    {
+     "id": "Ojo_Nucleo",
+     "parent": "Craneo_Mandibula_Superior",
+     "kind": "base",
+     "x": 0.58652,
+     "y": 0.66981,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.12061,
+     "order": 20
+    }
+   ]
+  },
+  {
+   "id": "immune",
+   "worldHeight": 1.6,
+   "figurePx": 532.93,
+   "width": 0.8265,
+   "parts": [
+    {
+     "id": "Torso_Peto",
+     "parent": "",
+     "kind": "base",
+     "x": -0.10327,
+     "y": 0.51556,
+     "pivotX": 0.5,
+     "pivotY": 0.3217,
+     "h": 0.40692,
+     "order": 0
+    },
+    {
+     "id": "Cabeza",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": -0.11371,
+     "y": 0.79677,
+     "pivotX": 0.3362,
+     "pivotY": 0.1512,
+     "h": 0.24103,
+     "order": 18
+    },
+    {
+     "id": "Placa_Espalda",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": -0.19521,
+     "y": 0.62871,
+     "pivotX": 0.5,
+     "pivotY": 0.479,
+     "h": 0.38955,
+     "order": -10
+    },
+    {
+     "id": "Nucleo",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": -0.077,
+     "y": 0.58624,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.13565,
+     "order": 12
+    },
+    {
+     "id": "Brazo_Delantero_Superior",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": 0.07274,
+     "y": 0.63791,
+     "pivotX": 0.4784,
+     "pivotY": 0.9032,
+     "h": 0.24333,
+     "order": 14
+    },
+    {
+     "id": "Brazo_Delantero_Antebrazo",
+     "parent": "Brazo_Delantero_Superior",
+     "kind": "base",
+     "x": 0.09511,
+     "y": 0.38186,
+     "pivotX": 0.1223,
+     "pivotY": 0.467,
+     "h": 0.10897,
+     "order": 15
+    },
+    {
+     "id": "Brazo_Trasero_Superior",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": -0.32502,
+     "y": 0.64591,
+     "pivotX": 0.4783,
+     "pivotY": 0.8924,
+     "h": 0.24394,
+     "order": -8
+    },
+    {
+     "id": "Brazo_Trasero_Antebrazo",
+     "parent": "Brazo_Trasero_Superior",
+     "kind": "base",
+     "x": -0.34803,
+     "y": 0.40821,
+     "pivotX": 0.1636,
+     "pivotY": 0.5223,
+     "h": 0.09505,
+     "order": -7
+    },
+    {
+     "id": "Pierna_Delantera_Superior",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": 0.01107,
+     "y": 0.39655,
+     "pivotX": 0.5109,
+     "pivotY": 0.9337,
+     "h": 0.26789,
+     "order": 4
+    },
+    {
+     "id": "Pierna_Delantera_Inferior",
+     "parent": "Pierna_Delantera_Superior",
+     "kind": "base",
+     "x": 0.00599,
+     "y": 0.23497,
+     "pivotX": 0.4785,
+     "pivotY": 0.9485,
+     "h": 0.24852,
+     "order": 5
+    },
+    {
+     "id": "Pierna_Trasera_Articulada",
+     "parent": "Torso_Peto",
+     "kind": "base",
+     "x": -0.2336,
+     "y": 0.36106,
+     "pivotX": 0.4458,
+     "pivotY": 0.9384,
+     "h": 0.35953,
+     "order": -6
+    },
+    {
+     "id": "Escudo",
+     "parent": "Brazo_Delantero_Antebrazo",
+     "kind": "base",
+     "x": 0.22104,
+     "y": 0.43049,
+     "pivotX": 0.2836,
+     "pivotY": 0.4988,
+     "h": 0.58905,
+     "order": 25
+    }
+   ]
+  },
+  {
+   "id": "spore",
+   "worldHeight": 1.7,
+   "figurePx": 462.63,
+   "width": 1.021,
+   "parts": [
+    {
+     "id": "Base_Tronco",
+     "parent": "",
+     "kind": "base",
+     "x": 0.00675,
+     "y": 0.17657,
+     "pivotX": 0.5,
+     "pivotY": 0.1835,
+     "h": 0.34222,
+     "order": 0
+    },
+    {
+     "id": "Raices_Principales",
+     "parent": "Base_Tronco",
+     "kind": "base",
+     "x": -0.38629,
+     "y": 0.228,
+     "pivotX": 0.1323,
+     "pivotY": 0.9362,
+     "h": 0.24482,
+     "order": -10
+    },
+    {
+     "id": "Raices_Secundarias",
+     "parent": "Base_Tronco",
+     "kind": "base",
+     "x": 0.06695,
+     "y": 0.22951,
+     "pivotX": 0.1108,
+     "pivotY": 0.9083,
+     "h": 0.24761,
+     "order": -11
+    },
+    {
+     "id": "Tallo_Flexible",
+     "parent": "Base_Tronco",
+     "kind": "base",
+     "x": 0.00321,
+     "y": 0.38544,
+     "pivotX": 0.5051,
+     "pivotY": 0.137,
+     "h": 0.35634,
+     "order": -1
+    },
+    {
+     "id": "Corona_Izquierda",
+     "parent": "Tallo_Flexible",
+     "kind": "base",
+     "x": -0.00359,
+     "y": 0.69521,
+     "pivotX": 0.916,
+     "pivotY": 0.075,
+     "h": 0.32922,
+     "order": 10
+    },
+    {
+     "id": "Corona_Derecha",
+     "parent": "Tallo_Flexible",
+     "kind": "base",
+     "x": 0.04714,
+     "y": 0.69381,
+     "pivotX": 0.0813,
+     "pivotY": 0.059,
+     "h": 0.32854,
+     "order": 11
+    },
+    {
+     "id": "Petalo_Frontal",
+     "parent": "Tallo_Flexible",
+     "kind": "base",
+     "x": -0.00384,
+     "y": 0.60562,
+     "pivotX": 0.206,
+     "pivotY": 0.1363,
+     "h": 0.32069,
+     "order": 13
+    },
+    {
+     "id": "Petalo_Posterior",
+     "parent": "Tallo_Flexible",
+     "kind": "base",
+     "x": -0.20675,
+     "y": 0.6495,
+     "pivotX": 0.1334,
+     "pivotY": 0.094,
+     "h": 0.25472,
+     "order": 8
+    },
+    {
+     "id": "Bulbo_Cerrado",
+     "parent": "Tallo_Flexible",
+     "kind": "base",
+     "x": -0.0716,
+     "y": 0.59382,
+     "pivotX": 0.1196,
+     "pivotY": 0.4457,
+     "h": 0.20924,
+     "order": 15
+    },
+    {
+     "id": "Bulbo_Cargado",
+     "parent": "Tallo_Flexible",
+     "kind": "charged",
+     "x": -0.0943,
+     "y": 0.58974,
+     "pivotX": 0.1277,
+     "pivotY": 0.4468,
+     "h": 0.29022,
+     "order": 15
+    },
+    {
+     "id": "Nucleo_Luminoso",
+     "parent": "Bulbo_Cargado",
+     "kind": "charged",
+     "x": 0.06944,
+     "y": 0.63545,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.18284,
+     "order": 16
+    },
+    {
+     "id": "Semilla_Proyectil",
+     "parent": "",
+     "kind": "seed",
+     "x": 0.57524,
+     "y": 0.65274,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.08888,
+     "order": 24
+    }
+   ]
+  },
+  {
+   "id": "parasite",
+   "worldHeight": 1.25,
+   "figurePx": 372.23,
+   "width": 1.4513,
+   "parts": [
+    {
+     "id": "Cuerpo_Central",
+     "parent": "",
+     "kind": "base",
+     "x": 0.10952,
+     "y": 0.57467,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.5942,
+     "order": 0
+    },
+    {
+     "id": "Cresta",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.13638,
+     "y": 0.7493,
+     "pivotX": 0.5,
+     "pivotY": 0.2023,
+     "h": 0.31584,
+     "order": 12
+    },
+    {
+     "id": "Ojo_Nucleo",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.2519,
+     "y": 0.55587,
+     "pivotX": 0.5,
+     "pivotY": 0.5,
+     "h": 0.27323,
+     "order": 20
+    },
+    {
+     "id": "Membrana_Ventral",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.13907,
+     "y": 0.37117,
+     "pivotX": 0.5,
+     "pivotY": 0.7667,
+     "h": 0.26439,
+     "order": 13
+    },
+    {
+     "id": "Aleta_Superior_Izquierda",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": -0.05796,
+     "y": 0.72713,
+     "pivotX": 0.8785,
+     "pivotY": 0.3376,
+     "h": 0.28541,
+     "order": -8
+    },
+    {
+     "id": "Aleta_Superior_Derecha",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.28282,
+     "y": 0.7184,
+     "pivotX": 0.0801,
+     "pivotY": 0.3367,
+     "h": 0.27152,
+     "order": 10
+    },
+    {
+     "id": "Aleta_Inferior_Izquierda",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": -0.00031,
+     "y": 0.47796,
+     "pivotX": 0.8362,
+     "pivotY": 0.8284,
+     "h": 0.2945,
+     "order": -7
+    },
+    {
+     "id": "Aleta_Inferior_Derecha",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.2464,
+     "y": 0.46184,
+     "pivotX": 0.132,
+     "pivotY": 0.8287,
+     "h": 0.2942,
+     "order": 9
+    },
+    {
+     "id": "Tentaculo_Izquierdo",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": -0.02438,
+     "y": 0.30472,
+     "pivotX": 0.7309,
+     "pivotY": 0.9278,
+     "h": 0.32349,
+     "order": -5
+    },
+    {
+     "id": "Tentaculo_Derecho",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": 0.25953,
+     "y": 0.30357,
+     "pivotX": 0.2691,
+     "pivotY": 0.9276,
+     "h": 0.32727,
+     "order": 7
+    },
+    {
+     "id": "Puntas_Cola",
+     "parent": "Cuerpo_Central",
+     "kind": "base",
+     "x": -0.2326,
+     "y": 0.30938,
+     "pivotX": 0.8984,
+     "pivotY": 0.8777,
+     "h": 0.33606,
+     "order": -9
+    },
+    {
+     "id": "Membrana_Picado",
+     "parent": "Cuerpo_Central",
+     "kind": "dive",
+     "x": 0.07862,
+     "y": 0.21736,
+     "pivotX": 0.2375,
+     "pivotY": 0.5,
+     "h": 0.19301,
+     "order": 11
+    }
+   ]
+  }
+ ]
+}

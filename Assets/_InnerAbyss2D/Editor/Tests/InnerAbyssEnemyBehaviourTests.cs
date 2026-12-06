@@ -165,7 +165,7 @@ namespace InnerAbyss2D.EditorTests
             }
             foreach (var t in tracks)
             {
-                Assert.IsTrue(t.Enemy.TryGetComponent(out EnemyAnimator2D anim) && anim.Warp != null && anim.Warp.HasNormalMap, $"{t.Name} is normal-mapped");
+                Assert.IsTrue(t.Enemy.TryGetComponent(out EnemyAnimator2D anim) && (anim.Warp != null && anim.Warp.HasNormalMap || anim.Rig != null && anim.Rig.NormalMappedPieces == anim.Rig.PieceCount), $"{t.Name} is normal-mapped (warped art or articulated pieces)");
                 Assert.IsTrue(t.Enemy.TryGetComponent(out ContactShadow2D _), $"{t.Name} has a contact shadow");
             }
             yield return WaitRealtime(.6f);

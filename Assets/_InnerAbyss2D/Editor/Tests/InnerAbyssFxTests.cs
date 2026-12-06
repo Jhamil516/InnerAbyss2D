@@ -45,7 +45,7 @@ namespace InnerAbyss2D.EditorTests
                 }
             }
             var imported = Directory.GetFiles(SfxFolder, "*.*", SearchOption.AllDirectories).Where(p => p.EndsWith(".ogg") || p.EndsWith(".wav") || p.EndsWith(".mp3") || p.EndsWith(".flac")).ToList();
-            Assert.AreEqual(84 + 6, imported.Count, "84 library sounds (2 left out: 4.7 s and 5 s takes that cannot be cut without conversion) + 6 of the second collection");
+            Assert.AreEqual(84 + 6 + 1, imported.Count, "84 library sounds (2 left out: 4.7 s and 5 s takes that cannot be cut without conversion) + 6 of the second collection + the Spore Mother's gasp (breath.ogg, 2026-12-04)");
             foreach (var path in imported)
             {
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));

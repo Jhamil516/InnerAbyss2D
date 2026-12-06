@@ -43,6 +43,9 @@ namespace InnerAbyss2D.Gameplay
         public string Prefix => prefix;
         public string CurrentClipName => clip?.Name;
         public WarpSprite2D Warp => warp;
+        /// <summary>The articulated body (Act I species with a "rig" in their profile), or null for the warped illustration.</summary>
+        public EnemyRig2D Rig => rig;
+        private EnemyRig2D rig;
 
         public static string ProfileFor(WaveEnemyKind2D kind) => kind switch
         {
@@ -80,6 +83,31 @@ namespace InnerAbyss2D.Gameplay
                 visual.SetParent(owner.transform, false);
             }
             var legacy = visual.GetComponent<SpriteRenderer>();
+
+            // the articulated body made of Codex's separated pieces (Act I species, 2026-12-06): built instead of the warped
+            // illustration, which stays as the fallback when the rig's art is missing
+            string rigId = profile.TryGetValue("rig", out var rg) ? rg as string : null;
+            if (!string.IsNullOrEmpty(rigId) && source is WaveEnemy2D waveOwner && EnemyRig2D.Available(rigId))
+            {
+                Material rigMaterial = legacy != null ? legacy.sharedMaterial : FindSpriteMaterial();
+                int rigLayer = legacy != null ? legacy.sortingLayerID : 0;
+                int rigOrder = legacy != null ? legacy.sortingOrder : 14;
+                if (legacy != null) legacy.enabled = false;
+                visual.localPosition = Vector3.zero;   // body space, as for the Resources art below
+                visual.localScale = Vector3.one;
+                float rigHeight = F(profile, "worldHeight", 1.2f);
+                float baseY = 0f;
+                string rigAnchor = profile.TryGetValue("anchor", out var ra) ? ra as string : "feet";
+                if (ColliderSpan(owner, out float rb, out float rt))
+                    baseY = rigAnchor == "center" ? (rb + rt) * .5f - rigHeight * .5f : rb + F(profile, "feetOffset", 0f);
+                var built = EnemyRig2D.Create(visual, rigId, rigHeight, rigMaterial, rigLayer, rigOrder, waveOwner, baseY, waveOwner.Variant);
+                if (built != null)
+                {
+                    var rigAnimator = owner.AddComponent<EnemyAnimator2D>();
+                    rigAnimator.InitializeRig(source, built, profileName, profile, rigOrder);
+                    return rigAnimator;
+                }
+            }
             string spriteName = profile.TryGetValue("sprite", out var s) ? s as string : null;
             Sprite sprite = !string.IsNullOrEmpty(spriteName) ? EnemyArt2D.Get(spriteName) : legacy != null ? legacy.sprite : null;
             if (sprite == null && string.IsNullOrEmpty(spriteName))
@@ -254,6 +282,36 @@ namespace InnerAbyss2D.Gameplay
             PlayState("idle");
         }
 
+        private void InitializeRig(IAnimatedEnemy2D enemy, EnemyRig2D body, string profileName, Dictionary<string, object> profile, int order)
+        {
+            source = enemy;
+            rig = body;
+            prefix = profileName;
+            health = GetComponent<CombatHealth2D>();
+            if (health != null) health.Damaged += (_, _, _) => { if (rig != null) rig.Flash(); };
+            float worldHeight = F(profile, "worldHeight", 1.2f);
+            var parent = rig.transform.parent;
+            // the telegraph glow stays (smaller than before: the pose now carries the tell)
+            tellGlow = WorldArt2D.CreateSprite("glow_soft", parent, new Vector3(0f, worldHeight * .55f, 0f), worldHeight * .7f, new Color(1f, .82f, .86f, 0f), order + 2);
+            tellGlow.name = "Telegraph glow";
+        }
+
+        private void LateUpdateRig()
+        {
+            if (source == null) return;
+            float dt = Time.deltaTime;
+            string state = source.AnimationState;
+            // death plays even off screen (the body leaves the enemy and wilts on its own)
+            if (state != "dead" && !ViewCull2D.InView(transform.position, 8f)) return;
+            rig.Tick(dt, state, source.IsTelegraphing);
+            if (tellGlow != null)
+            {
+                float target = source.IsTelegraphing && state != "dead" ? .22f + .14f * Mathf.Sin(Time.time * 26f) : 0f;
+                var gc = tellGlow.color;
+                tellGlow.color = new Color(gc.r, gc.g, gc.b, Mathf.MoveTowards(gc.a, target, dt * 8f));
+            }
+        }
+
         private void PlayState(string state)
         {
             var next = Find(state);
@@ -289,6 +347,7 @@ namespace InnerAbyss2D.Gameplay
 
         private void LateUpdate()
         {
+            if (rig != null) { LateUpdateRig(); return; }
             if (warp == null || source == null) return;
             // an enemy nobody can see is not animated (the state is picked up again when it comes into view)
             if (!ViewCull2D.InView(transform.position, 8f)) return;

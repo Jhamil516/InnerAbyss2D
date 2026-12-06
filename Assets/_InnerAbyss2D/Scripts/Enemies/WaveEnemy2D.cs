@@ -151,6 +151,8 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>Cinematic control: while set, the AI is paused and this state drives the animation.</summary>
         public EnemyState2D? ScriptedState { get; set; }
         public bool IsTelegraphing { get; private set; }
+        /// <summary>Seconds until the next attack may start (0 = ready). Read-only: the articulated rigs show a charge with it.</summary>
+        public float NextAttackIn => Mathf.Max(0f, nextAttackTime - Time.time);
         public event Action<bool> TelegraphChanged;
         public event Action ShieldBlocked;
 
