@@ -1560,8 +1560,46 @@ namespace InnerAbyss2D.EditorTests
 
         // ------------------------------------------------------------------ increment 7: the endings and «Revive la decisión»
         /// <summary>Plays the ending (resumed from a save left after the duel) and captures each stage and plate.</summary>
+        /// <summary>Names of the montage shots and close-ups the last watched ending showed, in order.</summary>
+        private static readonly System.Collections.Generic.List<string> SeenShots = new System.Collections.Generic.List<string>();
+        private static readonly System.Collections.Generic.List<string> SeenCloseUps = new System.Collections.Generic.List<string>();
+
+        // the anime plates retired by the redesign (2026-12-06): kept in Resources as a fallback, never shown when the keyframes exist
+        private static readonly string[] RetiredPlates =
+        {
+            "kael_reach", "cero_tear", "organism_collapse", "cero_faces_infection", "cero_release", "lab_", "sci_worried", "city_", "planet_",
+            "cero_alone", "kael_resist", "k2_", "k3_", "k4_", "k5_", "k6_", "k7_", "k8_", "pose_help_up", "pose_dissolve", "distant_heart",
+            "far_organs", "far_terraces", "perdida_control", "arrepentimiento", "ultima_mirada", "ira_contenida", "dolor", "agotamiento",
+            "tristeza", "determinacion"
+        };
+
+        /// <summary>The redesigned keyframes of a route were shown scene by scene, in order, and no retired plate.</summary>
+        private static void AssertRedesignedMontage(string route, int scenes)
+        {
+            Assert.IsTrue(FinalEnding2D.RedesignAvailable, "the fifteen keyframes are in Resources/Cinematics/Finales");
+            // every shot the screen showed (the watcher may miss a short one at test speed)
+            SeenShots.Clear();
+            foreach (var n in Ui.Ending.ShotHistory) { int slash = n.LastIndexOf('/'); SeenShots.Add(slash >= 0 ? n.Substring(slash + 1) : n); }
+            int last = -1;
+            for (int i = 1; i <= scenes; i++)
+            {
+                string key = route + i + "_";
+                int at = SeenShots.FindIndex(n => n.StartsWith(key));
+                if (at < 0) at = SeenCloseUps.Exists(n => n.StartsWith(key)) ? last : -1;
+                Assert.GreaterOrEqual(at, 0, $"{route}{i} is shown | shots: {string.Join(", ", SeenShots)}");
+                Assert.GreaterOrEqual(at, last, $"{route}{i} comes after {route}{i - 1}");
+                last = at;
+            }
+            foreach (var n in SeenShots)
+                foreach (var r in RetiredPlates) Assert.IsFalse(n.StartsWith(r), "a retired plate is still shown: " + n);
+            foreach (var n in SeenCloseUps)
+                foreach (var r in RetiredPlates) Assert.IsFalse(n.StartsWith(r), "a retired close-up is still shown: " + n);
+        }
+
         private static IEnumerator WatchEnding(CharacterMotor2D player, string prefix)
         {
+            SeenShots.Clear();
+            SeenCloseUps.Clear();
             FinalEnding2D.Speed = 5f;
             player.TryWarpTo(new Vector2(1010.0f, F + .1f));
             yield return WaitFor(() => FinalEnding2D.Instance != null, 5f);
@@ -1582,9 +1620,9 @@ namespace InnerAbyss2D.EditorTests
                 var plate = ui != null && ui.Ending != null ? ui.Ending.CurrentPlate : null;
                 if (plate != null && plate != lastPlate) { lastPlate = plate; yield return RawFrames(.45f); Capture($"{prefix}_plate_{plate.texture.name}"); }
                 var shot = ui != null && ui.Ending != null ? ui.Ending.CurrentShot : null;
-                if (shot != null && shot != lastShot) { lastShot = shot; yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_shot_{ShotName(shot)}"); }
+                if (shot != null && shot != lastShot) { lastShot = shot; SeenShots.Add(ShotName(shot)); yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_shot_{ShotName(shot)}"); }
                 var close = ui != null && ui.Cinema != null ? ui.Cinema.CurrentCloseUp : null;
-                if (close != null && close != lastClose) { lastClose = close; yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_close_{ShotName(close)}"); }
+                if (close != null && close != lastClose) { lastClose = close; SeenCloseUps.Add(ShotName(close)); yield return RawFrames(.5f); Capture($"{prefix}_{ending.Stage}_close_{ShotName(close)}"); }
                 yield return null;
             }
             yield return RawFrames(.8f);
@@ -1628,6 +1666,7 @@ namespace InnerAbyss2D.EditorTests
             yield return MusicExpect.Context(MusicContext2D.EndingCero, "km_despair_and_triumph");
             Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 18, "the montage: the infection, the scientists, the cities, the planet, Cero alone");
             Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 4, "the faces of Kael and the memories");
+            AssertRedesignedMontage("C", 7);
             Assert.IsFalse(kael.GetComponent<Rigidbody2D>().simulated, "Kael has fallen");
             bool twoSwords = false;
             foreach (var r in cero.GetComponentsInChildren<SpriteRenderer>(true)) if (r.name == "Sister sword (Kael's)") twoSwords = true;
@@ -1744,6 +1783,7 @@ namespace InnerAbyss2D.EditorTests
             yield return MusicExpect.Context(MusicContext2D.EndingKaelEpilogue, "km_rains_will_fall");   // the epilogue (K6-K8)
             Assert.GreaterOrEqual(Ui.Ending.ShotsShown, 24, "the storyboard: the encounter, the dissolve, the sacrifice, the organism, the scientists");
             Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 7, "the faces of Kael and the memory of the Act I");
+            AssertRedesignedMontage("K", 8);
             var inj = kael.GetComponent<KaelInjection2D>();
             Assert.GreaterOrEqual(inj.Seizures, 2, "the mandate tries to take him (K1, K4)");
             Assert.IsFalse(cero.GetComponent<Rigidbody2D>().simulated, "Cero has faded into green and white light");
@@ -1789,6 +1829,48 @@ namespace InnerAbyss2D.EditorTests
             Capture("act4_end_kael_skipped");
             CinematicScript2D.ResetSkip();
             yield return new ExitPlayMode();
+        }
+
+        /// <summary>
+        /// Both endings at their real speed (Speed 1), one small frame per second of the montage, for the review of the
+        /// rhythm of the redesigned keyframes (camera set-ups, fades, captions). Frames go to the capture folder as rt_*.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Act4_Endings_RealTimeSequence()
+        {
+            foreach (var cero in new[] { true, false })
+            {
+                SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4rt_" + System.Guid.NewGuid().ToString("N"));
+                yield return new EnterPlayMode();
+                var flags = new System.Collections.Generic.List<string>(cero ? AfterChoiceCero : AfterChoiceKael);
+                flags.AddRange(cero ? AfterDuelCero : AfterDuelKael);
+                yield return LoadSanctuary(flags.ToArray());
+                yield return Wait(.5f);
+                Assert.IsTrue(GameSession.Save("test.after_duel"));
+                var player = cero ? director.Cero : director.Kael;
+                FinalEnding2D.Speed = 1f;
+                player.TryWarpTo(new Vector2(1010.0f, F + .1f));
+                yield return WaitFor(() => FinalEnding2D.Instance != null, 5f);
+                var ending = FinalEnding2D.Instance;
+                Assert.NotNull(ending);
+                int frame = 0;
+                float next = Time.realtimeSinceStartup, talking = 0f;
+                for (float end = Time.realtimeSinceStartup + 420f; Time.realtimeSinceStartup < end && !ending.Finished;)
+                {
+                    var ui = Ui;
+                    talking = ui != null && ui.Dialogue.IsOpen ? talking + Time.unscaledDeltaTime : 0f;
+                    if (talking > 2.5f) { ui.Dialogue.Skip(); talking = 0f; }   // the lines read for a moment, then on (nobody presses E)
+                    if (Time.realtimeSinceStartup >= next)
+                    {
+                        next += 1f;
+                        Capture($"rt_{(cero ? "cero" : "kael")}_{frame++:000}_{ending.Stage}");
+                    }
+                    yield return null;
+                }
+                Assert.IsTrue(ending.Finished, "the ending plays to its end at real speed");
+                Debug.Log($"[Endings] {(cero ? "Cero" : "Kael")} at real speed: {frame} s, stages {string.Join(" ", ending.Stages)}");
+                yield return new ExitPlayMode();
+            }
         }
 
         // ------------------------------------------------------------------ testing aid: start at any act (temporary)

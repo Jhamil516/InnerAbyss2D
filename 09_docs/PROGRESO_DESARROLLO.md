@@ -665,3 +665,18 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación.** Tag `recovery/pre-npc-rigs`. Informe: `09_docs/INFORME_NPC_ARTICULADOS_2026-12-05.md`; capturas: `09_docs/review_captures/npc_rigs_2026-12-05/`.
 - **Pruebas.** `InnerAbyssNpcRigTests` (2 tests, comprobaciones 1–24) en verde. Regresión de los Actos I–III: 29/30. El fallo es el test del mapa, que solo falla sin gráficos, igual que con el código anterior.
 - **Pendiente.** Revisión humana en movimiento. Los defectos de arte que señalaba Codex siguen sin repintar: codos y rodillas de Daren, velos de Sira y silueta compartida de los ciudadanos.
+
+### 2026-12-06 — Finales rediseñados: ilustraciones de tinta de Codex
+- **Cambio.** Las 15 escenas de `Final_Endings_Redesign` (C1–C7, K1–K8) sustituyen las láminas anime de los dos finales. Cada lámina anterior pasa a ser un encuadre lento (foco y zoom) sobre la escena de su etapa, con la misma duración, rótulos y sonidos.
+- **Sin cambios.** Historia, diálogos, D2, duelos, guardado, desbloqueo, «Revive la decisión», omisión y música.
+- **Mejoras de presentación:**
+  - fundido cruzado opaco (el mundo ya no se transparenta);
+  - reencuadre al cambiar el tamaño de pantalla;
+  - rótulos con contorno, y franja oscura solo bajo el texto;
+  - destellos y alarma roja sustituidos por fundidos a negro;
+  - primeros planos tomados de las propias escenas, con borde difuminado;
+  - C7 y K8 funden a negro antes del título.
+- **Técnico.** C4 trae una franja vacía de 122 px que se recorta técnicamente. Las láminas se importan en BC7 de alta calidad sin mipmaps. Las anteriores quedan como respaldo automático.
+- **Recuperación y documentación.** Tag `recovery/pre-endings-redesign`. Informe: `ACT4_CERO_ROUTE_REPORT.md` y `ACT4_KAEL_ROUTE_REPORT.md` (apartado del 06/12); capturas en `review_captures/endings_redesign_2026-12-06/`.
+- **Pruebas.** Acto IV, entrega, música y rendimiento: 19/19, incluido el test nuevo a velocidad real.
+- **Pendiente.** Revisión humana con sonido. Las partes jugables del final siguen en la arena roja.

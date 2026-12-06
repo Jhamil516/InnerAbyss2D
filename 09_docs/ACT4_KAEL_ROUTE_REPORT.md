@@ -177,3 +177,21 @@ Los tests no sustituyen una partida: recorren la huida con teletransportes y ace
   - Las repisas anchas usan `plat_long` en lugar del bulbo `plat_bud` estirado.
 - **Duelo.** `DuelRival2D.MaxHealth` pasa de 28 a 48. «PROBAR UN ACTO» da las cápsulas de vida y energía de los actos anteriores y completa sus objetivos.
 - **Test a pie con mando virtual:** `Act4_KaelEscape_ClimbsOnFoot_B_And_F1Top_WakeF2`. Detalle en `PROGRESO_DESARROLLO.md` (bitácora del 01/12).
+
+## Rediseño visual de los finales (2026-12-06)
+Las 15 ilustraciones de Codex sustituyen a las láminas anime en los dos finales. El detalle común está en `ACT4_CERO_ROUTE_REPORT.md`, apartado «Rediseño visual de los dos finales».
+
+**Ruta de Kael (K1–K8):**
+
+| Etapa | Planos |
+|---|---|
+| K1 | Su brazo detenido |
+| K2 | Rostros, los dos, la mano tendida y el contacto; el recuerdo de la mano como primer plano difuminado |
+| K3 | Las manos, Cero deshaciéndose y Kael |
+| K4 | Rostro y pecho como primeros planos; la mano cerrándose sobre la espada |
+| K5 | El núcleo, la espada clavada, el hilo cian y la entrega, con fundido a negro en lugar de destello |
+| K6 | Siete encuadres de K6 con sus siete rótulos, de las cicatrices al brote |
+| K7 | Pasillo, mesa con el rótulo, los científicos y el tejido tras el cristal |
+| K8 | Acercamiento lento y frío a la cápsula de la muestra nueva; fundido a negro y título |
+
+Se conservan los latidos y la música del epílogo. Pruebas: 19/19 (los finales en orden, omitidos y a velocidad real).

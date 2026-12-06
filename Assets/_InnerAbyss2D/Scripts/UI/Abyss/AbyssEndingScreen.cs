@@ -26,10 +26,20 @@ namespace InnerAbyss2D.UI
             public Vector2 pan0, pan1;            // offset in reference pixels
             public float fit;                     // > 0: a centred illustration of this height (px) instead of covering the screen
             public float rot;                     // degrees
+            public bool framed;                   // a camera on the illustration: focus + zoom (see Frame)
+            public Vector2 focus0, focus1;        // point of the picture at the centre of the screen (0..1, origin bottom-left)
             public static ShotLayer Cover(Sprite s, Color tint, float scale0 = 1.04f, float scale1 = 1.12f, Vector2 pan0 = default, Vector2 pan1 = default)
                 => new ShotLayer { sprite = s, tint = tint, scale0 = scale0, scale1 = scale1, pan0 = pan0, pan1 = pan1 };
             public static ShotLayer Fit(Sprite s, Color tint, float height, float scale0 = 1f, float scale1 = 1.06f)
                 => new ShotLayer { sprite = s, tint = tint, scale0 = scale0, scale1 = scale1, fit = height };
+
+            /// <summary>
+            /// A camera on a cinematic plate: the picture covers the screen (aspect kept, never stretched) and travels from
+            /// <paramref name="focus0"/> at <paramref name="zoom0"/> to <paramref name="focus1"/> at <paramref name="zoom1"/>
+            /// (zoom 1 = the whole picture). The focus is clamped on the real screen so an edge of the picture never shows.
+            /// </summary>
+            public static ShotLayer Frame(Sprite s, Color tint, Vector2 focus0, float zoom0, Vector2 focus1, float zoom1)
+                => new ShotLayer { sprite = s, tint = tint, scale0 = Mathf.Max(1f, zoom0), scale1 = Mathf.Max(1f, zoom1), framed = true, focus0 = focus0, focus1 = focus1 };
         }
 
         private sealed class ShotGroup
@@ -38,6 +48,7 @@ namespace InnerAbyss2D.UI
             public CanvasGroup group;
             public readonly Image[] images = new Image[3];
             public ShotLayer[] layers = new ShotLayer[0];
+            public float u;                       // progress of its camera (kept to re-place it when the screen changes size)
         }
 
         private ShotGroup shotA, shotB, shotFront;
@@ -83,6 +94,8 @@ namespace InnerAbyss2D.UI
             shade.raycastTarget = false;
             caption = AbyssTheme.TextAt("Caption", transform, string.Empty, 32, false, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 120), new Vector2(1500, 140), TextAlignmentOptions.Center, AbyssTheme.Ivory);
             caption.textWrappingMode = TextWrappingModes.Normal;
+            caption.outlineWidth = .14f;                         // reads over the pale streets as over the dark organism
+            caption.outlineColor = new Color32(8, 6, 8, 190);
             caption.alpha = 0f;
             title = AbyssTheme.TextAt("Title", transform, string.Empty, 64, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 120), new Vector2(1600, 90), TextAlignmentOptions.Center);
             title.outlineWidth = .12f;
@@ -121,9 +134,14 @@ namespace InnerAbyss2D.UI
         /// A shot of the montage: up to three layers (each with its own scale and pan over <paramref name="seconds"/>: parallax),
         /// cross-faded from the previous shot; optional particles ("embers", "petals", "ash", "spores") and an alarm pulse.
         /// </summary>
+        /// <summary>The picture of every shot shown so far (sprite name, or texture name), oldest first.</summary>
+        public readonly System.Collections.Generic.List<string> ShotHistory = new System.Collections.Generic.List<string>();
+
         public void Shot(ShotLayer[] layers, string text, float seconds, string particles = null, bool alarmOn = false, float fade = 1.4f)
         {
             ShotsShown++;
+            var first = layers != null && layers.Length > 0 ? layers[0].sprite : null;
+            if (first != null) ShotHistory.Add(!string.IsNullOrEmpty(first.name) ? first.name : first.texture != null ? first.texture.name : string.Empty);
             var back = shotFront == shotA ? shotB : shotA;
             back.layers = layers ?? new ShotLayer[0];
             for (int i = 0; i < back.images.Length; i++)
@@ -157,8 +175,16 @@ namespace InnerAbyss2D.UI
 
         private float shotFade = 1.4f;
 
+        // the screen changed size (window, resolution, a capture): the plates are framed again for it, never stretched
+        private void OnRectTransformDimensionsChange()
+        {
+            foreach (var g in new[] { shotA, shotB })
+                if (g != null && g.layers.Length > 0) PlaceShot(g, g.u);
+        }
+
         private void PlaceShot(ShotGroup g, float u)
         {
+            g.u = u;
             var rect = ((RectTransform)transform).rect;
             float W = Mathf.Max(1f, rect.width), H = Mathf.Max(1f, rect.height);
             float e = u * u * (3f - 2f * u);
@@ -170,8 +196,17 @@ namespace InnerAbyss2D.UI
                 float aspect = L.sprite.rect.width / Mathf.Max(1f, L.sprite.rect.height);
                 Vector2 size = L.fit > 0f ? new Vector2(L.fit * aspect, L.fit) : (W / H > aspect ? new Vector2(W, W / aspect) : new Vector2(H * aspect, H));
                 rt.sizeDelta = size;
-                rt.localScale = Vector3.one * Mathf.Lerp(L.scale0 <= 0f ? 1f : L.scale0, L.scale1 <= 0f ? 1f : L.scale1, e);
-                rt.anchoredPosition = Vector2.Lerp(L.pan0, L.pan1, e);
+                float scale = Mathf.Lerp(L.scale0 <= 0f ? 1f : L.scale0, L.scale1 <= 0f ? 1f : L.scale1, e);
+                rt.localScale = Vector3.one * scale;
+                if (L.framed)
+                {
+                    // the focused point to the centre, without ever uncovering the screen
+                    Vector2 shown = size * scale, f = Vector2.Lerp(L.focus0, L.focus1, e);
+                    Vector2 pan = new Vector2(-(f.x - .5f) * shown.x, -(f.y - .5f) * shown.y);
+                    Vector2 room = new Vector2(Mathf.Max(0f, (shown.x - W) * .5f), Mathf.Max(0f, (shown.y - H) * .5f));
+                    rt.anchoredPosition = new Vector2(Mathf.Clamp(pan.x, -room.x, room.x), Mathf.Clamp(pan.y, -room.y, room.y));
+                }
+                else rt.anchoredPosition = Vector2.Lerp(L.pan0, L.pan1, e);
                 rt.localRotation = Quaternion.Euler(0f, 0f, L.rot);
             }
         }
@@ -188,7 +223,10 @@ namespace InnerAbyss2D.UI
             foreach (var g in new[] { shotA, shotB })
             {
                 if (g == null) continue;
-                float target = g == shotFront ? 1f : 0f;
+                // a cross-fade never lets the world show through: the shot going out stays whole under the one coming in
+                // (drawn on top) until that one is whole; only then it goes. With no shot at all, both fade out.
+                bool covering = shotFront != null && g != shotFront && shotFront.group.alpha < .999f;
+                float target = g == shotFront ? 1f : covering ? g.group.alpha : 0f;
                 g.group.alpha = Mathf.MoveTowards(g.group.alpha, target, dt / shotFade);
             }
             if (shotFront != null)
@@ -333,6 +371,9 @@ namespace InnerAbyss2D.UI
             Fade(plateA, plateTargetA, dt * .7f);
             Fade(plateB, plateTargetB, dt * .7f);
             caption.alpha = Mathf.MoveTowards(caption.alpha, captionTarget, dt * 1.2f);
+            // the shade lies under a caption only: a picture without words keeps its whole frame
+            var sc = captionShade.color;
+            captionShade.color = new Color(sc.r, sc.g, sc.b, .5f * caption.alpha);
             title.alpha = Mathf.MoveTowards(title.alpha, titleTarget, dt * .5f);
             subtitle.alpha = Mathf.MoveTowards(subtitle.alpha, titleTarget, dt * .4f);
             UpdateShots(dt);

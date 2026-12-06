@@ -140,9 +140,69 @@ namespace InnerAbyss2D.Gameplay
             screen = ui != null ? ui.Ending : null;
             director.Lock("ending", true);
             BossAudio2D.SetCombatMusic(0);
+            redesign = RedesignAvailable;
             if (Route == CharacterId.Cero) yield return CeroEnding();
             else yield return KaelEnding();
             Finish();
+        }
+
+        // ------------------------------------------------------------------ the redesigned keyframes (Codex, 2026-12-06)
+        // One ink-and-wash keyframe per scene (Resources/Cinematics/Finales/C1..C7, K1..K8, copies of
+        // 09_docs/Final_Endings_Redesign) replaces the retired anime plates: each former plate becomes a slow camera set-up
+        // on the keyframe of its scene (a push in, a drift, a pull back), with the same length, caption and sound, so the
+        // scenes, the lines and the rhythm stay those of the guion. Brief flashes and saturated particles give way to fades
+        // to black and grey dust. The retired plates stay in Resources and come back by themselves if a keyframe is missing.
+        private const string Finales = "Cinematics/Finales/";
+        private static readonly string[] KeyNames = { "C1", "C2", "C3", "C4", "C5", "C6", "C7", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8" };
+        private static readonly Color Dimmed = new Color(.42f, .4f, .42f);
+        private bool redesign;
+
+        /// <summary>True when the fifteen redesigned keyframes are in the build.</summary>
+        public static bool RedesignAvailable
+        {
+            get
+            {
+                foreach (var n in KeyNames) if (Resources.Load<Texture2D>(Finales + n) == null) return false;
+                return true;
+            }
+        }
+
+        /// <summary>A keyframe (or a region of it, uv origin bottom-left) as a sprite named after its set-up.</summary>
+        private static Sprite Key(string name, string setup, Rect? uv = null)
+        {
+            var tex = Resources.Load<Texture2D>(Finales + name);
+            if (tex == null) return null;
+            Rect r = uv.HasValue ? new Rect(uv.Value.x * tex.width, uv.Value.y * tex.height, uv.Value.width * tex.width, uv.Value.height * tex.height)
+                                 : new Rect(0f, 0f, tex.width, tex.height);
+            var sprite = Sprite.Create(tex, r, new Vector2(.5f, .5f), 100f);
+            sprite.name = Finales + name + "_" + setup;
+            return sprite;
+        }
+
+        // the close-ups come from the scene itself: regions of the keyframes with a soft elliptical edge (Finales/Crops)
+        private static readonly Dictionary<string, string> KaelBusts = new Dictionary<string, string>
+        {
+            { "C1", "C1_kael" }, { "C1pair", "C1_pair" }, { "K1", "K1_kael" }, { "K3", "K3_kael" }, { "K4", "K4_face" }, { "K5", "K5_kael" },
+        };
+
+        private static Sprite Crop(string name)
+        {
+            var tex = Resources.Load<Texture2D>(Finales + "Crops/" + name);
+            if (tex == null) return null;
+            var sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
+            sprite.name = Finales + name;
+            return sprite;
+        }
+
+        /// <summary>A close-up of Kael: his painted expression, or (redesign) Kael as he is in the keyframe of the scene.</summary>
+        private Sprite KaelFace(string mood, string scene) => redesign && KaelBusts.TryGetValue(scene, out var c) ? Crop(c) : Face(mood);
+
+        /// <summary>One camera set-up on a keyframe: from focus0 at zoom0 to focus1 at zoom1 (zoom 1 = the whole picture).</summary>
+        private void Cam(string key, string setup, Vector2 focus0, float zoom0, Vector2 focus1, float zoom1, float seconds, string caption = null,
+                         string particles = null, bool alarm = false, float fade = 1.4f, Color? tint = null)
+        {
+            screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Frame(Key(key, setup), tint ?? Color.white, focus0, zoom0, focus1, zoom1) },
+                         caption, seconds / Speed, particles, alarm, fade);
         }
 
         // ------------------------------------------------------------------ «La creación» — seven scenes
@@ -155,7 +215,9 @@ namespace InnerAbyss2D.Gameplay
         private IEnumerator SayMood(params (string speaker, string text, string mood)[] lines)
         {
             var list = new DialogueLine2D[lines.Length];
-            for (int i = 0; i < lines.Length; i++) list[i] = new DialogueLine2D { speaker = lines[i].speaker, text = lines[i].text, mood = lines[i].mood };
+            // (redesign: no mood — the mood would bring the large painted close-up of the Act IV sheet over the ink keyframes;
+            // the dialogue box keeps Kael's own portrait and the lines are the same)
+            for (int i = 0; i < lines.Length; i++) list[i] = new DialogueLine2D { speaker = lines[i].speaker, text = lines[i].text, mood = redesign ? null : lines[i].mood };
             yield return CinematicScript2D.Run(list, Speed);
             cinema?.Letterbox(true, CinematicScript2D.SkipHint);
         }
@@ -183,7 +245,7 @@ namespace InnerAbyss2D.Gameplay
             yield return W(1.0f);
             KaelInjection2D.Ensure(kael)?.Surge();
             kaelAnim?.Hold("sword_raise", .12f);
-            cinema?.CloseUp(Face("perdida_control"), AbyssCinemaOverlay.Side.Right, 760f, false, 2.4f);
+            cinema?.CloseUp(KaelFace("perdida_control", "C1"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 760f, false, 2.4f);
             yield return W(.9f);
             ceroAnim?.Play("attack_fwd", .05f);
             BossAudio2D.Play(BossCue2D.Parry);
@@ -191,21 +253,23 @@ namespace InnerAbyss2D.Gameplay
             yield return W(.4f);
             kaelAnim?.Hold("kneel", .15f);
             KaelInjection2D.Ensure(kael)?.Calm();
-            cinema?.CloseUp(Face("arrepentimiento"), AbyssCinemaOverlay.Side.Right, 760f, false, 4f);
+            cinema?.CloseUp(KaelFace("arrepentimiento", "C1pair"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 760f, false, 4f);
             yield return W(1.4f);                                                 // a silence
             yield return SayMood(("Cero", "Basta, Kael. Ya terminó.", null), ("Kael", "Si pudiera... detener mi mano...", "dolor"), ("Cero", "Lo siento.", null));
             // Cero comes closer; the look between them; Kael tries to reach out, as in their first meeting
             cero.TryWarpTo(new Vector2(k.x + side * 1.3f, duel.FloorY + .1f));
             Frame(new Vector2(k.x + side * .6f, duel.FloorY + 1.7f), 3.8f, 1.6f);
-            cinema?.CloseUp(Face("ultima_mirada"), AbyssCinemaOverlay.Side.Right, 760f, false, 4f);
+            cinema?.CloseUp(KaelFace("ultima_mirada", "C1"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 760f, false, 4f);
             yield return W(2.2f);
             cinema?.Clear();
             kaelAnim?.Hold("offer_hand", .5f);
             screen?.Begin();
-            screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("kael_reach"), Color.white, 1.02f, 1.14f, new Vector2(60, 0), new Vector2(-60, 0)) }, null, 4f / Speed);
+            if (redesign) Cam("C1", "approach", V(.45f, .5f), 1.0f, V(.5f, .56f), 1.12f, 4f);         // Kael on his knees, Cero coming
+            else screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("kael_reach"), Color.white, 1.02f, 1.14f, new Vector2(60, 0), new Vector2(-60, 0)) }, null, 4f / Speed);
             yield return W(3.6f);
             screen?.ClearShots();
-            cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3f);    // the hand of the Act I
+            if (redesign) cinema?.CloseUp(Crop("C1_memory"), AbyssCinemaOverlay.Side.Center, 600f, true, 3f);   // the friend, as a memory
+            else cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3f);    // the hand of the Act I
             BossAudio2D.Play(BossCue2D.FriendshipPhrase);
             yield return W(2.6f);
             cinema?.Clear();
@@ -220,8 +284,8 @@ namespace InnerAbyss2D.Gameplay
             yield return W(.8f);
             screen?.Veil(0f, 1.4f);
             yield return Dissolve(kael, 3.0f, new Color(1f, .35f, .4f));
-            cinema?.CloseUp(Pose("pose_dissolve"), AbyssCinemaOverlay.Side.Center, 640f, false, 3f);
-            yield return W(2.4f);
+            if (!redesign) cinema?.CloseUp(Pose("pose_dissolve"), AbyssCinemaOverlay.Side.Center, 640f, false, 3f);
+            yield return W(2.4f);                                                 // (redesign: the dissolve itself, then silence)
             cinema?.Clear();
 
             // 2 · Las espadas hermanas — the second sword, both hilts, then her face
@@ -237,7 +301,8 @@ namespace InnerAbyss2D.Gameplay
             var hilts = SwordsPlate(cero, kael);
             if (screen != null && hilts.Length > 0) { screen.Veil(.82f, .8f); screen.Shot(hilts, null, 3.4f / Speed, null, false, .8f); }
             yield return W(3.0f);
-            screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_tear"), Color.white, 1.06f, 1.16f, new Vector2(-40, 0), new Vector2(40, 10)) }, null, 5f / Speed);
+            if (redesign) Cam("C2", "both_swords", V(.5f, .46f), 1.0f, V(.5f, .52f), 1.15f, 5f);   // alone, a sword in each hand
+            else screen?.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_tear"), Color.white, 1.06f, 1.16f, new Vector2(-40, 0), new Vector2(40, 10)) }, null, 5f / Speed);
             yield return W(4.6f);
             screen?.ClearShots();
             screen?.Veil(0f, 1.2f);
@@ -246,7 +311,8 @@ namespace InnerAbyss2D.Gameplay
 
             // 3 · La liberación de la infección — out of the dying organism, across the limits of the host
             Mark("C3");
-            if (screen != null)
+            if (screen != null && redesign) yield return RedesignC3();
+            else if (screen != null)
             {
                 screen.Veil(1f, 1.2f);
                 yield return W(1.2f);
@@ -270,7 +336,8 @@ namespace InnerAbyss2D.Gameplay
 
             // 4 · Los científicos — the laboratory before, the signals, the alarms, the fall of containment, abandonment
             Mark("C4");
-            if (screen != null)
+            if (screen != null && redesign) yield return RedesignC4();
+            else if (screen != null)
             {
                 yield return W(.6f);
                 screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("lab_hall"), Color.white, 1.02f, 1.1f, new Vector2(-60, 0), new Vector2(60, 0)) }, null, 4.4f / Speed);
@@ -298,7 +365,8 @@ namespace InnerAbyss2D.Gameplay
 
             // 5 · Las ciudades humanas — normal at first; then the organic structures; streets empty; collapse
             Mark("C5");
-            if (screen != null)
+            if (screen != null && redesign) yield return RedesignC5();
+            else if (screen != null)
             {
                 var living = Plate("city_living");
                 screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(living != null ? living : AbyssEndingScreen.HumanWorldPlate(3), Color.white, 1.02f, 1.1f, new Vector2(-50, 0), new Vector2(50, -10)) }, null, 4.2f / Speed);
@@ -320,7 +388,8 @@ namespace InnerAbyss2D.Gameplay
 
             // 6 · La caída del planeta — from the surface to orbit; the veins spread; the light turns crimson and dark
             Mark("C6");
-            if (screen != null)
+            if (screen != null && redesign) yield return RedesignC6();
+            else if (screen != null)
             {
                 screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("planet_veins"), Color.white, 1.18f, 1.0f) }, null, 5.6f / Speed);
                 yield return W(5.0f);
@@ -332,9 +401,16 @@ namespace InnerAbyss2D.Gameplay
 
             // 7 · Cero, el único superviviente — alone, both swords; the memory of the hand; no words; the camera pulls away
             Mark("C7");
+            if (screen != null && redesign)
+            {
+                yield return RedesignC7();
+                yield break;
+            }
             if (screen != null)
             {
-                screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_alone"), Color.white, 1.12f, 1.0f) }, null, 5f / Speed, "petals");
+                // a contemplative pull back from Cero, alone in the street with both swords: almost no motion
+                if (redesign) Cam("C7", "alone", V(.72f, .4f), 1.24f, V(.6f, .46f), 1.04f, 5f);
+                else screen.Shot(new[] { AbyssEndingScreen.ShotLayer.Cover(Plate("cero_alone"), Color.white, 1.12f, 1.0f) }, null, 5f / Speed, "petals");
                 yield return W(4.4f);
                 screen.ClearShots();
                 yield return W(1.0f);
@@ -343,9 +419,10 @@ namespace InnerAbyss2D.Gameplay
             Frame((Vector2)cero.transform.position + new Vector2(0f, 1.5f), 3.6f, .8f);
             ceroAnim?.Hold("look_hands", .5f);                                    // she looks at one of the swords
             yield return W(2.6f);
-            cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3.5f);   // Kael helping her up
+            if (redesign) cinema?.CloseUp(Key("C1", "memory", new Rect(.36f, .08f, .34f, .86f)), AbyssCinemaOverlay.Side.Center, 600f, true, 3.5f);   // the friend
+            else cinema?.CloseUp(Pose("pose_help_up"), AbyssCinemaOverlay.Side.Center, 600f, true, 3.5f);   // Kael helping her up
             yield return W(3.0f);
-            cinema?.CloseUp(Plate("kael_reach_light"), AbyssCinemaOverlay.Side.Center, 420f, true, 2.5f);
+            if (!redesign) cinema?.CloseUp(Plate("kael_reach_light"), AbyssCinemaOverlay.Side.Center, 420f, true, 2.5f);
             yield return W(2.2f);
             cinema?.Clear();
             yield return SayMood(("Cero", "...", null));                         // she tries to say something; there are no words
@@ -359,6 +436,103 @@ namespace InnerAbyss2D.Gameplay
             screen?.Veil(.86f, 2.4f);
             yield return W(2.2f);
             screen?.Title("LA CREACIÓN", "Cero sobrevive. Lo ha perdido todo.");
+            yield return W(3.4f);
+            cinema?.End();
+        }
+
+        private static Vector2 V(float x, float y) => new Vector2(x, y);
+
+        // 3 · out of the injured organism toward the human threshold (C3): the tunnel, Cero from behind, the door — darkness
+        private IEnumerator RedesignC3()
+        {
+            screen.Veil(1f, 1.2f);
+            yield return W(1.2f);
+            Cam("C3", "organism", V(.5f, .55f), 1.0f, V(.5f, .5f), 1.06f, 4.6f);
+            BossAudio2D.Play(BossCue2D.WallImpact);
+            yield return W(4.2f);
+            Cam("C3", "cero", V(.47f, .4f), 1.3f, V(.5f, .43f), 1.42f, 4.6f);
+            yield return W(4.2f);
+            Cam("C3", "threshold", V(.6f, .5f), 1.35f, V(.73f, .56f), 1.9f, 4.4f);
+            BossAudio2D.Play(BossCue2D.PhaseShift);
+            yield return W(3.8f);
+            // crossing the limit of the host: the door fills the frame and the light goes (no flash)
+            Cam("C3", "crossing", V(.73f, .56f), 1.9f, V(.73f, .56f), 2.6f, 1.6f, null, null, false, .3f, new Color(.8f, .8f, .8f));
+            yield return W(1.2f);
+            screen.Veil(1f, .6f);
+            yield return W(.9f);
+            screen.ClearShots();
+            yield return W(.4f);
+            screen.Veil(1f, .6f);
+        }
+
+        // 4 · the laboratory whose containment fails (C4): the hall, the tank, the broken glass, the signal, the door forced,
+        // the breach, the corridor abandoned
+        private IEnumerator RedesignC4()
+        {
+            yield return W(.6f);
+            Cam("C4", "hall", V(.42f, .52f), 1.0f, V(.55f, .5f), 1.06f, 4.4f);
+            yield return W(4.0f);
+            Cam("C4", "tank", V(.23f, .56f), 1.55f, V(.26f, .55f), 1.65f, 3.6f);
+            yield return W(3.2f);
+            Cam("C4", "glass", V(.12f, .68f), 1.8f, V(.14f, .66f), 1.92f, 3.6f);
+            yield return W(3.2f);
+            Cam("C4", "signal", V(.42f, .52f), 1.75f, V(.4f, .5f), 1.85f, 4f, "La señal ya no responde a la contención.");
+            BossAudio2D.Play(BossCue2D.Chime);
+            yield return W(3.8f);
+            Cam("C4", "door", V(.66f, .5f), 1.5f, V(.68f, .5f), 1.6f, 3.6f);       // (no red alarm pulse: the failure reads in the picture)
+            BossAudio2D.Play(BossCue2D.Swell);
+            yield return W(3.2f);
+            Cam("C4", "breach", V(.69f, .48f), 2.0f, V(.7f, .46f), 2.2f, 3.8f, "Ya no podemos contenerlo.");
+            BossCamera2D.Shake(.2f, 1f);
+            BossAudio2D.Play(BossCue2D.Burst);
+            yield return W(3.6f);
+            Cam("C4", "corridor", V(.84f, .46f), 1.4f, V(.9f, .45f), 1.6f, 4.4f, null, "ash", false, 1.4f, new Color(.85f, .85f, .9f));
+            yield return W(4.0f);
+            Cam("C4", "abandoned", V(.93f, .45f), 1.6f, V(.95f, .45f), 1.9f, 2.4f, null, "ash", false, 1.4f, new Color(.35f, .3f, .32f));
+            BossAudio2D.Play(BossCue2D.WallImpact);
+            yield return W(2.2f);
+        }
+
+        // 5 · the human city (C5): a street still recognisable, the tissue on its walls, the evacuated far end, then wide
+        private IEnumerator RedesignC5()
+        {
+            Cam("C5", "street", V(.5f, .5f), 1.0f, V(.54f, .5f), 1.05f, 4.2f);
+            yield return W(3.8f);
+            Cam("C5", "wall", V(.14f, .6f), 1.45f, V(.17f, .58f), 1.55f, 4.4f, null, "ash");
+            yield return W(4.0f);
+            Cam("C5", "far_end", V(.7f, .52f), 1.4f, V(.74f, .52f), 1.7f, 4.4f, null, "ash");
+            yield return W(4.0f);
+            Cam("C5", "pull_back", V(.62f, .46f), 1.25f, V(.5f, .5f), 1.0f, 6.4f, "Cero: «Quería ser aquello que los salvara.»", "ash");
+            yield return W(6.0f);
+        }
+
+        // 6 · the region (C6): close on a few foci of infection, pulling back to the coast and the city still standing, then dark
+        private IEnumerator RedesignC6()
+        {
+            Cam("C6", "foci", V(.48f, .55f), 1.9f, V(.5f, .53f), 1.4f, 5.6f);
+            yield return W(5.0f);
+            Cam("C6", "region", V(.5f, .53f), 1.4f, V(.5f, .5f), 1.0f, 6f);
+            yield return W(5.4f);
+            Cam("C6", "region_dim", V(.5f, .5f), 1.0f, V(.5f, .5f), 1.04f, 4f, null, null, false, 2.2f, Dimmed);
+            yield return W(3.6f);
+        }
+
+        // 7 · Cero, the only survivor (C7), on the keyframe to the end: almost still; the memory of the friend; she tries to say
+        // something and there are no words (her line, as her line of the C5); a distant green pulse; darkness; the title
+        private IEnumerator RedesignC7()
+        {
+            Cam("C7", "alone", V(.72f, .4f), 1.24f, V(.63f, .45f), 1.08f, 6f);
+            yield return W(5.4f);
+            Cam("C1", "memory", V(.55f, .52f), 1.5f, V(.55f, .52f), 1.56f, 3.6f, null, null, false, 1.8f, new Color(.74f, .76f, .84f));
+            yield return W(3.4f);
+            Cam("C7", "silence", V(.66f, .43f), 1.12f, V(.62f, .45f), 1.08f, 4.6f, "Cero: «...»", null, false, 1.8f);
+            yield return W(4.4f);
+            Cam("C7", "distance", V(.6f, .46f), 1.08f, V(.5f, .5f), 1.0f, 7f, null, null, false, 2.4f, new Color(.86f, .95f, .86f));   // a faint green pulse
+            yield return W(5.4f);
+            screen.Veil(1f, .2f);                                                    // black under the picture, which then goes
+            screen.ClearShots();
+            yield return W(2.4f);
+            screen.Title("LA CREACIÓN", "Cero sobrevive. Lo ha perdido todo.");
             yield return W(3.4f);
             cinema?.End();
         }
@@ -424,10 +598,11 @@ namespace InnerAbyss2D.Gameplay
             Mark("K1");
             yield return W(1.2f);
             injection?.Seize(3.6f, "resist_arm");
-            cinema?.CloseUp(Face("perdida_control"), AbyssCinemaOverlay.Side.Right, 760f, false, 2.6f);
+            cinema?.CloseUp(KaelFace("perdida_control", "K1"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 760f, false, 2.6f);
             yield return W(1.8f);
             cinema?.Clear();
-            Shot("kael_resist", 3.0f);
+            if (redesign) Cam("K1", "arm", V(.6f, .55f), 1.0f, V(.7f, .62f), 1.3f, 3.0f);           // he holds back his own arm
+            else Shot("kael_resist", 3.0f);
             yield return W(2.8f);
             screen?.ClearShots();
             injection?.Regain();
@@ -445,19 +620,20 @@ namespace InnerAbyss2D.Gameplay
             Mark("K2");
             kael.TryWarpTo(new Vector2(c.x + side * 1.15f, duel.FloorY + .1f));
             kaelAnim?.Hold("reach_down", .4f);
-            Shot("k2_faces", 3.6f);
+            if (redesign) Cam("K2", "faces", V(.42f, .6f), 1.25f, V(.46f, .6f), 1.35f, 3.6f); else Shot("k2_faces", 3.6f);
             yield return W(3.2f);
-            Shot("k2_hold", 3.6f);
+            if (redesign) Cam("K2", "both", V(.5f, .5f), 1.0f, V(.5f, .52f), 1.06f, 3.6f); else Shot("k2_hold", 3.6f);
             yield return W(3.2f);
             screen?.ClearShots();
-            cinema?.CloseUp(Cyc("k2_memory_reach"), AbyssCinemaOverlay.Side.Center, 640f, true, 3.4f);   // the Act I: a hand to get up
+            if (redesign) cinema?.CloseUp(Crop("K2_hands"), AbyssCinemaOverlay.Side.Center, 420f, true, 3.4f);   // the hand of the Act I, again
+            else cinema?.CloseUp(Cyc("k2_memory_reach"), AbyssCinemaOverlay.Side.Center, 640f, true, 3.4f);   // the Act I: a hand to get up
             yield return W(3.0f);
             cinema?.Clear();
             yield return SayMood(("Cero", "¿Cuidarás de ellos?", null), ("Kael", "Mientras me quede fuerza.", "tristeza"));
             kaelAnim?.Hold("hand_suspended", .5f);
-            Shot("k2_last_gesture", 4.2f, null, null, 1.02f, 1.1f, 20f);
+            if (redesign) Cam("K2", "reach", V(.45f, .53f), 1.6f, V(.45f, .53f), 1.75f, 4.2f); else Shot("k2_last_gesture", 4.2f, null, null, 1.02f, 1.1f, 20f);
             yield return W(3.8f);
-            Shot("k2_hands", 3.4f);
+            if (redesign) Cam("K2", "touch", V(.45f, .52f), 2.2f, V(.45f, .52f), 2.35f, 3.4f); else Shot("k2_hands", 3.4f);
             yield return W(3.0f);
             screen?.ClearShots();
             yield return SayMood(("Cero", "Entonces... supongo que no estaré tan lejos.", null));
@@ -466,15 +642,15 @@ namespace InnerAbyss2D.Gameplay
             Mark("K3");
             BossAudio2D.SetCombatMusic(0);
             yield return FadeAway(cero, kaelAnim);
-            Shot("k3_hands_part", 3.4f);
+            if (redesign) Cam("K3", "hands", V(.45f, .52f), 2.0f, V(.44f, .52f), 2.15f, 3.4f); else Shot("k3_hands_part", 3.4f);
             yield return W(3.0f);
             screen?.ClearShots();
             kaelAnim?.Hold("hand_suspended", .4f);
             Frame(new Vector2(kael.transform.position.x, duel.FloorY + 1.8f), 4.4f, 2.4f);
             yield return W(2.6f);                                                    // silence
-            Shot("k3_alone", 4.2f, null, "petals", 1.02f, 1.12f, 20f);
+            if (redesign) Cam("K3", "fading", V(.28f, .46f), 1.35f, V(.45f, .5f), 1.05f, 4.2f); else Shot("k3_alone", 4.2f, null, "petals", 1.02f, 1.12f, 20f);
             yield return W(3.8f);
-            Shot("k3_tear", 3.6f);
+            if (redesign) Cam("K3", "kael", V(.66f, .7f), 1.9f, V(.66f, .7f), 2.0f, 3.6f); else Shot("k3_tear", 3.6f);
             yield return W(3.2f);
             screen?.ClearShots();
 
@@ -482,20 +658,23 @@ namespace InnerAbyss2D.Gameplay
             Mark("K4");
             injection?.ChestPulse();
             injection?.Seize(2.8f, "clutch_chest");
-            cinema?.CloseUp(Face("ira_contenida"), AbyssCinemaOverlay.Side.Right, 760f, false, 2.4f);
+            cinema?.CloseUp(KaelFace("ira_contenida", "K4"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 760f, false, 2.4f);
             yield return W(2.4f);
             injection?.ChestPulse();
             yield return W(.8f);
             injection?.Regain();
             injection?.Calm();
-            cinema?.CloseUp(Cyc("k4_resolve"), AbyssCinemaOverlay.Side.Right, 640f, false, 2.6f);
+            if (redesign) cinema?.CloseUp(Crop("K4_face"), AbyssCinemaOverlay.Side.Right, 620f, false, 2.6f);
+            else cinema?.CloseUp(Cyc("k4_resolve"), AbyssCinemaOverlay.Side.Right, 640f, false, 2.6f);
             yield return W(2.2f);
             cinema?.Clear();
-            Shot("k4_core", 3.6f);                                                   // the core of his energy
+            if (redesign) Cam("K4", "grip", V(.5f, .36f), 1.6f, V(.48f, .33f), 1.75f, 3.6f);     // his hand closes on the sword
+            else Shot("k4_core", 3.6f);                                                   // the core of his energy
             yield return W(3.2f);
             screen?.ClearShots();
             kael.FaceDirection(c.x > kael.transform.position.x ? 1 : -1);           // where Cero was
-            cinema?.CloseUp(Cyc("k4_serene"), AbyssCinemaOverlay.Side.Left, 620f, false, 2.8f);
+            if (redesign) cinema?.CloseUp(Crop("K4_chest"), AbyssCinemaOverlay.Side.Left, 560f, false, 2.8f);   // the mandate, held down
+            else cinema?.CloseUp(Cyc("k4_serene"), AbyssCinemaOverlay.Side.Left, 620f, false, 2.8f);
             yield return W(2.4f);
             cinema?.Clear();
             kaelAnim?.Hold("rise_slow", .3f);
@@ -508,7 +687,7 @@ namespace InnerAbyss2D.Gameplay
             // 5 · El sacrificio — to the centre of the Núcleo; the sword driven in; all the containment, given
             Mark("K5");
             Vector2 heart = new Vector2((duel.MinX + duel.MaxX) * .5f, duel.FloorY);
-            Shot("k5_nucleus", 3.2f);
+            if (redesign) Cam("K5", "core", V(.64f, .42f), 1.4f, V(.6f, .4f), 1.55f, 3.2f); else Shot("k5_nucleus", 3.2f);
             yield return W(1.0f);
             kael.TryWarpTo(heart + Vector2.up * .1f);
             kael.FaceDirection(1);
@@ -528,7 +707,7 @@ namespace InnerAbyss2D.Gameplay
                 BossAudio2D.Play(BossCue2D.Swell);
                 yield return W(.8f);
             }
-            cinema?.CloseUp(Face("dolor"), AbyssCinemaOverlay.Side.Right, 700f, false, 2.0f);
+            cinema?.CloseUp(KaelFace("dolor", "K5"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 700f, false, 2.0f);
             BossCamera2D.Shake(.1f, 1.6f);
             yield return W(1.8f);
             cinema?.Clear();
@@ -541,15 +720,16 @@ namespace InnerAbyss2D.Gameplay
                 BossVfx2D.Ring(heart + Vector2.up * (1f + i * .9f), CyanTone, 4f + i * 3.2f, 1.2f, false);   // the barriers expand
                 yield return W(.35f);
             }
-            Shot("k5_dome", 3.4f, null, "spores");
+            if (redesign) Cam("K5", "sword", V(.57f, .45f), 1.8f, V(.57f, .43f), 1.95f, 3.4f); else Shot("k5_dome", 3.4f, null, "spores");
             yield return W(3.0f);
-            Shot("k5_storm", 2.8f);
+            if (redesign) Cam("K5", "thread", V(.66f, .5f), 1.6f, V(.7f, .52f), 1.7f, 2.8f); else Shot("k5_storm", 2.8f);
             yield return W(2.4f);
             screen?.ClearShots();
             yield return ContainmentRelease(kael, 4.2f);                              // he is given to it, entirely
-            Shot("k5_dissolve", 3.4f, null, "spores");
+            if (redesign) Cam("K5", "given", V(.5f, .55f), 1.5f, V(.5f, .5f), 1.2f, 3.4f, null, null, false, 1.4f, new Color(.7f, .68f, .68f));
+            else Shot("k5_dissolve", 3.4f, null, "spores");
             yield return W(3.0f);
-            screen?.Veil(1f, .6f, true);
+            screen?.Veil(1f, .6f, !redesign);                                        // (redesign: a fade to black, no flash)
             yield return W(.8f);
             screen?.Veil(1f, 0f);
             screen?.ClearShots();
@@ -557,37 +737,61 @@ namespace InnerAbyss2D.Gameplay
 
             // 6 · El organismo se recupera — slowly, not perfectly: it survives and begins to heal
             Mark("K6");
-            screen?.Veil(0f, 1.4f);
-            Shot("k5_purify_wide", 4.4f, "La energía de contención recorre el organismo.");
-            yield return W(4.0f);
-            Shot("World/Layers/distant_heart", 4.6f, "El núcleo vuelve a latir a un ritmo estable.");
-            yield return W(4.2f);
-            Shot("World/Layers/far_organs", 4.6f, "Los corredores del Mar Carmesí, del Bosque y de la Ciudad se iluminan, débilmente.");
-            yield return W(4.2f);
-            Shot("k6_heart_dawn", 4.6f, "El Bosque Respirante vuelve a respirar.", "spores");
-            yield return W(4.2f);
-            Shot("Npcs/Village/far_terraces", 4.6f, "En la Aldea del Flujo, algo podría volver a crecer.");
-            yield return W(4.2f);
-            Shot("k6_lily", 3.8f, null, "petals");
-            yield return W(3.4f);
-            Shot("k6_bloom", 3.8f);
-            yield return W(3.4f);
+            if (!redesign) screen?.Veil(0f, 1.4f);                                   // (redesign: the montage stays on black, the world never shows)
+            if (redesign)
+            {
+                // the organism goes on, scarred: seven set-ups on the keyframe K6 under the narration of the places
+                Cam("K6", "thread", V(.55f, .6f), 1.4f, V(.6f, .58f), 1.5f, 4.4f, "La energía de contención recorre el organismo.");
+                yield return W(4.0f);
+                Cam("K6", "beat", V(.75f, .55f), 1.3f, V(.75f, .55f), 1.4f, 4.6f, "El núcleo vuelve a latir a un ritmo estable.");
+                yield return W(4.2f);
+                Cam("K6", "corridors", V(.16f, .56f), 1.5f, V(.2f, .52f), 1.6f, 4.6f, "Los corredores del Mar Carmesí, del Bosque y de la Ciudad se iluminan, débilmente.");
+                yield return W(4.2f);
+                Cam("K6", "breath", V(.26f, .7f), 1.4f, V(.3f, .68f), 1.5f, 4.6f, "El Bosque Respirante vuelve a respirar.");
+                yield return W(4.2f);
+                Cam("K6", "ground", V(.48f, .32f), 1.5f, V(.56f, .32f), 1.65f, 4.6f, "En la Aldea del Flujo, algo podría volver a crecer.");
+                yield return W(4.2f);
+                Cam("K6", "sprout", V(.63f, .3f), 2.4f, V(.63f, .3f), 2.6f, 3.8f);             // a small shoot among the scars
+                yield return W(3.4f);
+                Cam("K6", "scarred", V(.6f, .4f), 1.3f, V(.5f, .5f), 1.0f, 3.8f);
+                yield return W(3.4f);
+            }
+            else
+            {
+                Shot("k5_purify_wide", 4.4f, "La energía de contención recorre el organismo.");
+                yield return W(4.0f);
+                Shot("World/Layers/distant_heart", 4.6f, "El núcleo vuelve a latir a un ritmo estable.");
+                yield return W(4.2f);
+                Shot("World/Layers/far_organs", 4.6f, "Los corredores del Mar Carmesí, del Bosque y de la Ciudad se iluminan, débilmente.");
+                yield return W(4.2f);
+                Shot("k6_heart_dawn", 4.6f, "El Bosque Respirante vuelve a respirar.", "spores");
+                yield return W(4.2f);
+                Shot("Npcs/Village/far_terraces", 4.6f, "En la Aldea del Flujo, algo podría volver a crecer.");
+                yield return W(4.2f);
+                Shot("k6_lily", 3.8f, null, "petals");
+                yield return W(3.4f);
+                Shot("k6_bloom", 3.8f);
+                yield return W(3.4f);
+            }
 
             // 7 · Los científicos — the organism survived; the research does not stop
             Mark("K7");
-            Shot("k7_lab_exterior", 4.2f);
+            if (redesign) Cam("K7", "hall", V(.5f, .5f), 1.0f, V(.46f, .5f), 1.06f, 4.2f); else Shot("k7_lab_exterior", 4.2f);
             yield return W(3.8f);
-            Shot("k7_monitors", 4.4f, "Lejos, alguien examina los datos de un nuevo experimento.");
+            if (redesign) Cam("K7", "desk", V(.1f, .48f), 1.7f, V(.12f, .47f), 1.8f, 4.4f, "Lejos, alguien examina los datos de un nuevo experimento.");
+            else Shot("k7_monitors", 4.4f, "Lejos, alguien examina los datos de un nuevo experimento.");
             yield return W(4.0f);
-            Shot("k7_scientist", 3.8f);
+            if (redesign) Cam("K7", "scientists", V(.4f, .52f), 1.9f, V(.41f, .52f), 2.0f, 3.8f); else Shot("k7_scientist", 3.8f);
             yield return W(3.4f);
-            Shot("k7_capsule_room", 4.2f);
+            if (redesign) Cam("K7", "tissue", V(.22f, .66f), 1.6f, V(.3f, .64f), 1.7f, 4.2f); else Shot("k7_capsule_room", 4.2f);
             yield return W(3.8f);
 
             // 8 · El ciclo continúa — the new capsule; a heartbeat like the first of the Act I; darkness; the title
             Mark("K8");
             var core = AbyssTheme.Sprite("orb_energy");
-            screen?.Shot(new[]
+            // redesign: a cold, slow approach from the laboratory to the capsule of the new, non-humanoid sample
+            if (redesign) Cam("K8", "capsule", V(.4f, .5f), 1.0f, V(.15f, .42f), 1.55f, 9f, null, null, false, 2.2f);
+            else screen?.Shot(new[]
             {
                 AbyssEndingScreen.ShotLayer.Cover(Cyc("k8_capsule"), Color.white, 1.0f, 1.32f),
                 AbyssEndingScreen.ShotLayer.Fit(core, new Color(.7f, 1f, .95f, .9f), 70f, .8f, 1.4f),
@@ -598,7 +802,8 @@ namespace InnerAbyss2D.Gameplay
                 BossAudio2D.Play(BossCue2D.Heartbeat);
             }
             yield return W(1.6f);
-            screen?.Veil(1f, 2.4f);
+            screen?.Veil(1f, redesign ? .2f : 2.4f);
+            if (redesign) screen?.ClearShots();                                       // the capsule goes to black before the title
             yield return W(2.6f);
             screen?.ClearShots();
             cinema?.End();
@@ -653,7 +858,7 @@ namespace InnerAbyss2D.Gameplay
             }
             // 4 · Kael tries to hold it
             kaelAnim?.Hold("reach_down", .3f);
-            cinema?.CloseUp(Face("dolor"), AbyssCinemaOverlay.Side.Right, 700f, false, 2.2f);
+            cinema?.CloseUp(KaelFace("dolor", "K3"), AbyssCinemaOverlay.Side.Right, redesign ? 620f : 700f, false, 2.2f);
             yield return W(1.8f);
             cinema?.Clear();
             // 5 · the particles rise slowly  6 · nothing is left: the body thins into strands, like tissue letting go

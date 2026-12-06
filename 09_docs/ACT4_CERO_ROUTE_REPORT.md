@@ -136,3 +136,98 @@ Las capturas del epílogo se tomaron con el final acelerado ×4–5: algunas mue
 - Las capturas de la huida se toman con teletransportes del test, y a veces no muestran el frente.
 - El aviso «SEÑAL INMUNE DETECTADA» que aparece en algunas capturas es un artefacto conocido de los tests (el generador de oleadas del Acto I).
 - `PROBAR UN ACTO` sigue siendo una ayuda temporal.
+
+## Rediseño visual de los dos finales (2026-12-06)
+**Fuente:** `09_docs/Final_Endings_Redesign/` de Codex: 15 escenas de tinta y aguada desaturada, 1672×941. Los originales no se modificaron.
+**Recuperación:** tag `recovery/pre-endings-redesign` (07f07fa).
+**Alcance:** solo la presentación. Este apartado sirve para las dos rutas; el informe de Kael remite aquí.
+
+**Qué no cambió:**
+- la historia, los diálogos y el orden de las etapas (C1–C7, K1–K8);
+- la elección D2, los duelos y sus 48 PV;
+- el guardado, el desbloqueo y el registro del final;
+- «Revive la decisión» y la omisión de la cinemática;
+- la música: la eligen las marcas de etapa, que no cambiaron.
+
+### Importación
+- **Copias en `Resources/Cinematics/Finales/`**, generadas por `.claude/skills/cutout-animation/tools/prepare_ending_plates.py`:
+  - se recorta 1 fila para que las medidas sean múltiplos de 4 (1672×940) y así puedan comprimirse;
+  - **C4 traía una franja lisa de 122 px abajo, sin imagen:** se conservan las 816 filas con dibujo.
+- **Recortes con borde elíptico suave** (`Finales/Crops/`, 9 recortes) para los primeros planos.
+- **Importación** (`Editor/Tools/EndingPlateImportRules.cs`):
+  - BC7 de alta calidad, resolución completa (máx. 2048) y sin mipmaps;
+  - filtro bilineal;
+  - alfa solo en los recortes.
+- **Carga:** bajo demanda, como antes.
+- **Respaldo:** las láminas anteriores (`LaCreacion/`, `ElCiclo/`, `Kael/pose_*`) siguen en Resources. `FinalEnding2D.RedesignAvailable` vuelve a ellas solo si falta alguna escena nueva.
+
+### Montaje
+- **Encuadre:** cada lámina anterior pasa a ser un encuadre lento sobre la escena nueva de su etapa, con la misma duración, rótulo y sonido. `AbyssEndingScreen.ShotLayer.Frame` define foco y zoom.
+- **Proporción:** la imagen siempre cubre la pantalla con su proporción. El foco se limita sobre el tamaño real para no mostrar nunca un borde, y se reencuadra si la pantalla cambia de tamaño (ventana, resolución).
+- **Planos:**
+  - Cero: C1 1, C2 1 (además del plano de las empuñaduras), C3 4, C4 8, C5 4, C6 3, C7 4.
+  - Kael: K1 1, K2 4, K3 3, K4 1, K5 4, K6 7, K7 4, K8 1.
+- **Movimientos:**
+  - acercamientos de 1,0 a 1,1–1,3 en planos abiertos;
+  - detalles a 1,5–2,6: el cristal roto, la puerta forzada, las manos, el brote;
+  - alejamientos en C5, C6 y C7.
+  - En C6 el plano parte de los focos de infección y se aleja hasta mostrar la región con la costa y la ciudad aún en pie; después se oscurece.
+- **Fundidos:**
+  - **Fundido cruzado opaco** (mejora general de `AbyssEndingScreen`): la lámina que sale queda entera bajo la que entra hasta que esta termina de aparecer. Antes, a mitad de fundido, se veía el mundo rojo a través de las dos.
+  - Los destellos blancos (C3, K5) pasan a fundidos a negro.
+  - En C4 se quita el pulso rojo de alarma.
+  - Las partículas de colores (brasas, esporas verdes, pétalos) se cambian por polvo gris o desaparecen.
+  - En K6 el montaje queda sobre negro.
+- **Cierre de C7:** permanece sobre la ilustración hasta el final, sin volver a la arena:
+  1. Cero solo, casi inmóvil;
+  2. el recuerdo de Kael (C1 en gris azulado);
+  3. su línea «...», en la misma forma que su línea de C5 («Cero: «...»»);
+  4. un tenue pulso verde;
+  5. fundido a negro y título.
+- **Cierre de K8:** la cápsula también funde a negro antes del título. Antes el título aparecía sobre la imagen aún visible.
+- **Primeros planos:** en ambos finales usan regiones de las escenas nuevas con borde difuminado, en lugar de la hoja de expresiones de Kael y las poses pintadas.
+  - Las líneas de los finales se dicen sin `mood`, para que no aparezca el primer plano grande de estilo anime.
+  - El cuadro de diálogo conserva el retrato normal de Kael y los textos no cambian.
+- **K6:** sus siete rótulos se muestran sobre siete encuadres de K6. Los fondos del juego que se usaron en una primera prueba (`far_organs`, `far_terraces`) se descartaron por su rosa saturado.
+
+### Rótulos
+- **Legibilidad:** el texto lleva un contorno oscuro suave, y la franja translúcida solo aparece bajo un rótulo, de modo que una imagen sin texto se ve entera.
+- **Comprobado** en capturas sobre el laboratorio claro y la calle gris: se leen y no tapan rostros, manos ni espadas.
+- **Textos:** no se reescribió ninguno.
+
+### Revisión artística de las 15 escenas
+- **Coherencia:**
+  - Las 15 comparten tinta, tramado y paleta apagada.
+  - C5 y C7 son la misma calle (C7 añade a Cero).
+  - C1–C3 y K1–K6 comparten el santuario.
+- **Identidad:** Cero es esbelto, marfil y oliva; Kael es más corpulento, marfil y óxido. Ninguno parece una persona de anime.
+- **C6:** se lee como **focos localizados** en el río y las carreteras, con la mayor parte de la ciudad intacta. No es una invasión total ni contradice la progresión (calle parcialmente afectada → región con focos). La curvatura del horizonte sugiere gran altitud, pero sin el planeta rojo anterior. **Aprobada** con esa observación.
+- **K8:** la muestra nueva es una criatura serpentiforme, no humanoide, claramente distinta de Cero.
+- **Defectos señalados:**
+  - la franja de C4 (resuelta con un recorte técnico);
+  - en K1 la hoja de la espada de Kael es más pálida que en K2–K4;
+  - en K7 los científicos son pequeños (se resuelve con el encuadre a 1,9).
+- **Texto incrustado:** no se ve.
+
+### Pruebas (Unity 6000.5.5f1, batchmode con Play Mode)
+- **Batería del Acto IV y regresión:** 19/19, en 4 clases:
+  - `InnerAbyssAct4Tests` (13): rutas, D2, duelos, los dos finales completos y omitidos, y «Revive la decisión»;
+  - `InnerAbyssDeliveryTests` (3), con el flujo de guardado;
+  - `InnerAbyssMusicTests` (2);
+  - `InnerAbyssPerformanceTests` (1).
+- **Comprobaciones nuevas en los tests de final:** las escenas C1–C7 y K1–K8 se muestran en orden y no aparece ninguna lámina ni primer plano retirados.
+- **Test nuevo `Act4_Endings_RealTimeSequence`:** ambos finales a velocidad real (Cero 136 s, Kael 153 s), con un fotograma por segundo.
+
+### Capturas
+`09_docs/review_captures/endings_redesign_2026-12-06/` reúne capturas reales de la cámara del juego a 1280×720, con la interfaz:
+- **Las 15 escenas:** `C1…C7_gameview`, `K1…K8_gameview`.
+- **Momentos concretos:** primer plano en C1, rótulos de C4 y C5, «...» y título de C7, y la cápsula y el título de K8.
+- **Secuencias a velocidad real:** `secuencia_tiempo_real_cero/kael` (un fotograma cada 2 s).
+- **Comparación:** `comparacion_antes_despues.png`, láminas retiradas frente a las nuevas por etapa. Es una comparación de archivos, no de Game View.
+
+**Artefactos de captura** (no ocurren en el juego): la captura pone la interfaz a 1 unidad de la cámara, así que algunas siluetas del primer plano del mundo y la espada caída aparecen delante en ciertos bordes.
+
+### Pendiente
+- **Revisión humana en Game View a velocidad real**, con sonido.
+- **Contraste entre estilos:** las partes jugables dentro del final (rigs en la arena, diálogos) siguen sobre la arena roja del Acto IV, saturada frente al tono de las láminas. El cuadro de diálogo usa los retratos de interfaz de siempre.
+- **Planos de transición:** una sola imagen por etapa cubre los momentos que antes tenían láminas propias, como el laboratorio «antes» del fallo o la ciudad viva.
