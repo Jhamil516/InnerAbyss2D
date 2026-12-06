@@ -1003,6 +1003,10 @@ namespace InnerAbyss2D.Gameplay
             var collider = projectileObject.AddComponent<CircleCollider2D>();
             collider.isTrigger = true;
             collider.radius = .48f;
+            // the spore is born inside the canopy, overlapping the shooter's own body: without this it touched that
+            // Hostile collider on its first physics step and EnemyProjectile2D destroyed it (no spore ever flew)
+            foreach (var own in ownColliders ?? GetComponents<Collider2D>())
+                if (own != null) Physics2D.IgnoreCollision(collider, own, true);
             var projectile = projectileObject.AddComponent<EnemyProjectile2D>();
             projectile.Launch(projectileBody, target.transform.position, contactDamage, .95f);
         }

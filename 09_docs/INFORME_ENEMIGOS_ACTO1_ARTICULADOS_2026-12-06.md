@@ -161,9 +161,14 @@ En la primera pasada 29/31. Los dos fallos no venían de este trabajo:
 
 ## 13. Problemas pendientes
 
-- **Fallo de jugabilidad previo, no corregido.** `WaveEnemy2D.Shoot` crea la espora solapada con la cápsula de la propia Entidad de Esporas, y `EnemyProjectile2D` se destruye al tocar cualquier collider `Hostile`. El test lo confirma: la espora nace dentro del cuerpo y no se llega a ver.
-  - **Consecuencia:** los disparos de las Esporas (y de los perfiles que usan el mismo `Shoot`) no llegan a viajar.
-  - **Solución propuesta (requiere autorización):** que el proyectil ignore el collider de quien lo dispara.
+- **Fallo de jugabilidad previo, corregido el mismo día con autorización del usuario.** `WaveEnemy2D.Shoot` creaba la espora solapada con la cápsula de la propia Entidad de Esporas, y `EnemyProjectile2D` se destruía al tocar ese collider `Hostile`: ningún disparo de espora llegaba a viajar.
+  - **Corrección:** el proyectil ignora los colliders de quien lo dispara (`Physics2D.IgnoreCollision`). Daño, velocidad, cadencia, origen y el resto de colisiones no cambian.
+  - **Afecta también** a las esporas de otros actos que usan el mismo `Shoot`: el Nexo del Acto III y los perfiles `a2_burst` y `a4_sprout`.
+  - **Verificación:**
+    - `InnerAbyssEnemyRigTests` comprueba que la espora sale y vuela (2,33 u, hasta alcanzar a Cero);
+    - regresión de enemigos, Actos I–IV (incluidas las esporas de los Actos II–IV), compañero y rendimiento: 37/38. El único fallo era la medición de mi propio test, que miraba la espora durante solo 0,2 s; se corrigió y pasa 3/3.
+  - **Captura:** `spore_disparo_en_vuelo.png`.
+  - **Pendiente:** juzgar la dificultad en una partida humana, ahora que las esporas sí golpean.
 - **Arte de Codex, pendiente de revisión humana:**
   - superficies ocultas sin pintar, por lo que los ángulos se limitaron;
   - halos menores en algunos bordes;

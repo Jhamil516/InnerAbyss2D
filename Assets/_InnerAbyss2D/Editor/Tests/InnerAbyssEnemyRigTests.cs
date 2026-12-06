@@ -295,10 +295,13 @@ namespace InnerAbyss2D.EditorTests
             bool chargeShot = false, openShot = false, fireShot = false, recoverShot = false;
             int seedsBefore = sr.SeedsShown;
             GameObject spawnedSpore = null;
+            Vector2 sporeStart = Vector2.zero;
+            float sporeFlew = 0f;
             for (float end = Time.realtimeSinceStartup + 14f; Time.realtimeSinceStartup < end && !(seen.Contains("attack") && recoverShot);)
             {
                 seen.Add(sr.State);
-                if (spawnedSpore == null) spawnedSpore = GameObject.Find("Spore Wisp - hostile spore");
+                if (spawnedSpore == null) { spawnedSpore = GameObject.Find("Spore Wisp - hostile spore"); if (spawnedSpore != null) sporeStart = spawnedSpore.transform.position; }
+                if (spawnedSpore != null) sporeFlew = Mathf.Max(sporeFlew, Vector2.Distance(spawnedSpore.transform.position, sporeStart));
                 openMax = Mathf.Max(openMax, sr.Openness);
                 chargeMax = Mathf.Max(chargeMax, sr.Charge);
                 if (!chargeShot && sr.Charge > .45f && sr.Openness < .25f) { chargeShot = true; Capture("spore_charging", sporeView, 1.6f); }
@@ -316,12 +319,19 @@ namespace InnerAbyss2D.EditorTests
             Assert.Greater(chargeMax, .9f, "the bulb fills");
             Assert.Greater(openMax, .9f, "the crown opens on its own hinges");
             Assert.Greater(sr.SeedsShown, seedsBefore, "the seed leaves the bulb");
-            // WaveEnemy2D.Shoot is the only way a spore reaches "attack": the shot happened (logic unchanged). Pre-existing
-            // issue, reported apart and not fixed here: its spore is born overlapping the Entidad's own capsule, and
-            // EnemyProjectile2D destroys itself on any Hostile collider it touches
+            // the spore drifts slowly (.95 u/s): follow it a moment longer
+            for (float follow = Time.realtimeSinceStartup + 1.2f; Time.realtimeSinceStartup < follow && spawnedSpore != null;)
+            {
+                sporeFlew = Mathf.Max(sporeFlew, Vector2.Distance(spawnedSpore.transform.position, sporeStart));
+                yield return null;
+            }
+            // the spore is born overlapping the Entidad's own body (inside the canopy): it must ignore its shooter and fly
+            // (fixed 2026-12-06: before, EnemyProjectile2D destroyed it on that Hostile collider at once)
             Vector2 muzzle = (Vector2)spore.transform.position + new Vector2(spore.Facing * .45f, 1.25f);
             bool bornInside = System.Array.IndexOf(Physics2D.OverlapCircleAll(muzzle, .48f * .35f), spore.GetComponent<Collider2D>()) >= 0;
-            Debug.Log($"[EnemyRig] pre-existing: spore born inside its own body={bornInside}, projectile seen={spawnedSpore != null}");
+            Debug.Log($"[EnemyRig] spore born inside its own body={bornInside}, flew={sporeFlew:F2} u");
+            Assert.IsTrue(sporeStart != Vector2.zero, "the Entidad's spore is fired (the projectile of WaveEnemy2D.Shoot)");
+            Assert.Greater(sporeFlew, .5f, "and flies away from the Entidad instead of dying in its canopy");
             yield return Hold(1.2f);
             Assert.Less(sr.Openness, .5f, "it closes again in the recovery");
             // death: tension lost, the crown falls, the bulb goes dark

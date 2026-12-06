@@ -695,4 +695,7 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Rendimiento.** 0,27 ms por fotograma para los 26 rigs.
 - **Recuperación y documentación.** Tag `recovery/pre-act1-enemy-rigs`. Informe: `09_docs/INFORME_ENEMIGOS_ACTO1_ARTICULADOS_2026-12-06.md`; capturas en `review_captures/enemigos_acto1_articulados_2026-12-06/`.
 - **Pruebas.** `InnerAbyssEnemyRigTests` (3) en verde y regresión del Acto I, jefes incluido el Centinela, enemigos, efectos y entrega en verde. El fallo aleatorio de la Madre pasa al repetirlo, y se corrigió el recuento de sonidos que no incluía su jadeo.
-- **Problema de jugabilidad previo, no corregido.** La espora de la Entidad nace dentro de su propio cuerpo y se destruye al instante.
+- **Problema de jugabilidad previo, corregido con autorización del usuario.** La espora de la Entidad nacía dentro de su propio cuerpo y se destruía al instante.
+  - **Corrección:** ahora ignora a quien la dispara y vuela. Afecta también al Nexo del Acto III y a los brotes de los Actos II y IV.
+  - **Pruebas:** regresión de enemigos y Actos I–IV en verde, y test de vuelo de la espora.
+  - **Pendiente:** juzgar la dificultad en una partida humana.
