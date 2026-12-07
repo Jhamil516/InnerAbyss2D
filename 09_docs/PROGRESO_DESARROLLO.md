@@ -737,3 +737,9 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Recuperación y documentación.** Tag `recovery/pre-act3-enemy-rigs`. Informe: `09_docs/INFORME_ENEMIGOS_ACTO3_ARTICULADOS_2026-12-06.md`; capturas en `review_captures/enemigos_acto3_articulados_2026-12-06/`.
 - **Pruebas.** `InnerAbyssEnemyRigAct3Tests` (2) en verde. Regresión del Acto III completa (8), enemigos de los Actos I y II, comportamiento, efectos y rendimiento en verde. La medida inestable de los tentáculos del Acto I pasó a ventana de tiempo.
 - **Pendiente.** Partida humana. Repintado artístico definitivo de las uniones (el paquete de Codex es un rig de prueba). C23 y la Aldea del Flujo, en tareas aparte.
+
+### 2026-12-07 — Acto II: esfínter gemelo (informe del usuario: «no hay forma de pasar»)
+- **Causa.** Al tocar el esfínter gemelo (C04) se repetía siempre la pista completa («Cero debe infiltrar el conducto alto y Kael purificar la costra»), incluso con las dos tareas ya hechas. En la partida del usuario ambas estaban cumplidas y solo faltaba la Sincronía (F / LB), pero el mensaje lo enviaba a repetir tareas.
+- **Corrección** (`WorldMechanisms2D.cs`). Con tareas pendientes, el mensaje nombra solo las que faltan. Con las dos hechas, pide sincronizarse junto al esfínter (F / LB). La lógica de apertura no cambia.
+- **Pruebas.** `InnerAbyssTwinSphincterTests`: carga el estado de la partida real, con Kael activo en la misma escena de la captura. El mensaje es el nuevo y la tecla F abre el esfínter (LB también). Regresión del Acto II en verde.
+- **Recuperación.** Tag `recovery/pre-twin-sphincter-fix`; commit d9ea938.
