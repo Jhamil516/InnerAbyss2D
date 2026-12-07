@@ -153,6 +153,12 @@ namespace InnerAbyss2D.Gameplay
         public bool IsTelegraphing { get; private set; }
         /// <summary>Seconds until the next attack may start (0 = ready). Read-only: the articulated rigs show a charge with it.</summary>
         public float NextAttackIn => Mathf.Max(0f, nextAttackTime - Time.time);
+        /// <summary>Read-only, for the articulated rigs (2026-12-06): the Nexo's current tell is the close pulse (not the
+        /// burst), spores left in its burst, the Autómata's next strike is the stomp, and whom it is engaged with.</summary>
+        public bool NexusPulseTell => nexusPulse;
+        public int NexusShotsLeft => burstLeft;
+        public bool NextIsStomp => IsWarden && wardenStompNext;
+        public Transform EngagedTarget => engagedTarget != null ? engagedTarget.transform : null;
         public event Action<bool> TelegraphChanged;
         public event Action ShieldBlocked;
 

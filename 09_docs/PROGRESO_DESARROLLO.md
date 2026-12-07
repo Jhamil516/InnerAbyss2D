@@ -723,3 +723,17 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Regresión del Acto II (Madre incluida), enemigos del Acto I, comportamiento, efectos, rendimiento y compañero en verde.
   - Tres pruebas pasaron al repetirlas: una era un error mío ya corregido en la prueba del bestiario; las otras dos son inestables y ajenas.
 - **Pendiente.** Partida humana con sonido y mando.
+
+### 2026-12-06 — Enemigos del Acto III articulados (piezas de Codex)
+- **Cambio.** `EnemyRig2D` sustituye la ilustración deformada de Fragmento Urbano, Patrullero, Cuchilla, Nexo y Autómata por 78 de los 80 PNG de `Enemies_Act3_Redesign`. Las extremidades lejanas comparten textura. Las poses siguen los estados reales:
+  - **Fragmento:** cuatro patas plantadas mediante IK; salto y aterrizaje.
+  - **Patrullero:** la coraza defiende, embiste y se abre.
+  - **Cuchilla:** dos hoces independientes, cada una con inercia.
+  - **Nexo:** contracción, carga, tres liberaciones (una por disparo real), pulso propio e interrupción que cancela la carga y abre la herida.
+  - **Autómata:** guardia, embestida y pisotón; el pie aterriza en el origen real de las ondas (error 0,000 u).
+- **Uniones corregidas en copias.** Bocas de tubo cerradas con tejido clonado (patas del Fragmento, cadera y pies de la Cuchilla, extremidades y hombros del Autómata); rótulas del Patrullero encajadas; tallo del Nexo continuo (tramo recto recortado y solapado); rodilleras en el Autómata; cola y garra lejana bien colgadas.
+- **Sin cambios.** IA, estadísticas, hitboxes, apariciones, recompensas, Guardián del Umbral, Parásito del Acto I, C23 y Aldea del Flujo. `WaveEnemy2D` solo gana cuatro propiedades de lectura para los rigs.
+- **Rendimiento.** 20 rigs (341 piezas) a 0,416 ms por fotograma, sin basura de memoria.
+- **Recuperación y documentación.** Tag `recovery/pre-act3-enemy-rigs`. Informe: `09_docs/INFORME_ENEMIGOS_ACTO3_ARTICULADOS_2026-12-06.md`; capturas en `review_captures/enemigos_acto3_articulados_2026-12-06/`.
+- **Pruebas.** `InnerAbyssEnemyRigAct3Tests` (2) en verde. Regresión del Acto III completa (8), enemigos de los Actos I y II, comportamiento, efectos y rendimiento en verde. La medida inestable de los tentáculos del Acto I pasó a ventana de tiempo.
+- **Pendiente.** Partida humana. Repintado artístico definitivo de las uniones (el paquete de Codex es un rig de prueba). C23 y la Aldea del Flujo, en tareas aparte.

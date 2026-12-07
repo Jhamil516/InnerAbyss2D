@@ -351,7 +351,8 @@ namespace InnerAbyss2D.EditorTests
             AssertJointsClosed(pr, "parasite idle");
             Assert.IsNull(par.GetComponent<ParasiteTentacles2D>(), "no rope tentacles on top of the drawn ones (never both)");
             float tMin = 99f, tMax = -99f;
-            for (int i = 0; i < 40; i++) { float a = pr.BoneAngle("Tentaculo_Izquierdo"); tMin = Mathf.Min(tMin, a); tMax = Mathf.Max(tMax, a); yield return null; }
+            // a time window, not a frame count (batch frame rates vary a lot)
+            for (float end = Time.realtimeSinceStartup + 1.2f; Time.realtimeSinceStartup < end;) { float a = pr.BoneAngle("Tentaculo_Izquierdo"); tMin = Mathf.Min(tMin, a); tMax = Mathf.Max(tMax, a); yield return null; }
             Assert.Greater(tMax - tMin, 2f, $"the tentacles sway with inertia | parasite {(Vector2)par.transform.position} cero {(Vector2)cero.transform.position} state {par.AnimationState}");
             Capture("parasite_patrol", (Vector2)par.transform.position + new Vector2(0f, .6f), 1.6f);
             cero.TryWarpTo(site + new Vector2(1.5f, .1f));

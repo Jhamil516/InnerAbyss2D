@@ -13,6 +13,8 @@ namespace InnerAbyss2D.Gameplay
         public int order;
         /// <summary>The lowest point of the piece, in figure units (a foot's contact; Act II package).</summary>
         public float tipX, tipY;
+        /// <summary>The piece's art when it is another instance of a shared PNG (a far-side limb); empty = its own id.</summary>
+        public string src;
     }
 
     [Serializable]
@@ -32,7 +34,7 @@ namespace InnerAbyss2D.Gameplay
     }
 
     /// <summary>
-    /// The articulated body of a common enemy of the Act I and the Act II (2026-12-06), built from Codex's separated pieces
+    /// The articulated body of a common enemy of the Acts I, II and III (2026-12-06), built from Codex's separated pieces
     /// (09_docs/Enemies_Act1_Redesign → Resources/Enemies/act1_rig, prepare_act1_enemy_rigs.py). One component for the
     /// five species: the bones come from enemy_rigs.json and a family of procedural poses animates them. It is purely
     /// visual and reads everything from <see cref="WaveEnemy2D"/> (state, telegraph, velocity, variant, shield): it never
@@ -44,7 +46,7 @@ namespace InnerAbyss2D.Gameplay
     {
         public const string ArtPath = "Enemies/act1_rig/";
         /// <summary>One library per act's package: enemy_rigs.json plus one folder of pieces per rig.</summary>
-        public static readonly string[] Libraries = { ArtPath, "Enemies/act2_rig/" };
+        public static readonly string[] Libraries = { ArtPath, "Enemies/act2_rig/", "Enemies/act3_rig/" };
 
         private static Dictionary<string, EnemyRigDef2D> index;
         private static Dictionary<string, string> pathOf;
@@ -167,11 +169,12 @@ namespace InnerAbyss2D.Gameplay
         private Sprite SpriteOf(EnemyRigPart2D p)
         {
             float worldH = p.h * height;
-            string key = def.id + "/" + p.id + "@" + Mathf.RoundToInt(worldH * 1000f);
+            string file = string.IsNullOrEmpty(p.src) ? p.id : p.src;
+            string key = def.id + "/" + file + "@" + Mathf.RoundToInt(worldH * 1000f) + "/" + p.pivotX + "," + p.pivotY;
             if (sprites.TryGetValue(key, out var cached) && cached != null) return cached;
-            var tex = Resources.Load<Texture2D>(art + def.id + "/" + p.id);
+            var tex = Resources.Load<Texture2D>(art + def.id + "/" + file);
             if (tex == null) return null;
-            var normal = Resources.Load<Texture2D>(art + def.id + "/" + p.id + "_n");
+            var normal = Resources.Load<Texture2D>(art + def.id + "/" + file + "_n");
             var secondary = normal != null ? new[] { new SecondarySpriteTexture { name = "_NormalMap", texture = normal } } : Array.Empty<SecondarySpriteTexture>();
             var s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(p.pivotX, p.pivotY), tex.height / Mathf.Max(.01f, worldH), 0,
                 SpriteMeshType.FullRect, Vector4.zero, false, secondary);
@@ -218,7 +221,7 @@ namespace InnerAbyss2D.Gameplay
             b.r.sprite = SpriteOf(p);
             if (material != null) b.r.sharedMaterial = material;
             b.r.sortingOrder = p.order;
-            if (Resources.Load<Texture2D>(art + def.id + "/" + p.id + "_n") != null) NormalMappedPieces++;
+            if (Resources.Load<Texture2D>(art + def.id + "/" + (string.IsNullOrEmpty(p.src) ? p.id : p.src) + "_n") != null) NormalMappedPieces++;
             bones[p.id] = b;
             chain.Add(b);
             return b;
@@ -316,6 +319,11 @@ namespace InnerAbyss2D.Gameplay
                 case "a2_tracker": PoseTracker(t, state); break;
                 case "a2_burst": PoseBurst(t, dt, state); break;
                 case "a2_mushroom": PoseMushroom(t, dt, state); break;
+                case "a3_fragment": PoseUrbanFragment(t, dt, state); break;
+                case "a3_blade": PoseBlade(t, dt, state); break;
+                case "a3_patroller": PosePatroller(t, state); break;
+                case "a3_nexus": PoseNexus(t, dt, state); break;
+                case "a3_automaton": PoseAutomaton(t, dt, state); break;
             }
             if (legRoot != null && legRoot.t != null) legRoot.tgtOff += new Vector2(0f, -bodySink / height);
         }
@@ -1051,10 +1059,438 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
+        // ================================================================ Act III (Ciudad de Carne, 2026-12-06)
+        // Same brains as before (WaveEnemy2D kinds): the Fragmento Urbano and the Cuchilla hop like the Fragmento (the
+        // Cuchilla as "agile"), the Patrullero blocks with its carapace like the Centinela (no hand shield), the Nexo is the
+        // rooted spore turret in its "nexus" variant (three-spore burst, close pulse, interruption), the Autómata is the
+        // "warden" Centinela (slow turn, guard, bash, stomp with floor waves, long exposed recovery).
+
+        // ---------------------------------------------------------------- Fragmento Urbano: low, quick quadruped
+        private void PoseUrbanFragment(float t, float dt, string state)
+        {
+            float br = Mathf.Sin(t * 2.4f);
+            O("Torso", .8f * br, 0f, .006f * br - .012f * legsLifted);
+            O("Placa_Dorsal", 1.5f * br + .8f * Mathf.Sin(t * 1.3f));
+            O("Placa_Trasera", -1.2f * br);
+            O("Cabeza", 2f * Mathf.Sin(t * 1.4f));
+            O("Mandibula", -3f * (.5f + .5f * Mathf.Sin(t * 1.9f)));
+            float tail = Spring(0, Mathf.Clamp(-vel.x * 4f + vel.y * 3f, -20f, 20f), dt, 30f, 5f);
+            O("Zarcillo_Caudal", 6f * Mathf.Sin(t * 2.2f + .5f) + tail);
+            float eye = 1f + .04f * Mathf.Sin(t * 3f);
+            S("Ojo", eye, eye);
+            switch (state)
+            {
+                case "detect":
+                case "chase":
+                    P("Cabeza", 4f, .01f, .01f); P("Mandibula", -6f); S("Ojo", 1.12f, 1.12f);
+                    break;
+                case "windup":
+                    // it sinks on its planted legs, head low, jaw tucked, tail raised: the short leap is coming
+                    P("Torso", -3f, -.02f, -.08f); P("Cabeza", -8f, -.01f, -.02f); P("Mandibula", 4f);
+                    P("Zarcillo_Caudal", -14f); P("Placa_Dorsal", 4f);
+                    O("Torso", .9f * Mathf.Sin(t * 40f));
+                    break;
+                case "attack":
+                    // the leap (off the floor: posed): head and jaw thrust, forelegs reaching, hind legs thrown back
+                    P("Torso", 6f, .02f, .02f); P("Cabeza", 6f, .02f, .01f); P("Mandibula", -22f);
+                    P("Pata_Frontal_Cerca_Alta", 28f); P("Pata_Frontal_Cerca_Baja", -14f);
+                    P("Pata_Frontal_Lejos_Alta", 24f); P("Pata_Frontal_Lejos_Baja", -12f);
+                    P("Pata_Trasera_Cerca_Alta", -26f); P("Pata_Trasera_Cerca_Baja", 12f);
+                    P("Pata_Trasera_Lejos_Alta", -22f); P("Pata_Trasera_Lejos_Baja", 10f);
+                    P("Zarcillo_Caudal", 12f);
+                    break;
+                case "recover":
+                case "return":
+                    // the landing: the forelegs take the weight first, the dorsal plate settles
+                    P("Torso", -4f, 0f, -.05f); P("Cabeza", -6f, 0f, -.015f); P("Mandibula", 2f);
+                    O("Placa_Dorsal", 2.5f * Mathf.Sin(t * 6f));
+                    break;
+                case "hurt":
+                case "stunned":
+                    P("Torso", 8f, -.03f, .01f); P("Cabeza", 12f, -.02f); P("Mandibula", -10f); S("Ojo", .8f, .8f);
+                    O("Torso", 2.5f * Mathf.Sin(t * 30f));
+                    break;
+            }
+        }
+
+        // ---------------------------------------------------------------- Cuchilla de Tejido: two organic sickles
+        private void PoseBlade(float t, float dt, string state)
+        {
+            float br = Mathf.Sin(t * 2.6f);
+            O("Torso", 1f * br, 0f, .005f * br - .01f * legsLifted);
+            O("Cabeza", 2.5f * Mathf.Sin(t * 1.7f));
+            float sense = 1f + .05f * Mathf.Sin(t * 3.3f);
+            S("Organos_Sensoriales", sense, sense);
+            O("Placa_Dorsal", 1.5f * br);
+            // each sickle trails the body's motion on its own spring (never glued rigidly), and twitches on its own rhythm
+            float lagF = Spring(0, Mathf.Clamp(-vel.x * 3.5f + vel.y * 2.5f, -16f, 16f), dt, 26f, 4.5f);
+            float lagB = Spring(1, Mathf.Clamp(-vel.x * 3.5f - vel.y * 2.5f, -16f, 16f), dt, 17f, 4f);
+            O("Base_Hoz_Derecha", -3f * Mathf.Sin(t * 2.1f + 1.7f) + lagF * .4f);
+            O("Hoz_Derecha", -5f * Mathf.Sin(t * 2.6f + 2.4f) + lagF);
+            O("Base_Hoz_Izquierda", 3f * Mathf.Sin(t * 1.9f) - lagB * .4f);
+            O("Hoz_Izquierda", 5f * Mathf.Sin(t * 2.3f + .8f) - lagB);
+            O("Zarcillo", 7f * Mathf.Sin(t * 2.4f) + lagF * .8f);
+            // aggressive idle: the sickles held at different angles
+            P("Hoz_Derecha", 6f); P("Hoz_Izquierda", -4f);
+            switch (state)
+            {
+                case "detect":
+                case "chase":
+                    P("Hoz_Derecha", 8f); P("Hoz_Izquierda", -8f); P("Cabeza", -4f);   // both open
+                    break;
+                case "windup":
+                    // legs compress, both sickle bases draw back, the blades rise high
+                    P("Torso", 4f, -.03f, -.07f); P("Cabeza", -6f);
+                    P("Base_Hoz_Derecha", 14f); P("Hoz_Derecha", 26f);
+                    P("Base_Hoz_Izquierda", -12f); P("Hoz_Izquierda", -24f);
+                    O("Torso", 1f * Mathf.Sin(t * 42f));
+                    break;
+                case "attack":
+                    // the leap: both sickles sweep down and forward one after the other (the existing contact, no new hitbox)
+                    P("Torso", -8f, .02f, .02f); P("Cabeza", 6f, .02f);
+                    P("Base_Hoz_Derecha", -12f); P("Hoz_Derecha", -34f);
+                    P("Base_Hoz_Izquierda", -10f); P("Hoz_Izquierda", -22f);
+                    P("Muslo_Cercano", 20f); P("Pierna_Cercana", -16f); P("Muslo_Lejano", -18f); P("Pierna_Lejana", 14f);
+                    break;
+                case "recover":
+                case "return":
+                    P("Hoz_Derecha", -12f); P("Hoz_Izquierda", 8f); P("Torso", -2f, 0f, -.04f);
+                    break;
+                case "hurt":
+                case "stunned":
+                    // the sickles lose their tension
+                    P("Torso", 8f, -.03f); P("Cabeza", 12f); P("Hoz_Derecha", -22f); P("Hoz_Izquierda", 20f);
+                    O("Torso", 2.5f * Mathf.Sin(t * 30f));
+                    break;
+            }
+        }
+
+        // ---------------------------------------------------------------- Patrullero Inmunológico: its carapace is its shield
+        private void PosePatroller(float t, string state)
+        {
+            float br = Mathf.Sin(t * 1.6f);
+            O("Torso", .6f * br, 0f, .005f * br - .012f * legsLifted);
+            O("Coraza_Frontal", 1.2f * br);
+            O("Coraza_Posterior", -1f * br);
+            O("Placa_Trasera", 1.5f * Mathf.Sin(t * 1.6f + .7f));
+            O("Labio_Defensivo", 2f * Mathf.Sin(t * 1.6f + 1.2f));
+            float glow = 1f + .07f * Mathf.Sin(t * 2.4f);
+            S("Organo_Cian", glow, glow);
+            O("Cabeza", 1.5f * Mathf.Sin(t * .9f));
+            float s = Walk(Mathf.Abs(vel.x), 1.6f);
+            O("Hombro", 6f * s * Mathf.Sin(gait) + 2f * Mathf.Sin(t * 1.2f));
+            O("Brazo_Posterior", -6f * s * Mathf.Sin(gait) - 2f * Mathf.Sin(t * 1.1f + 1f));
+            O("Antebrazo_Posterior", 3f * Mathf.Sin(t * 1.3f));
+            // defensive idle: the front arm folded under the carapace, the claw on guard
+            float cf = 0f, cb = 0f, lip = 0f, lean = 0f, head = 0f, sh = 0f, up = 0f, fore = 12f, hand = 0f;
+            switch (state)
+            {
+                case "block":
+                    // the frontal carapace closes forward and down, the lip seals, the head retracts beneath it
+                    cf = -24f; lip = -30f; head = -12f; lean = -5f; sh = -6f; up = 10f; fore = 28f;
+                    P("Torso", 0f, 0f, -.03f);
+                    O("Coraza_Frontal", 2.5f * Mathf.Sin(t * 32f) * Mathf.Clamp01(1f - StateTime * 3f));
+                    O("Labio_Defensivo", 3f * Mathf.Sin(t * 30f) * Mathf.Clamp01(1f - StateTime * 3f));
+                    break;
+                case "turn":
+                    cf = -6f; head = -4f;
+                    break;
+                case "windup":
+                    // the bash is coming: the body draws back, the carapace compresses, the claw braces on the floor
+                    lean = 10f; cf = -14f; cb = 14f; lip = -14f; head = -8f; sh = -14f; up = -18f; fore = 26f; hand = -12f;
+                    P("Torso", 0f, -.04f, -.05f);
+                    O("Torso", .8f * Mathf.Sin(t * 30f));
+                    break;
+                case "attack":
+                    // the bash: torso and carapace thrown forward, the claws push
+                    lean = -16f; cf = -24f; lip = -8f; head = 6f; sh = 26f; up = 28f; fore = -10f; hand = 10f;
+                    P("Torso", 0f, .06f, -.01f);
+                    break;
+                case "exposed":
+                    // after the bash the carapace lifts open: the soft body shows (the real opening of its AI)
+                    cf = 34f; cb = -16f; lip = 30f; head = 10f; lean = 6f; up = -8f; fore = -16f;
+                    P("Torso", 0f, 0f, .015f);
+                    break;
+                case "recover":
+                case "return":
+                    cf = 6f; lip = 6f; lean = 2f;
+                    break;
+                case "hurt":
+                case "stunned":
+                    cf = 10f; lip = 12f; head = 10f; lean = 6f;
+                    O("Coraza_Frontal", 4f * Mathf.Sin(t * 28f)); O("Coraza_Posterior", -3f * Mathf.Sin(t * 26f));
+                    break;
+            }
+            P("Torso", lean); P("Coraza_Frontal", cf); P("Coraza_Posterior", cb); P("Labio_Defensivo", lip); P("Cabeza", head);
+            P("Hombro", sh); P("Brazo_Superior", up); P("Antebrazo", fore); P("Mano_Garra", hand);
+            CarapaceClosure = -cf;
+        }
+
+        /// <summary>The Patrullero's carapace: + closed forward (guard), − lifted open (exposed). Degrees.</summary>
+        public float CarapaceClosure { get; private set; }
+
+        // ---------------------------------------------------------------- Nexo Infeccioso: a rooted organism that charges and fires
+        /// <summary>Spore releases shown by the Nexo's emission duct, interruptions seen, close pulses released.</summary>
+        public int SporesReleased { get; private set; }
+        public int Interruptions { get; private set; }
+        public int PulsesReleased { get; private set; }
+        /// <summary>True while the broken burst's reaction plays (the charge cancelled, the wound open).</summary>
+        public bool Interrupted => interruptT < 1.2f;
+        private int lastInterrupts = -1, lastShots;
+        private float interruptT = 9f, shotKick, pulseT = 9f;
+        private string prevNexusState = string.Empty;
+
+        private void PoseNexus(float t, float dt, string state)
+        {
+            bool pulse = enemy != null && enemy.NexusPulseTell;
+            int interrupts = enemy != null ? enemy.InterruptedBursts : 0;
+            bool broken = false;
+            if (lastInterrupts < 0) lastInterrupts = interrupts;
+            if (interrupts != lastInterrupts)
+            {
+                // the controller broke the burst: drop the charge at once, never keep showing the shot
+                lastInterrupts = interrupts;
+                interruptT = 0f;
+                Interruptions++;
+                broken = true;
+                Charge = 0f;
+                Openness = 0f;
+            }
+            interruptT += dt;
+            int shots = enemy != null ? enemy.NexusShotsLeft : 0;
+            if (!broken && shots < lastShots) { shotKick = 1f; SporesReleased += lastShots - shots; }
+            lastShots = shots;
+            shotKick = Mathf.MoveTowards(shotKick, 0f, dt * 5f);
+            if (prevNexusState == "windup" && state != "windup" && pulse && !broken && interruptT > .1f) { pulseT = 0f; PulsesReleased++; }
+            prevNexusState = state;
+            pulseT += dt;
+            bool interrupted = Interrupted;
+            bool burstTell = state == "windup" && !pulse && !interrupted;
+            bool pulseTell = state == "windup" && pulse && !interrupted;
+            float u = state == "windup" ? Mathf.Clamp01(StateTime / (pulse ? .6f : .8f)) : 0f;
+            float release = pulseT < .5f ? 1f - pulseT / .5f : 0f;
+
+            // charge (the charge sac), openness (the emission membrane), contraction (the vesicle)
+            float chargeT = burstTell ? Mathf.SmoothStep(0f, 1f, u / .7f) : state == "attack" && !pulse ? 1f : pulseTell ? u * .6f : 0f;
+            float openT = burstTell ? Mathf.SmoothStep(0f, 1f, (u - .55f) / .4f) : state == "attack" && !pulse ? 1f : 0f;
+            float contractT = burstTell ? Mathf.SmoothStep(0f, 1f, u / .35f) * (1f - .5f * openT) : interrupted ? 1f : 0f;
+            if (interrupted) { chargeT = 0f; openT = 0f; }
+            Charge = Mathf.MoveTowards(Charge, chargeT, dt * (chargeT > Charge ? 3f : 4f));
+            Openness = Mathf.MoveTowards(Openness, openT, dt * (openT > Openness ? 6f : 3f));
+            Contraction = Mathf.MoveTowards(Contraction, contractT, dt * 4f);
+            float c = Charge, o = Openness, k = Contraction;
+            float calm = 1f - Mathf.Max(c, k);
+
+            // idle: the body pulses, the stalk sways by segments, membranes and sensors undulate out of step
+            float beat = .022f * Mathf.Sin(t * 2.2f);
+            float ves = 1f + beat - .07f * k + .05f * c + .12f * release + .04f * shotKick;
+            S("Vesicula_Posterior", ves, 2f - ves);
+            O("Tallo_Inferior", 1.5f * Mathf.Sin(t * 1.15f) * calm);
+            O("Tallo_Medio", 2.4f * Mathf.Sin(t * 1.15f - .7f) * calm);
+            O("Tallo_Superior", 3.2f * Mathf.Sin(t * 1.15f - 1.4f) * calm);
+            O("Membrana_Izquierda", 5f * Mathf.Sin(t * 1.7f) * calm);
+            O("Membrana_Derecha", -5f * Mathf.Sin(t * 1.5f + 1.1f) * calm);
+            O("Membrana_Frontal", 2f * Mathf.Sin(t * 1.9f + .4f));
+            O("Zarcillo_Izquierdo", 6f * Mathf.Sin(t * 1.3f + .3f));
+            O("Zarcillo_Derecho", -6f * Mathf.Sin(t * 1.4f + 2f));
+            O("Conducto_Izquierdo", 3f * Mathf.Sin(t * 1.1f + 1f));
+            O("Conducto_Derecho", -3f * Mathf.Sin(t * 1.2f + .2f));
+            float sac = 1f + .04f * Mathf.Sin(t * (2f + 9f * c)) + .3f * c;
+            S("Saco_de_Carga", sac, sac);
+            // the eye looks for its target (orientation, not a new aim: the spores fly as before)
+            var target = enemy != null ? enemy.EngagedTarget : null;
+            var eye = B("Ojo");
+            if (target != null && eye.t != null && (state == "detect" || state == "windup" || state == "attack"))
+            {
+                Vector2 d = (Vector2)transform.InverseTransformPoint(target.position + Vector3.up) - (Vector2)transform.InverseTransformPoint(eye.t.parent.position);
+                d = d.sqrMagnitude > .0001f ? d.normalized : Vector2.zero;
+                P("Ojo", 0f, d.x * .018f, d.y * .014f);
+            }
+            else O("Ojo", 0f, .01f * Mathf.Sin(t * .6f), .006f * Mathf.Sin(t * .9f));
+            // burst: the stalk tenses (straightens, leans back), the ducts tense toward the front, the membrane opens
+            if (burstTell || (state == "attack" && !pulse))
+            {
+                float tense = Mathf.Max(c, o);
+                P("Tallo_Inferior", 2f * tense); P("Tallo_Medio", 3f * tense); P("Tallo_Superior", 4f * tense);
+                P("Conducto_Derecho", 10f * tense); P("Conducto_Izquierdo", -6f * tense);
+                O("Tallo_Superior", .8f * Mathf.Sin(t * 36f) * c);
+            }
+            P("Membrana_Frontal", -26f * o, 0f, .02f * o);
+            // each spore leaves by the front duct: it kicks, the membrane flaps, the sac flashes
+            P("Conducto_Derecho", -16f * shotKick); P("Membrana_Frontal", 10f * shotKick); P("Tallo_Superior", -3f * shotKick);
+            // the close pulse: a different gesture — the stalk lowers and gathers, then everything opens radially
+            if (pulseTell)
+            {
+                P("Tallo_Inferior", -3f, 0f, -.02f * u); P("Tallo_Medio", 5f * u); P("Tallo_Superior", -6f * u);
+                P("Zarcillo_Izquierdo", -14f * u); P("Zarcillo_Derecho", 14f * u);
+                P("Conducto_Izquierdo", -10f * u); P("Conducto_Derecho", 10f * u);
+                P("Membrana_Izquierda", -12f * u); P("Membrana_Derecha", 12f * u);
+                S("Vesicula_Posterior", 1f + .06f * u, 1f + .06f * u);
+                O("Vesicula_Posterior", 1.2f * Mathf.Sin(t * 40f) * u);
+            }
+            if (release > 0f)
+            {
+                P("Membrana_Izquierda", 26f * release); P("Membrana_Derecha", -26f * release);
+                P("Zarcillo_Izquierdo", 24f * release); P("Zarcillo_Derecho", -24f * release);
+                P("Conducto_Izquierdo", 16f * release); P("Conducto_Derecho", -16f * release);
+                P("Membrana_Frontal", -14f * release);
+            }
+            // the broken burst: the wound opens, the vesicle shrinks, the stalk recoils, the eye squints
+            var wound = B("Herida_Interrupcion");
+            wound.alphaTarget = interruptT < .9f ? 1f : 0f;
+            if (wound.t != null && interruptT < .9f) { float w = 1f + .3f * Mathf.Clamp01(1f - interruptT * 3f); S("Herida_Interrupcion", w, w); }
+            if (interrupted)
+            {
+                float e = Mathf.Clamp01(1f - interruptT / 1.2f);
+                P("Tallo_Medio", -8f * e); P("Tallo_Superior", -10f * e, -.01f * e);
+                P("Membrana_Izquierda", 10f * e); P("Membrana_Derecha", -10f * e);
+                S("Anillo_Ocular", 1f, 1f - .35f * e);
+                O("Vesicula_Posterior", 2f * Mathf.Sin(t * 30f) * e);
+            }
+            if ((state == "hurt" || state == "stunned") && !interrupted)
+            {
+                P("Tallo_Superior", -6f); P("Tallo_Medio", -3f); S("Anillo_Ocular", 1f, .8f);
+            }
+        }
+
+        // ---------------------------------------------------------------- Autómata de Contención: heavy plates, the stomp
+        /// <summary>The stomps the Autómata's foot came down for, and how far that foot landed from the real impact point.</summary>
+        public int StompsShown { get; private set; }
+        public float StompFootError { get; private set; } = -1f;
+        public bool StompWaveShown => B("Onda_Pisoton").alpha > .3f;
+        private int lastStomps = -1;
+        private int stompPhase;             // 0 none, 1 lifting (wind-up of a stomp), 2 down on the impact point
+        private float stompT;
+        private Vector3 stompPoint;
+
+        private void PoseAutomaton(float t, float dt, string state)
+        {
+            float br = Mathf.Sin(t * 1.1f);
+            O("Torso", .5f * br, 0f, .004f * br - .02f * legsLifted);
+            float core = 1f + .06f * Mathf.Sin(t * 1.8f);
+            S("Nucleo", core, core);
+            O("Cabeza", 1.2f * Mathf.Sin(t * .7f));
+            O("Cola_Carnosa", 4f * Mathf.Sin(t * 1.3f));
+            O("Hombrera_Derecha", .8f * br); O("Hombrera_Izquierda", -.8f * br);
+            // heavy steps: the body drops with each one, the arms counter-swing
+            float s = Walk(Mathf.Abs(vel.x), 1.2f);
+            O("Brazo_Superior", 6f * s * Mathf.Sin(gait) + 1.5f * br);
+            O("Brazo_Superior_Lejos", -6f * s * Mathf.Sin(gait) - 1.5f * br);
+            O("Antebrazo", 4f * s * Mathf.Max(0f, Mathf.Sin(gait)));
+            O("Antebrazo_Lejos", -4f * s * Mathf.Max(0f, -Mathf.Sin(gait)));
+            // the stomp: read from the AI (its next strike is the stomp; Stomps counts the real impacts)
+            int stomps = enemy != null ? enemy.Stomps : 0;
+            if (lastStomps < 0) lastStomps = stomps;
+            if (stomps != lastStomps && stompPhase > 0)
+            {
+                lastStomps = stomps;
+                stompPhase = 2;
+                stompT = 0f;
+                StompsShown++;
+                // the waves start at the body's centre, on its collider's floor line: the foot comes down right there
+                var col = enemy.GetComponent<Collider2D>();
+                float floorY = col != null ? col.bounds.min.y + .05f : enemy.transform.position.y;
+                stompPoint = new Vector3(enemy.transform.position.x, floorY, 0f);
+            }
+            else if (stomps != lastStomps) lastStomps = stomps;
+            if (state == "windup" && enemy != null && enemy.NextIsStomp && stompPhase == 0) { stompPhase = 1; stompT = 0f; }
+            if (stompPhase == 1 && state != "windup" && state != "attack") stompPhase = 0;   // the stomp did not come
+            stompT += dt;
+            if (stompPhase == 2 && stompT > .7f) stompPhase = 0;
+            var wave = B("Onda_Pisoton");
+            wave.alphaTarget = stompPhase == 2 && stompT < .45f ? 1f : 0f;
+            if (wave.t != null && stompPhase == 2)
+            {
+                wave.rest = transform.InverseTransformPoint(stompPoint);
+                float w = 1f + stompT * 1.8f;
+                S("Onda_Pisoton", w, 1f);
+            }
+            switch (state)
+            {
+                case "turn":
+                    // the slow turn: the head looks first, then the plates follow
+                    P("Cabeza", 8f * Mathf.Clamp01(StateTime * 2f)); P("Hombrera_Derecha", 4f * Mathf.Clamp01(StateTime - .4f));
+                    break;
+                case "block":
+                    // the guard: the front pad and the chest plate forward, both forearms raised before the body
+                    P("Hombrera_Derecha", -10f, 0f, .01f); P("Hombrera_Izquierda", 10f, 0f, .01f); P("Placa_Pectoral", 0f, 0f, .01f);
+                    P("Brazo_Superior", -22f); P("Antebrazo", -48f); P("Brazo_Superior_Lejos", 22f); P("Antebrazo_Lejos", 48f);
+                    P("Cabeza", -4f, 0f, -.01f);
+                    O("Torso", 1f * Mathf.Sin(t * 30f) * Mathf.Clamp01(1f - StateTime * 3f));
+                    break;
+                case "windup":
+                    if (stompPhase == 1)
+                    {
+                        // the stomp's wind-up: weight onto the far leg, the near leg rises (the IK lifts the foot), arms out
+                        float u = Mathf.Clamp01(StateTime / .55f);
+                        P("Torso", 5f * u, -.03f * u, .01f * u); P("Pelvis", 4f * u);
+                        P("Brazo_Superior", 18f * u); P("Brazo_Superior_Lejos", -14f * u); P("Cabeza", -4f * u);
+                        O("Torso", .7f * Mathf.Sin(t * 30f) * u);
+                    }
+                    else
+                    {
+                        // the bash's wind-up: shoulders hunch, the front arm cocked, the body sinks
+                        P("Torso", 0f, -.015f, -.03f); P("Hombrera_Derecha", 6f, 0f, .015f); P("Hombrera_Izquierda", -6f, 0f, .015f);
+                        P("Brazo_Superior", -16f); P("Antebrazo", -40f); P("Cabeza", -5f, 0f, -.01f);
+                        O("Torso", .7f * Mathf.Sin(t * 30f));
+                    }
+                    break;
+                case "attack":
+                    if (stompPhase == 2)
+                    {
+                        P("Torso", -2f, 0f, -.04f); P("Pelvis", -2f, 0f, -.02f);
+                        P("Brazo_Superior", 10f); P("Brazo_Superior_Lejos", -10f);
+                    }
+                    else
+                    {
+                        // the bash: torso and front pad driven forward, the front arm thrown out
+                        P("Torso", -6f, .04f, 0f); P("Hombrera_Derecha", -8f, .02f); P("Brazo_Superior", 40f); P("Antebrazo", 10f);
+                    }
+                    break;
+                case "exposed":
+                    // the long opening after a stomp or a bash: plates drop, arms hang, head down
+                    P("Hombrera_Derecha", 12f, 0f, -.02f); P("Hombrera_Izquierda", -12f, 0f, -.02f); P("Placa_Pectoral", 0f, 0f, -.015f);
+                    P("Brazo_Superior", 6f); P("Antebrazo", 10f); P("Brazo_Superior_Lejos", -6f); P("Antebrazo_Lejos", -10f);
+                    P("Cabeza", -10f, 0f, -.02f); P("Torso", 0f, 0f, -.03f);
+                    S("Nucleo", 1.2f, 1.2f);
+                    break;
+                case "recover":
+                case "return":
+                    P("Cabeza", -4f); P("Torso", 0f, 0f, -.015f);
+                    break;
+                case "hurt":
+                case "stunned":
+                    P("Cabeza", 10f, -.01f); P("Hombrera_Derecha", 8f); P("Torso", 3f);
+                    O("Torso", 1.6f * Mathf.Sin(t * 26f));
+                    break;
+            }
+        }
+
+        /// <summary>The Autómata's near foot during a stomp: lifted in the wind-up, then down on the real impact point.</summary>
+        private bool StompFoot(Leg leg, out Vector3 foot)
+        {
+            foot = default;
+            if (def.id != "a3_automaton" || leg != legs[0] || stompPhase == 0) return false;
+            Vector3 rest = transform.TransformPoint(leg.restTip);
+            if (stompPhase == 1)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(stompT / .45f));
+                Vector3 centre = enemy != null ? new Vector3(enemy.transform.position.x, rest.y, 0f) : rest;
+                foot = Vector3.Lerp(rest, centre, .5f * u) + Vector3.up * (.22f * height * u);
+            }
+            else
+            {
+                foot = stompPoint;
+                leg.planted = stompPoint;
+                leg.stepT = 1f;
+            }
+            return true;
+        }
+
         // ---------------------------------------------------------------- planted feet (two-bone IK)
         private sealed class Leg
         {
-            public Bone upper, lower;
+            public Bone upper, lower, foot;   // foot: an optional third bone kept level (it follows the ankle)
             public Bone[] ancestors;            // the bones above the upper one (their angles add up)
             public Vector2 hipToKnee, kneeToTip, restTip;
             public float l1, l2, bend;
@@ -1075,9 +1511,9 @@ namespace InnerAbyss2D.Gameplay
         public bool FeetPlanted => legs.Count > 0 && ikWeight > .98f;
         public int PlantedLegs => legs.Count;
 
-        private void AddLeg(EnemyRigPart2D upper, EnemyRigPart2D lower, Dictionary<string, EnemyRigPart2D> defs, int group)
+        private void AddLeg(EnemyRigPart2D upper, EnemyRigPart2D lower, Dictionary<string, EnemyRigPart2D> defs, int group, string foot = null)
         {
-            var leg = new Leg { upper = B(upper.id), lower = B(lower.id), group = group };
+            var leg = new Leg { upper = B(upper.id), lower = B(lower.id), group = group, foot = foot != null && bones.ContainsKey(foot) ? bones[foot] : null };
             var up = new List<Bone>();
             for (var p = upper.parent; !string.IsNullOrEmpty(p) && defs.TryGetValue(p, out var pd); p = pd.parent) up.Add(B(p));
             leg.ancestors = up.ToArray();
@@ -1093,9 +1529,9 @@ namespace InnerAbyss2D.Gameplay
 
         private void BuildLegs(Dictionary<string, EnemyRigPart2D> defs)
         {
-            void Pair(string a, string b, int g)
+            void Pair(string a, string b, int g, string foot = null)
             {
-                if (defs.TryGetValue(a, out var pa) && defs.TryGetValue(b, out var pb)) AddLeg(pa, pb, defs, g);
+                if (defs.TryGetValue(a, out var pa) && defs.TryGetValue(b, out var pb)) AddLeg(pa, pb, defs, g, foot);
             }
             switch (def.id)
             {
@@ -1109,6 +1545,24 @@ namespace InnerAbyss2D.Gameplay
                 case "a2_mushroom":
                     Pair("Pata_Frontal_Superior", "Pata_Frontal_Inferior", 0);
                     Pair("Pata_Trasera_Superior", "Pata_Trasera_Inferior", 1);
+                    break;
+                case "a3_fragment":
+                    Pair("Pata_Frontal_Cerca_Alta", "Pata_Frontal_Cerca_Baja", 0);
+                    Pair("Pata_Trasera_Lejos_Alta", "Pata_Trasera_Lejos_Baja", 0);
+                    Pair("Pata_Frontal_Lejos_Alta", "Pata_Frontal_Lejos_Baja", 1);
+                    Pair("Pata_Trasera_Cerca_Alta", "Pata_Trasera_Cerca_Baja", 1);
+                    break;
+                case "a3_blade":
+                    Pair("Muslo_Cercano", "Pierna_Cercana", 0, "Pie_Cercano");
+                    Pair("Muslo_Lejano", "Pierna_Lejana", 1, "Pie_Lejano");
+                    break;
+                case "a3_patroller":
+                    Pair("Muslo", "Pierna_Inferior", 0, "Pie");
+                    Pair("Muslo_Lejos", "Pierna_Inferior_Lejos", 1, "Pie_Lejos");
+                    break;
+                case "a3_automaton":
+                    Pair("Muslo", "Pierna_Inferior", 0, "Pie");                // legs[0]: the stomping leg
+                    Pair("Muslo_Lejos", "Pierna_Inferior_Lejos", 1, "Pie_Lejos");
                     break;
             }
             if (legs.Count == 0) return;
@@ -1143,7 +1597,9 @@ namespace InnerAbyss2D.Gameplay
         private void PlantFeet(float dt, string state)
         {
             if (legs.Count == 0) return;
-            bool airborne = state == "attack" || (body != null && Mathf.Abs(body.linearVelocity.y) > 1.2f);
+            // the lunges and hops leave the floor; the shield bearers' bash and stomp do not
+            bool grounded = enemy != null && enemy.Kind == WaveEnemyKind2D.ImmuneSentinel;
+            bool airborne = (state == "attack" && !grounded) || (body != null && Mathf.Abs(body.linearVelocity.y) > 1.2f);
             float sign = Mathf.Sign(transform.lossyScale.x);
             bool turned = sign != facingSign;
             facingSign = sign;
@@ -1159,7 +1615,8 @@ namespace InnerAbyss2D.Gameplay
             {
                 if (reset) { leg.planted = transform.TransformPoint(leg.restTip); leg.stepT = 1f; }
                 Vector3 foot;
-                if (leg.stepT < 1f)
+                if (StompFoot(leg, out foot)) { }
+                else if (leg.stepT < 1f)
                 {
                     // the foot heads for where its place is now (a long frame must not land it behind the body)
                     leg.to = transform.TransformPoint(leg.restTip + lead);
@@ -1188,6 +1645,12 @@ namespace InnerAbyss2D.Gameplay
                     foot = leg.planted;
                 }
                 SolveLeg(leg, foot);
+                if (stompPhase == 2 && def.id == "a3_automaton" && leg == legs[0] && ikWeight > .98f)
+                {
+                    // where the foot really is, once solved, against the waves' origin
+                    Vector3 hit = leg.lower.t.TransformPoint(leg.kneeToTip);
+                    StompFootError = Mathf.Max(StompFootError, Mathf.Abs(hit.x - stompPoint.x));
+                }
                 if (leg.stepT >= 1f && ikWeight > .98f)
                 {
                     // the foot's real tip against where it was planted: a planted foot must not drift
@@ -1225,6 +1688,14 @@ namespace InnerAbyss2D.Gameplay
             // the posture continues from where the feet put the legs (taking off, dying: no snap back)
             leg.upper.post = leg.upper.angle;
             leg.lower.post = leg.lower.angle;
+            if (leg.foot != null)
+            {
+                // the foot stays level whatever the leg does (it follows the ankle, not the shin's angle)
+                float level = Mathf.DeltaAngle(0f, -(parent + leg.upper.angle + leg.lower.angle));
+                leg.foot.angle = Mathf.LerpAngle(leg.foot.angle, level, ikWeight);
+                leg.foot.t.localRotation = Quaternion.Euler(0f, 0f, leg.foot.angle);
+                leg.foot.post = leg.foot.angle;
+            }
         }
 
         // ---------------------------------------------------------------- death: the body leaves the enemy and wilts
@@ -1233,7 +1704,7 @@ namespace InnerAbyss2D.Gameplay
             if (Dying) return;
             Dying = true;
             deathT = 0f;
-            deathSeconds = def.id == "spore" || def.id == "a2_burst" ? 2.1f
+            deathSeconds = def.id == "spore" || def.id == "a2_burst" || def.id == "a3_nexus" ? 2.1f : def.id == "a3_automaton" ? 1.9f
                 : def.id == "parasite" || def.id == "a2_sporeling" || def.id == "a2_volatile" ? 1.5f : 1.6f;
             transform.SetParent(null, true);                                       // the enemy is destroyed at .9 s: the body stays
             Destroy(gameObject, deathSeconds + .1f);
@@ -1272,6 +1743,44 @@ namespace InnerAbyss2D.Gameplay
                     P("Brazo_Delantero_Superior", -20f * e); P("Brazo_Delantero_Antebrazo", -40f * e); P("Escudo", 35f * e);
                     P("Torso_Peto", 10f * e, 0f, -.12f * e); P("Cabeza", -14f * e);
                     P("Pierna_Delantera_Superior", 24f * e); P("Pierna_Delantera_Inferior", -40f * e); P("Pierna_Trasera_Articulada", -18f * e);
+                    break;
+                case "a3_fragment":
+                    // it loses its balance: tips over on its side, legs give, tail and jaw go slack
+                    P("Torso", -14f * e, 0f, -.16f * e); P("Cabeza", -20f * e, 0f, -.03f * e); P("Mandibula", -16f * e);
+                    P("Pata_Frontal_Cerca_Alta", 30f * e); P("Pata_Frontal_Cerca_Baja", -26f * e);
+                    P("Pata_Frontal_Lejos_Alta", 24f * e); P("Pata_Trasera_Cerca_Alta", -28f * e); P("Pata_Trasera_Cerca_Baja", 26f * e);
+                    P("Pata_Trasera_Lejos_Alta", -22f * e); P("Zarcillo_Caudal", 16f * e); S("Ojo", 1f, 1f - .7f * e);
+                    break;
+                case "a3_blade":
+                    // the sickles lose their tension and fall still attached, the body drops between its legs
+                    P("Torso", 10f * e, 0f, -.18f * e); P("Cabeza", -16f * e);
+                    P("Base_Hoz_Derecha", -16f * e); P("Hoz_Derecha", -40f * e); P("Base_Hoz_Izquierda", 14f * e); P("Hoz_Izquierda", 36f * e);
+                    P("Muslo_Cercano", 24f * e); P("Pierna_Cercana", -30f * e); P("Muslo_Lejano", -20f * e); P("Pierna_Lejana", 24f * e);
+                    break;
+                case "a3_patroller":
+                    // the carapace stops protecting it (lifts and slips), the body slumps onto its legs
+                    P("Coraza_Frontal", 26f * e, 0f, -.04f * e); P("Coraza_Posterior", -14f * e, 0f, -.03f * e); P("Labio_Defensivo", 24f * e);
+                    P("Torso", -8f * e, 0f, -.16f * e); P("Cabeza", -18f * e, 0f, -.03f * e);
+                    P("Hombro", -18f * e); P("Antebrazo", 30f * e);
+                    P("Muslo", 26f * e); P("Pierna_Inferior", -34f * e); P("Muslo_Lejos", -20f * e); P("Pierna_Inferior_Lejos", 28f * e);
+                    break;
+                case "a3_nexus":
+                    // the vesicle goes dark and sags, the stalk collapses segment by segment, the membranes droop
+                    Charge = 0f; Openness = 0f;
+                    B("Herida_Interrupcion").alphaTarget = 0f;
+                    S("Vesicula_Posterior", 1f - .12f * e, 1f - .2f * e);
+                    P("Tallo_Inferior", 8f * e); P("Tallo_Medio", 16f * Mathf.Clamp01(e * 1.3f)); P("Tallo_Superior", 24f * Mathf.Clamp01(e * 1.6f), 0f, -.04f * e);
+                    P("Membrana_Izquierda", 22f * e); P("Membrana_Derecha", -22f * e); P("Membrana_Frontal", 18f * e);
+                    P("Zarcillo_Izquierdo", 10f * e); P("Zarcillo_Derecho", -10f * e); S("Anillo_Ocular", 1f, 1f - .7f * e);
+                    S("Saco_de_Carga", 1f - .4f * e, 1f - .4f * e);
+                    break;
+                case "a3_automaton":
+                    // the legs give and the heavy body comes down; the plates stay on it
+                    P("Torso", 6f * e, 0f, -.2f * e); P("Pelvis", 0f, 0f, -.08f * e); P("Cabeza", -18f * e, 0f, -.03f * e);
+                    P("Muslo", 24f * e); P("Pierna_Inferior", -40f * e); P("Muslo_Lejos", -24f * e); P("Pierna_Inferior_Lejos", 40f * e);
+                    P("Brazo_Superior", 14f * e); P("Antebrazo", 20f * e); P("Brazo_Superior_Lejos", -14f * e); P("Antebrazo_Lejos", -20f * e);
+                    P("Hombrera_Derecha", 14f * e); P("Hombrera_Izquierda", -14f * e); S("Nucleo", 1f - .4f * e, 1f - .4f * e);
+                    B("Onda_Pisoton").alphaTarget = 0f;
                     break;
                 case "a2_sporeling":
                     // its lift gone: it rolls over and sinks, petals folding, the little legs limp

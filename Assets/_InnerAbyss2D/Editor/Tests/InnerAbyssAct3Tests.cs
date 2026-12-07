@@ -321,8 +321,17 @@ namespace InnerAbyss2D.EditorTests
                 Assert.AreEqual(kv.Value, found[kv.Key].Kind, kv.Key + " behaviour");
                 var anim = found[kv.Key].GetComponentInChildren<EnemyAnimator2D>();
                 Assert.NotNull(anim);
-                Assert.NotNull(anim.Warp, kv.Key + " has visible art");
-                Assert.Greater(anim.Warp.GetComponent<Renderer>().bounds.size.y, .5f, kv.Key + " has a real size");
+                // the articulated body (2026-12-06) or, without its art, the warp mesh
+                Assert.IsTrue(anim.Rig != null || anim.Warp != null, kv.Key + " has visible art");
+                var bounds = new Bounds(found[kv.Key].transform.position, Vector3.zero);
+                bool shown = false;
+                if (anim.Rig != null)
+                {
+                    foreach (var r in anim.Rig.Renderers)
+                        if (r.enabled) { if (shown) bounds.Encapsulate(r.bounds); else bounds = r.bounds; shown = true; }
+                }
+                else { bounds = anim.Warp.GetComponent<Renderer>().bounds; shown = true; }
+                Assert.IsTrue(shown && bounds.size.y > .5f, kv.Key + " has a real size | " + bounds.size);
             }
             Assert.AreEqual("agile", found["a3_blade"].Variant, "the tissue blade dashes in two beats");
             foreach (var kv in found)
