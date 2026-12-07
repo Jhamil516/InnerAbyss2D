@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using InnerAbyss2D.Characters;
 using InnerAbyss2D.Core;
 using UnityEngine;
@@ -283,6 +284,44 @@ namespace InnerAbyss2D.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// What a twin sphincter still waits for: only the tasks not done yet (its level hint when the requirement is
+        /// not one of the known gates). Once both are done the gate says so (2026-12-07: it kept repeating the full
+        /// hint after both tasks, and the player believed the way was broken).
+        /// </summary>
+        private string MissingRequirementsText()
+        {
+            var missing = new List<string>();
+            bool unknown = false;
+            if (!string.IsNullOrEmpty(requires))
+                foreach (var part in requires.Split('&'))
+                {
+                    string r = part.Trim();
+                    if (r.Length == 0) continue;
+                    bool ok = r.StartsWith("power:") ? GameSession.IsPowerUnlocked(r.Substring(6))
+                            : r.StartsWith("flag:") ? GameSession.HasFlag(r.Substring(5)) : GameSession.HasFlag(r);
+                    if (ok) continue;
+                    string what = RequirementLabel(r);
+                    if (what == null) unknown = true; else missing.Add(what);
+                }
+            if (unknown || missing.Count == 0) return !string.IsNullOrEmpty(hint) ? hint : "El esfínter gemelo aún late débil.";
+            return "El esfínter gemelo aún late débil. Falta: " + string.Join(" y ", missing) + ".";
+        }
+
+        /// <summary>A readable task for a requirement that is another gate of the level («dense» = Cero's infiltration, «cyst» = Kael's cut).</summary>
+        private static string RequirementLabel(string flag)
+        {
+            foreach (var g in FindObjectsByType<AbilityGate2D>())
+            {
+                if (g.Id != flag) continue;
+                if (g.Kind == "dense") return "que Cero se infiltre por el velo del conducto alto";
+                if (g.Kind == "cyst") return "que Kael purifique la costra con el Corte purificador";
+                if (g.Kind == "veil") return "cortar el velo de zarcillos";
+                return null;
+            }
+            return null;
+        }
+
         /// <summary>Corte purificador: a crust (kind «cyst») within range of the slash dissolves for good.</summary>
         public bool TryPurify(Vector2 origin, float range)
         {
@@ -313,7 +352,7 @@ namespace InnerAbyss2D.Gameplay
             if (Kind != "sync" || wall == null || !wall.enabled) return false;
             if (!AllRequirementsMet())
             {
-                GameplayDirector2D.Instance?.ShowMessage(!string.IsNullOrEmpty(hint) ? hint : "El esfínter gemelo aún late débil.", 3.5f);
+                GameplayDirector2D.Instance?.ShowMessage(MissingRequirementsText(), 3.5f);
                 return false;
             }
             Open(true);
@@ -400,7 +439,9 @@ namespace InnerAbyss2D.Gameplay
             }
             if (hintCooldown > 0f) return;
             hintCooldown = 6f;
-            string text = !string.IsNullOrEmpty(hint) ? hint
+            // a twin sphincter tells what is still missing, or — once both tasks are done — that it only waits for the pair
+            string text = Kind == "sync" ? SyncTouchText()
+                : !string.IsNullOrEmpty(hint) ? hint
                 : Kind == "veil" ? (director.Active == director.Cero && !director.CeroArmed
                     ? "Un velo de zarcillos firmes. Una hoja podría cortarlo."
                     : "Un velo de zarcillos: córtalo con la espada.")
@@ -423,6 +464,13 @@ namespace InnerAbyss2D.Gameplay
                     : "Un esfínter que late a dos ritmos, como si esperara a dos.")
                 : "Un quiste calcificado. Hace falta un corte más profundo.";
             director.ShowMessage(text, 3f);
+        }
+
+        private string SyncTouchText()
+        {
+            if (!GameSession.HasFlag(Synchrony2D.UnlockFlag)) return "Un esfínter que late a dos ritmos, como si esperara a dos.";
+            if (!AllRequirementsMet()) return MissingRequirementsText();
+            return "El esfínter gemelo late con fuerza: juntos a su lado, sincronizaos (F / LB) para abrirlo.";
         }
     }
 
