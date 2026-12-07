@@ -103,17 +103,17 @@
         { "type": "wave", "channel": "tendril", "u0": 0.22, "u1": 0.78, "v0": 0.0, "v1": 0.56, "feather": 0.06, "freq": 1.2, "speed": 5, "vertical": true, "tipRamp": true },
         { "type": "shift", "channel": "hooks", "u0": 0.3, "u1": 0.7, "v0": 0.42, "v1": 0.56, "feather": 0.04, "sx": 0.0, "sy": -0.05 }
       ] },
-    "a2_sporeling": { "sprite": "act2/sporeling", "clips": "parasite", "worldHeight": 1.05, "anchor": "center", "facesRight": true, "cols": 18, "rows": 16, "deformers": [
+    "a2_sporeling": { "rig": "a2_sporeling", "sprite": "act2/sporeling", "clips": "parasite", "worldHeight": 1.05, "anchor": "center", "facesRight": true, "cols": 18, "rows": 16, "deformers": [
         { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.25, "radius": 0.22 },
         { "type": "wave", "channel": "tendril", "u0": 0.0, "u1": 0.75, "v0": 0.35, "v1": 1.0, "feather": 0.08, "freq": 1.2, "speed": 4.0, "tipFromStart": true },
         { "type": "shift", "channel": "hooks", "u0": 0.82, "u1": 1.0, "v0": 0.1, "v1": 0.4, "feather": 0.04, "sx": 0.0, "sy": -0.04 }
       ] },
-    "a2_volatile": { "sprite": "act2/volatile", "clips": "parasite", "worldHeight": 1.35, "anchor": "center", "cols": 16, "rows": 18, "deformers": [
+    "a2_volatile": { "rig": "a2_volatile", "sprite": "act2/volatile", "clips": "parasite", "worldHeight": 1.35, "anchor": "center", "cols": 16, "rows": 18, "deformers": [
         { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.74, "radius": 0.3 },
         { "type": "wave", "channel": "tendril", "u0": 0.05, "u1": 0.95, "v0": 0.0, "v1": 0.55, "feather": 0.08, "freq": 1.6, "speed": 4.5, "vertical": true, "tipRamp": true },
         { "type": "shift", "channel": "hooks", "u0": 0.3, "u1": 0.7, "v0": 0.5, "v1": 0.62, "feather": 0.04, "sx": 0.0, "sy": -0.03 }
       ] },
-    "a2_guardian": { "sprite": "act2/guardian", "clips": "immune", "worldHeight": 1.75, "anchor": "feet", "facesRight": true, "cols": 20, "rows": 18, "shieldSprite": "act2/leaf_shield", "shieldHeight": 1.4, "shieldX": 0.9, "shieldY": 0.85, "deformers": [
+    "a2_guardian": { "rig": "a2_guardian", "sprite": "act2/guardian", "clips": "immune", "worldHeight": 1.75, "anchor": "feet", "facesRight": true, "cols": 20, "rows": 18, "shieldSprite": "act2/leaf_shield", "shieldHeight": 1.4, "shieldX": 0.9, "shieldY": 0.85, "deformers": [
         { "type": "bend", "channel": "head", "u0": 0.5, "u1": 0.78, "v0": 0.5, "v1": 0.78, "feather": 0.05, "pu": 0.6, "pv": 0.55 },
         { "type": "bend", "channel": "armL", "u0": 0.0, "u1": 0.5, "v0": 0.6, "v1": 1.0, "feather": 0.08, "pu": 0.48, "pv": 0.7 },
         { "type": "bend", "channel": "armR", "u0": 0.6, "u1": 1.0, "v0": 0.3, "v1": 0.62, "feather": 0.06, "pu": 0.62, "pv": 0.5 },
@@ -121,19 +121,19 @@
         { "type": "bend", "channel": "legR", "u0": 0.5, "u1": 0.72, "v0": 0.0, "v1": 0.4, "feather": 0.05, "pu": 0.56, "pv": 0.4 },
         { "type": "inflate", "channel": "breathe", "pu": 0.55, "pv": 0.5, "radius": 0.35 }
       ] },
-    "a2_tracker": { "sprite": "act2/tracker", "clips": "macrophage", "worldHeight": 1.45, "anchor": "feet", "cols": 24, "rows": 14, "deformers": [
+    "a2_tracker": { "rig": "a2_tracker", "sprite": "act2/tracker", "clips": "macrophage", "worldHeight": 1.45, "anchor": "feet", "cols": 24, "rows": 14, "deformers": [
         { "type": "wave", "channel": "tent", "u0": 0.0, "u1": 1.0, "v0": 0.0, "v1": 0.45, "feather": 0.08, "freq": 1.6, "speed": 5.0, "tipRamp": true },
         { "type": "bend", "channel": "maw", "u0": 0.15, "u1": 0.5, "v0": 0.35, "v1": 0.7, "feather": 0.06, "pu": 0.35, "pv": 0.5 },
         { "type": "inflate", "channel": "core", "pu": 0.33, "pv": 0.55, "radius": 0.07 },
         { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.7, "radius": 0.4 }
       ] },
-    "a2_burst": { "sprite": "act2/burst", "clips": "spore", "worldHeight": 1.3, "anchor": "feet", "cols": 18, "rows": 14, "deformers": [
+    "a2_burst": { "rig": "a2_burst", "sprite": "act2/burst", "clips": "spore", "worldHeight": 1.3, "anchor": "feet", "cols": 18, "rows": 14, "deformers": [
         { "type": "wave", "channel": "membrane", "u0": 0.15, "u1": 0.85, "v0": 0.4, "v1": 1.0, "feather": 0.08, "freq": 1.0, "speed": 2.5, "tipRamp": false },
         { "type": "wave", "channel": "tendril", "u0": 0.0, "u1": 1.0, "v0": 0.0, "v1": 0.35, "feather": 0.06, "freq": 1.5, "speed": 4, "tipRamp": true },
         { "type": "inflate", "channel": "bulb", "pu": 0.5, "pv": 0.62, "radius": 0.3 },
         { "type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.62, "radius": 0.45 }
       ] },
-    "a2_mushroom": { "sprite": "act2/mushroom", "clips": "fragment", "worldHeight": 1.2, "anchor": "feet", "facesRight": true, "cols": 20, "rows": 14, "deformers": [
+    "a2_mushroom": { "rig": "a2_mushroom", "sprite": "act2/mushroom", "clips": "fragment", "worldHeight": 1.2, "anchor": "feet", "facesRight": true, "cols": 20, "rows": 14, "deformers": [
         { "type": "wave", "channel": "spikes", "u0": 0.0, "u1": 1.0, "v0": 0.55, "v1": 1.0, "feather": 0.08, "freq": 1.0, "speed": 4, "tipRamp": false },
         { "type": "bend", "channel": "legA", "u0": 0.5, "u1": 0.85, "v0": 0.0, "v1": 0.45, "feather": 0.06, "pu": 0.6, "pv": 0.42 },
         { "type": "bend", "channel": "legB", "u0": 0.15, "u1": 0.5, "v0": 0.0, "v1": 0.45, "feather": 0.06, "pu": 0.4, "pv": 0.42 },

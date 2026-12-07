@@ -699,3 +699,27 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - **Corrección:** ahora ignora a quien la dispara y vuela. Afecta también al Nexo del Acto III y a los brotes de los Actos II y IV.
   - **Pruebas:** regresión de enemigos y Actos I–IV en verde, y test de vuelo de la espora.
   - **Pendiente:** juzgar la dificultad en una partida humana.
+
+### 2026-12-06 — Enemigos del Acto II y Raíz Enferma articulados (piezas de Codex)
+- **Cambio.** `EnemyRig2D` (ahora con varias bibliotecas) sustituye la ilustración deformada de Esporita, Medusa, Guardián, Rastreador, Entidad Explosiva y Hongo por los 76 PNG de `Enemies_Act2_Redesign`. Las poses siguen el estado real de `WaveEnemy2D`; no hay una segunda IA.
+  - **Esporita:** pétalos con ritmo propio y retraso.
+  - **Medusa:** pulso de contracción y tentáculos desfasados.
+  - **Guardián:** escudo hijo de la mano, siempre delante y con la inclinación de cada pose.
+  - **Rastreador y Hongo:** pies plantados mediante IK, sin patinar (deriva medida 0,014 u).
+  - **Entidad:** contracción → carga → brillo → apertura → proyectil del órgano al punto real del disparo.
+  - **Hongo:** sombrero con inercia.
+- **Raíz Enferma.** `DiseasedRootRig2D` dibuja un tallo continuo (una malla doblada por 5 articulaciones) que sale de su base, con piezas de Codex encima. `DiseasedRoot2D` conserva tiempos, carril, daño y purificación; el tentáculo antiguo queda como respaldo.
+- **Uniones corregidas en copias.**
+  - Guardián: escudo y brazo trasero.
+  - Hongo: patas y apéndices que flotaban sueltos; el sombrero, sobre el tallo.
+  - Entidad: base y pétalos.
+  - Medusa: tentáculos.
+  - Raíz: segmentos huecos sustituidos por el tallo continuo.
+- **Sin cambios.** IA, salud, daño, velocidades, ataques, apariciones, hitboxes, recompensas, guardado, mapa, diálogos, música, la Madre de las Esporas y el Fragmento del Acto I.
+- **Rendimiento.** 0,178 ms por fotograma para los 13 rigs del Acto II y 0,031 ms para las 4 raíces; 0 B de basura por fotograma.
+- **Recuperación y documentación.** Tag `recovery/pre-act2-enemy-rigs`. Informe: `09_docs/INFORME_ENEMIGOS_ACTO2_ARTICULADOS_2026-12-06.md`; capturas en `review_captures/enemigos_acto2_articulados_2026-12-06/`.
+- **Pruebas.**
+  - `InnerAbyssEnemyRigAct2Tests` (2) en verde.
+  - Regresión del Acto II (Madre incluida), enemigos del Acto I, comportamiento, efectos, rendimiento y compañero en verde.
+  - Tres pruebas pasaron al repetirlas: una era un error mío ya corregido en la prueba del bestiario; las otras dos son inestables y ajenas.
+- **Pendiente.** Partida humana con sonido y mando.

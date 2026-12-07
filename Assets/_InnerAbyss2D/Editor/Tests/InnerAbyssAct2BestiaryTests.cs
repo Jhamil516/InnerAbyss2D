@@ -117,9 +117,21 @@ namespace InnerAbyss2D.EditorTests
                 Assert.AreEqual(kv.Value, enemy.Kind, kv.Key + " keeps its species' behaviour");
                 var anim = enemy.GetComponentInChildren<EnemyAnimator2D>();
                 Assert.NotNull(anim, kv.Key + " is animated");
-                Assert.NotNull(anim.Warp, kv.Key + " has its warp mesh (visible art)");
-                var mesh = anim.Warp.GetComponent<Renderer>();
-                Assert.IsTrue(mesh != null && mesh.enabled && mesh.bounds.size.y > .5f, kv.Key + " is visible with a real size | " + (mesh != null ? mesh.bounds.size.ToString() : "none"));
+                // the articulated body (2026-12-06) or, without its art, the warp mesh
+                Assert.IsTrue(anim.Rig != null || anim.Warp != null, kv.Key + " has a visible body (rig or warp mesh)");
+                var bounds = new Bounds(enemy.transform.position, Vector3.zero);
+                bool shown = false;
+                if (anim.Rig != null)
+                {
+                    foreach (var r in anim.Rig.Renderers)
+                        if (r.enabled) { if (shown) bounds.Encapsulate(r.bounds); else bounds = r.bounds; shown = true; }
+                }
+                else
+                {
+                    var mesh = anim.Warp.GetComponent<Renderer>();
+                    if (mesh != null && mesh.enabled) { bounds = mesh.bounds; shown = true; }
+                }
+                Assert.IsTrue(shown && bounds.size.y > .5f, kv.Key + " is visible with a real size | " + bounds.size);
             }
             Assert.AreEqual("hunter", found["a2_volatile"].Variant, "the current hunter dives faster with a longer wind-up");
 

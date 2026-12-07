@@ -9,7 +9,8 @@ namespace InnerAbyss2D.Gameplay
     /// EN-A2-04 · Raíz Enferma (guion Acto II §6): an animated environmental hazard, not a chasing enemy. While the active
     /// protagonist is near, it warns (the green bud swells and the floor is marked), erupts in its marked lane, holds,
     /// retracts and rests. A sword cut during the hold makes it retract early; Kael's Corte purificador disables it for
-    /// good (persistent flag). Art: «Tentáculo Vivo» cut from 09_docs/Acto_2/ACTO2_Referencia_Bestiario.png.
+    /// good (persistent flag). Body (2026-12-06): the articulated <see cref="DiseasedRootRig2D"/> from Codex's Act II
+    /// package; the earlier «Tentáculo Vivo» (cut from 09_docs/Acto_2/ACTO2_Referencia_Bestiario.png) stays as the fallback.
     /// </summary>
     public sealed class DiseasedRoot2D : MonoBehaviour, ISwordCuttable2D
     {
@@ -25,6 +26,10 @@ namespace InnerAbyss2D.Gameplay
         private float stateTime, extension;
         private bool hitDone;
         private int facing = 1;
+        private DiseasedRootRig2D rig;
+
+        /// <summary>The articulated body, or null when its art is missing (the old tentacle sprite is shown instead).</summary>
+        public DiseasedRootRig2D Rig => rig;
 
         public static DiseasedRoot2D Create(string id, Vector2 floorPoint, int facing)
         {
@@ -54,6 +59,8 @@ namespace InnerAbyss2D.Gameplay
             col.isTrigger = true;
             col.size = new Vector2(LaneWidth, Reach);
             col.offset = new Vector2(0f, Reach * .5f);
+            root.rig = DiseasedRootRig2D.Create(go.transform, root.facing, Reach, root.stalkArt.sharedMaterial, root.stalkArt.sortingOrder);
+            if (root.rig != null) root.stalkArt.enabled = false;
             if (GameSession.HasFlag(id)) root.Disable(false);
             else root.SetExtension(.18f);
             return root;
@@ -76,6 +83,7 @@ namespace InnerAbyss2D.Gameplay
         {
             if (State != DiseasedRootState2D.Hold && State != DiseasedRootState2D.Erupt) return;
             BossVfx2D.Sparks((Vector2)transform.position + Vector2.up * extension * Reach * .6f, new Color(.8f, 1f, .5f, .9f), 6);
+            rig?.Flash();
             Enter(DiseasedRootState2D.Retract);
         }
 
@@ -103,6 +111,11 @@ namespace InnerAbyss2D.Gameplay
             stalkArt.color = new Color(.5f, .45f, .5f, .85f);
             bud.color = new Color(.45f, .5f, .45f, .25f);
             marker.color = new Color(0f, 0f, 0f, 0f);
+            if (rig != null)
+            {
+                rig.Wither(extension);
+                bud.transform.position = rig.BudPosition;
+            }
             if (!announce) return;
             BossVfx2D.Ring((Vector2)transform.position + Vector2.up * .6f, new Color(.55f, 1f, 1f, .9f), 2.4f, .45f, true);
             GameplayDirector2D.Instance?.ShowMessage("El corte purificador seca la raíz enferma.", 2.6f);
@@ -154,6 +167,14 @@ namespace InnerAbyss2D.Gameplay
                     bud.transform.localScale = Vector3.one * .8f / Mathf.Max(.01f, bud.sprite.bounds.size.y);
                     if (stateTime >= RestSeconds) Enter(near ? DiseasedRootState2D.Warn : DiseasedRootState2D.Dormant);
                     break;
+            }
+            if (rig != null)
+            {
+                rig.Drive(dt, State, stateTime, extension);
+                bud.transform.position = rig.BudPosition;   // the warning glow on the bud itself
+                // up there it stays moderate (it was sized to glow at the floor)
+                float cap = .9f / Mathf.Max(.01f, bud.sprite.bounds.size.y);
+                if (bud.transform.localScale.x > cap) bud.transform.localScale = Vector3.one * cap;
             }
         }
 
