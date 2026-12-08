@@ -811,3 +811,28 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Documentación.** Informe `09_docs/INFORME_ENEMIGOS_ACTO4_ARTICULADOS_2026-12-08.md`; capturas `09_docs/review_captures/enemigos_acto4_articulados_2026-12-08/`.
 - **Recuperación.** Tag `recovery/pre-act4-enemy-rigs`.
 - **Pendiente.** Partida humana y aprobación visual en movimiento.
+
+### 2026-12-08 — IA de los enemigos comunes mejorada (sobre la auditoría de Codex)
+- **Medido antes del cambio** (`InnerAbyssEnemyAIMetricsTests`):
+  - Las esporas acertaban 0 de 27 disparos a un objetivo quieto: iban a 0,95 u/s, apuntaban a los pies y atravesaban el suelo.
+  - Las esporas cruzaban paredes y se detectaba a través de ellas.
+  - La ráfaga del Nexo quedaba suspendida.
+  - Las recuperaciones `hunter`, `armored` y `warden` no aplicaban su multiplicador.
+- **Ahora:**
+  - Línea de visión: el terreno sólido la corta; las plataformas atravesables, no.
+  - Memoria corta con investigación del último punto, dentro de su alcance.
+  - Un cambio a un protagonista escondido no lo delata.
+  - Ataques solo cuando pueden acertar; dirección bloqueada durante el aviso.
+  - Máximo 2 ataques cuerpo a cuerpo a la vez por objetivo.
+  - Esporas a 5-5,6 u/s con arco compensado, 2,6 s de vida, detenidas por el terreno: aciertan 18 de 18 disparos contra un objetivo quieto y se esquivan saltando.
+  - Recuperaciones de las variantes corregidas.
+  - Carácter propio por perfil en los Actos II–IV (tabla en el informe); Brote con adelanto limitado a 1,6 u.
+- **Sin cambios** en salud, daño, jefes, compañero ni arte.
+- **Pruebas.**
+  - `InnerAbyssEnemyAITests` (4) y métricas.
+  - Regresión completa: 93/97. Dos regresiones reales corregidas (compañero y fosa); un fallo previo ajeno (Sincronía); uno inestable (Boss).
+  - Suites afectadas repetidas: 36/36.
+- **Commits:** `107bea5` y `d9fe758`.
+- **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_ENEMIGOS_2026-12-08.md`.
+- **Recuperación.** Tag `recovery/pre-enemy-ai`.
+- **Pendiente.** Partida humana para juzgar la dificultad, sobre todo los tiradores.
