@@ -308,8 +308,39 @@ namespace InnerAbyss2D.Gameplay
             tuned = true;
         }
 
-        /// <summary>Regional profiles (Acts II–IV) that behave as more than a new look (filled in the species stage).</summary>
-        private void ApplyProfileTuning(string profile) { }
+        /// <summary>
+        /// Regional profiles that behave as more than a new look. Act I teaches the five families with the defaults; the
+        /// Act II enemies control space (flyers that climb before they dive, a longer reach for the forest lunge, a shot
+        /// with a longer, readable tell); the Act III ones are tactical (an alert, persistent fragment, a defensive
+        /// patroller that turns its shield fast, a Nexo with quicker spores); the Act IV ones read the player (a guard that
+        /// faces the threat at once, a crawler that lunges from farther, a defender that waits for the landing, a drifter
+        /// that always dives from above, a sprout that leads a walk a little). Health and damage are never touched here.
+        /// </summary>
+        private void ApplyProfileTuning(string profile)
+        {
+            switch (profile)
+            {
+                // ---- Act II · Bosque Respirante
+                case "a2_sporeling": tune.repositions = true; tune.memory = 1.2f; break;
+                case "a2_volatile": tune.repositions = true; tune.memory = 1.8f; break;
+                case "a2_guardian": tune.turnDelay = .62f; break;
+                case "a2_tracker": tune.lungeRange = 2.8f; tune.memory = 2.4f; break;
+                case "a2_burst": tune.shotSpeed = 5.6f; tune.shotTell = .5f; break;
+                case "a2_mushroom": tune.memory = 2.2f; break;
+                // ---- Act III · Ciudad de Carne
+                case "a3_fragment": tune.memory = 2.6f; tune.detectBonus = .5f; break;
+                case "a3_blade": tune.memory = 2.6f; tune.detectBonus = .5f; break;
+                case "a3_patroller": tune.turnDelay = .55f; tune.memory = 2.6f; break;
+                case "a3_nexus": tune.shotSpeed = 5.4f; tune.memory = 1.6f; break;
+                case "a3_automaton": tune.memory = 2.6f; break;
+                // ---- Act IV · Santuario del Pulso
+                case "a4_echo": tune.turnDelay = .5f; tune.detectBonus = 1f; tune.memory = 3f; break;
+                case "a4_crawler": tune.lungeRange = 2.8f; tune.detectBonus = 1f; tune.memory = 3f; break;
+                case "a4_defender": tune.waitsForLanding = true; tune.detectBonus = 1f; tune.memory = 3f; break;
+                case "a4_drifter": tune.repositions = true; tune.detectBonus = .5f; tune.memory = 2.2f; break;
+                case "a4_sprout": tune.shotSpeed = 5.6f; tune.shotLead = .55f; tune.memory = 1.6f; break;
+            }
+        }
 
         private GameplayDirector2D respawnDirector;
         private bool resetting;
@@ -532,7 +563,10 @@ namespace InnerAbyss2D.Gameplay
             {
                 detectRemaining -= dt;
                 State = EnemyState2D.Detect;
-                body.linearVelocity = IsAerial ? Vector2.zero : new Vector2(0f, body.linearVelocity.y);
+                // the alert stops it where it stands — not in the middle of a leap (it fell back into the hollow it was
+                // leaping out of when it spotted the player in the air)
+                if (IsAerial) body.linearVelocity = Vector2.zero;
+                else if (Grounded) body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
                 return;
             }
 
@@ -663,7 +697,20 @@ namespace InnerAbyss2D.Gameplay
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
             if (bodyCollider == null) return false;
             Bounds b = bodyCollider.bounds;
-            if (!SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f)) return false;   // still falling or leaping
+            if (!SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f))
+            {
+                // a leap out of a hollow is carried through: nothing else steers the body until it lands (the search for
+                // the player's last spot slowed it against the rim's face and left it hanging on the corner)
+                if (leapAir > 0f)
+                {
+                    leapAir -= dt;
+                    body.linearVelocity = new Vector2(leapVx, body.linearVelocity.y);
+                    State = EnemyState2D.Patrol;
+                    return true;
+                }
+                return false;   // still falling
+            }
+            leapAir = 0f;
             bool below = body.position.y <= spawnHome.y - 1.4f;
             bool boxed = WalledIn(b);
             if (!below && !boxed)
@@ -728,6 +775,8 @@ namespace InnerAbyss2D.Gameplay
                 vx = side * 3.4f;
             }
             body.linearVelocity = new Vector2(vx, vy);
+            leapVx = vx;
+            leapAir = 1.5f;
             Face(vx >= 0f ? 1 : -1);
             State = EnemyState2D.Patrol;
             leaps++;
@@ -737,6 +786,7 @@ namespace InnerAbyss2D.Gameplay
         }
 
         private bool spawnBoxed;
+        private float leapVx, leapAir;
 
         /// <summary>
         /// A pit: rising terrain at knee height on both sides within ~2 u (still true when it presses against one wall of
@@ -1000,7 +1050,9 @@ namespace InnerAbyss2D.Gameplay
             switch (kind)
             {
                 case WaveEnemyKind2D.MacrophageTracker:
-                    return CanAdvance(direction, Mathf.Min(1.6f, Mathf.Abs(delta.x)));
+                    // no wall between it and the target (a drop is fine: the lunge already stops at a ledge, and the
+                    // organic floor's dips made a floor probe refuse lunges at a target standing right there)
+                    return !WallBetween(direction, Mathf.Abs(delta.x));
                 case WaveEnemyKind2D.FloatingParasite:
                     return delta.y < .4f && ClearLine(body.position, (Vector2)target.transform.position + Vector2.up * .6f)
                            && (!tune.repositions || delta.y < -.8f);
@@ -1009,6 +1061,26 @@ namespace InnerAbyss2D.Gameplay
                 default:
                     return true;
             }
+        }
+
+        private bool Grounded
+        {
+            get
+            {
+                if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+                if (bodyCollider == null) return true;
+                Bounds b = bodyCollider.bounds;
+                return SolidHit(new Vector2(b.center.x, b.min.y + .05f), Vector2.down, .2f);
+            }
+        }
+
+        /// <summary>A wall at knee height between the body and a point <paramref name="distance"/> ahead.</summary>
+        private bool WallBetween(int direction, float distance)
+        {
+            if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+            if (bodyCollider == null) return false;
+            Bounds b = bodyCollider.bounds;
+            return SolidHit(new Vector2(b.center.x, b.min.y + .35f), new Vector2(direction, 0f), Mathf.Max(.2f, distance - .2f));
         }
 
         private bool MeleeBusy => !dead && (windupRemaining > 0f || chargeRemaining > 0f) && kind != WaveEnemyKind2D.SporeWisp;
