@@ -21221,6 +21221,7 @@
    "y": 43.8,
    "health": 4,
    "zone": 2.0,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
    "_src": "act3e"
   },
   {
@@ -21261,6 +21262,7 @@
    "y": 43.8,
    "health": 6,
    "zone": 1.0,
+   "hideFlag": "A3_HealingAttemptDisasterComplete",
    "_src": "act3p"
   },
   {

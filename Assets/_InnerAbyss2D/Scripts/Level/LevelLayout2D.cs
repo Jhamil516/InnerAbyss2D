@@ -126,6 +126,7 @@ namespace InnerAbyss2D.Gameplay
         public float zone = 6f; // flying enemies stay inside this radius around their home
         public int health = 5;
         public string requiresFlag; // appears only once the story reaches this flag (e.g. after the sword)
+        public string hideFlag;     // gone once this story flag exists (C23 after the healing disaster: an evacuated district)
         public string variant;      // armored | agile | hunter (regional behaviour of the same species)
         public string profile;      // regional look (enemy_profiles.json, e.g. a2_sporeling); empty = the species' default
     }
@@ -298,12 +299,16 @@ namespace InnerAbyss2D.Gameplay
                 foreach (var e in enemies)
                 {
                     if (!EnemyFactory2D.TryParse(e.kind, out var kind)) { Debug.LogWarning($"[LevelLayout2D] Unknown enemy kind '{e.kind}'."); continue; }
+                    // the story already removed it (loading after the disaster): it is never created
+                    if (!string.IsNullOrEmpty(e.hideFlag) && Core.GameSession.HasFlag(e.hideFlag)) continue;
                     if (!string.IsNullOrEmpty(e.requiresFlag) && !Core.GameSession.HasFlag(e.requiresFlag))
                     {
                         DeferredEnemy2D.Create(e, kind, root);
                         continue;
                     }
-                    SpawnEnemy(e, kind).transform.SetParent(root, true);
+                    var placed = SpawnEnemy(e, kind);
+                    placed.transform.SetParent(root, true);
+                    StoryRetire2D.Attach(placed, e.hideFlag);
                 }
             if (coopPuzzles != null)
                 foreach (var c in coopPuzzles)
@@ -437,10 +442,40 @@ namespace InnerAbyss2D.Gameplay
             timer -= Time.deltaTime;
             if (timer > 0f) return;
             timer = .5f;
+            if (!string.IsNullOrEmpty(def.hideFlag) && Core.GameSession.HasFlag(def.hideFlag)) { Destroy(gameObject); return; }
             if (!Core.GameSession.HasFlag(def.requiresFlag)) return;
             var active = GameplayDirector2D.Instance != null ? GameplayDirector2D.Instance.Active : null;
             if (active != null && Vector2.Distance(active.transform.position, transform.position) < 11f) return;
-            LevelLayout2D.SpawnEnemy(def, kind).transform.SetParent(transform.parent, true);
+            var placed = LevelLayout2D.SpawnEnemy(def, kind);
+            placed.transform.SetParent(transform.parent, true);
+            StoryRetire2D.Attach(placed, def.hideFlag);
+            Destroy(gameObject);
+        }
+    }
+
+    /// <summary>
+    /// A placed enemy the story takes away (C23 after the healing disaster, 2026-12-07): once its hide flag exists it
+    /// leaves quietly — never in front of the player (only while no camera sees it), never as a kill (no death, no
+    /// reward). Loading after the flag, it is not created at all (LevelLayout2D).
+    /// </summary>
+    public sealed class StoryRetire2D : MonoBehaviour
+    {
+        public string HideFlag { get; private set; }
+        private float poll;
+
+        public static void Attach(Component enemy, string hideFlag)
+        {
+            if (enemy == null || string.IsNullOrEmpty(hideFlag)) return;
+            enemy.gameObject.AddComponent<StoryRetire2D>().HideFlag = hideFlag;
+        }
+
+        private void Update()
+        {
+            poll -= Time.deltaTime;
+            if (poll > 0f) return;
+            poll = .5f;
+            if (!Core.GameSession.HasFlag(HideFlag)) return;
+            if (ViewCull2D.InView(transform.position + Vector3.up * .8f, 2f)) return;   // never vanishes on screen
             Destroy(gameObject);
         }
     }

@@ -748,3 +748,16 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-07\InnerAbyss2D.exe` (718 MB, fuera del repo), desde `ecf3bad`: incluye los enemigos articulados de los Actos I–III, los finales rediseñados y el arreglo del esfínter gemelo. Build Success; los paquetes de Editor se retiraron durante la build y se restauraron idénticos.
 - Comprobación: arranca y sigue en ejecución 30 s sin excepciones en el registro (solo el arranque). Las builds anteriores (`Entrega_2026-11-30`, `Entrega_2026-12-01`, `Windows`) se borraron a petición del usuario para liberar espacio.
 - Pendiente: recorrerla en persona.
+
+### 2026-12-07 — C23: enemigos tras el desastre (hallazgo de la auditoría de Ciudad de Carne)
+- **Qué ocurría (comprobado).** El Fragmento Urbano (x 609) y el Nexo Infeccioso (x 589) de C23 no tenían condición de bandera, y los enemigos colocados no admitían ninguna forma de desaparecer: después del desastre seguían en los jardines. La prueba nueva, con el JSON anterior, encuentra 2 enemigos donde el guion pide 0.
+- **Guion.** Escena 20: corrupción acelerada en C23 antes del desastre. Escena 21: destrucción irreversible y evacuación. Escena 22, paseo por el distrito transformado: «ningún enemigo repetitivo para inflar tiempo». Eran los dos únicos enemigos del Distrito del Silencio.
+- **Corrección.**
+  - `LayoutEnemy2D.hideFlag` y los dos enemigos con `"hideFlag": "A3_HealingAttemptDisasterComplete"`.
+  - Al cargar con la bandera, no se crean.
+  - Si la bandera llega con ellos en el mundo, `StoryRetire2D` los retira en silencio solo fuera de cámara (nunca delante del jugador). No es una muerte: sin recompensa.
+  - Sin cambios en estadísticas, IA, rigs ni otras salas.
+- **Pruebas.**
+  - `InnerAbyssC23AftermathTests` (2) en verde: antes y después del desastre, salir y volver, guardar y cargar a ambos lados, refugiados en C22, enfermería transformada persistente, y la bandera con el Nexo en pantalla.
+  - Regresión del Acto III (8), rigs del Acto III (2) y compañero (2) en verde. Dos pruebas ajenas a C23 (torre C15 del compañero; secuencia del Fragmento en tiempo real) fallaron una vez y pasan al repetirlas.
+- **Recuperación.** Tag `recovery/pre-c23-enemies`.
