@@ -186,7 +186,7 @@
         {"type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.6, "radius": 0.42},
         {"type": "bend", "channel": "shield", "u0": 0.0, "u1": 0.35, "v0": 0.3, "v1": 0.8, "feather": 0.08, "pu": 0.3, "pv": 0.6}
       ] },
-    "a4_echo": { "sprite": "act4/echo", "clips": "immune", "shieldSprite": "none", "worldHeight": 2.0, "anchor": "feet", "facesRight": true, "cols": 22, "rows": 18, "deformers": [
+    "a4_echo": { "rig": "a4_echo", "sprite": "act4/echo", "clips": "immune", "shieldSprite": "none", "worldHeight": 2.0, "anchor": "feet", "facesRight": true, "cols": 22, "rows": 18, "deformers": [
         {"type": "bend", "channel": "head", "u0": 0.15, "u1": 0.6, "v0": 0.55, "v1": 1.0, "feather": 0.08, "pu": 0.4, "pv": 0.6},
         {"type": "bend", "channel": "shield", "u0": 0.55, "u1": 1.0, "v0": 0.1, "v1": 0.95, "feather": 0.08, "pu": 0.6, "pv": 0.6},
         {"type": "bend", "channel": "armL", "u0": 0.0, "u1": 0.3, "v0": 0.4, "v1": 0.85, "feather": 0.08, "pu": 0.28, "pv": 0.62},
@@ -195,24 +195,24 @@
         {"type": "bend", "channel": "legR", "u0": 0.35, "u1": 0.62, "v0": 0.0, "v1": 0.42, "feather": 0.05, "pu": 0.48, "pv": 0.4},
         {"type": "inflate", "channel": "breathe", "pu": 0.4, "pv": 0.62, "radius": 0.42}
       ] },
-    "a4_drifter": { "sprite": "act4/drifter", "clips": "parasite", "worldHeight": 1.7, "anchor": "center", "cols": 18, "rows": 20, "deformers": [
+    "a4_drifter": { "rig": "a4_drifter", "sprite": "act4/drifter", "clips": "parasite", "worldHeight": 1.7, "anchor": "center", "cols": 18, "rows": 20, "deformers": [
         {"type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.72, "radius": 0.3},
         {"type": "wave", "channel": "tendril", "u0": 0.0, "u1": 1.0, "v0": 0.0, "v1": 0.6, "feather": 0.08, "freq": 1.3, "speed": 3.2, "tipRamp": true},
         {"type": "shift", "channel": "hooks", "u0": 0.1, "u1": 0.9, "v0": 0.5, "v1": 0.75, "feather": 0.06, "sx": 0.0, "sy": -0.03}
       ] },
-    "a4_sprout": { "sprite": "act4/sprout", "clips": "spore", "worldHeight": 1.7, "anchor": "feet", "cols": 18, "rows": 16, "deformers": [
+    "a4_sprout": { "rig": "a4_sprout", "sprite": "act4/sprout", "clips": "spore", "worldHeight": 1.7, "anchor": "feet", "cols": 18, "rows": 16, "deformers": [
         {"type": "wave", "channel": "membrane", "u0": 0.3, "u1": 0.75, "v0": 0.7, "v1": 1.0, "feather": 0.08, "freq": 1.2, "speed": 2.4, "tipRamp": true},
         {"type": "wave", "channel": "tendril", "u0": 0.0, "u1": 1.0, "v0": 0.0, "v1": 0.25, "feather": 0.06, "freq": 1.5, "speed": 3.0, "tipRamp": false},
         {"type": "inflate", "channel": "bulb", "pu": 0.52, "pv": 0.52, "radius": 0.26},
         {"type": "inflate", "channel": "breathe", "pu": 0.52, "pv": 0.5, "radius": 0.4}
       ] },
-    "a4_crawler": { "sprite": "act4/crawler", "clips": "macrophage", "worldHeight": 1.25, "anchor": "feet", "facesRight": true, "cols": 22, "rows": 12, "deformers": [
+    "a4_crawler": { "rig": "a4_crawler", "sprite": "act4/crawler", "clips": "macrophage", "worldHeight": 1.25, "anchor": "feet", "facesRight": true, "cols": 22, "rows": 12, "deformers": [
         {"type": "wave", "channel": "tent", "u0": 0.0, "u1": 0.45, "v0": 0.0, "v1": 0.6, "feather": 0.08, "freq": 1.2, "speed": 4.0, "tipRamp": true},
         {"type": "bend", "channel": "maw", "u0": 0.75, "u1": 1.0, "v0": 0.2, "v1": 0.75, "feather": 0.06, "pu": 0.8, "pv": 0.5},
         {"type": "inflate", "channel": "core", "pu": 0.35, "pv": 0.5, "radius": 0.12},
         {"type": "inflate", "channel": "breathe", "pu": 0.5, "pv": 0.55, "radius": 0.4}
       ] },
-    "a4_defender": { "sprite": "act4/defender", "clips": "fragment", "worldHeight": 2.4, "anchor": "feet", "facesRight": true, "cols": 18, "rows": 24, "deformers": [
+    "a4_defender": { "rig": "a4_defender", "sprite": "act4/defender", "clips": "fragment", "worldHeight": 2.4, "anchor": "feet", "facesRight": true, "cols": 18, "rows": 24, "deformers": [
         {"type": "bend", "channel": "head", "u0": 0.3, "u1": 1.0, "v0": 0.62, "v1": 1.0, "feather": 0.08, "pu": 0.5, "pv": 0.68},
         {"type": "bend", "channel": "jaw", "u0": 0.7, "u1": 1.0, "v0": 0.62, "v1": 0.85, "feather": 0.06, "pu": 0.75, "pv": 0.75},
         {"type": "bend", "channel": "legA", "u0": 0.0, "u1": 0.5, "v0": 0.0, "v1": 0.55, "feather": 0.06, "pu": 0.4, "pv": 0.55},

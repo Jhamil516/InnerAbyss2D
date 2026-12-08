@@ -788,3 +788,26 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Informe.** `09_docs/INFORME_REGRESO_ALDEA_2026-12-07.md`.
 - **Recuperación.** Tag `recovery/pre-village-return`.
 - **Pendiente.** Partida humana.
+
+### 2026-12-08 — Enemigos del Acto IV articulados (piezas de Codex)
+- **Los cinco enemigos comunes del Santuario del Pulso** (Eco, Rastreador, Defensor, Errante y Brote; 10 colocados) dejan la ilustración deformada y pasan a rig con las 80 piezas de `09_docs/Enemies_Act4_Redesign`.
+  - Las extremidades del lado lejano reutilizan la textura, reflejadas y oscurecidas (`flip` / `shade`).
+  - Codex dejó muchos segmentos sueltos; se encadenaron por sus bocas.
+- **Eco.** Escudo sujeto al antebrazo por su bisagra: alto en la guardia, recogido al preparar, adelantado en el golpe, caído en la apertura.
+- **Rastreador.** Cuatro patas con pies fijos en marcha diagonal. Fauces abiertas al preparar, abiertas en la embestida y cerradas al final.
+- **Defensor.** Ramas con muelles retrasados, salto real del fragmento `agile`.
+- **Errante.** Cuatro tentáculos de tres segmentos, cada uno a su ritmo (nunca al unísono), contracción y picado.
+- **Brote.** Tallo que se recoge, carga, nódulos, membranas, y una boca de disparo nueva (variante localizada del saco de carga). La espora real sale de ella (0,2 u); la base no se mueve.
+- **Contraste medido en sus 10 salas reales.**
+  - Halo oscuro tenue en cuatro especies: mejora modesta del borde.
+  - El Brote, sin halo.
+  - Oscurecer al Defensor se probó, empeoraba y se descartó.
+  - Defensor y Errante siguen siendo los menos legibles (pendiente de repintado artístico).
+- **Sin cambios** en IA, estadísticas, hitboxes, apariciones, recompensas, rutas, D2, duelo, finales ni música.
+- **Pruebas.**
+  - `InnerAbyssEnemyRigAct4Tests` (2) en verde.
+  - Regresión del Acto IV (12), selección de acto, rigs de los Actos I–III, enemigos del Acto I, C23 y aldea en verde.
+- **Rendimiento.** 12 rigs del Acto IV (236 piezas): 0,3 ms y 0 B por fotograma.
+- **Documentación.** Informe `09_docs/INFORME_ENEMIGOS_ACTO4_ARTICULADOS_2026-12-08.md`; capturas `09_docs/review_captures/enemigos_acto4_articulados_2026-12-08/`.
+- **Recuperación.** Tag `recovery/pre-act4-enemy-rigs`.
+- **Pendiente.** Partida humana y aprobación visual en movimiento.
