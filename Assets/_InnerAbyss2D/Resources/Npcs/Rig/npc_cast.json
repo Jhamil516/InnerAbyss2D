@@ -468,6 +468,24 @@
    "text": "Escucha el pulso, pequeño. Siempre dice la verdad.",
    "mood": "Serene",
    "gesture": ""
+  },
+  {
+   "speaker": "Luma",
+   "text": "Estoy bien... solo un poco cansada. Las lumenes también se cansan, ¿sabes?",
+   "mood": "Weakness",
+   "gesture": ""
+  },
+  {
+   "speaker": "Daren",
+   "text": "Seguid adelante. Aquí aguantaremos.",
+   "mood": "Determined",
+   "gesture": "Protect"
+  },
+  {
+   "speaker": "Orven",
+   "text": "El latido baja enfermo desde el corazón. Escuchadlo en el Santuario del Pulso: allí no puede mentir.",
+   "mood": "Worried",
+   "gesture": ""
   }
  ],
  "defaultMoods": [

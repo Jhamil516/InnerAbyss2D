@@ -395,7 +395,26 @@
      "text": "¿¡De verdad!?"
     }
    ],
-   "repeat": "¿Ya viste las flores que brillan junto a mi casa? Se llaman lumenes. Como yo... casi."
+   "repeat": "¿Ya viste las flores que brillan junto a mi casa? Se llaman lumenes. Como yo... casi.",
+   "stateFlag": "A3_HealingAttemptDisasterComplete",
+   "statePose": "ill",
+   "stateLines": [
+    {
+     "speaker": "Luma",
+     "text": "Daren no me deja salir de casa. Dice que el flujo verde todavía está cerca.",
+     "mood": "Weakness"
+    },
+    {
+     "speaker": "Cero",
+     "text": "Tiene razón. Quédate donde él pueda verte."
+    },
+    {
+     "speaker": "Luma",
+     "text": "Cuando volváis... ¿me contaréis cómo es el corazón?",
+     "mood": "Hope"
+    }
+   ],
+   "stateRepeat": "Estoy bien... solo un poco cansada. Las lumenes también se cansan, ¿sabes?"
   },
   {
    "type": "npc",
@@ -426,7 +445,9 @@
      "text": "Descansa en el santuario cuando lo necesites. El Mutágeno que encuentres te ayudará a adaptarte."
     }
    ],
-   "repeat": "Escucha el pulso, pequeño. Siempre dice la verdad."
+   "repeat": "Escucha el pulso, pequeño. Siempre dice la verdad.",
+   "stateFlag": "A3_HealingAttemptDisasterComplete",
+   "stateRepeat": "El latido baja enfermo desde el corazón. Escuchadlo en el Santuario del Pulso: allí no puede mentir."
   },
   {
    "type": "npc",
@@ -512,7 +533,26 @@
      "text": "Si vas a acompañarlo, tendrás que aprender por dónde se puede pasar."
     }
    ],
-   "repeat": "La compuerta de la Cueva Inferior ya está abierta. Restableced el flujo en el corazón del conducto."
+   "repeat": "La compuerta de la Cueva Inferior ya está abierta. Restableced el flujo en el corazón del conducto.",
+   "stateFlag": "A3_HealingAttemptDisasterComplete",
+   "statePose": "protective",
+   "stateLines": [
+    {
+     "speaker": "Daren",
+     "text": "Vigilo la vena del este. Si el verde vuelve a subir, quiero verlo antes que nadie.",
+     "mood": "Vigilant"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Si pasa algo, retírales hacia el santuario."
+    },
+    {
+     "speaker": "Daren",
+     "text": "Ya lo he decidido. Tú cuida de él, Kael. Y de ti.",
+     "mood": "Worried"
+    }
+   ],
+   "stateRepeat": "Seguid adelante. Aquí aguantaremos."
   },
   {
    "type": "blocked",
@@ -1668,6 +1708,29 @@
    "tx": 577.8,
    "ty": 31.8,
    "_src": "act3e"
+  },
+  {
+   "type": "vein_conduit",
+   "id": "act3.conduit.village",
+   "label": "Seguir el flujo verde por la vena (hacia la Aldea del Flujo)",
+   "x": 595.2,
+   "y": 31.8,
+   "tx": 59.7,
+   "ty": -3.15,
+   "requiresFlag": "A3_CityAftermathSeen",
+   "hideFlag": "Act4Entered",
+   "_src": "act3v"
+  },
+  {
+   "type": "vein_conduit",
+   "id": "act3.conduit.village_back",
+   "label": "Entrar en la vena (hacia la Calle del Eco)",
+   "x": 61.0,
+   "y": -3.15,
+   "tx": 593.8,
+   "ty": 31.8,
+   "requiresFlag": "act3.conduit.village",
+   "_src": "act3v"
   },
   {
    "type": "npc",
@@ -6002,12 +6065,93 @@
    "_src": "act3e"
   },
   {
+   "id": "A3_VillageReturnSeen",
+   "sequence": "reveal",
+   "x": 58.4,
+   "y": -1.5,
+   "w": 1.0,
+   "h": 5.0,
+   "focusX": 53.6,
+   "focusY": -1.6,
+   "zoom": 6.2,
+   "requiresFlag": "A3_CityAftermathSeen",
+   "cue": "Heartbeat",
+   "autosave": true,
+   "message": "Luma descansa junto a su casa y Daren protege a los demás. La vena de regreso a la Calle del Eco late junto a la barrera.",
+   "lines": [
+    {
+     "speaker": "Daren",
+     "text": "¡Quietos! ...Kael. Sois vosotros.",
+     "mood": "Vigilant"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Daren, ¿qué ha pasado aquí?",
+     "mood": "preocupacion"
+    },
+    {
+     "speaker": "Daren",
+     "text": "Hace unos latidos el flujo bajó verde por las venas. Las luces se fueron apagando una a una.",
+     "mood": "Worried"
+    },
+    {
+     "speaker": "Daren",
+     "text": "Luma estaba junto al árbol cuando llegó. Desde entonces casi no puede levantarse.",
+     "mood": "Sad"
+    },
+    {
+     "speaker": "Cero",
+     "text": "Luma..."
+    },
+    {
+     "speaker": "Luma",
+     "text": "Cero... Volviste. Todavía me faltan muchos nombres por enseñarte.",
+     "mood": "Weakness"
+    },
+    {
+     "speaker": "Cero",
+     "text": "Lo siento. Yo solo quería curarlos... y el flujo se volvió esto."
+    },
+    {
+     "speaker": "Luma",
+     "text": "No pongas esa cara. Solo estoy cansada... como cuando se apagaron las luces la otra vez.",
+     "mood": "Illness"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Querías ayudar. Pero esto no se va a detener solo.",
+     "mood": "tristeza"
+    },
+    {
+     "speaker": "Daren",
+     "text": "Me quedo con los que aún están sanos. Nadie se acerca a las venas verdes mientras yo esté aquí.",
+     "mood": "Determined"
+    },
+    {
+     "speaker": "Orven",
+     "text": "El latido enfermo viene del corazón. Si existe una respuesta, late en el Santuario del Pulso.",
+     "mood": "Worried"
+    },
+    {
+     "speaker": "Kael",
+     "text": "Entonces seguiremos hasta allí. Volveremos, Daren.",
+     "mood": "determinacion"
+    },
+    {
+     "speaker": "Luma",
+     "text": "Volved... ¿sí?",
+     "mood": "Hope"
+    }
+   ],
+   "_src": "act3v"
+  },
+  {
    "id": "A3_ExitConversationSeen",
    "x": 631.6,
    "y": 42.0,
    "w": 1.8,
    "h": 8.0,
-   "requiresFlag": "A3_CityAftermathSeen",
+   "requiresFlag": "A3_VillageReturnSeen",
    "lines": [
     {
      "speaker": "Kael",
@@ -10392,7 +10536,20 @@
     "h": 2.3,
     "scale": -1,
     "color": "#F4DCE2",
-    "order": -12
+    "order": -12,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "piece",
+    "style": "home_leaf",
+    "x": 58.6,
+    "y": -3.15,
+    "h": 2.3,
+    "scale": -1,
+    "color": "#7E8E78",
+    "order": -12,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "piece",
@@ -10445,7 +10602,20 @@
     "y": -3.15,
     "h": 0.6,
     "scale": -1,
-    "order": 2
+    "order": 2,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "piece",
+    "style": "mushroom_glow",
+    "x": 57.1,
+    "y": -3.15,
+    "h": 0.6,
+    "scale": -1,
+    "order": 2,
+    "color": "#6E7C68",
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "piece",
@@ -10453,7 +10623,19 @@
     "x": 60.4,
     "y": -3.15,
     "h": 0.85,
-    "order": 2
+    "order": 2,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "piece",
+    "style": "mushroom_glow",
+    "x": 60.4,
+    "y": -3.15,
+    "h": 0.85,
+    "order": 2,
+    "color": "#6E7C68",
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "landmark",
@@ -10489,7 +10671,8 @@
     "y": 1.2,
     "h": 1.4,
     "order": -5,
-    "scale": 1
+    "scale": 1,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
    },
    {
     "type": "lantern",
@@ -10507,7 +10690,20 @@
     "h": 8,
     "count": 14,
     "color": "#FFE0B0",
-    "order": -3
+    "order": -3,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "motes",
+    "x": 51.5,
+    "y": 0,
+    "w": 7,
+    "h": 8,
+    "count": 8,
+    "color": "#FFE0B0",
+    "order": -3,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "sac",
@@ -10949,7 +11145,22 @@
     "color": "#A8FFE6",
     "order": 6,
     "speed": 0.9,
-    "scale": 1.0
+    "scale": 1.0,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "flowers",
+    "x": 50.4,
+    "y": -3.15,
+    "w": 1.6,
+    "h": 0.75,
+    "count": 3,
+    "color": "#8FB8A6",
+    "order": 6,
+    "speed": 0.4,
+    "scale": 1.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "flowers",
@@ -10970,7 +11181,19 @@
     "w": 13.0,
     "h": 0.75,
     "order": -14,
-    "color": "#FFC88A"
+    "color": "#FFC88A",
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "conduit",
+    "x": 54.0,
+    "y": 6.2,
+    "w": 13.0,
+    "h": 0.75,
+    "order": -14,
+    "color": "#C9D69A",
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "lantern",
@@ -10986,7 +11209,8 @@
     "y": 3.6,
     "h": 1.3,
     "order": -9,
-    "speed": 0.9
+    "speed": 0.9,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
    },
    {
     "type": "light",
@@ -10995,7 +11219,19 @@
     "w": 7.5,
     "scale": 0.9,
     "color": "#FFC88A",
-    "speed": 0.5
+    "speed": 0.5,
+    "hideFlag": "A3_HealingAttemptDisasterComplete"
+   },
+   {
+    "type": "light",
+    "x": 54.0,
+    "y": -0.5,
+    "w": 7.5,
+    "scale": 0.7,
+    "color": "#E8C9A0",
+    "speed": 0.5,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    },
    {
     "type": "mites",
@@ -18637,6 +18873,81 @@
     "color": "#FFD8E0",
     "order": -3,
     "_src": "act4ke"
+   },
+   {
+    "type": "light",
+    "x": 58.8,
+    "y": -1.6,
+    "w": 3.2,
+    "scale": 0.55,
+    "color": "#A8F08C",
+    "speed": 0.4,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
+   },
+   {
+    "type": "motes",
+    "x": 58.0,
+    "y": -0.6,
+    "w": 4.5,
+    "h": 4,
+    "count": 7,
+    "color": "#B8F0A0",
+    "order": -3,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 57.9,
+    "y": -3.1,
+    "h": 0.8,
+    "order": -6,
+    "scale": -1,
+    "color": "#D8FFE0",
+    "rot": -78.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_a",
+    "x": 58.0,
+    "y": 5.4,
+    "h": 2.2,
+    "order": -10,
+    "scale": 1,
+    "color": "#A8F08C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
+   },
+   {
+    "type": "piece",
+    "style": "act2/hang_membrane_c",
+    "x": 60.4,
+    "y": 5.6,
+    "h": 2.0,
+    "order": -10,
+    "scale": -1,
+    "color": "#A8F08C",
+    "rot": 0.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
+   },
+   {
+    "type": "piece",
+    "style": "act2/flora_bulbs",
+    "x": 60.0,
+    "y": -3.1,
+    "h": 0.7,
+    "order": -6,
+    "scale": 1,
+    "color": "#D8FFE0",
+    "rot": -80.0,
+    "requiresFlag": "A3_HealingAttemptDisasterComplete",
+    "_src": "act3v"
    }
   ],
   "pulses": [
@@ -22919,6 +23230,13 @@
    "_src": "act3e"
   },
   {
+   "a": "a3c22",
+   "b": "village",
+   "kind": "shortcut",
+   "requiresFlag": "act3.conduit.village",
+   "_src": "act3v"
+  },
+  {
    "a": "a3c25",
    "b": "a4iv00",
    "kind": "path",
@@ -23466,12 +23784,39 @@
    "_src": "act3e"
   },
   {
+   "id": "act3.obj.village_vein",
+   "text": "Sigue el flujo verde: la vena del este de la Calle del Eco baja hacia la Aldea del Flujo",
+   "x": 595.2,
+   "y": 31.8,
+   "doneFlag": "act3.conduit.village",
+   "requires": "A3_CityAftermathSeen",
+   "_src": "act3v"
+  },
+  {
+   "id": "act3.obj.village",
+   "text": "Busca a Luma y a Daren en la Aldea del Flujo",
+   "x": 55.0,
+   "y": -3.15,
+   "doneFlag": "A3_VillageReturnSeen",
+   "requires": "act3.conduit.village",
+   "_src": "act3v"
+  },
+  {
+   "id": "act3.obj.village_back",
+   "text": "Vuelve por la vena a la Calle del Eco",
+   "x": 61.0,
+   "y": -3.15,
+   "doneFlag": "act3.conduit.village_back",
+   "requires": "A3_VillageReturnSeen",
+   "_src": "act3v"
+  },
+  {
    "id": "act3.obj.exit",
    "text": "Sal del Distrito del Silencio",
    "x": 645.0,
    "y": 37.8,
    "doneFlag": "Act3Completed",
-   "requires": "A3_CityAftermathSeen",
+   "requires": "A3_VillageReturnSeen",
    "_src": "act3e"
   },
   {

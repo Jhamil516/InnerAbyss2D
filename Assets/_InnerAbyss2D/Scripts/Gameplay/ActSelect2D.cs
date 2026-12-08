@@ -45,7 +45,9 @@ namespace InnerAbyss2D.Gameplay
             "A3_ArrivalSeen", "A3_CityEntryAuthorized", "A3_CityHubVisited", "ability.triple_jump", "A3_GuardianDefeated", "act3.boss.threshold_guardian",
             "A3_OriginRevealed", "A3_HealingAttemptDisasterComplete", "A3_CityAftermathSeen", "A3_ExitConversationSeen", "Act3Completed",
             "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead", "act3.gate.threshold",
-            "A3_AfterTruthDialogue"
+            "A3_AfterTruthDialogue",
+            // the return to the Aldea del Flujo (2026-12-07): the vein, the scene with Luma and Daren, the way back
+            "act3.conduit.village", "A3_VillageReturnSeen", "act3.conduit.village_back"
         };
 
         private static readonly string[] Act4CommonDone =

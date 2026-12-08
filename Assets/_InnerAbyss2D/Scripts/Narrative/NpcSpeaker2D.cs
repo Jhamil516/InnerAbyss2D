@@ -91,6 +91,50 @@ namespace InnerAbyss2D.Gameplay
         private SpriteRenderer[] filaments;
         private int facing = 1;
 
+        // ------------------------------------------------------------------ story state (GDD v4 §2.4: the Act III return)
+        // The same inhabitant after a story flag: Luma ill, Daren standing guard over the others. Its own talk flag
+        // (<id>.after) so the new conversation plays once even if the Act I one was never heard.
+        private string stateFlag, stateRepeat, statePose;
+        private DialogueLine2D[] stateLines;
+        private float stateCheck;
+        private bool stateApplied;
+        /// <summary>The story state (<see cref="SetStoryState"/>) is in effect: its lines and its pose.</summary>
+        public bool InStoryState { get; private set; }
+        /// <summary>The flag of the conversation of the story state.</summary>
+        public string StoryTalkFlag => flagId + ".after";
+        /// <summary>Standing guard (the protective Daren): he holds his post, facing the east vein, instead of pacing.</summary>
+        public bool HoldsPost => InStoryState && statePose == "protective";
+
+        /// <summary>From <paramref name="flag"/> on, <paramref name="lines"/> (once) and <paramref name="repeat"/> replace the
+        /// usual conversation and <paramref name="pose"/> ("ill" | "protective") shapes the rig.</summary>
+        public void SetStoryState(string flag, DialogueLine2D[] lines, string repeat, string pose)
+        {
+            stateFlag = flag;
+            stateLines = lines;
+            stateRepeat = repeat;
+            statePose = pose;
+            stateCheck = 0f;
+            stateApplied = false;
+            RefreshStoryState(0f);
+        }
+
+        private void RefreshStoryState(float dt)
+        {
+            if (string.IsNullOrEmpty(stateFlag) || (stateCheck -= dt) > 0f) return;
+            stateCheck = .5f;
+            bool on = GameSession.HasFlag(stateFlag);
+            // only on a change of the flag (or the first check): the rig stays free for other callers in between
+            if (stateApplied && on == InStoryState) return;
+            stateApplied = true;
+            InStoryState = on;
+            if (rig != null)
+            {
+                rig.SetIll(on && statePose == "ill");
+                rig.SetProtective(on && statePose == "protective");
+            }
+            if (on && statePose == "protective") transform.position = new Vector3(home.x, transform.position.y, transform.position.z);
+        }
+
         private void BuildBody(Color tint)
         {
             if (BuildArticulated()) return;
@@ -126,6 +170,7 @@ namespace InnerAbyss2D.Gameplay
         private void Update()
         {
             if (body == null) return;
+            RefreshStoryState(Time.deltaTime);
             if (articulated) { UpdateArticulated(); return; }
             float t = Time.time + phase;
             var director = GameplayDirector2D.Instance;
@@ -143,9 +188,9 @@ namespace InnerAbyss2D.Gameplay
                     breathe = 1f + .08f * Mathf.Sin(t * 5f);
                     break;
                 case Persona.Daren:
-                    // paces his watch post unless someone is talking to him
-                    if (!near) transform.position = new Vector3(home.x + Mathf.Sin(t * .45f) * 1.2f, transform.position.y, transform.position.z);
-                    if (!near) facing = Mathf.Cos(t * .45f) >= 0f ? 1 : -1;
+                    // paces his watch post unless someone is talking to him (or he stands guard over the others)
+                    if (!near && !HoldsPost) transform.position = new Vector3(home.x + Mathf.Sin(t * .45f) * 1.2f, transform.position.y, transform.position.z);
+                    if (!near) facing = HoldsPost ? 1 : Mathf.Cos(t * .45f) >= 0f ? 1 : -1;
                     break;
                 case Persona.Sira:
                     offset = new Vector3(0f, .25f + .12f * Mathf.Sin(t * 1.3f), 0f);
@@ -247,7 +292,9 @@ namespace InnerAbyss2D.Gameplay
                 case Persona.Luma:
                 {
                     // excited hops when someone is near: anticipation squash, stretch in the air, landing squash
-                    hopPhase += dt * (rig != null && rig.Ill ? 0f : near || talking ? 2.1f : .8f);
+                    // ill (Act III return): no hops at all, she rests on the ground (a frozen phase left her floating mid-hop)
+                    if (rig != null && rig.Ill) hopPhase = 0f;
+                    else hopPhase += dt * (near || talking ? 2.1f : .8f);
                     float c = Mathf.Repeat(hopPhase, 1f);
                     if (c < .18f) squash = -.14f * Mathf.Sin(c / .18f * Mathf.PI);
                     else if (c < .62f)
@@ -319,11 +366,13 @@ namespace InnerAbyss2D.Gameplay
                 case Persona.Daren:
                 {
                     // the watchful guard (GDD: Daren, watching the darkened pipe): paces his post, stops and faces whoever approaches
-                    if (!near && !talking)
+                    // after the healing disaster he stands guard instead: planted between the east vein and the others
+                    if (!near && !talking && !HoldsPost)
                         transform.position = new Vector3(home.x + Mathf.Sin(t * .4f) * 1.3f, transform.position.y, transform.position.z);
                     vx = Mathf.Lerp(vx, (transform.position.x - lastX) / Mathf.Max(dt, 1e-4f), .2f);
                     lastX = transform.position.x;
                     if (!near && Mathf.Abs(vx) > .05f) facing = vx > 0f ? 1 : -1;
+                    if (!near && !talking && HoldsPost) facing = 1;
                     float stride = Mathf.Clamp01(Mathf.Abs(vx) / .5f);
                     walkStride = stride;
                     offset.y = Mathf.Abs(Mathf.Sin(t * 6f)) * .035f * stride;
@@ -530,6 +579,24 @@ namespace InnerAbyss2D.Gameplay
             if (director == null) return;
             talkTimer = 4f;
             Speaking = this;
+            if (InStoryState)
+            {
+                string talked = StoryTalkFlag;
+                if ((GameSession.HasFlag(talked) || stateLines == null || stateLines.Length == 0) && !string.IsNullOrEmpty(stateRepeat))
+                {
+                    director.PlayDialogue(new[] { new DialogueLine2D { speaker = NpcName, text = stateRepeat } }, EndTalk);
+                    return;
+                }
+                if (stateLines != null && stateLines.Length > 0)
+                {
+                    director.PlayDialogue(stateLines, () =>
+                    {
+                        GameSession.SetFlag(talked);
+                        EndTalk();
+                    });
+                    return;
+                }
+            }
             if (GameSession.HasFlag(flagId) && !string.IsNullOrEmpty(repeatLine))
             {
                 director.PlayDialogue(new[] { new DialogueLine2D { speaker = NpcName, text = repeatLine } }, EndTalk);

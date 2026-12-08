@@ -21,6 +21,10 @@ namespace InnerAbyss2D.Gameplay
         public string requiresFlag; // present only once this story flag exists (refugees after the disaster)
         public string hideFlag;     // gone once this story flag exists (patients evacuated, a family that moved on)
         public float tx, ty;        // vein_conduit: where it leads (ground point)
+        // npc: the same inhabitant once the story reaches stateFlag (Acto III, the Aldea after the healing disaster): its
+        // conversation (stateLines, said once, then stateRepeat) and its body ("ill" Luma, "protective" Daren). No second NPC.
+        public string stateFlag, stateRepeat, statePose;
+        public DialogueLine2D[] stateLines;
         // collapse_section (Acto IV escapes): trigger size (w × h is taken from w and the span), axis (dx, dy), span across the
         // axis (s0..s1), finish point (fx, fy), a fall below kill is a hit, camera zoom, front lead, group (the escape), final, chained
         public float w, dx, dy, s0, s1, fx, fy, kill, zoom, lead;
@@ -406,7 +410,9 @@ namespace InnerAbyss2D.Gameplay
                 case "diseased_root": return DiseasedRoot2D.Create(e.id, p, e.amount);
                 case "npc":
                     ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(e.color) ? "#FFD9C8" : e.color, out var tint);
-                    return NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat, e.style, e.h, e.x0, e.x1);
+                    var npc = NpcSpeaker2D.Create(e.id, e.label, p, tint, e.lines, e.repeat, e.style, e.h, e.x0, e.x1);
+                    if (!string.IsNullOrEmpty(e.stateFlag)) npc.SetStoryState(e.stateFlag, e.stateLines, e.stateRepeat, e.statePose);
+                    return npc;
                 case "blocked":
                     return null; // map-only marker, read by MapSystem2D
                 default:

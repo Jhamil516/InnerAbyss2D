@@ -993,6 +993,22 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsTrue(exitDoor.IsOpen, "the sphincter towards the exit gives way");
             yield return Visit(cero, kael, new Vector2(590.0f, F22 + .1f), "act3_c22_refugees");
 
+            // 5b. the return to the Aldea del Flujo (GDD v4 §2.4, 2026-12-07): the exit talk waits for it. The vein of the
+            // Calle del Eco carries the pair down to the village (Luma ill, Daren on guard), the same way brings them back.
+            VeinConduit2D villageVein = null;
+            yield return WaitFor(() => (villageVein = FindBy<VeinConduit2D>(v => v.Flag == "act3.conduit.village")) != null, 2f);
+            Assert.NotNull(villageVein, "the vein towards the Aldea appears after the aftermath");
+            villageVein.Interact(director.Active);
+            yield return WaitFor(() => GameSession.HasFlag("act3.conduit.village") && !director.IsLocked, 4f);
+            yield return Visit(cero, kael, new Vector2(58.4f, -3.05f), "act3_village_return", .3f);
+            yield return WaitFor(() => GameSession.HasFlag("A3_VillageReturnSeen") && !director.IsLocked, 20f);
+            Assert.IsTrue(GameSession.HasFlag("A3_VillageReturnSeen"), "the return scene in the Aldea");
+            var villageBack = FindBy<VeinConduit2D>(v => v.Flag == "act3.conduit.village_back");
+            Assert.NotNull(villageBack, "the way back to the Calle del Eco");
+            villageBack.Interact(director.Active);
+            yield return WaitFor(() => GameSession.HasFlag("act3.conduit.village_back") && !director.IsLocked, 4f);
+            Assert.Greater(director.Active.transform.position.x, 585f, "back in the Calle del Eco");
+
             // 6. C25 (escenas 23–24): the limit of trust, the door towards the pulse, the close of the act
             yield return Visit(cero, kael, new Vector2(627.6f, F25 + .1f), "act3_c25_entry", .6f);
             yield return Visit(cero, kael, new Vector2(631.6f, F25 + .1f), "act3_c25_talk", .3f);

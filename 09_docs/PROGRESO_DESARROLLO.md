@@ -761,3 +761,30 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - `InnerAbyssC23AftermathTests` (2) en verde: antes y después del desastre, salir y volver, guardar y cargar a ambos lados, refugiados en C22, enfermería transformada persistente, y la bandera con el Nexo en pantalla.
   - Regresión del Acto III (8), rigs del Acto III (2) y compañero (2) en verde. Dos pruebas ajenas a C23 (torre C15 del compañero; secuencia del Fragmento en tiempo real) fallaron una vez y pasan al repetirlas.
 - **Recuperación.** Tag `recovery/pre-c23-enemies`.
+
+### 2026-12-07 — Acto III: regreso a la Aldea del Flujo (Luma enferma, Daren protector)
+- **Qué faltaba.** El GDD v4 pide volver a la aldea tras el desastre: Luma enferma, Daren protegiendo a los demás, la aldea alterada. El juego iba de C22 a C25 sin pasar por allí.
+- **Ruta.** Desde C22 hay una vena hasta la aldea. Aparece tras la escena 22 y se cierra con `Act4Entered`. Es el mismo mecanismo que C22 ↔ C11: el flujo verde baja por esas venas.
+  - Llegan los dos juntos al lado este de la aldea.
+  - Una boca de regreso junto a la barrera los devuelve a C22.
+  - Enlace de atajo en el mapa tras usarla.
+- **Escena.** `A3_VillageReturnSeen`: encuadre y 13 líneas, una sola vez y con autoguardado.
+  - Cero carga con la culpa sin que nadie le acuse y Kael muestra su preocupación.
+  - Orven señala el Santuario del Pulso. No repite la frase de la escena 23.
+  - Nada de D2.
+  - La conversación de salida de C25 y su objetivo esperan ahora a la aldea.
+- **Los mismos NPC.** `NpcSpeaker2D.SetStoryState` actúa sobre las entradas del Acto I (sin segunda Luma ni segundo Daren).
+  - Con la bandera del desastre, Luma activa `SetIll` (piezas marchitas, respiración lenta, en reposo) y Daren `SetProtective`: deja de patrullar y queda plantado entre la vena y los demás.
+  - Líneas posteriores una vez cada uno, luego una frase breve con su ánimo en `npc_cast.json`.
+- **Aldea.** Deterioro solo en el este con piezas duplicadas limpias y afectadas: casa gris verdosa, setas y faroles apagados, luz tenue, motas y membranas verdes, flores lumen mortecinas. El árbol corazón, el santuario y el oeste no cambian.
+- **Banderas nuevas:** `act3.conduit.village`, `A3_VillageReturnSeen`, `act3.conduit.village_back` y `act1.npc.luma.after` / `act1.npc.daren.after`. Objetivos nuevos `act3.obj.village_vein`, `village` y `village_back`. El sistema de guardado no cambia.
+- **Partidas antiguas.**
+  - Entre las escenas 22 y 23: se les envía a la vena.
+  - Pasadas de `Act3Completed`: no se les devuelve atrás.
+- **Pruebas.**
+  - `InnerAbyssVillageReturnTests` (2) en verde, con el desastre real y guardar y cargar.
+  - Regresión de 29 pruebas (Actos I, III y IV, compañero, NPC, C23 y esfínter): dos fallos causados por el cambio, corregidos y repetidos en verde.
+- **Capturas.** `09_docs/review_captures/regreso_aldea_2026-12-07/` (17).
+- **Informe.** `09_docs/INFORME_REGRESO_ALDEA_2026-12-07.md`.
+- **Recuperación.** Tag `recovery/pre-village-return`.
+- **Pendiente.** Partida humana.
