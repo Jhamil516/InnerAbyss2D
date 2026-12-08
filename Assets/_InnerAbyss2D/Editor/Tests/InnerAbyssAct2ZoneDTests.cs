@@ -158,10 +158,12 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
             Assert.AreEqual(MotherState2D.Vulnerable, boss.State, boss.History + " | engaged=" + encounter.Engaged + " locked=" + director.IsLocked
                 + " death=" + director.IsDeathSequence + " cero=" + cero.transform.position + " hp=" + cero.GetComponent<CombatHealth2D>().CurrentHealth);
-            foreach (var n in boss.Nodules) Assert.IsTrue(n.IsOpen, "every bud opens in the window");
+            // each attack opens the buds it spent: the rain, the crown's two side buds; the lower one stays shut
+            Assert.IsTrue(boss.Nodules[0].IsOpen && boss.Nodules[1].IsOpen, "the rain opens both side buds | " + boss.LastOpening);
+            Assert.IsFalse(boss.Nodules[2].IsOpen, "the lower bud stays shut after the rain | " + boss.LastOpening);
             Capture("act2_d03_window");
 
-            // 6. a real sword swing on the lower nodule
+            // 6. a real sword swing on the shut lower bud is deflected
             var melee = cero.GetComponent<MeleeAttack2D>();
             cero.TryWarpTo(new Vector2(269.1f, F + .1f));
             cero.FaceDirection(1);
@@ -169,13 +171,15 @@ namespace InnerAbyss2D.EditorTests
             int before = health.CurrentHealth;
             Assert.IsTrue(melee.TryAttack(), "Cero swings");
             yield return Wait(.45f);
-            Assert.Less(health.CurrentHealth, before, "the sword reaches the lower nodule | nodule hp=" + boss.Nodules[2].Health
-                + " state=" + boss.State + " open=" + boss.Nodules[2].IsOpen + " cero=" + cero.transform.position + " nodule=" + boss.Nodules[2].transform.position
-                + " col=" + boss.Nodules[2].GetComponent<Collider2D>().bounds + " hist=" + boss.History);
+            Assert.AreEqual(SporeMotherBoss2D.NoduleHealth, boss.Nodules[2].Health, "a shut bud protects its nodule even inside the window");
 
-            // 7. break the left nodule: it stays broken
+            // 7. break the left nodule: it stays broken. A bud recoils shut after three cuts in one window
+            int leftBefore = boss.Nodules[0].Health;
             yield return BreakWithCuts(boss.Nodules[0], 10);
-            if (!boss.Nodules[0].Broken)
+            Assert.AreEqual(leftBefore - SporeMotherBoss2D.CutsPerOpening, boss.Nodules[0].Health, "three cuts, then the bud snaps shut");
+            Assert.IsFalse(boss.Nodules[0].IsOpen, "shut for the rest of the window");
+            cero.GetComponent<CombatHealth2D>().GrantInvulnerability(20f);
+            for (int round = 0; round < 4 && !boss.Nodules[0].Broken; round++)
             {
                 yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
                 boss.ForceAttack(MotherAttack2D.PetalSweep);
@@ -190,6 +194,7 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(.3f);
             var ceroHealth = cero.GetComponent<CombatHealth2D>();
             ceroHealth.RestoreFull(0f);
+            ceroHealth.ClearInvulnerability();
             int hpBefore = ceroHealth.CurrentHealth;
             boss.ForceAttack(MotherAttack2D.RootEruption);
             Assert.AreEqual(MotherState2D.Telegraph, boss.State);
@@ -199,9 +204,28 @@ namespace InnerAbyss2D.EditorTests
             Capture("act2_d03_roots");
             ceroHealth.RestoreFull(2f);
 
-            // 9. phase II at half health (once), broken nodule stays broken
+            // 9. the roots open the lower bud (and only it): a real sword swing reaches it; then phase II at half health (once)
             yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
-            yield return BreakWithCuts(boss.Nodules[1], 4);
+            Assert.IsTrue(boss.Nodules[2].IsOpen, "the eruption opens the lower bud | " + boss.LastOpening);
+            // (the east side bud may open with it: it has been shut for MaxClosedWindows windows — no bud stays out of reach)
+            cero.TryWarpTo(new Vector2(269.1f, F + .1f));
+            cero.FaceDirection(1);
+            yield return Wait(.15f);
+            before = health.CurrentHealth;
+            Assert.IsTrue(melee.TryAttack(), "Cero swings");
+            yield return Wait(.45f);
+            Assert.Less(health.CurrentHealth, before, "the sword reaches the lower nodule | nodule hp=" + boss.Nodules[2].Health
+                + " state=" + boss.State + " open=" + boss.Nodules[2].IsOpen + " cero=" + cero.transform.position + " nodule=" + boss.Nodules[2].transform.position
+                + " col=" + boss.Nodules[2].GetComponent<Collider2D>().bounds + " hist=" + boss.History);
+            yield return BreakWithCuts(boss.Nodules[2], 4);
+            ceroHealth.GrantInvulnerability(20f);
+            for (int round = 0; round < 3 && !boss.IsPhaseTwo; round++)
+            {
+                yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
+                boss.ForceAttack(MotherAttack2D.RootEruption);
+                yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
+                yield return BreakWithCuts(boss.Nodules[2], 4);
+            }
             yield return WaitFor(() => boss.IsPhaseTwo, 1f);
             Assert.IsTrue(boss.IsPhaseTwo, "phase II at half health | hp=" + health.CurrentHealth);
             yield return MusicExpect.Context(MusicContext2D.BossMother, "km_the_descent");
@@ -214,7 +238,10 @@ namespace InnerAbyss2D.EditorTests
             // 10. toxic cloud: Kael's purifying cut dispels it and cuts an open nodule
             director.Switcher.SetActiveCharacter(kael);
             yield return Wait(.3f);
+            kael.GetComponent<CombatHealth2D>().GrantInvulnerability(30f);
             kael.TryWarpTo(new Vector2(266.0f, F + .1f));
+            yield return Wait(.15f);   // the warp lands on the next physics step: the cloud grows at Kael's feet
+            int combos = boss.Combos;
             boss.ForceAttack(MotherAttack2D.ToxicCloud);
             yield return Wait(1.6f);
             // up to two clouds can float at once (one may be from an attack the boss chose herself while the test
@@ -227,7 +254,9 @@ namespace InnerAbyss2D.EditorTests
             var loadout = kael.GetComponent<PowerLoadout2D>();
             Assert.IsTrue(loadout.TrySelect(1), "Kael equips the Corte purificador");
             var kaelPower = kael.GetComponent<CharacterPower2D>();
-            yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
+            yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 6f);
+            Assert.AreEqual(combos + 1, boss.Combos, "phase II: the cloud chains into a second attack | " + boss.History);
+            Assert.IsTrue(boss.Nodules[2].IsOpen, "a combo opens the lower bud on top of its follow-up's | " + boss.LastOpening);
             kael.TryWarpTo(new Vector2(268.4f, F + .1f));
             kael.FaceDirection(1);
             GameSession.RestoreEnergyFull();
@@ -237,7 +266,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.Less(boss.Nodules[2].Health, lowerBefore, "the purifying cut reaches an open nodule");
             yield return Wait(.5f);
             Assert.IsTrue(cloud == null || cloud.Radius < .5f,
-                "the cut dispels the toxic cloud in reach");
+                "the cut dispels the toxic cloud in reach | cloud " + (cloud != null ? cloud.transform.position + " r " + cloud.Radius : "-") + " kael " + kael.transform.position + " | " + boss.History);
 
             // 11. finish her: farewell, sprout, exit door, autosave
             cero.GetComponent<CombatHealth2D>().GrantInvulnerability(60f);
@@ -250,7 +279,8 @@ namespace InnerAbyss2D.EditorTests
                     boss.ForceAttack(MotherAttack2D.PetalSweep);
                     yield return WaitFor(() => boss.State == MotherState2D.Vulnerable || health.IsDead, 4f);
                 }
-                foreach (var n in boss.Nodules) if (!n.Broken && boss.State == MotherState2D.Vulnerable) yield return BreakWithCuts(n, 10);
+                foreach (var n in boss.Nodules) if (!n.Broken && n.IsOpen && boss.State == MotherState2D.Vulnerable) yield return BreakWithCuts(n, 10);
+                yield return WaitFor(() => boss.State != MotherState2D.Vulnerable || health.IsDead, 4f);   // the window ends before the next round
             }
             Assert.IsTrue(health.IsDead, "the guardian falls | " + boss.History);
             Assert.IsTrue(GameSession.HasFlag(SporeMotherBoss2D.DefaultId), "Boss2_Defeated");
@@ -394,7 +424,16 @@ namespace InnerAbyss2D.EditorTests
             // 3. the window: the buds open; a hit leaves a damaged nodule; a broken one stays destroyed
             yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 4f);
             yield return Wait(.3f);
-            foreach (var n in boss.Nodules) Assert.AreEqual(1, n.VisualState, "open, vulnerable");
+            Assert.AreEqual(1, boss.Nodules[2].VisualState, "the roots open the lower bud: open, vulnerable");
+            Assert.AreEqual(0, boss.Nodules[0].VisualState, "the side buds stay shut and look shut");
+            Assert.AreEqual(0, boss.Nodules[1].VisualState);
+            CaptureView("mother_v2_05b_roots_window", centre, 5.4f);
+            yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
+            boss.ForceAttack(MotherAttack2D.SporeVolley);
+            yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 5f);
+            yield return Wait(.3f);
+            Assert.AreEqual(1, boss.Nodules[0].VisualState, "the volley opens the side buds");
+            Assert.AreEqual(1, boss.Nodules[1].VisualState);
             var left = boss.Nodules[0];
             Vector2 leftAt = left.transform.position;
             CaptureView("mother_v2_05_nodule_open", leftAt, 1.6f);
@@ -405,6 +444,13 @@ namespace InnerAbyss2D.EditorTests
             yield return Wait(.15f);
             CaptureView("mother_v2_06_nodule_damaged", leftAt, 1.6f);
             yield return BreakWithCuts(left, 10);
+            for (int round = 0; round < 4 && !left.Broken; round++)
+            {
+                yield return WaitFor(() => boss.State == MotherState2D.Observe, 4f);
+                boss.ForceAttack(MotherAttack2D.SporeVolley);
+                yield return WaitFor(() => boss.State == MotherState2D.Vulnerable, 5f);
+                yield return BreakWithCuts(left, 10);
+            }
             Assert.IsTrue(left.Broken);
             yield return Wait(.3f);
             Assert.AreEqual(3, left.VisualState, "destroyed");
@@ -460,7 +506,8 @@ namespace InnerAbyss2D.EditorTests
                     boss.ForceAttack(MotherAttack2D.SporeVolley);
                     yield return WaitFor(() => boss.State == MotherState2D.Vulnerable || health.IsDead, 4f);
                 }
-                foreach (var n in boss.Nodules) if (!n.Broken && boss.State == MotherState2D.Vulnerable) yield return BreakWithCuts(n, 10);
+                foreach (var n in boss.Nodules) if (!n.Broken && n.IsOpen && boss.State == MotherState2D.Vulnerable) yield return BreakWithCuts(n, 10);
+                yield return WaitFor(() => boss.State != MotherState2D.Vulnerable || health.IsDead, 4f);   // the window ends before the next round
             }
             Assert.IsTrue(health.IsDead, boss.History);
             float glowAlive = .2f;

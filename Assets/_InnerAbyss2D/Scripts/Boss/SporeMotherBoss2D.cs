@@ -89,6 +89,22 @@ namespace InnerAbyss2D.Gameplay
         private readonly List<float> targets = new List<float>();
 
         private MotherAttack2D lastAttack = MotherAttack2D.None, beforeLastAttack = MotherAttack2D.None;
+        // 2026-12-08 boss AI: each attack opens its own buds (one or two), a bud kept shut too long opens anyway, attacks
+        // that keep missing lose weight, and in phase II a toxic cloud chains into a second, fully telegraphed attack
+        private readonly int[] closedFor = new int[3];
+        private readonly Dictionary<MotherAttack2D, int> misses = new Dictionary<MotherAttack2D, int>();
+        private readonly List<int> opening = new List<int>();
+        private bool landedThisAttack, chained;
+        /// <summary>Tests and metrics: windows opened, the buds of the last one ("0,2"), phase II combos.</summary>
+        public int Windows { get; private set; }
+        public string LastOpening { get; private set; } = string.Empty;
+        public int Combos { get; private set; }
+        /// <summary>A bud that stayed shut this many windows in a row opens with the next one (no surviving nodule is ever out of reach for long).</summary>
+        public const int MaxClosedWindows = 2;
+        /// <summary>An open bud recoils shut after this many cuts in one window: the rest of the window is for another bud.</summary>
+        public const int CutsPerOpening = 3;
+        /// <summary>How far (from the attacker's chest) a hit on her body still reaches an open bud.</summary>
+        public const float BodyHitReach = 2.0f;
         private readonly List<(MotherAttack2D attack, float weight)> options = new List<(MotherAttack2D, float)>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -282,6 +298,7 @@ namespace InnerAbyss2D.Gameplay
             foreach (var n in nodules) n.SetOpen(false);
             Attack = MotherAttack2D.None;
             attackCursor = 0;
+            chained = false;
             Enter(MotherState2D.PhaseShift, 2.6f);
             BossCamera2D.Shake(.18f, 1.2f);
             BossAudio2D.Play(BossCue2D.PhaseShift);
@@ -297,6 +314,11 @@ namespace InnerAbyss2D.Gameplay
             Attack = MotherAttack2D.None;
             attackCursor = 0;
             sick = 0f;
+            lastAttack = beforeLastAttack = MotherAttack2D.None;
+            for (int i = 0; i < closedFor.Length; i++) closedFor[i] = 0;
+            misses.Clear();
+            chained = landedThisAttack = false;
+            LastOpening = string.Empty;
             foreach (var n in nodules) n.Restore();
             rig?.ResetVisuals();
             Seal(false);
@@ -319,14 +341,17 @@ namespace InnerAbyss2D.Gameplay
             if (routingNoduleDamage) return amount;
             if (context.SourceTeam == CombatTeam2D.Protagonists && Vulnerable)
             {
-                Vector2 from = context.Source != null ? (Vector2)context.Source.transform.position : (Vector2)transform.position;
+                // a hit on her body reaches an open bud only from within reach of it (a sword from the floor cannot cut a
+                // bud up on her shoulders): where the open buds are is what the player has to read
+                Vector2 from = context.Source != null ? (Vector2)context.Source.transform.position + Vector2.up * .9f : (Vector2)transform.position;
+                float reach = context.Source is MeleeAttack2D ? BodyHitReach : BodyHitReach + 1.4f;
                 SporeNodule2D best = null;
-                float bestD = float.MaxValue;
+                float bestD = reach * reach;
                 foreach (var n in nodules)
                 {
                     if (!n.IsOpen || n.Broken) continue;
                     float d = ((Vector2)n.transform.position - from).sqrMagnitude;
-                    if (d < bestD) { bestD = d; best = n; }
+                    if (d <= bestD) { bestD = d; best = n; }
                 }
                 if (best != null) HitNodule(best, amount, context.Source);
             }
@@ -345,6 +370,13 @@ namespace InnerAbyss2D.Gameplay
             }
             if (!nodule.TryTakeHit(amount, out int dealt)) return false;
             rig?.Hurt(nodule.transform.position);
+            if (!nodule.Broken && ++nodule.WindowCuts >= CutsPerOpening)
+            {
+                // the hurt bud snaps shut (seen and heard): the next cuts belong to another open bud, or to the next window
+                nodule.SetOpen(false);
+                nodule.Deflect();
+                BossVfx2D.Ring(nodule.transform.position, new Color(1f, .7f, .85f, .8f), 1.8f, .3f, true);
+            }
             routingNoduleDamage = true;
             health.ClearInvulnerability();
             health.ApplyDamage(dealt, CombatTeam2D.Protagonists, Vector2.zero, source);
@@ -436,14 +468,19 @@ namespace InnerAbyss2D.Gameplay
                     if (stateTime >= stateDuration) StartActive();
                     break;
                 case MotherState2D.Active:
-                    if (stateTime >= stateDuration) OpenWindow();
+                    if (stateTime >= stateDuration)
+                    {
+                        if (IsPhaseTwo && Attack == MotherAttack2D.ToxicCloud && !chained) ChainAfterCloud();
+                        else OpenWindow();
+                    }
                     break;
                 case MotherState2D.Vulnerable:
                     if (stateTime >= stateDuration)
                     {
                         foreach (var n in nodules) n.SetOpen(false);
                         BossAudio2D.Play(BossCue2D.Growl);
-                        Enter(MotherState2D.Observe, IsPhaseTwo ? .65f : 1.1f);
+                        // fewer buds left, shorter breathers: she fights harder as she weakens
+                        Enter(MotherState2D.Observe, (IsPhaseTwo ? .65f : 1.1f) * (1f - .1f * BrokenNodules));
                     }
                     break;
                 case MotherState2D.PhaseShift:
@@ -483,6 +520,21 @@ namespace InnerAbyss2D.Gameplay
             options.Add((MotherAttack2D.PetalSweep, high ? .4f : near ? 3f : .8f));
             options.Add((MotherAttack2D.SporeVolley, high ? 3.6f : near ? .8f : 2.6f));
             if (IsPhaseTwo) options.Add((MotherAttack2D.ToxicCloud, near ? 1.4f : 2.2f));
+            // the body she has left decides how she fights: torn roots (lower bud) weaken the eruptions and she rains from
+            // the crown instead; every lost side bud makes the crown fire more; a player up on a lift is answered from above
+            bool rootsTorn = nodules.Count > 2 && nodules[2].Broken;
+            int sidesLost = (nodules.Count > 0 && nodules[0].Broken ? 1 : 0) + (nodules.Count > 1 && nodules[1].Broken ? 1 : 0);
+            for (int i = 0; i < options.Count; i++)
+            {
+                var (atk, w) = options[i];
+                if (rootsTorn && atk == MotherAttack2D.RootEruption) w *= .5f;
+                if (rootsTorn && atk == MotherAttack2D.SporeRain) w *= 1.3f;
+                if (atk == MotherAttack2D.SporeVolley) w *= 1f + .25f * sidesLost;
+                if (high && atk == MotherAttack2D.SporeRain) w *= 1.4f;    // the rain also covers the lifts
+                // an attack that missed twice in a row loses half its weight until it lands again
+                if (misses.TryGetValue(atk, out int m) && m >= 2) w *= .5f;
+                options[i] = (atk, w);
+            }
             // never twice in a row, and the one before that weighs less: no learnable A-B-A-B loop
             float Weight((MotherAttack2D attack, float weight) o) => o.attack == lastAttack ? 0f : o.attack == beforeLastAttack ? o.weight * .3f : o.weight;
             float total = 0f;
@@ -531,6 +583,7 @@ namespace InnerAbyss2D.Gameplay
             if (attack != lastAttack) beforeLastAttack = lastAttack;
             lastAttack = attack;
             targets.Clear();
+            landedThisAttack = false;
             float tele = IsPhaseTwo ? .8f : 1.0f;
             float px = TargetX();
             var spore = new Color(1f, .55f, .85f, .9f);
@@ -587,6 +640,14 @@ namespace InnerAbyss2D.Gameplay
                 }
                 case MotherAttack2D.ToxicCloud:
                 {
+                    foreach (var old in FindObjectsByType<MotherSporeCloud2D>())
+                        if (Mathf.Abs(old.transform.position.x - px) < 3.2f)
+                        {
+                            float away = px >= old.transform.position.x ? 1f : -1f;
+                            float moved = old.transform.position.x + away * 3.4f;
+                            if (moved < minX + .9f || moved > maxX - .9f) moved = old.transform.position.x - away * 3.4f;
+                            px = Mathf.Clamp(moved, minX + .9f, maxX - .9f);
+                        }
                     targets.Add(px);
                     MotherSporeCloud2D.Create(this, new Vector2(px, floorY), tele);
                     // a light rain keeps the arena alive while the cloud matures
@@ -655,10 +716,69 @@ namespace InnerAbyss2D.Gameplay
 
         private void OpenWindow()
         {
+            var from = Attack;
+            if (from != MotherAttack2D.None)
+                misses[from] = landedThisAttack ? 0 : (misses.TryGetValue(from, out int m) ? m + 1 : 1);
             Attack = MotherAttack2D.None;
-            foreach (var n in nodules) n.SetOpen(true);
+            ChooseOpening(from, chained);
+            chained = false;
+            foreach (var n in nodules) { n.WindowCuts = 0; n.SetOpen(opening.Contains(n.Index)); }
+            Windows++;
+            LastOpening = string.Join(",", opening);
             BossAudio2D.Play(BossCue2D.Chime);
             Enter(MotherState2D.Vulnerable, IsPhaseTwo ? 2.0f : 2.5f);
+        }
+
+        /// <summary>
+        /// Which buds open after an attack: what the attack spent. The crown's attacks (rain, volley) open the side buds,
+        /// the roots open the lower one, the sweep the bud on the side it swept. Phase II keeps fewer open: the rain opens
+        /// only the side bud far from the protagonist, the sweep only its side. A cloud combo opens the lower bud on top of
+        /// its follow-up's. Broken buds never count; one kept shut <see cref="MaxClosedWindows"/> windows opens anyway, and a
+        /// window never opens nothing while a nodule lives.
+        /// </summary>
+        private void ChooseOpening(MotherAttack2D from, bool combo)
+        {
+            opening.Clear();
+            float px = TargetX();
+            int near = px < transform.position.x ? 0 : 1, far = 1 - near;
+            int swept = telegraphSide < 0f ? 0 : 1;
+            switch (from)
+            {
+                case MotherAttack2D.SporeRain: if (IsPhaseTwo) opening.Add(far); else { opening.Add(0); opening.Add(1); } break;
+                case MotherAttack2D.SporeVolley: opening.Add(0); opening.Add(1); break;
+                case MotherAttack2D.RootEruption: opening.Add(2); break;
+                case MotherAttack2D.PetalSweep: opening.Add(swept); if (!IsPhaseTwo) opening.Add(2); break;
+                case MotherAttack2D.ToxicCloud: opening.Add(2); break;
+                default: opening.Add(0); opening.Add(1); opening.Add(2); break;
+            }
+            if (combo && !opening.Contains(2)) opening.Add(2);
+            opening.RemoveAll(i => i >= nodules.Count || nodules[i].Broken);
+            for (int i = 0; i < nodules.Count && i < closedFor.Length; i++)
+                if (!nodules[i].Broken && !opening.Contains(i) && closedFor[i] >= MaxClosedWindows) opening.Add(i);
+            if (opening.Count == 0)
+            {
+                int pick = -1;
+                for (int i = 0; i < nodules.Count && i < closedFor.Length; i++)
+                    if (!nodules[i].Broken && (pick < 0 || closedFor[i] > closedFor[pick])) pick = i;
+                if (pick >= 0) opening.Add(pick);
+            }
+            opening.Sort();
+            for (int i = 0; i < nodules.Count && i < closedFor.Length; i++) closedFor[i] = opening.Contains(i) ? 0 : closedFor[i] + 1;
+        }
+
+        /// <summary>
+        /// Phase II: the cloud is not left alone. The roots answer a protagonist on the floor, the crown one up on a lift
+        /// (or the rain when the roots are torn). The follow-up keeps its full telegraph and the window after it is wider.
+        /// </summary>
+        private void ChainAfterCloud()
+        {
+            chained = true;
+            Combos++;
+            var a = director != null ? director.Active : null;
+            bool high = a != null && a.transform.position.y > floorY + 1.6f;
+            bool rootsTorn = nodules.Count > 2 && nodules[2].Broken;
+            var follow = high ? MotherAttack2D.SporeVolley : rootsTorn ? MotherAttack2D.SporeRain : MotherAttack2D.RootEruption;
+            StartTelegraph(follow);
         }
 
         // ------------------------------------------------------------------ hazards
@@ -673,7 +793,9 @@ namespace InnerAbyss2D.Gameplay
             if (!body.Overlaps(box)) return false;
             if (!a.TryGetComponent(out CombatHealth2D h)) return false;
             float side = Mathf.Sign(feet.x - center.x);
-            return h.ApplyDamage(amount, CombatTeam2D.Hostile, new Vector2(side * 3.2f, 3.4f), this);
+            bool hurt = h.ApplyDamage(amount, CombatTeam2D.Hostile, new Vector2(side * 3.2f, 3.4f), this);
+            if (hurt) landedThisAttack = true;
+            return hurt;
         }
 
         private static void ClearHazards()
@@ -836,6 +958,8 @@ namespace InnerAbyss2D.Gameplay
         public int Index { get; private set; }
         public int Health { get; private set; }
         public bool IsOpen { get; private set; }
+        /// <summary>Cuts taken since its bud last opened (it recoils shut at <see cref="SporeMotherBoss2D.CutsPerOpening"/>).</summary>
+        public int WindowCuts { get; internal set; }
         public bool Broken => Health <= 0;
 
         private SporeMotherBoss2D boss;
@@ -937,6 +1061,7 @@ namespace InnerAbyss2D.Gameplay
         {
             Health = SporeMotherBoss2D.NoduleHealth;
             IsOpen = false;
+            WindowCuts = 0;
             openT = 0f;
             if (states != null) { shown = 0; previous = -1; stateBlend = 1f; pop = 0f; }
         }
