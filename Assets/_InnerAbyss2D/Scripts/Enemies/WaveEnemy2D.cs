@@ -79,6 +79,54 @@ namespace InnerAbyss2D.Gameplay
         private bool lungeHitDone;
         private static bool shieldHintShown;
 
+        // ---------------------------------------------------------------- perception and decisions (2026-12-08)
+        // Built on the audit 09_docs/AUDITORIA_IA_ENEMIGOS_2026-12-08.md: sight is blocked by solid terrain (not by the
+        // one-way platforms), a lost target is remembered for a moment and its last known spot investigated within the
+        // enemy's reach, a switch to the other protagonist gives nothing away that the enemy could not see, a melee
+        // attack starts only when it can land, at most two melee attacks are wound up on the same target at once, and the
+        // spores reach the targets they are fired at (and stop at walls).
+        private struct Tuning
+        {
+            public float memory;            // seconds a lost target is remembered
+            public float investigateReach;  // how far from home a ground enemy follows the last known spot
+            public float lungeRange;        // Macrófago family: distance it lunges from
+            public float turnDelay;         // Centinela family: seconds to turn the shield around
+            public float shotSpeed;         // spore launch speed (u/s)
+            public float shotLead;          // share of the target's motion the shooter leads by (0 = aims at where it is)
+            public float shotTell;          // wind-up of a single shot (s)
+            public float detectBonus;       // extra sight range (u)
+            public bool guardStance;        // Centinela family: the shield is raised while it waits close in front
+            public bool waitsForLanding;    // Fragmento family: holds its leap while the target is in the air
+            public bool repositions;        // Parásito family: climbs above the target before it dives
+        }
+
+        private Tuning tune;
+        private bool tuned;
+        private Vector2 lastSeenAt;
+        private CharacterMotor2D lastSeenTarget;
+        private float memoryRemaining;
+        private bool investigating;
+        private CharacterMotor2D sightTarget;
+        private float sightCheckAt;
+        private bool sightCache;
+
+        /// <summary>The enemy has the target in sight (terrain blocks it; one-way platforms do not). Updated ten times a second.</summary>
+        public bool SeesTarget => sightCache && sightTarget != null && sightTarget == engagedTarget;
+        /// <summary>Lost from sight but remembered: it goes to (or watches) the last spot it saw the target at.</summary>
+        public bool Investigating => investigating;
+        public float MemoryRemaining => memoryRemaining;
+        public Vector2 LastKnownPosition => lastSeenAt;
+        /// <summary>Farthest distance at which a spore is fired (the spore reaches it before it fades).</summary>
+        public float ShotRange => Mathf.Min(DetectRange, 8.5f);
+        public float ShotSpeed => tuned ? tune.shotSpeed : 5f;
+        /// <summary>Attacks wound up, held back by the coordination, and shots not fired for want of a clear line (tests).</summary>
+        public int AttacksStarted { get; private set; }
+        public int AttacksDeferred { get; private set; }
+        public int ShotsHeld { get; private set; }
+        /// <summary>Melee attacks that may be wound up together against the same target, by enemies close to each other.</summary>
+        public const int MaxMeleeTogether = 2;
+        private float DetectRange => detectRange + (tuned ? tune.detectBonus : 0f);
+
         public string Variant { get; private set; }
         // Acto III · E34 Nexo Infeccioso (rooted, "nexus") and E35 Autómata de Contención (heavy warden, "warden")
         public bool IsNexus => Variant == "nexus";
@@ -233,6 +281,7 @@ namespace InnerAbyss2D.Gameplay
             home = transform.position;
             if (IsAerial) home = LiftedAboveFloor(home);   // a flyer placed low hovered in the hollow like a fallen one
             spawnHome = home;
+            ApplyTuning();
             EnemyAnimator2D.AttachTo(this);
             // the animator may re-seat the Visual (Resources art in body space): read it again
             visual = transform.Find("Visual");
@@ -240,6 +289,27 @@ namespace InnerAbyss2D.Gameplay
             respawnDirector = GameplayDirector2D.Instance;
             if (respawnDirector != null) respawnDirector.PlayerRespawned += ResetForRespawn;
         }
+
+        /// <summary>The family's defaults, then the regional profile's own character (see <see cref="ApplyProfileTuning"/>).</summary>
+        private void ApplyTuning()
+        {
+            tune = new Tuning
+            {
+                memory = kind == WaveEnemyKind2D.SporeWisp ? 1.2f : IsAerial ? 1.6f : 2f,
+                investigateReach = Mathf.Max(zoneRadius + 4f, 6f),
+                lungeRange = 2.4f,
+                turnDelay = TurnDelay,
+                shotSpeed = 5f,
+                shotLead = 0f,
+                shotTell = .4f,
+                guardStance = kind == WaveEnemyKind2D.ImmuneSentinel,
+            };
+            ApplyProfileTuning(AnimationProfile);
+            tuned = true;
+        }
+
+        /// <summary>Regional profiles (Acts II–IV) that behave as more than a new look (filled in the species stage).</summary>
+        private void ApplyProfileTuning(string profile) { }
 
         private GameplayDirector2D respawnDirector;
         private bool resetting;
@@ -258,6 +328,9 @@ namespace InnerAbyss2D.Gameplay
             windupRemaining = chargeRemaining = recoverRemaining = detectRemaining = hurtRemaining = 0f;
             blockRemaining = exposedRemaining = turnTimer = chaseTimer = 0f;
             burstLeft = 0;
+            memoryRemaining = 0f;
+            investigating = false;
+            lastSeenTarget = sightTarget = null;
             bashQueued = pendingContact = stunned = false;
             windupTarget = engagedTarget = null;
             SetTelegraph(false);
@@ -381,8 +454,9 @@ namespace InnerAbyss2D.Gameplay
             float distance = delta.magnitude;
             float leash = kind == WaveEnemyKind2D.FloatingParasite ? zoneRadius + .4f : zoneRadius + 1.5f;
             bool inZone = target == null || !IsAerial || Vector2.Distance(target.transform.position, home) <= leash;
-            bool sees = target != null && distance <= detectRange && Mathf.Abs(delta.y) < (IsAerial ? 6f : 2.6f) && inZone
-                        && disengageRemaining <= 0f;
+            // in range, in its height band and its territory — and in sight: solid terrain hides the target
+            bool sees = target != null && distance <= DetectRange && Mathf.Abs(delta.y) < (IsAerial ? 6f : 2.6f) && inZone
+                        && disengageRemaining <= 0f && Sees(target);
             if (kind == WaveEnemyKind2D.FloatingParasite && sees)
             {
                 chaseTimer += dt;
@@ -391,6 +465,7 @@ namespace InnerAbyss2D.Gameplay
                     // short pursuit only: give up, return to the territory and rest before re-engaging
                     chaseTimer = 0f;
                     disengageRemaining = 2.5f;
+                    memoryRemaining = 0f;
                     sees = false;
                 }
             }
@@ -400,16 +475,32 @@ namespace InnerAbyss2D.Gameplay
             {
                 windupRemaining = 0f;
                 windupTarget = null;
-                engagedTarget = null;
                 SetTelegraph(false);
+                burstLeft = 0;   // a Nexo burst never waits, suspended, for the target to come back (audit §3)
+                // lost from sight: for a moment it goes to (or watches) the last spot it saw the target at, then gives up
+                if (memoryRemaining > 0f && disengageRemaining <= 0f && target != null)
+                {
+                    memoryRemaining = Mathf.Max(0f, memoryRemaining - dt);
+                    Investigate(dt);
+                    return;
+                }
+                engagedTarget = null;
+                investigating = false;
                 Patrol();
                 return;
             }
 
+            bool recalled = investigating && lastSeenTarget == target;
+            investigating = false;
+            lastSeenAt = target.transform.position;
+            lastSeenTarget = target;
+            memoryRemaining = tune.memory;
             if (engagedTarget != target)
             {
+                // a new target (or the other protagonist after a switch) is a new alert; the one it was looking for is
+                // recognised at once
                 engagedTarget = target;
-                detectRemaining = .45f;
+                detectRemaining = recalled ? .12f : .45f;
                 ShowAlert();
             }
             // hysteresis: a target almost straight above/below keeps the current facing (no flicker)
@@ -420,11 +511,11 @@ namespace InnerAbyss2D.Gameplay
                 turnTimer += dt;
                 State = EnemyState2D.Turn;
                 body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
-                if (turnTimer < (IsWarden ? 1.15f : TurnDelay)) return;
+                if (turnTimer < (IsWarden ? 1.15f : tune.turnDelay)) return;
                 turnTimer = 0f;
             }
             else turnTimer = 0f;
-            Face(direction);
+            Face(windupRemaining > 0f ? attackDirection : direction);
             if (bashQueued && kind == WaveEnemyKind2D.ImmuneSentinel)
             {
                 bashQueued = false;
@@ -448,8 +539,8 @@ namespace InnerAbyss2D.Gameplay
             if (kind == WaveEnemyKind2D.SporeWisp) { UpdateSporeWisp(target, delta, distance); return; }
 
             // Macrófago: stops at lunge distance (clearly separate from pursuit), then crouches.
-            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? 2.4f : IsWarden && wardenStompNext ? 3.6f : attackRange;
-            bool canStrike = distance <= desiredRange && (IsAerial || Mathf.Abs(delta.y) < 1.5f);
+            float desiredRange = kind == WaveEnemyKind2D.MacrophageTracker ? tune.lungeRange : IsWarden && wardenStompNext ? 3.6f : attackRange;
+            bool canStrike = distance <= desiredRange && (IsAerial || Mathf.Abs(delta.y) < 1.5f) && StrikeCanLand(target, delta, direction);
             if (canStrike || windupRemaining > 0f)
             {
                 if (windupRemaining > 0f)
@@ -464,25 +555,36 @@ namespace InnerAbyss2D.Gameplay
                     windupRemaining = Mathf.Max(0f, windupRemaining - dt);
                     if (windupRemaining <= 0f) Strike(target);
                 }
+                else if (Time.time >= nextAttackTime && !MayStartMelee(target))
+                {
+                    // two others are already winding up on this target close by: it keeps the pressure without striking
+                    // together with them, and tries again after a short, uneven moment (never a fixed beat)
+                    AttacksDeferred++;
+                    nextAttackTime = Time.time + UnityEngine.Random.Range(.3f, .7f);
+                    HoldAt(target, delta, dt);
+                }
                 else if (Time.time >= nextAttackTime)
                 {
                     windupTarget = target;
                     attackDirection = direction;
                     windupRemaining = Telegraph;
                     State = EnemyState2D.Windup;
+                    AttacksStarted++;
                     SetTelegraph(true);
                     body.linearVelocity = IsAerial ? body.linearVelocity * .5f : new Vector2(0f, body.linearVelocity.y);
                 }
-                else
-                {
-                    // waiting for the cooldown: hold position instead of jittering in place
-                    State = EnemyState2D.Chase;
-                    body.linearVelocity = IsAerial ? Vector2.MoveTowards(body.linearVelocity, Vector2.zero, 8f * dt) : new Vector2(0f, body.linearVelocity.y);
-                }
+                else HoldAt(target, delta, dt);
                 return;
             }
 
             State = EnemyState2D.Chase;
+            if (!IsAerial && Mathf.Abs(delta.y) >= 1.5f && Mathf.Abs(delta.x) < 1.6f)
+            {
+                // the target is above or below, out of its reach: it waits close by, facing it, for the target to come down
+                body.linearVelocity = new Vector2(Mathf.MoveTowards(body.linearVelocity.x, 0f, 20f * dt), body.linearVelocity.y);
+                chaseStallTimer = chaseBlockedTimer = 0f;
+                return;
+            }
             if (IsAerial)
             {
                 Vector2 desired = kind == WaveEnemyKind2D.FloatingParasite
@@ -765,7 +867,7 @@ namespace InnerAbyss2D.Gameplay
                     body.linearVelocity = dir * 7.5f;
                     chargeRemaining = duration;
                     pendingContact = true;
-                    recoverRemaining = .55f;
+                    recoverRemaining = .55f * recoverScale;   // the hunter's longer recovery (it was always .55 s)
                     break;
                 }
                 case WaveEnemyKind2D.CorruptedFragment:
@@ -797,8 +899,9 @@ namespace InnerAbyss2D.Gameplay
                     if (IsWarden) wardenStompNext = true;   // the warden alternates bash and stomp
                     chargeRemaining = .12f;
                     TryHit(target, attackRange + .25f);
-                    exposedRemaining = 1.05f;
-                    recoverRemaining = 1.05f;
+                    // the armored and the warden keep their shield down longer after the bash (they always used 1.05 s)
+                    exposedRemaining = 1.05f * recoverScale;
+                    recoverRemaining = 1.05f * recoverScale;
                     break;
                 default:
                     chargeRemaining = .12f;
@@ -832,6 +935,146 @@ namespace InnerAbyss2D.Gameplay
             lungeHitDone = true;
             if (motor.TryGetComponent(out CombatHealth2D targetHealth))
                 targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.6f, .8f), this);
+        }
+
+        // ---------------------------------------------------------------- perception helpers
+        private Vector2 Eye
+        {
+            get
+            {
+                if (kind == WaveEnemyKind2D.SporeWisp) return (Vector2)transform.position + Vector2.up * (IsNexus ? 1.6f : 1.25f);
+                if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
+                var b = bodyCollider != null ? bodyCollider.bounds : new Bounds(transform.position, Vector3.one);
+                return new Vector2(b.center.x, b.center.y + Mathf.Min(.3f, b.extents.y * .5f));
+            }
+        }
+
+        private static Vector2 BodyOf(CharacterMotor2D target) => (Vector2)target.transform.position + Vector2.up * .8f;
+
+        /// <summary>The target in sight from the eye (rechecked ten times a second; a new target is checked at once).</summary>
+        private bool Sees(CharacterMotor2D target)
+        {
+            if (target != sightTarget || Time.time >= sightCheckAt)
+            {
+                sightTarget = target;
+                sightCheckAt = Time.time + .1f;
+                sightCache = ClearLine(Eye, BodyOf(target));
+            }
+            return sightCache;
+        }
+
+        /// <summary>Nothing solid between two points: terrain, walls and closed doors block; one-way platforms, triggers
+        /// and the actors (enemies, protagonists) do not.</summary>
+        public bool ClearLine(Vector2 from, Vector2 to)
+        {
+            Vector2 d = to - from;
+            float length = d.magnitude;
+            if (length < .05f) return true;
+            int count = Physics2D.RaycastNonAlloc(from, d / length, probeHits, length);
+            for (int i = 0; i < count; i++)
+            {
+                var c = probeHits[i].collider;
+                if (c == null || c.isTrigger || c.usedByEffector || c.attachedRigidbody == body) continue;
+                if (c.GetComponentInParent<CombatHealth2D>() != null || c.GetComponentInParent<CharacterMotor2D>() != null) continue;
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>The spore's way from the muzzle to the target is open.</summary>
+        private bool ShotLaneClear(CharacterMotor2D target)
+        {
+            int side = target.transform.position.x >= transform.position.x ? 1 : -1;
+            Vector2 muzzle = (Vector2)transform.position + new Vector2(side * .45f, 1.25f);
+            return ClearLine(muzzle, (Vector2)target.transform.position + Vector2.up * .6f);
+        }
+
+        /// <summary>
+        /// Can the attack it is about to wind up land? A lunge needs an open lane (no wall, no drop) for its length; a dive
+        /// needs a clear line and a target that is not above it; a Fragmento that waits for landings holds while the target
+        /// is in the air. Otherwise it keeps closing in or repositioning instead of striking at nothing.
+        /// </summary>
+        private bool StrikeCanLand(CharacterMotor2D target, Vector2 delta, int direction)
+        {
+            if (windupRemaining > 0f) return true;   // committed
+            switch (kind)
+            {
+                case WaveEnemyKind2D.MacrophageTracker:
+                    return CanAdvance(direction, Mathf.Min(1.6f, Mathf.Abs(delta.x)));
+                case WaveEnemyKind2D.FloatingParasite:
+                    return delta.y < .4f && ClearLine(body.position, (Vector2)target.transform.position + Vector2.up * .6f)
+                           && (!tune.repositions || delta.y < -.8f);
+                case WaveEnemyKind2D.CorruptedFragment:
+                    return !tune.waitsForLanding || target.IsGrounded;
+                default:
+                    return true;
+            }
+        }
+
+        private bool MeleeBusy => !dead && (windupRemaining > 0f || chargeRemaining > 0f) && kind != WaveEnemyKind2D.SporeWisp;
+
+        /// <summary>At most <see cref="MaxMeleeTogether"/> melee attacks wound up on the same target by enemies close to
+        /// each other (the same encounter: enemies in another room never hold each other back).</summary>
+        private bool MayStartMelee(CharacterMotor2D target)
+        {
+            if (kind == WaveEnemyKind2D.SporeWisp) return true;
+            int busy = 0;
+            Vector2 me = body.position;
+            for (int i = 0; i < Enabled.Count; i++)
+            {
+                var e = Enabled[i];
+                if (e == null || e == this || !e.MeleeBusy || e.engagedTarget != target) continue;
+                if ((e.body.position - me).sqrMagnitude > 100f) continue;
+                busy++;
+            }
+            return busy < MaxMeleeTogether;
+        }
+
+        /// <summary>Close enough to strike but waiting (its cooldown, or its turn): it holds its ground facing the target;
+        /// a shield bearer close in front keeps its shield raised meanwhile.</summary>
+        private void HoldAt(CharacterMotor2D target, Vector2 delta, float dt)
+        {
+            bool guard = tune.guardStance && kind == WaveEnemyKind2D.ImmuneSentinel && Mathf.Abs(delta.x) < 2.2f && Mathf.Sign(delta.x) == Facing;
+            State = guard ? EnemyState2D.Block : EnemyState2D.Chase;
+            body.linearVelocity = IsAerial ? Vector2.MoveTowards(body.linearVelocity, Vector2.zero, 8f * dt) : new Vector2(0f, body.linearVelocity.y);
+        }
+
+        /// <summary>
+        /// The target is out of sight but remembered: a ground enemy walks to the last spot it saw it at (within its reach
+        /// from home, never off a ledge) and looks around there; a flyer drifts over it inside its territory; a rooted
+        /// shooter keeps watching that way. When the memory runs out it goes back to its beat.
+        /// </summary>
+        private void Investigate(float dt)
+        {
+            investigating = true;
+            int dir = lastSeenAt.x >= body.position.x ? 1 : -1;
+            if (kind == WaveEnemyKind2D.SporeWisp || IsNexus)
+            {
+                State = EnemyState2D.Detect;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                if (Mathf.Abs(lastSeenAt.x - body.position.x) > .6f) Face(dir);
+                return;
+            }
+            if (IsAerial)
+            {
+                Vector2 desired = ClampToZone(lastSeenAt + Vector2.up * 1.8f);
+                Vector2 wanted = Vector2.ClampMagnitude((desired - body.position) * 2f, ChaseSpeed * .6f);
+                body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, wanted, 8f * dt);
+                State = EnemyState2D.Chase;
+                if (Mathf.Abs(body.linearVelocity.x) > .1f) Face(body.linearVelocity.x > 0f ? 1 : -1);
+                return;
+            }
+            float dx = lastSeenAt.x - body.position.x;
+            bool tooFar = Mathf.Abs(body.position.x + dir * .3f - home.x) > tune.investigateReach;
+            if (Mathf.Abs(dx) < .5f || tooFar || !CanAdvance(dir))
+            {
+                State = EnemyState2D.Detect;   // arrived (or can go no further): it looks around
+                body.linearVelocity = new Vector2(Mathf.MoveTowards(body.linearVelocity.x, 0f, 20f * dt), body.linearVelocity.y);
+                return;
+            }
+            State = EnemyState2D.Chase;
+            Face(dir);
+            body.linearVelocity = new Vector2(Mathf.MoveTowards(body.linearVelocity.x, dir * ChaseSpeed * .75f, 14f * dt), body.linearVelocity.y);
         }
 
         private void Patrol()
@@ -912,7 +1155,8 @@ namespace InnerAbyss2D.Gameplay
                 if (hurt) { InterruptNexus(); return; }
                 burstTimer -= dt;
                 if (burstTimer > 0f) return;
-                Shoot(target, delta);
+                if (ShotLaneClear(target)) Shoot(target, delta);
+                else ShotsHeld++;
                 burstLeft--;
                 burstTimer = .26f;
                 if (burstLeft == 0)
@@ -941,8 +1185,10 @@ namespace InnerAbyss2D.Gameplay
                 return;
             }
             State = EnemyState2D.Detect;
-            if (distance > detectRange || Time.time < nextAttackTime) return;
+            if (distance > DetectRange || Time.time < nextAttackTime) return;
+            if (distance >= 2.6f && (distance > ShotRange || !ShotLaneClear(target))) { ShotsHeld++; return; }
             nexusPulse = distance < 2.6f;
+            AttacksStarted++;
             nextAttackTime = Time.time + attackCooldown * 1.8f * cooldownScale;
             windupRemaining = (nexusPulse ? .6f : .8f) * telegraphScale;
             hpAtTell = health != null ? health.CurrentHealth : 0;
@@ -979,14 +1225,17 @@ namespace InnerAbyss2D.Gameplay
                 if (windupRemaining <= 0f)
                 {
                     SetTelegraph(false);
-                    Shoot(target, delta);
+                    if (ShotLaneClear(target)) Shoot(target, delta);
+                    else ShotsHeld++;
                     recoverRemaining = .45f;
                 }
                 return;
             }
-            if (distance < 3f || distance > detectRange || Time.time < nextAttackTime) return;
+            if (distance < 3f || distance > ShotRange || Time.time < nextAttackTime) return;
+            if (!ShotLaneClear(target)) { ShotsHeld++; return; }   // no shot it could see would be blocked by the rock
             nextAttackTime = Time.time + attackCooldown * 1.55f;
-            windupRemaining = .4f;
+            windupRemaining = tune.shotTell;
+            AttacksStarted++;
             SetTelegraph(true);
         }
 
@@ -1014,7 +1263,26 @@ namespace InnerAbyss2D.Gameplay
             foreach (var own in ownColliders ?? GetComponents<Collider2D>())
                 if (own != null) Physics2D.IgnoreCollision(collider, own, true);
             var projectile = projectileObject.AddComponent<EnemyProjectile2D>();
-            projectile.Launch(projectileBody, target.transform.position, contactDamage, .95f);
+            projectile.Launch(projectileBody, AimPoint(target, projectileObject.transform.position), contactDamage, ShotSpeed);
+        }
+
+        /// <summary>
+        /// Where a spore is sent: the target's body as it is at the shot (never followed after the launch). A shooter with
+        /// a lead adds part of the target's present motion, capped, so a walk is anticipated but a turn or a jump beats it.
+        /// </summary>
+        private Vector2 AimPoint(CharacterMotor2D target, Vector2 from) =>
+            AimPointFor((Vector2)target.transform.position + Vector2.up * .6f, target.Velocity, from);
+
+        /// <summary>The aim for a target body at <paramref name="at"/> moving at <paramref name="velocity"/> (public for the tests).</summary>
+        public Vector2 AimPointFor(Vector2 at, Vector2 velocity, Vector2 from)
+        {
+            Vector2 aim = at;
+            if (tune.shotLead > 0f)
+            {
+                float flight = Vector2.Distance(from, aim) / Mathf.Max(.5f, ShotSpeed);
+                aim.x += Mathf.Clamp(velocity.x * flight * tune.shotLead, -1.6f, 1.6f);
+            }
+            return aim;
         }
 
         /// <summary>Scripted scenes: turn toward a world x (the meeting with Kael keeps the Fragmento facing Cero).</summary>

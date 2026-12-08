@@ -463,6 +463,7 @@ namespace InnerAbyss2D.EditorTests
             Capture("errante_flotando", (Vector2)dri.transform.position + new Vector2(0f, -.1f), 1.5f);
             var tips = new[] { "Tentaculo_A_Medio", "Tentaculo_B_Medio", "Tentaculo_A_Medio_Lejos", "Tentaculo_B_Medio_Lejos" };
             var series = new List<float>[4];
+            var frameTimes = new List<float>();
             for (int i = 0; i < 4; i++) series[i] = new List<float>();
             float finMin = 99f, finMax = -99f;
             for (float end = Time.realtimeSinceStartup + 4f; Time.realtimeSinceStartup < end;)
@@ -470,17 +471,30 @@ namespace InnerAbyss2D.EditorTests
                 // each tentacle's own curl: the middle segment's angle on its proximal one (the body's roll and the drag of
                 // its motion act on the whole chain; the wave that runs down each tentacle is its own)
                 for (int i = 0; i < 4; i++) series[i].Add(fr.BoneAngle(tips[i]) * (i < 2 ? 1f : -1f));
+                frameTimes.Add(Time.deltaTime);
                 float f = fr.BoneAngle("Aleta_Frontal");
                 finMin = Mathf.Min(finMin, f); finMax = Mathf.Max(finMax, f);
                 yield return null;
             }
             float worstCorr = -1f;
+            // compared by their swing (frame-to-frame change of each tentacle's own curl): the slow drift the patrol gives
+            // all four together is physical; swinging in unison is not
+            var swing = new List<float>[4];
+            for (int i = 0; i < 4; i++)
+            {
+                swing[i] = new List<float>();
+                // angular speed (a long batch frame moves every spring at once: per second, not per frame)
+                for (int k = 1; k < series[i].Count; k++) swing[i].Add((series[i][k] - series[i][k - 1]) / Mathf.Max(1e-3f, frameTimes[k]));
+            }
             for (int i = 0; i < 4; i++)
                 for (int j = i + 1; j < 4; j++)
-                    worstCorr = Mathf.Max(worstCorr, Correlation(series[i], series[j]));
+                    worstCorr = Mathf.Max(worstCorr, Correlation(swing[i], swing[j]));
             Assert.Greater(finMax - finMin, 8f, "the fins beat");
             Assert.Less(worstCorr, .9f, "the four tentacles never swing in unison | " + worstCorr);
-            cero.TryWarpTo((Vector2)dri.transform.position + new Vector2(-1.2f, -1.9f));
+            // within its territory: the Parásito family engages only a target within zone + .4 u of its home (it patrols up
+            // to 2.4 u around it, so the spot is taken from the home, not from where the patrol happens to have it)
+            cero.TryWarpTo(dri.Home + new Vector2(-1.2f, -1.9f));
+            Debug.Log($"[EnemyRigA4] drifter home {dri.Home} at {(Vector2)dri.transform.position}, cero {(Vector2)cero.transform.position}");
             seen.Clear();
             bool contractShot = false, diveShot = false;
             Vector2 home = dri.Home;
