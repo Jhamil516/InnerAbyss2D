@@ -611,6 +611,7 @@ namespace InnerAbyss2D.EditorTests
             ch.ApplyDamage(ch.CurrentHealth, CombatTeam2D.Hostile, Vector2.zero, null);
             yield return Wait(.5f);
             Assert.IsTrue(director.IsDeathSequence, "the player falling is the usual defeat");
+            if (Ui != null && Ui.Death.IsOpen) Ui.Death.Close();   // the death screen's own button does this in play
             director.RespawnAtCheckpoint();
             yield return Wait(1f);
             Log($"D · reinicio con el compañero caído: Cero {ch.CurrentHealth} · Kael {kh.CurrentHealth} · clip Kael {anim.CurrentClipName} · seguidor {follower.enabled} · incapacitado {flow.IncapacitatedCompanion != null}");

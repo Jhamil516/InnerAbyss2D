@@ -860,3 +860,35 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Partida humana con Cero y Kael.
   - Atacar sin parar contra el Guardián casi no cambió.
   - Un lector perfecto tarda lo mismo, aunque recibe algo más de daño.
+
+### 2026-12-08 — IA del compañero Cero/Kael mejorada (sobre la auditoría de Codex)
+- **Reproducido antes del cambio:**
+  - El reagrupamiento buscaba suelo desde 4 u por encima del jugador. Sobre ~247 posiciones de suelo del mapa, entre 27 y 33 colocaciones habrían sido inválidas: fuera de sala, tras una pared o en otro nivel.
+  - Las órdenes de espera teletransportaban al punto sin validarlo.
+  - Los golpes de enemigos y jefes ignoraban al compañero.
+  - La energía era una sola reserva compartida.
+  - Contra los jefes, el compañero casi no ayudaba.
+  - Contra los voladores, el compañero hacía 0 de daño.
+- **No reproducido:** la vida compartida. Ya era de cada uno; ahora la cubre una prueba.
+- **Ahora:**
+  - Un único punto valida todo reagrupamiento automático: 0 colocaciones inválidas. Si no hay punto seguro, no hay teletransporte. Tab durante un fundido ya no mueve al jugador.
+  - Energía propia de cada protagonista (guardado v2 con migración segura de v1).
+  - Regla de daño `ProtagonistBodies2D`: un golpe daña a cualquier cuerpo de protagonista que alcance.
+  - El compañero a 0 PV queda arrodillado (`kneel_pain`). No actúa ni recibe más daño, no provoca derrota y Tab lo rechaza. Se levanta con 1 PV solo tras 3 s de calma real.
+  - La placa cooperativa se cierra mientras su titular está caído y se reabre al levantarse.
+  - Kael protege: guardia y parry ocasional (solo contra enemigos comunes). Cero esquiva: paso tipo dash. Ninguno de los dos acierta siempre.
+  - Contra los voladores, el compañero usa el corte hacia arriba y un salto ofensivo limitado.
+  - Con los jefes ayuda solo en aperturas reales: nódulos abiertos y alcanzables de la Madre, ventanas del Guardián, aturdimiento del Centinela. Solo mientras el jugador lucha y nunca rematando: un 13–30 % del daño en las pruebas.
+  - Si el jugador no lucha, el compañero solo se defiende.
+- **Sin cambios** en decisiones de IA de enemigos o jefes, el duelo final, la narrativa, los finales, los mapas, la música ni el arte. A enemigos y jefes solo se les tocó la resolución de daño.
+- **Pruebas.**
+  - `InnerAbyssCompanionAITests` (7).
+  - Regresión completa: 115/120 (Sincronía preexistente; NPC inestables y dos pruebas propias corregidas que pasan aisladas).
+- **Commits:** `a385f47`, `4a1f704`, `46de683` y el de documentación.
+- **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_COMPANERO_2026-12-08.md`; capturas en `09_docs/review_captures/companion_ai_2026-12-08/`.
+- **Recuperación.** Tag `recovery/pre-companion-ai`.
+- **Pendiente.**
+  - Partida humana con Cero y con Kael activos.
+  - Daño a voladores irregular en las pruebas.
+  - Evasión de Cero irregular.
+  - Cuánto castigan los jefes al compañero.
