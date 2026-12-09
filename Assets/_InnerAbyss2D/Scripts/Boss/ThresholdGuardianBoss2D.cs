@@ -82,6 +82,21 @@ namespace InnerAbyss2D.Gameplay
         private bool hitDone, secondCut;
         private GuardianAttack2D last, beforeLast;
         private float executionReadyAt;
+        // 2026-12-08 boss AI: a reflex guard against blows outside its openings, a frontal guard that turns late, the
+        // fall that pierces the whole marked column, a bounded desperate Execution and phase II pursuits
+        private int outsideHits, desperateInterrupts;
+        private float outsideHitsTimer, reflexReadyAt, behindTime, comboReadyAt, reflexQueuedAt;
+        private bool reflexQueued, desperateRetry;
+        private float fallMarkY;
+        /// <summary>Damage it takes outside its recoveries, openings and stuns (within 3 s) before the reflex guard.</summary>
+        public const int FreeDamage = 2;
+        /// <summary>How many times the desperate Execution can be interrupted before the Guardián is spent.</summary>
+        public const int DesperateInterruptsMax = 2;
+        /// <summary>Tests and metrics.</summary>
+        public int ReflexGuards { get; private set; }
+        public int BackHitsOnGuard { get; private set; }
+        public int Combos { get; private set; }
+        public int DesperateInterrupts => desperateInterrupts;
         private readonly List<(GuardianAttack2D attack, float weight)> options = new List<(GuardianAttack2D, float)>();
 
         // rig
@@ -255,6 +270,10 @@ namespace InnerAbyss2D.Gameplay
             DesperateActive = false;
             ExecutionCount = 0;
             Attack = GuardianAttack2D.None;
+            last = beforeLast = GuardianAttack2D.None;
+            outsideHits = desperateInterrupts = 0;
+            outsideHitsTimer = reflexReadyAt = behindTime = comboReadyAt = 0f;
+            reflexQueued = desperateRetry = false;
             hover = 0f;
             transform.position = origin;
             rig?.ResetVisuals();
@@ -279,11 +298,34 @@ namespace InnerAbyss2D.Gameplay
             if (Invulnerable) return 0;
             if (State == GuardianState2D.Guard)
             {
-                // striking the guard answers with a riposte; Kael can parry it
-                BossVfx2D.Sparks((Vector2)transform.position + new Vector2(Facing * .8f, 1.6f), new Color(.7f, 1f, 1f, 1f), 10);
-                BossAudio2D.Play(BossCue2D.Parry);
-                StartRiposte();
-                return 0;
+                // the guard is frontal (forearms and blade-wings crossed in front, the glow on that side): a blow on it is
+                // answered with a riposte (Kael can parry it); a blow from behind lands, and it wheels round at once
+                int side = context.SideRelativeTo(transform.position);
+                if (side == 0 || side == Facing)
+                {
+                    BossVfx2D.Sparks((Vector2)transform.position + new Vector2(Facing * .8f, 1.6f), new Color(.7f, 1f, 1f, 1f), 10);
+                    BossAudio2D.Play(BossCue2D.Parry);
+                    StartRiposte();
+                    return 0;
+                }
+                BackHitsOnGuard++;
+                FaceTo(side);
+                behindTime = 0f;
+            }
+            bool opening = State == GuardianState2D.Recover || State == GuardianState2D.GuardOpen || State == GuardianState2D.Stunned;
+            if (!opening && amount > 0)
+            {
+                // blows outside its openings: two land, then it snaps into its guard (heard and seen) — at once while it
+                // stalks or winds up, after the cut while it attacks; never during the Execution
+                outsideHitsTimer = 3f;
+                outsideHits += amount;
+                if (outsideHits >= FreeDamage && Time.time >= reflexReadyAt && !DesperateActive)
+                {
+                    outsideHits = 0;
+                    reflexReadyAt = Time.time + 3.5f;
+                    reflexQueued = true;
+                    reflexQueuedAt = Time.time;
+                }
             }
             if (State == GuardianState2D.Stunned || State == GuardianState2D.GuardOpen) amount = Mathf.CeilToInt(amount * 1.5f);
             // the closing: it never falls before its last, desperate Execution
@@ -312,6 +354,16 @@ namespace InnerAbyss2D.Gameplay
         {
             if (Invulnerable || State == GuardianState2D.Stunned) return;
             if (State != GuardianState2D.Active && State != GuardianState2D.Riposte && State != GuardianState2D.Telegraph) return;
+            if (DesperateActive && !DesperateDone && Attack == GuardianAttack2D.Execution)
+            {
+                // its last Execution broken: it gathers itself once more, then it is spent (the next blow ends it)
+                if (++desperateInterrupts >= DesperateInterruptsMax)
+                {
+                    DesperateDone = true;
+                    director?.ShowMessage("El Guardián se quiebra: no le queda otra Ejecución.", 2.2f);
+                }
+                else desperateRetry = true;
+            }
             ClearMarker();
             hover = 0f;
             Attack = GuardianAttack2D.None;
@@ -365,6 +417,17 @@ namespace InnerAbyss2D.Gameplay
             if (director.IsLocked && State != GuardianState2D.Intro && State != GuardianState2D.PhaseShift) return;
             stateTime += dt;
             var target = Target;
+            outsideHitsTimer -= dt;
+            if (outsideHitsTimer <= 0f) outsideHits = 0;
+            if (reflexQueued && (Time.time - reflexQueuedAt > 1.5f || DesperateActive)) reflexQueued = false;   // stale: the moment passed
+            if (reflexQueued && AutoAttacks && (State == GuardianState2D.Stalk || (State == GuardianState2D.Telegraph && Attack != GuardianAttack2D.Execution && hover < .2f)))
+            {
+                reflexQueued = false;
+                ReflexGuards++;
+                ClearMarker();
+                hover = 0f;
+                StartAttack(GuardianAttack2D.Guard);
+            }
             switch (State)
             {
                 case GuardianState2D.Intro:
@@ -381,7 +444,8 @@ namespace InnerAbyss2D.Gameplay
                         float want = Mathf.Abs(dx) > 3.6f ? Mathf.Sign(dx) : Mathf.Abs(dx) < 1.6f ? -Mathf.Sign(dx) : 0f;
                         MoveX(want * (IsPhaseTwo ? 3.3f : 2.7f) * dt);
                     }
-                    if (stateTime >= stateDuration && AutoAttacks && target != null) StartAttack(NextAttack());
+                    if (stateTime >= stateDuration && desperateRetry && target != null) { desperateRetry = false; StartAttack(GuardianAttack2D.Execution); }
+                    else if (stateTime >= stateDuration && AutoAttacks && target != null) StartAttack(NextAttack());
                     break;
                 case GuardianState2D.Telegraph:
                     UpdateTelegraph(target, dt);
@@ -393,7 +457,13 @@ namespace InnerAbyss2D.Gameplay
                     UpdateRiposte(target);
                     break;
                 case GuardianState2D.Guard:
-                    if (target != null) FaceTo(target.transform.position.x - transform.position.x);
+                    if (target != null)
+                    {
+                        // it turns its guard to a protagonist behind it, but not at once: a quick step round finds its back
+                        float gdx = target.transform.position.x - transform.position.x;
+                        behindTime = Mathf.Abs(gdx) > .3f && Mathf.Sign(gdx) != Facing ? behindTime + dt : 0f;
+                        if (behindTime >= (IsPhaseTwo ? .2f : .35f)) { FaceTo(gdx); behindTime = 0f; }
+                    }
                     if (stateTime >= stateDuration)
                     {
                         // waited out: the guard drops and leaves an opening
@@ -459,7 +529,8 @@ namespace InnerAbyss2D.Gameplay
                 options.Add((GuardianAttack2D.Guard, 2.4f));
                 options.Add((GuardianAttack2D.PiercingFall, 1f));
             }
-            if (IsPhaseTwo && Time.time >= executionReadyAt) options.Add((GuardianAttack2D.Execution, 2.6f));
+            // the lane covers the floor and a low ledge: worth it against a protagonist far off or up high, rarely up close
+            if (IsPhaseTwo && Time.time >= executionReadyAt) options.Add((GuardianAttack2D.Execution, high || dist > 4f ? 3f : 1.1f));
             float Weight((GuardianAttack2D attack, float weight) o) => o.attack == last && o.attack == beforeLast ? 0f : o.attack == last ? o.weight * .35f : o.weight;
             float total = 0f;
             foreach (var o in options) total += Weight(o);
@@ -500,6 +571,7 @@ namespace InnerAbyss2D.Gameplay
                 case GuardianAttack2D.PiercingFall:
                     FallMarkX = TargetX();
                     FallMarkLocked = false;
+                    fallMarkY = target != null && target.IsGrounded ? Mathf.Max(floorY, target.transform.position.y) : floorY;
                     marker = TelegraphMarker2D.Zone(new Vector2(FallMarkX, floorY), 1.8f, 2f, new Color(1f, .35f, .5f, .9f));
                     BossAudio2D.Play(BossCue2D.BladeWhoosh);
                     Enter(GuardianState2D.Telegraph, Tell(.95f));
@@ -542,13 +614,14 @@ namespace InnerAbyss2D.Gameplay
                 {
                     FallMarkX = Mathf.MoveTowards(FallMarkX, TargetX(), 7f * dt);
                     MoveXTo(FallMarkX, 9f * dt);
+                    if (target.IsGrounded) fallMarkY = Mathf.MoveTowards(fallMarkY, Mathf.Max(floorY, target.transform.position.y), 9f * dt);
                 }
                 else if (!FallMarkLocked)
                 {
                     FallMarkLocked = true;
                     BossAudio2D.Play(BossCue2D.BladeShing);
                 }
-                if (marker != null) marker.transform.position = new Vector3(FallMarkX, floorY + .12f, 0f);
+                if (marker != null) marker.transform.position = new Vector3(FallMarkX, fallMarkY + .12f, 0f);
             }
             if (stateTime < stateDuration) return;
             switch (Attack)
@@ -574,7 +647,7 @@ namespace InnerAbyss2D.Gameplay
                     dashFrom = transform.position.x;
                     dashSpeed = DesperateActive ? 19f : 18f;
                     ExecutionCount++;
-                    executionReadyAt = Time.time + 9f;
+                    executionReadyAt = Time.time + 11f;
                     BossAudio2D.Play(BossCue2D.GuardianVoice);
                     BossAudio2D.Play(BossCue2D.BladeWhoosh, .05f);
                     Enter(GuardianState2D.Active, 2f);
@@ -620,6 +693,9 @@ namespace InnerAbyss2D.Gameplay
                 }
                 case GuardianAttack2D.PiercingFall:
                     hover = Mathf.MoveTowards(hover, 0f, 26f * dt);
+                    // the blade pierces the whole marked column on its way down (a ledge under the mark is no shelter)
+                    if (!hitDone && hover > .5f)
+                        hitDone = HurtActive(new Vector2(FallMarkX, floorY + hover + 1.0f), new Vector2(2.0f, 2.2f), 1, new Vector2(Mathf.Sign(TargetX() - FallMarkX + .001f) * 5f, 5f));
                     if (hover <= .001f)
                     {
                         Vector2 p = new Vector2(FallMarkX, floorY);
@@ -660,7 +736,16 @@ namespace InnerAbyss2D.Gameplay
                     {
                         ClearMarker();
                         Attack = GuardianAttack2D.None;
-                        Enter(GuardianState2D.Recover, IsPhaseTwo ? .55f : .7f);
+                        if (IsPhaseTwo && AutoAttacks && !hitDone && target != null && Time.time >= comboReadyAt
+                            && Mathf.Abs(target.transform.position.x - transform.position.x) > 3.2f && !DesperateActive)
+                        {
+                            // phase II: it does not let a protagonist that stepped out of the cuts breathe — the advance
+                            // cut follows, with its whole tell (once every 6 s)
+                            comboReadyAt = Time.time + 6f;
+                            Combos++;
+                            StartAttack(GuardianAttack2D.DashCut);
+                        }
+                        else Enter(GuardianState2D.Recover, IsPhaseTwo ? .55f : .7f);
                     }
                     break;
                 }
