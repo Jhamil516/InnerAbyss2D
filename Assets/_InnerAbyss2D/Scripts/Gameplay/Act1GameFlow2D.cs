@@ -120,8 +120,8 @@ namespace InnerAbyss2D.Gameplay
             var follower = health.GetComponent<CompanionFollower2D>();
             var motor = health.GetComponent<CharacterMotor2D>();
             bool rejoined = follower != null && follower.ForceSafeRejoin();
-            if (!rejoined && motor != null && switcher.ActiveCharacter != null)
-                motor.TryWarpTo((Vector2)switcher.ActiveCharacter.transform.position + Vector2.up * .1f);
+            if (!rejoined && motor != null && switcher.ActiveCharacter != null && switcher.ActiveCharacter.IsGrounded)
+                motor.TryWarpTo((Vector2)switcher.ActiveCharacter.transform.position + Vector2.up * .05f);
         }
 
         private IEnumerator RecoverCompanion(CombatHealth2D health)

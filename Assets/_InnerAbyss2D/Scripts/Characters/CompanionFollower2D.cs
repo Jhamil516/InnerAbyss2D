@@ -26,6 +26,8 @@ namespace InnerAbyss2D.Characters
         bool ThreatNear(Vector2 companion, float radius, out Vector2 threatPosition);
         /// <summary>Plays a short idle gesture (look_around...) when the companion's body is free.</summary>
         void Gesture(GameObject companion, string clip);
+        /// <summary>True when a body standing at the point is inside the playable map (a room of the layout).</summary>
+        bool IsInsidePlayableArea(Vector2 point);
     }
 
     /// <summary>
@@ -194,6 +196,8 @@ namespace InnerAbyss2D.Characters
             if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
             stuckTimer = 0f;
             state = CompanionFollowState.Wait;
+            // a Tab during the fade: the body now belongs to the player, it stays where it is
+            if (pendingWarp.HasValue && motor != null && motor.ReceivesInput) pendingWarp = null;
             if (pendingWarp.HasValue) CompleteWarp();
             SetAlpha(1f);
             fadeAlpha = fadeTarget = 1f;
@@ -225,7 +229,8 @@ namespace InnerAbyss2D.Characters
             holdArrivedCallback = onArrived;
             holdTravelTime = 0f;
             SetState(CompanionFollowState.Hold);
-            if (Vector2.Distance(body.position, point) > 14f) BeginRegroup(point);
+            // far away: an exceptional regroup, but only onto a validated spot at the point (or right beside it)
+            if (Vector2.Distance(body.position, point) > 14f && TryFindSafeSpot(point, 1f, true, out var spot)) BeginRegroup(spot);
         }
 
         public void ReleaseHold()
@@ -806,8 +811,11 @@ namespace InnerAbyss2D.Characters
                 }
                 else if (holdTravelTime > 6f && recoveryCooldownRemaining <= 0f)
                 {
-                    BeginRegroup(holdPoint);   // could not reach it: exceptional discreet regroup
-                    return;
+                    // could not reach it: exceptional discreet regroup, only onto a validated spot; with none it keeps
+                    // walking toward the point and tries again later (never into a wall, a hazard or off the map)
+                    if (TryFindSafeSpot(holdPoint, 1f, true, out var spot)) { BeginRegroup(spot); return; }
+                    recoveryCooldownRemaining = 2f;
+                    LastDecision = "hold: no safe regroup spot (" + LastRegroupRejection + ")";
                 }
                 else
                 {
@@ -993,19 +1001,98 @@ namespace InnerAbyss2D.Characters
 
         private bool FindRejoinSpot(out Vector2 spot)
         {
-            spot = default;
             float behind = targetMotor.FacingDirection == 0 ? -1f : -targetMotor.FacingDirection;
-            for (int attempt = 0; attempt < 4; attempt++)
+            return TryFindSafeSpot(followTarget.position, behind, false, out spot);
+        }
+
+        // sides tried around the anchor, as multiples of the recovery spacing (preferred side first)
+        private static readonly float[] SpotOffsets = { 1f, -1f, .55f, -.55f, 1.6f, -1.6f };
+
+        /// <summary>Why the last candidate spot was refused (diagnostics / tests).</summary>
+        public string LastRegroupRejection { get; private set; } = string.Empty;
+        /// <summary>Diagnostics: regroups refused because no candidate around the anchor was safe.</summary>
+        public int RefusedRegroups { get; private set; }
+
+        /// <summary>
+        /// The one gate every automatic placement of the companion goes through. A spot is valid only if it is reached
+        /// from the anchor without crossing a wall, gate or closed membrane (clear line at waist height), stands on solid
+        /// ground found from below the anchor's head (never on top of a ceiling or the world's outer tissue), is not a
+        /// moving platform, lies inside a room of the map and has room for the whole body with no hazard or lethal fall
+        /// under or beside it. Returns false (and the caller does not move the companion) when nothing around is safe.
+        /// </summary>
+        public bool TryFindSafeSpot(Vector2 anchor, float preferredSide, bool tryAnchorFirst, out Vector2 spot)
+        {
+            spot = default;
+            if (bodyCollider == null || motor == null) return false;
+            float side = preferredSide >= 0f ? 1f : -1f;
+            int n = SpotOffsets.Length + (tryAnchorFirst ? 1 : 0);
+            for (int i = 0; i < n; i++)
             {
-                float side = attempt % 2 == 0 ? behind : -behind;
-                float x = followTarget.position.x + side * recoverySpacing * (attempt < 2 ? 1f : .55f);
-                Vector2 origin = new Vector2(x, followTarget.position.y + recoveryGroundSearch);
-                RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, recoveryGroundSearch * 2f, groundLayers);
-                if (hit.collider == null || hit.collider.isTrigger) continue;
-                float bottomOffset = transform.position.y - bodyCollider.bounds.min.y;
-                Vector2 candidate = new Vector2(x, hit.point.y + bottomOffset + 0.04f);
-                if (!HasClearRecoverySpace(candidate, hit.point.y)) continue;
-                spot = candidate;
+                float k = tryAnchorFirst ? (i == 0 ? 0f : SpotOffsets[i - 1]) : SpotOffsets[i];
+                if (ValidateSpot(anchor, anchor.x + side * k * recoverySpacing, out spot)) return true;
+            }
+            RefusedRegroups++;
+            return false;
+        }
+
+        private readonly RaycastHit2D[] lineHits = new RaycastHit2D[8];
+
+        private bool ValidateSpot(Vector2 anchor, float x, out Vector2 spot)
+        {
+            spot = default;
+            const float waist = .7f;
+            Vector2 from = anchor + Vector2.up * waist;
+            Vector2 to = new Vector2(x, anchor.y + waist);
+            if (SolidAt(from)) { LastRegroupRejection = "anchor inside solid"; return false; }
+            if (Mathf.Abs(to.x - from.x) > .05f && SolidBetween(from, to)) { LastRegroupRejection = "wall between"; return false; }
+            if (SolidAt(to)) { LastRegroupRejection = "inside solid"; return false; }
+            // ground below the candidate, searched downward from waist height only
+            var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = groundLayers };
+            int count = Physics2D.Raycast(to, Vector2.down, filter, rayHits, waist + recoveryGroundSearch);
+            System.Array.Sort(rayHits, 0, count, HitDistanceComparer.Instance);
+            Collider2D ground = null;
+            float groundY = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                if (rayHits[i].collider == null || rayHits[i].distance <= 0f) continue;
+                ground = rayHits[i].collider;
+                groundY = rayHits[i].point.y;
+                break;
+            }
+            if (ground == null) { LastRegroupRejection = "no ground"; return false; }
+            if (Context != null && Context.TryGetMover(ground, out _, out _, out _)) { LastRegroupRejection = "moving platform"; return false; }
+            float bottomOffset = transform.position.y - bodyCollider.bounds.min.y;
+            Vector2 candidate = new Vector2(x, groundY + bottomOffset + 0.04f);
+            if (Context != null && !Context.IsInsidePlayableArea(candidate)) { LastRegroupRejection = "outside the map"; return false; }
+            if (!HasClearRecoverySpace(candidate, groundY)) { LastRegroupRejection = "no room / hazard"; return false; }
+            spot = candidate;
+            LastRegroupRejection = string.Empty;
+            return true;
+        }
+
+        // one-way (effector) platforms are crossed from below and walked through sideways: they never block a line
+        private bool SolidBetween(Vector2 from, Vector2 to)
+        {
+            var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = groundLayers | obstacleLayers };
+            int count = Physics2D.Linecast(from, to, filter, lineHits);
+            for (int i = 0; i < count; i++)
+            {
+                var c = lineHits[i].collider;
+                if (c == null || c == bodyCollider || c.usedByEffector) continue;
+                if (c.attachedRigidbody != null && c.attachedRigidbody == body) continue;
+                return true;
+            }
+            return false;
+        }
+
+        private bool SolidAt(Vector2 point)
+        {
+            var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = groundLayers | obstacleLayers };
+            int count = Physics2D.OverlapPoint(point, filter, overlapHits);
+            for (int i = 0; i < count; i++)
+            {
+                var c = overlapHits[i];
+                if (c == null || c == bodyCollider || c.usedByEffector) continue;
                 return true;
             }
             return false;
@@ -1014,20 +1101,29 @@ namespace InnerAbyss2D.Characters
         private bool HasClearRecoverySpace(Vector2 position, float groundY)
         {
             Bounds b = bodyCollider.bounds;
-            Vector2 size = new Vector2(b.size.x * 0.8f, b.size.y * 0.8f);
-            Vector2 center = position + (Vector2)(bodyCollider.bounds.center - transform.position);
-            var filter = new ContactFilter2D { useTriggers = true };
-            int count = Physics2D.OverlapBox(center, size, 0f, filter, overlapHits);
+            Vector2 offset = (Vector2)(b.center - transform.position);
+            Vector2 center = position + offset;
+            // the whole body (a little narrower than the collider), lifted just off the floor it stands on
+            Vector2 size = new Vector2(b.size.x * .92f, b.size.y - .1f);
+            var solid = new ContactFilter2D { useTriggers = false };
+            int count = Physics2D.OverlapBox(center + Vector2.up * .04f, size, 0f, solid, overlapHits);
             for (int i = 0; i < count; i++)
             {
                 Collider2D hit = overlapHits[i];
-                if (hit == null || hit == bodyCollider) continue;
-                if (hit.isTrigger)
-                {
-                    if (Context != null && (Context.IsHazard(hit) || Context.IsFallZone(hit))) return false;
-                    continue;
-                }
-                if (((1 << hit.gameObject.layer) & obstacleLayers.value) != 0 && hit.bounds.max.y > groundY + 0.12f) return false;
+                if (hit == null || hit == bodyCollider || hit.usedByEffector) continue;
+                if (((1 << hit.gameObject.layer) & (obstacleLayers.value | groundLayers.value)) == 0) continue;
+                if (hit.bounds.max.y > groundY + 0.12f) return false;
+            }
+            // hazards and lethal falls on, under or right beside the spot (a puddle lies flat on the floor)
+            var triggers = new ContactFilter2D { useTriggers = true };
+            Vector2 hazardCenter = new Vector2(center.x, (groundY - .2f + center.y + size.y * .5f) * .5f);
+            Vector2 hazardSize = new Vector2(b.size.x + .5f, center.y + size.y * .5f - (groundY - .2f));
+            count = Physics2D.OverlapBox(hazardCenter, hazardSize, 0f, triggers, overlapHits);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D hit = overlapHits[i];
+                if (hit == null || !hit.isTrigger) continue;
+                if (Context != null && (Context.IsHazard(hit) || Context.IsFallZone(hit))) return false;
             }
             return true;
         }
@@ -1064,7 +1160,7 @@ namespace InnerAbyss2D.Characters
             trail.Clear();
             history.Clear();
             fadeTarget = 1f;
-            if (holdActive && Vector2.Distance(spot, holdPoint) < .5f)
+            if (holdActive && Mathf.Abs(spot.x - holdPoint.x) < .35f && Mathf.Abs(spot.y - holdPoint.y) < 1f)
             {
                 holdArrived = true;
                 var callback = holdArrivedCallback;

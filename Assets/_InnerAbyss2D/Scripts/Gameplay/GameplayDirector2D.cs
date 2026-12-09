@@ -537,7 +537,7 @@ namespace InnerAbyss2D.Gameplay
                     if (companionOutTimer > 1.2f && Active != null && !CompanionHeld && InsideAnyRoom(Active.transform.position))
                     {
                         companionOutTimer = 0f;
-                        motor.TryWarpTo((Vector2)Active.transform.position + Vector2.up * .1f);
+                        PlaceCompanionSafely(motor);
                     }
                     continue;
                 }
@@ -550,6 +550,20 @@ namespace InnerAbyss2D.Gameplay
                 if (motor.TryGetComponent(out Rigidbody2D rb)) rb.linearVelocity = Vector2.zero;
                 ShowMessage("El organismo te devuelve al último tejido firme.", 2f);
             }
+        }
+
+        /// <summary>
+        /// Puts the companion back beside the player through the follower's validated regroup (fade, ground, room for the
+        /// body, no wall in between, inside the map). Only if no spot validates — and the player is standing on solid
+        /// ground — does it share the player's own footing, which is valid by definition. Never anywhere else.
+        /// </summary>
+        public bool PlaceCompanionSafely(CharacterMotor2D motor)
+        {
+            if (motor == null || Active == null || motor == Active) return false;
+            if (motor.TryGetComponent(out CompanionFollower2D follower) && follower.FollowTarget != null && follower.ForceSafeRejoin()) return true;
+            if (!Active.IsGrounded) return false;
+            motor.TryWarpTo((Vector2)Active.transform.position + Vector2.up * .05f);
+            return true;
         }
 
         /// <summary>Respawns both protagonists at the retry checkpoint without reloading the scene.</summary>
@@ -582,10 +596,7 @@ namespace InnerAbyss2D.Gameplay
             var motor = health.GetComponent<CharacterMotor2D>();
             if (motor != Active)
             {
-                var follower = health.GetComponent<CompanionFollower2D>();
-                bool rejoined = follower != null && follower.enabled && follower.ForceSafeRejoin();
-                if (!rejoined && motor != null && Active != null)
-                    motor.TryWarpTo((Vector2)Active.transform.position + Vector2.up * .1f);
+                PlaceCompanionSafely(motor);
                 return;
             }
             Vector2 target = safeGround.Count > 0 ? safeGround.Peek() : GameSession.RetryCheckpoint.position;

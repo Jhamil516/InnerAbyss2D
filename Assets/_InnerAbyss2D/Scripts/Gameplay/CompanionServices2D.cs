@@ -22,6 +22,19 @@ namespace InnerAbyss2D.Gameplay
 
         public bool IsFallZone(Collider2D collider) => collider != null && collider.GetComponent<FallDeathZone2D>() != null;
 
+        public bool IsInsidePlayableArea(Vector2 point)
+        {
+            if (director == null || director.Layout?.rooms == null || director.Layout.rooms.Length == 0) return true;
+            // strictly inside a room's box (the doorway margins InsideAnyRoom allows for bodies in motion are not a
+            // place to put someone): a regroup never lands on the outer tissue or in the gap between rooms
+            foreach (var r in director.Layout.rooms)
+            {
+                var rect = r.Rect;
+                if (point.x >= rect.xMin + .3f && point.x <= rect.xMax - .3f && point.y >= rect.yMin - .2f && point.y <= rect.yMax) return true;
+            }
+            return false;
+        }
+
         public Transform FindAssistTarget(Vector2 companion, Vector2 active, out bool canStrikeNow)
         {
             canStrikeNow = false;
