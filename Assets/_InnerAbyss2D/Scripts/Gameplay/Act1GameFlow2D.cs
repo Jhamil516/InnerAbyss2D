@@ -20,7 +20,11 @@ namespace InnerAbyss2D.Gameplay
 
         [Header("Companion safety (AI mistakes never cause Game Over)")]
         [SerializeField, Min(.5f)] private float companionRecoverySeconds = Core.BalanceConfig.CompanionRecoverySeconds;
-        [SerializeField, Range(.1f, 1f)] private float companionRecoveryHealthFraction = .5f;
+
+        /// <summary>The companion currently incapacitated (kneeling), or null.</summary>
+        public CombatHealth2D IncapacitatedCompanion => downedCompanion;
+        /// <summary>Diagnostics: times a companion has risen after an encounter.</summary>
+        public int CompanionRecoveries { get; private set; }
 
         private bool ended;
         // results shown once; play may continue afterwards ("Seguir explorando"), so deaths must still count
@@ -124,27 +128,61 @@ namespace InnerAbyss2D.Gameplay
                 motor.TryWarpTo((Vector2)switcher.ActiveCharacter.transform.position + Vector2.up * .05f);
         }
 
+        /// <summary>
+        /// The companion at 0 health is incapacitated, not gone: it kneels where it fell (its own rig, "kneel_pain"), stops
+        /// following, fighting and using abilities, takes no further damage (a downed body ignores hits) and never causes
+        /// Game Over. Tab refuses a downed body (CharacterSwitcher2D). It rises only once the encounter is verifiably over —
+        /// no engaged boss and no living hostile near it or the player for a few seconds in a row, after a minimum time
+        /// down — with 1 health and a slow rise, then follows again (any regroup goes through the validated spot). A retry
+        /// or a sanctuary that restores it ends the incapacitation too. If the player falls meanwhile, the usual defeat
+        /// and checkpoint restart apply.
+        /// </summary>
         private IEnumerator RecoverCompanion(CombatHealth2D health)
         {
             downedCompanion = health;
             switchingAllowedBeforeDowned = switcher.SwitchingAllowed;
             switcher.SetSwitchingAllowed(false);
-
             var motor = health.GetComponent<CharacterMotor2D>();
             var follower = health.GetComponent<CompanionFollower2D>();
+            var anim = health.GetComponent<CutoutAnimator2D>();
             if (follower != null) follower.enabled = false;
             if (motor != null) motor.SetAutomatedInput(0f);
             var identity = health.GetComponent<CharacterIdentity2D>();
             string displayName = identity != null ? identity.Id.ToString() : health.name.Replace("PF_", string.Empty);
-            if (hud != null) hud.ShowMessage($"{displayName} está aturdido. Se recuperará en {companionRecoverySeconds:0} s.", 2.5f);
+            if (hud != null) hud.ShowMessage($"{displayName} ha caído. Se levantará cuando pase el peligro.", 2.5f);
 
-            yield return new WaitForSeconds(companionRecoverySeconds);
+            float downTime = 0f, calm = 0f;
+            while (!ended && health != null && health.IsDead && (motor == null || motor != switcher.ActiveCharacter))
+            {
+                float dt = Time.deltaTime;
+                downTime += dt;
+                var services = CompanionFollower2D.Context as CompanionServices2D;
+                bool fight = services != null && motor != null && services.FightAround(motor.transform.position, 9f);
+                calm = fight ? 0f : calm + dt;
+                if (downTime >= companionRecoverySeconds && calm >= Core.BalanceConfig.CompanionCalmBeforeRising)
+                {
+                    health.Revive(Core.BalanceConfig.CompanionRiseHealth, 1.5f);
+                    CompanionRecoveries++;
+                    switcher.SetSwitchingAllowed(switchingAllowedBeforeDowned);   // standing again: selectable
+                    if (anim != null) anim.Play("rise_slow", .15f);
+                    if (hud != null) hud.ShowMessage($"{displayName} se levanta.", 2f);
+                    float until = Time.time + 1.6f;
+                    while (Time.time < until && !ended)
+                    {
+                        if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
+                        yield return null;
+                    }
+                    break;
+                }
+                yield return null;
+            }
             if (ended) yield break;
-
-            health.Revive(Mathf.Max(1, Mathf.CeilToInt(health.MaximumHealth * companionRecoveryHealthFraction)));
-            if (follower != null && motor != null && switcher.Companion == motor)
-                follower.enabled = true;
+            if (anim != null) anim.DownedClip = "death";
             switcher.SetSwitchingAllowed(switchingAllowedBeforeDowned);
+            var director = GameplayDirector2D.Instance;
+            bool absent = director != null && director.CompanionAbsent;
+            if (follower != null && motor != null && switcher.Companion == motor && !absent && health != null && !health.IsDead)
+                follower.enabled = true;
             downedCompanion = null;
         }
 
@@ -153,6 +191,8 @@ namespace InnerAbyss2D.Gameplay
             if (ended) return;
             if (IsCompanion(health))
             {
+                // kneel, not the death fall: the incapacitated companion stays a body on the field
+                if (health.TryGetComponent(out CutoutAnimator2D anim)) anim.DownedClip = "kneel_pain";
                 if (downedCompanion == null) StartCoroutine(RecoverCompanion(health));
                 return;
             }

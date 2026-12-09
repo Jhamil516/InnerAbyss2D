@@ -64,6 +64,13 @@ namespace InnerAbyss2D.Gameplay
         public float Instability { get; set; }
         public string CurrentClipName => oneShot != null ? Logical(oneShot) : Logical(current);
 
+        /// <summary>
+        /// The clip held while the body is down: "death" for the player; an incapacitated companion kneels
+        /// ("kneel_pain") with the same articulated rig. Set by the game flow, restored when it rises.
+        /// </summary>
+        public string DownedClip { get; set; } = "death";
+        private bool IsDownedClip(CutoutClip2D clip) => clip != null && (Logical(clip) == "death" || Logical(clip) == "kneel_pain" || Logical(clip) == DownedClip);
+
         // Per-character variants: a clip named "kael.<name>" replaces "<name>" for Kael (heavier gait).
         // The rest of the animator (and callers) keep using the logical name without the prefix.
         private const string KaelPrefix = "kael.";
@@ -150,7 +157,7 @@ namespace InnerAbyss2D.Gameplay
         public void Release(float blend = .25f)
         {
             held = false;
-            if (oneShot == null || Logical(oneShot) == "death") return;
+            if (oneShot == null || IsDownedClip(oneShot)) return;
             oneShot = null;
             BeginBlend(blend);
         }
@@ -189,9 +196,9 @@ namespace InnerAbyss2D.Gameplay
             bool dead = health != null && health.IsDead;
             if (dead)
             {
-                if (oneShot == null || Logical(oneShot) != "death") Play("death", .08f);
+                if (oneShot == null || !IsDownedClip(oneShot)) Play(DownedClip, DownedClip == "death" ? .08f : .25f);
             }
-            else if (oneShot != null && Logical(oneShot) == "death")
+            else if (oneShot != null && IsDownedClip(oneShot))
             {
                 oneShot = null; // revived
                 BeginBlend(.2f);
@@ -262,7 +269,7 @@ namespace InnerAbyss2D.Gameplay
                 oneShotTime += dt;
                 oneShot.Sample(oneShotTime, sampled);
                 foreach (var kv in sampled) output[kv.Key] = kv.Value;
-                if (!held && !oneShot.Loop && oneShotTime >= oneShot.Length && Logical(oneShot) != "death")
+                if (!held && !oneShot.Loop && oneShotTime >= oneShot.Length && !IsDownedClip(oneShot))
                 {
                     oneShot = null;
                     BeginBlend(.1f);

@@ -668,16 +668,23 @@ namespace InnerAbyss2D.Gameplay
         private void LungeHitCheck()
         {
             if (!pendingContact || lungeHitDone || switcher == null) return;
-            var target = switcher.ActiveCharacter;
-            if (target == null) return;
-            Vector2 d = target.transform.position - transform.position;
-            float reach = kind == WaveEnemyKind2D.FloatingParasite ? .8f : 1f;
-            if (Mathf.Abs(d.x) > reach || Mathf.Abs(d.y) > 1.3f) return;
-            if (kind != WaveEnemyKind2D.FloatingParasite && Mathf.Sign(d.x) != attackDirection && Mathf.Abs(d.x) > .25f) return;
+            // the lunge lands on the first protagonist body it reaches (the companion too: ProtagonistBodies2D)
+            if (!LungeReaches(switcher.ActiveCharacter, out var target) && !LungeReaches(ProtagonistBodies2D.ExposedCompanion(), out target)) return;
             lungeHitDone = true;
             pendingContact = false;
             if (target.TryGetComponent(out CombatHealth2D targetHealth))
                 targetHealth.ApplyDamage(contactDamage, CombatTeam2D.Hostile, new Vector2(attackDirection * 1.6f, .8f), this);
+        }
+
+        private bool LungeReaches(CharacterMotor2D candidate, out CharacterMotor2D target)
+        {
+            target = candidate;
+            if (candidate == null) return false;
+            Vector2 d = candidate.transform.position - transform.position;
+            float reach = kind == WaveEnemyKind2D.FloatingParasite ? .8f : 1f;
+            if (Mathf.Abs(d.x) > reach || Mathf.Abs(d.y) > 1.3f) return false;
+            if (kind != WaveEnemyKind2D.FloatingParasite && Mathf.Sign(d.x) != attackDirection && Mathf.Abs(d.x) > .25f) return false;
+            return true;
         }
 
         // ---------------------------------------------------------------- ground awareness (no walking off ledges / into walls)
@@ -965,6 +972,14 @@ namespace InnerAbyss2D.Gameplay
 
         private void TryHit(CharacterMotor2D target, float reach)
         {
+            HitIfReached(target, reach);
+            // the same blow reaches the companion's body if it stands in it (ProtagonistBodies2D)
+            var companion = ProtagonistBodies2D.ExposedCompanion();
+            if (companion != null && companion != target) HitIfReached(companion, reach);
+        }
+
+        private void HitIfReached(CharacterMotor2D target, float reach)
+        {
             if (target == null) return;
             Vector2 delta = target.transform.position - transform.position;
             if (Mathf.Abs(delta.x) > reach || Mathf.Abs(delta.y) > 1.6f) return;
@@ -980,7 +995,8 @@ namespace InnerAbyss2D.Gameplay
         {
             if (!pendingContact || chargeRemaining <= 0f || dead || lungeHitDone) return;
             var motor = other.GetComponentInParent<CharacterMotor2D>();
-            if (motor == null || motor != (switcher != null ? switcher.ActiveCharacter : null)) return;
+            if (motor == null) return;
+            if (motor != (switcher != null ? switcher.ActiveCharacter : null) && motor != ProtagonistBodies2D.ExposedCompanion()) return;
             pendingContact = false;
             lungeHitDone = true;
             if (motor.TryGetComponent(out CombatHealth2D targetHealth))

@@ -791,8 +791,16 @@ namespace InnerAbyss2D.Gameplay
 
         /// <summary>Hurts the active protagonist if its body overlaps the box. The source is this duelist, so Kael's guard
         /// and parry and Cero's evade apply to every cut (real collisions, no input reading).</summary>
+        // the companion standing in a cut is hurt too (ProtagonistBodies2D); it never counts as the cut landing on the
+        // player (the duelist's reading of the fight is unchanged); one hit per cut (≥ 0.9 s apart)
+        private float companionHitAt = -10f;
+
         internal bool HurtActive(Vector2 center, Vector2 size, int amount, Vector2 knockback)
         {
+            var mate = ProtagonistBodies2D.ExposedCompanion();
+            if (mate != null && Time.time >= companionHitAt + .9f && ProtagonistBodies2D.BodyOverlaps(mate, new Rect(center - size * .5f, size))
+                && mate.TryGetComponent(out CombatHealth2D mh) && mh.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this))
+                companionHitAt = Time.time;
             var a = Target;
             if (a == null || director == null || director.IsDeathSequence) return false;
             Vector2 feet = a.transform.position;

@@ -58,7 +58,8 @@ namespace InnerAbyss2D.Gameplay
             var motor = other.GetComponentInParent<CharacterMotor2D>();
             if (motor != null)
             {
-                if (!motor.ReceivesInput) return;   // only the active protagonist is targeted
+                // it hunts the player, but bursts on whichever protagonist body it touches (ProtagonistBodies2D rule)
+                if (!motor.ReceivesInput && motor != ProtagonistBodies2D.ExposedCompanion()) return;
                 if (motor.TryGetComponent(out CombatHealth2D h))
                     h.ApplyDamage(1, CombatTeam2D.Hostile, new Vector2(Mathf.Sign(other.transform.position.x - transform.position.x) * 2.5f, 3f), owner != null ? owner : (Component)this);
                 Burst(false);

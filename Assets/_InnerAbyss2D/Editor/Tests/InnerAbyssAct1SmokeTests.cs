@@ -168,7 +168,8 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsFalse(director.IsDeathSequence, "companion must not trigger Game Over");
             Assert.IsFalse(Ui.Death.IsOpen);
             Assert.IsFalse(director.Switcher.SwitchingAllowed, "cannot switch to a downed companion");
-            Assert.AreEqual("death", director.Companion.GetComponent<CutoutAnimator2D>().CurrentClipName, "downed pose");
+            // 2026-12-08: the incapacitated companion kneels (its own rig) instead of the death fall
+            Assert.AreEqual("kneel_pain", director.Companion.GetComponent<CutoutAnimator2D>().CurrentClipName, "downed pose");
             yield return WaitRealtime(BalanceConfig.CompanionRecoverySeconds + .6f);
             Assert.IsFalse(companion.IsDead, "companion recovers");
             Assert.IsTrue(director.Switcher.SwitchingAllowed);

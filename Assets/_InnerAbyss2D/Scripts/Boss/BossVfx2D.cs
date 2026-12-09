@@ -225,22 +225,33 @@ namespace InnerAbyss2D.Gameplay
             float u = travelled / Mathf.Max(.01f, range);
             visual.color = new Color(1f, .5f, .45f, .95f * Mathf.Clamp01(1.2f - u));
             if (Random.value < .35f) BossVfx2D.Dust(next, 1, .4f);
-            if (!hit) TryHit(next);
+            TryHit(next);
             if (travelled >= range) Destroy(gameObject);
         }
 
         private void TryHit(Vector2 at)
         {
             var switcher = owner != null ? FindAnyObjectByType<CharacterSwitcher2D>() : null;
-            var target = switcher != null ? switcher.ActiveCharacter : null;
-            if (target == null || !target.TryGetComponent(out CombatHealth2D h) || h.IsDead) return;
+            if (switcher == null) return;
+            if (HitBody(switcher.ActiveCharacter, at)) hit = true;
+            // the wave rolls on through the companion's feet too (ProtagonistBodies2D); one hit per body
+            var companion = ProtagonistBodies2D.ExposedCompanion();
+            if (companion != null && companion != companionHit && HitBody(companion, at)) companionHit = companion;
+        }
+
+        private CharacterMotor2D companionHit;
+
+        private bool HitBody(CharacterMotor2D target, Vector2 at)
+        {
+            if (target == null || !target.TryGetComponent(out CombatHealth2D h) || h.IsDead) return false;
+            if (target.ReceivesInput && hit) return false;
             var col = target.GetComponent<Collider2D>();
             float feet = col != null ? col.bounds.min.y : target.transform.position.y;
             float x = target.transform.position.x;
-            if (Mathf.Abs(x - at.x) > .5f || feet > at.y + Crest) return;   // above the crest: jumped it
-            if (target.IsDashing) return;                                    // dashed through it
-            hit = true;
+            if (Mathf.Abs(x - at.x) > .5f || feet > at.y + Crest) return false;   // above the crest: jumped it
+            if (target.IsDashing) return false;                                    // dashed through it
             h.ApplyDamage(1, CombatTeam2D.Hostile, new Vector2(dir * 3f, 5f), owner);
+            return true;
         }
     }
 

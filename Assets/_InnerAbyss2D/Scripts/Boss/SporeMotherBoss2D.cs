@@ -783,8 +783,17 @@ namespace InnerAbyss2D.Gameplay
 
         // ------------------------------------------------------------------ hazards
         /// <summary>Hurts the active protagonist if its body overlaps the box (centre/size in world units).</summary>
+        // the companion standing in a hazard is hurt too (ProtagonistBodies2D); it never counts as the attack landing on the
+        // player (the boss's reading of the fight is unchanged); one hit per blow (≥ 0.9 s apart)
+        private float companionHitAt = -10f;
+
         internal bool HurtActiveIn(Vector2 center, Vector2 size, int amount)
         {
+            var mate = ProtagonistBodies2D.ExposedCompanion();
+            if (mate != null && Time.time >= companionHitAt + .9f && ProtagonistBodies2D.BodyOverlaps(mate, new Rect(center - size * .5f, size))
+                && mate.TryGetComponent(out CombatHealth2D mh)
+                && mh.ApplyDamage(amount, CombatTeam2D.Hostile, new Vector2(Mathf.Sign(mate.transform.position.x - center.x) * 3.2f, 3.4f), this))
+                companionHitAt = Time.time;
             var a = director != null ? director.Active : null;
             if (a == null || director.IsDeathSequence) return false;
             Vector2 feet = a.transform.position;

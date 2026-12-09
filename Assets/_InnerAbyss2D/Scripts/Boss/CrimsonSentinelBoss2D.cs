@@ -752,6 +752,7 @@ namespace InnerAbyss2D.Gameplay
                         hitDone = true;
                         Damage(target, 1, new Vector2(facing * 6f, 3.5f));
                     }
+                    DamageCompanionIn(new Vector2(facing * .5f, 1.2f), new Vector2(1.6f, 2.4f), 1, new Vector2(facing * 6f, 3.5f));
                     // phase II: the protagonist already went over it and the wall is close — it digs in and skids instead
                     if (Enraged && target != null && Mathf.Sign(target.transform.position.x - transform.position.x) != facing && LaneLength(facing) < 2.6f)
                     {
@@ -787,6 +788,7 @@ namespace InnerAbyss2D.Gameplay
                         Vector2 p = transform.position;
                         if (target != null && OverlapsTarget(target, new Vector2(0f, .8f), new Vector2(2.6f, 1.8f)))
                             Damage(target, 1, new Vector2(Mathf.Sign(target.transform.position.x - p.x) * 5f, 4f));
+                        DamageCompanionIn(new Vector2(0f, .8f), new Vector2(2.6f, 1.8f), 1, new Vector2(0f, 4f));
                         GroundWave2D.Spawn(this, p, 1, Enraged ? 4.5f : 3.6f);
                         GroundWave2D.Spawn(this, p, -1, Enraged ? 4.5f : 3.6f);
                         BossVfx2D.Dust(p, 14, 1.6f);
@@ -845,6 +847,7 @@ namespace InnerAbyss2D.Gameplay
             Vector2 impact = (Vector2)transform.position + new Vector2(facing * 1.5f, .05f);
             if (target != null && OverlapsTarget(target, new Vector2(facing * 1.5f, .8f), new Vector2(2.8f, 1.7f)))
                 Damage(target, 1, new Vector2(facing * 4f, 4f));
+            DamageCompanionIn(new Vector2(facing * 1.5f, .8f), new Vector2(2.8f, 1.7f), 1, new Vector2(facing * 4f, 4f));
             GroundWave2D.Spawn(this, impact, facing, Enraged ? 7.5f : 6.2f);
             GroundWave2D.Spawn(this, impact, -facing, Enraged ? 4f : 2.6f);
             BossVfx2D.Dust(impact, 12, 1.3f);
@@ -881,6 +884,14 @@ namespace InnerAbyss2D.Gameplay
                 Vector2 d = (Vector2)target.transform.position + Vector2.up * .7f - c;
                 if (d.magnitude <= 2.9f) Damage(target, 1, new Vector2(Mathf.Sign(d.x == 0f ? facing : d.x) * 7f, 4f));
             }
+            var mate = ProtagonistBodies2D.ExposedCompanion();
+            if (mate != null && Time.time >= companionHitAt + .9f)
+            {
+                Vector2 dm = (Vector2)mate.transform.position + Vector2.up * .7f - c;
+                if (dm.magnitude <= 2.9f && mate.TryGetComponent(out CombatHealth2D mh)
+                    && mh.ApplyDamage(1, CombatTeam2D.Hostile, new Vector2(Mathf.Sign(dm.x == 0f ? facing : dm.x) * 7f, 4f), this))
+                    companionHitAt = Time.time;
+            }
             AttackMoment?.Invoke(SentinelAttack2D.Burst, "impact");
         }
 
@@ -916,6 +927,17 @@ namespace InnerAbyss2D.Gameplay
             Bounds b = col != null ? col.bounds : new Bounds(target.transform.position + Vector3.up * .7f, new Vector3(.7f, 1.4f, 1f));
             Vector2 c = (Vector2)transform.position + offset;
             return Mathf.Abs(b.center.x - c.x) <= (b.extents.x + size.x * .5f) && Mathf.Abs(b.center.y - c.y) <= (b.extents.y + size.y * .5f);
+        }
+
+        // the companion standing in a blow is hurt too (ProtagonistBodies2D); never counted as the attack landing on the
+        // player, so the boss's own reading of the fight is unchanged; one hit per blow (≥ 0.9 s apart)
+        private float companionHitAt = -10f;
+
+        private void DamageCompanionIn(Vector2 offset, Vector2 size, int amount, Vector2 knockback)
+        {
+            var c = ProtagonistBodies2D.ExposedCompanion();
+            if (c == null || Time.time < companionHitAt + .9f || !OverlapsTarget(c, offset, size)) return;
+            if (c.TryGetComponent(out CombatHealth2D h) && h.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this)) companionHitAt = Time.time;
         }
 
         private void Damage(CharacterMotor2D target, int amount, Vector2 knockback)

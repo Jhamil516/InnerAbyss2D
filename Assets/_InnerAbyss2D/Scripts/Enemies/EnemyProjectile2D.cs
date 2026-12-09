@@ -16,6 +16,11 @@ namespace InnerAbyss2D.Gameplay
         public float LaunchedAt { get; private set; }
         public float Speed { get; private set; }
         public static int StoppedByTerrain { get; private set; }
+        /// <summary>Spores in flight (the companion reads them to guard or dodge; no scene search per frame).</summary>
+        public static readonly System.Collections.Generic.List<EnemyProjectile2D> Live = new System.Collections.Generic.List<EnemyProjectile2D>();
+
+        private void OnEnable() => Live.Add(this);
+        private void OnDisable() => Live.Remove(this);
 
         /// <summary>
         /// Launches toward <paramref name="target"/> (fixed at the launch: never steered afterwards). The slight gravity is

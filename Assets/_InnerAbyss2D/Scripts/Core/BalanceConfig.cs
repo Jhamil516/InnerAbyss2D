@@ -30,7 +30,11 @@ namespace InnerAbyss2D.Core
         public const int UpgradeTierOneCost = 4;
         public const int UpgradeTierTwoCost = 8;
 
-        public const float CompanionRecoverySeconds = 5f;
+        public const float CompanionRecoverySeconds = 5f;   // minimum time down
+        /// <summary>Calm (no engaged boss, no living hostile near) needed before an incapacitated companion rises.</summary>
+        public const float CompanionCalmBeforeRising = 3f;
+        /// <summary>Health an incapacitated companion rises with (enough to be operative, never a full heal).</summary>
+        public const int CompanionRiseHealth = 1;
         public const int FallDamage = 1;
 
         // Defense (seconds)

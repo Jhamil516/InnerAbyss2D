@@ -721,6 +721,10 @@ namespace InnerAbyss2D.EditorTests
             yield return WaitFor(() => boss.State == GuardianState2D.Stalk, 3f);
 
             // f. guard: striking it answers with a riposte; waiting it out opens a window (×1.5)
+            // (scripted blows: the companion, which now cuts in the Guardian's openings, is kept out of this step so its own
+            // cut cannot leave the boss in its invulnerability frames when the scripted blow arrives; step h frees it)
+            kael.GetComponent<CompanionFollower2D>().enabled = false;
+            yield return Wait(.6f);
             ceroHealth.GrantInvulnerability(30f);
             boss.ForceAttack(GuardianAttack2D.Guard);
             Assert.AreEqual(GuardianState2D.Guard, boss.State);
@@ -786,7 +790,12 @@ namespace InnerAbyss2D.EditorTests
             }
             Assert.GreaterOrEqual(seen.Count, 3, "varied attacks in the free duel | " + string.Join(",", seen) + " | " + boss.History);
             Assert.Less(longest, 6f, "never stuck in one state | " + boss.History);
-            Assert.AreEqual(kaelHp, kaelHealth.CurrentHealth, "the companion is never hit by the Guardian");
+            // 2026-12-08 damage rule (ProtagonistBodies2D): the companion may be hurt by cuts that reach its body; it stays
+            // standing or kneels as an incapacitated companion, never a broken state, never a defeat
+            var flow = Object.FindAnyObjectByType<Act1GameFlow2D>();
+            Debug.Log($"[Guardian] free duel: companion hits {kaelHp - kaelHealth.CurrentHealth}, health {kaelHealth.CurrentHealth}");
+            Assert.IsTrue(!kaelHealth.IsDead || (flow != null && flow.IncapacitatedCompanion == kaelHealth), "the companion is standing or properly incapacitated");
+            Assert.IsFalse(director.IsDeathSequence, "companion hits never cause a defeat");
             boss.AutoAttacks = false;
             yield return WaitFor(() => boss.State == GuardianState2D.Stalk || boss.State == GuardianState2D.Recover, 5f);
 

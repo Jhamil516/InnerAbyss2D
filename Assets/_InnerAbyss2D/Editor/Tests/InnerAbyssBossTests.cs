@@ -338,7 +338,12 @@ namespace InnerAbyss2D.EditorTests
             Assert.Less(longest, 6f, "the boss never stays stuck in one state | longest=" + longestState + " | " + string.Join(",", seenStates));
             Assert.IsTrue(seenStates.Contains(BossState2D.Telegraph) && seenStates.Contains(BossState2D.Recovery), "keeps attacking with tells and recoveries");
             Assert.LessOrEqual(maxParticles, BossVfx2D.ParticleBudget, "VFX stay inside the particle budget");
-            Assert.AreEqual(kaelHp, kaelHealth.CurrentHealth, "the companion is never hit by the boss");
+            // 2026-12-08 damage rule (ProtagonistBodies2D): the companion is hurt by blows that reach its body (it shelters,
+            // backs off and guards/evades, not always successfully). It is never left in a broken state: standing, or
+            // kneeling as an incapacitated companion — and never a defeat.
+            var companionFlow = Object.FindAnyObjectByType<Act1GameFlow2D>();
+            Debug.Log($"[Boss] free run: companion hits {kaelHp - kaelHealth.CurrentHealth}, health {kaelHealth.CurrentHealth}");
+            Assert.IsTrue(!kaelHealth.IsDead || (companionFlow != null && companionFlow.IncapacitatedCompanion == kaelHealth), "the companion is standing or properly incapacitated");
             Assert.IsTrue(seenCompanion.Contains(CompanionFollowState.Shelter) || seenCompanion.Contains(CompanionFollowState.Assist), "companion shelters / assists during the boss");
             Assert.IsFalse(director.IsDeathSequence);
 

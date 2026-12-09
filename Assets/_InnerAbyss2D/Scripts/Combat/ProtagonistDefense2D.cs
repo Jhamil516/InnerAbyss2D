@@ -15,7 +15,7 @@ namespace InnerAbyss2D.Gameplay
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterMotor2D), typeof(CharacterIdentity2D))]
-    public sealed class ProtagonistDefense2D : MonoBehaviour, IDamageModifier2D
+    public sealed class ProtagonistDefense2D : MonoBehaviour, IDamageModifier2D, ICompanionDefence2D
     {
         private CharacterMotor2D motor;
         private CharacterIdentity2D identity;
@@ -84,19 +84,29 @@ namespace InnerAbyss2D.Gameplay
             if (!IsKael) TryEvade();
         }
 
-        private void TryEvade()
+        /// <summary>Cero as the companion: a dash-step evade in the given direction (no input read).</summary>
+        public bool TryAutomatedEvade(int direction)
+        {
+            if (IsKael || motor == null || motor.ControlLocked || evadeCooldownRemaining > 0f) return false;
+            if (TryGetComponent(out CombatHealth2D health) && health.IsDead) return false;
+            TryEvade(direction == 0 ? -motor.FacingDirection : (direction > 0 ? 1 : -1));
+            return true;
+        }
+
+        private void TryEvade(int forcedDirection = 0)
         {
             if (evadeCooldownRemaining > 0f) return;
             evadeCooldownRemaining = BalanceConfig.CeroEvadeCooldown;
             evadeStart = Time.time;
             preciseRewardedThisEvade = false;
             float input = 0f;
-            if (motor.GameplayActions != null)
+            if (forcedDirection == 0 && motor.GameplayActions != null && motor.ReceivesInput)
             {
                 var move = motor.GameplayActions.FindAction("Gameplay/Move", false);
                 if (move != null) input = move.ReadValue<Vector2>().x;
             }
-            int direction = Mathf.Abs(input) > .3f ? (input > 0f ? 1 : -1) : -motor.FacingDirection; // backstep by default
+            int direction = forcedDirection != 0 ? forcedDirection
+                : Mathf.Abs(input) > .3f ? (input > 0f ? 1 : -1) : -motor.FacingDirection; // backstep by default
             motor.ApplyImpulseVelocity(new Vector2(direction * BalanceConfig.CeroEvadeSpeed, motor.IsGrounded ? 3.2f : Mathf.Max(motor.Velocity.y, 1.5f)));
             // No invulnerability grant here: hits during the evade reach ModifyIncomingDamage, which
             // negates them and detects the precise timing.
@@ -121,7 +131,8 @@ namespace InnerAbyss2D.Gameplay
                 {
                     var staggerable = context.Source != null ? context.Source.GetComponentInParent<IStaggerable2D>() : null;
                     staggerable?.Stagger(BalanceConfig.KaelParryStagger + ParryStaggerBonus);
-                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerParry, GameSession.KaelId);
+                    // the reward of a parry belongs to the player's timing; the companion's parries give no energy
+                    if (motor.ReceivesInput) GameSession.AddEnergyCharge(BalanceConfig.EnergyPerParry, GameSession.KaelId);
                     WorldArt2D.Flash("ring_cyan", position + new Vector2(motor.FacingDirection * .6f, .7f), new Color(.7f, 1f, 1f, 1f), 2.2f, .3f);
                     DefenseEvent?.Invoke("parry", position);
                 }
@@ -137,7 +148,7 @@ namespace InnerAbyss2D.Gameplay
 
             if (!IsEvading) return amount;
             bool precise = Time.time - evadeStart <= BalanceConfig.CeroPreciseWindow + PreciseWindowBonus;
-            if (precise && !preciseRewardedThisEvade)
+            if (precise && !preciseRewardedThisEvade && motor.ReceivesInput)   // slow motion and energy: the player's evades only
             {
                 preciseRewardedThisEvade = true;
                 GameSession.AddEnergyCharge(BalanceConfig.EnergyPerPreciseEvade * PreciseEnergyMultiplier, GameSession.CeroId);

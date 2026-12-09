@@ -80,7 +80,8 @@ namespace InnerAbyss2D.Gameplay
         private void OnTriggerStay2D(Collider2D other)
         {
             var motor = other.GetComponentInParent<CharacterMotor2D>();
-            if (motor == null || !motor.ReceivesInput || !motor.TryGetComponent(out CombatHealth2D h)) return;
+            // any protagonist body standing in it (ProtagonistBodies2D rule); the downed / absent companion is not hurt
+            if (motor == null || (!motor.ReceivesInput && motor != ProtagonistBodies2D.ExposedCompanion()) || !motor.TryGetComponent(out CombatHealth2D h)) return;
             h.ApplyDamage(1, CombatTeam2D.Hostile, new Vector2(0f, 2.5f), this);
         }
     }

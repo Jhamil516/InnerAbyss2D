@@ -170,6 +170,7 @@ namespace InnerAbyss2D.Gameplay
                 // the plate releases if the holder is knocked off it
                 if (Vector2.Distance(Holder.transform.position, plate.position) > 1.6f) Release();
             }
+            if (gateCollider != null && gateCollider.enabled == IsOpen) Refresh();   // holder down / risen
             if (gateVisual != null)
             {
                 float target = IsOpen ? .12f : 1f;
@@ -179,7 +180,10 @@ namespace InnerAbyss2D.Gameplay
             }
         }
 
-        public bool IsOpen => Stabilized || (Holder != null && holderArrived);
+        // an incapacitated holder no longer presses the plate: the membrane closes while it kneels and opens again when it
+        // rises still standing on the plate (its hold order is kept), so nobody is locked on either side for good
+        public bool IsOpen => Stabilized || (Holder != null && holderArrived && !HolderDown);
+        public bool HolderDown => Holder != null && director != null && (director.HealthOf(Holder)?.IsDead ?? false);
         public bool HolderOnTheWay => Holder != null && !holderArrived;
 
         private void Refresh()

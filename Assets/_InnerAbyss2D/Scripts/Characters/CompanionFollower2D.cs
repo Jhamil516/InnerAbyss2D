@@ -5,7 +5,25 @@ using UnityEngine;
 namespace InnerAbyss2D.Characters
 {
     // Append only: values may be inspected by tools/tests.
-    public enum CompanionFollowState { Follow, Wait, Jump, Stuck, Recover, AvoidHazard, Assist, Hold, Shelter }
+    public enum CompanionFollowState { Follow, Wait, Jump, Stuck, Recover, AvoidHazard, Assist, Hold, Shelter, Defend }
+
+    /// <summary>What the companion knows about the boss fight it stands in (from the gameplay layer).</summary>
+    public struct CompanionBossPlan2D
+    {
+        public float ArenaMin, ArenaMax;
+        public Vector2 Boss;
+        /// <summary>The boss is in a punishable window (stunned, recovering, open guard, open nodules).</summary>
+        public bool Opening;
+        /// <summary>Where a blow lands now (an open nodule within reach of the floor, or the body).</summary>
+        public Vector2 StrikePoint;
+        public bool StrikeReachable;
+        /// <summary>The strike point is above the companion's head: an upward cut.</summary>
+        public bool StrikeUp;
+        /// <summary>A readable attack is winding up or under way.</summary>
+        public bool Danger;
+        /// <summary>The player is fighting (recent blow, power or hit) and the boss is not on its last health.</summary>
+        public bool MayStrike;
+    }
 
     /// <summary>Gameplay services the companion AI needs without depending on the Gameplay assembly code.</summary>
     public interface ICompanionContext2D
@@ -14,12 +32,18 @@ namespace InnerAbyss2D.Characters
         bool IsHazard(Collider2D collider);
         /// <summary>True when the trigger is a lethal fall zone.</summary>
         bool IsFallZone(Collider2D collider);
-        /// <summary>Nearest hostile worth helping against (null if none); out its world position.</summary>
-        Transform FindAssistTarget(Vector2 companion, Vector2 active, out bool canStrikeNow);
-        /// <summary>Boss arena while an encounter is engaged; returns false otherwise.</summary>
-        bool TryGetBossShelter(out float arenaMin, out float arenaMax, out Vector2 bossPosition, out bool bossVulnerable);
-        /// <summary>Asks the companion's weapon for a swing (false if unarmed or cooling down).</summary>
-        bool TrySwing(GameObject companion);
+        /// <summary>
+        /// The hostile worth fighting (null if none): in line of sight, reachable, near the player's fight. A protector
+        /// (Kael) weighs what presses the player; an opportunist (Cero) weighs enemies in a punishable state. When the
+        /// player has stood idle for a while only self-defence targets remain. strikeUp: an upward cut reaches it.
+        /// </summary>
+        Transform FindAssistTarget(Vector2 companion, Vector2 active, bool protector, out bool canStrikeNow, out bool strikeUp);
+        /// <summary>The boss fight the companion stands in; returns false when no encounter is engaged.</summary>
+        bool TryGetBossPlan(Vector2 companion, out CompanionBossPlan2D plan);
+        /// <summary>A hostile projectile will cross the companion's body soon; out where it comes from.</summary>
+        bool ProjectileIncoming(Vector2 companion, float horizon, out Vector2 from);
+        /// <summary>Asks the companion's weapon for a swing (false if unarmed or cooling down); up: an upward cut.</summary>
+        bool TrySwing(GameObject companion, bool up = false);
         /// <summary>The moving platform (lift) a collider belongs to, if any.</summary>
         bool TryGetMover(Collider2D collider, out Vector2 center, out float halfWidth, out float surfaceY);
         /// <summary>An enemy within radius of the companion is winding up an attack (step out of it).</summary>
@@ -28,6 +52,18 @@ namespace InnerAbyss2D.Characters
         void Gesture(GameObject companion, string clip);
         /// <summary>True when a body standing at the point is inside the playable map (a room of the layout).</summary>
         bool IsInsidePlayableArea(Vector2 point);
+    }
+
+    /// <summary>Defensive actions the companion AI may take with its own body (implemented by ProtagonistDefense2D).</summary>
+    public interface ICompanionDefence2D
+    {
+        /// <summary>Kael: holds the guard (frontal blocks) while true.</summary>
+        bool SimulatedGuard { get; set; }
+        /// <summary>Kael: the defend press now (parry window opens). Cero: an evade toward the input side.</summary>
+        void PressDefendNow();
+        /// <summary>Cero: dash-step evade in the given direction (false on cooldown / locked / not Cero).</summary>
+        bool TryAutomatedEvade(int direction);
+        bool IsKael { get; }
     }
 
     /// <summary>
@@ -73,6 +109,52 @@ namespace InnerAbyss2D.Characters
 
         /// <summary>Set by the gameplay layer (hazards, enemies, bosses, weapons, lifts).</summary>
         public static ICompanionContext2D Context { get; set; }
+
+        /// <summary>
+        /// One AI, two temperaments (set from the identity, not the prefab). Kael — protector: guards against a frontal
+        /// tell it sees (not always), sometimes parries, stays closer to the player, attacks what presses the player at a
+        /// slower, heavier rhythm. Cero — agile opportunist: evades with a dash-step, keeps moving, punishes enemies caught
+        /// recovering, cuts more often for less damage. Neither reacts before a tell is visible, nor every time.
+        /// </summary>
+        [Serializable]
+        public struct CompanionStyle
+        {
+            public bool Protector;
+            public float ReactionDelay;    // seconds between a visible tell and the reaction
+            public float GuardChance;      // Kael: raises the guard against a tell
+            public float ParryChance;      // Kael: of those, presses early enough to parry (common enemies only)
+            public float EvadeChance;      // Cero: dash-steps out of a tell
+            public float AssistCooldown;   // between its own cuts on common enemies
+            public float BossCooldown;     // between cuts in a boss opening
+            public int BossCutsPerOpening;
+            public float BossReadyDistance;   // where it waits from the boss outside openings
+            public float FollowDistanceScale;
+
+            public static CompanionStyle Kael => new CompanionStyle
+            {
+                Protector = true, ReactionDelay = .2f, GuardChance = .72f, ParryChance = .3f, EvadeChance = 0f,
+                AssistCooldown = 1.35f, BossCooldown = 1.1f, BossCutsPerOpening = 1, BossReadyDistance = 4.4f, FollowDistanceScale = .85f
+            };
+
+            public static CompanionStyle Cero => new CompanionStyle
+            {
+                Protector = false, ReactionDelay = .14f, GuardChance = 0f, ParryChance = 0f, EvadeChance = .68f,
+                AssistCooldown = .95f, BossCooldown = .8f, BossCutsPerOpening = 2, BossReadyDistance = 3.4f, FollowDistanceScale = 1f
+            };
+        }
+
+        public CompanionStyle Style { get; private set; } = CompanionStyle.Kael;
+        /// <summary>Diagnostics: guards raised, parry attempts, evades and steps taken against tells.</summary>
+        public int Guards { get; private set; }
+        public int ParryAttempts { get; private set; }
+        public int Evades { get; private set; }
+        public int DefenceMisses { get; private set; }
+        public int BossCuts { get; private set; }
+        private float guardRemaining, reactionCooldown, perceiveTimer;
+        private int threatSide;
+        private int bossCutsThisOpening;
+        private bool bossOpeningSeen;
+        private ICompanionDefence2D defence;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Context = null;
@@ -183,6 +265,27 @@ namespace InnerAbyss2D.Characters
             lastProgressPosition = body.position;
             if (groundLayers.value == 0) groundLayers = 1 << 8;
             if (obstacleLayers.value == 0) obstacleLayers = groundLayers;
+            bool kael = TryGetComponent(out CharacterIdentity2D id) && id.Id == CharacterId.Kael;
+            Style = kael ? CompanionStyle.Kael : CompanionStyle.Cero;
+            desiredDistance *= Style.FollowDistanceScale;
+            startFollowingDistance *= Style.FollowDistanceScale;
+            stopFollowingDistance *= Style.FollowDistanceScale;
+        }
+
+        private ICompanionDefence2D Defence
+        {
+            get
+            {
+                if (defence == null) foreach (var c in GetComponents<MonoBehaviour>()) if (c is ICompanionDefence2D d) { defence = d; break; }
+                return defence;
+            }
+        }
+
+        private void DropGuard()
+        {
+            guardRemaining = 0f;
+            var d = Defence;
+            if (d != null && d.SimulatedGuard) d.SimulatedGuard = false;
         }
 
         private void OnValidate()
@@ -193,6 +296,7 @@ namespace InnerAbyss2D.Characters
 
         private void OnDisable()
         {
+            DropGuard();
             if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
             stuckTimer = 0f;
             state = CompanionFollowState.Wait;
@@ -261,9 +365,10 @@ namespace InnerAbyss2D.Characters
             if (motor == null || body == null || followTarget == null || targetMotor == null || motor.ReceivesInput)
             {
                 if (motor != null && !motor.ReceivesInput) motor.SetAutomatedInput(0f);
-                if (motor != null && motor.ReceivesInput) wasActive = true;
+                if (motor != null && motor.ReceivesInput) { wasActive = true; DropGuard(); }
                 return;
             }
+            if (motor.IsDowned) { DropGuard(); motor.SetAutomatedInput(0f); return; }   // incapacitated: no following, fighting or abilities
             if (wasActive || (body.position - lastSelfPosition).sqrMagnitude > 9f) { ResetNavigationMemory(); wasActive = false; }
             lastSelfPosition = body.position;
             float dt = Time.deltaTime;
@@ -300,11 +405,13 @@ namespace InnerAbyss2D.Characters
                 recoveryCooldownRemaining = 1f;
             }
 
-            if (holdActive) { UpdateHold(dt); return; }
-            if (UpdateEvade(dt)) return;
-            if (Context != null && Context.TryGetBossShelter(out float aMin, out float aMax, out Vector2 boss, out bool vulnerable))
+            CompanionBossPlan2D plan = default;
+            bool bossFight = Context != null && Context.TryGetBossPlan(body.position, out plan);
+            if (holdActive) { DropGuard(); UpdateHold(dt); return; }
+            if (UpdateDefence(dt, bossFight, plan)) return;
+            if (bossFight)
             {
-                UpdateShelter(dt, aMin, aMax, boss, vulnerable);
+                UpdateBoss(dt, plan);
                 return;
             }
             if (TryAssist(dt)) return;
@@ -828,41 +935,87 @@ namespace InnerAbyss2D.Characters
             if (Mathf.Abs(followTarget.position.x - me.x) > .3f) motor.FaceDirection(followTarget.position.x > me.x ? 1 : -1);
         }
 
-        /// <summary>Boss fights: keep the far side of the arena; strike only while the boss is stunned.</summary>
-        private void UpdateShelter(float dt, float arenaMin, float arenaMax, Vector2 boss, bool vulnerable)
+        /// <summary>
+        /// Boss fights. Outside openings it waits at a ready distance on its side of the boss (closer for Cero) and backs
+        /// off while an attack winds up or runs close by. In an opening — only while the player is fighting and never on
+        /// the boss's last health — it moves to the point a blow really lands (an open nodule within reach, the body) and
+        /// cuts a limited number of times per opening (Kael once, Cero twice). It never strikes a guard, never staggers a
+        /// boss, and is never the one who finishes it.
+        /// </summary>
+        private void UpdateBoss(float dt, CompanionBossPlan2D plan)
         {
             Vector2 me = body.position;
-            if (vulnerable && Mathf.Abs(boss.x - me.x) < 7f)
+            float side = me.x >= plan.Boss.x ? 1f : -1f;
+            float left = plan.ArenaMin + 1.2f, right = plan.ArenaMax - 1.2f;
+            if (!plan.Opening) { bossCutsThisOpening = 0; bossOpeningSeen = false; }
+            else if (!bossOpeningSeen) { bossOpeningSeen = true; bossCutsThisOpening = 0; }
+
+            if (plan.Danger && Mathf.Abs(plan.Boss.x - me.x) < 4.6f)
             {
-                float side = me.x >= boss.x ? 1f : -1f;
-                Vector2 strikeSpot = new Vector2(boss.x + side * 1.6f, me.y);
-                if (Mathf.Abs(strikeSpot.x - me.x) > .4f) NavigateTowards(strikeSpot, strikeSpot, 1.3f, dt, CompanionFollowState.Assist);
+                // a readable attack close by: back off to the side away from the boss
+                float x = Mathf.Clamp(plan.Boss.x + side * 6f, left, right);
+                if (Mathf.Abs(x - me.x) < .4f) x = Mathf.Clamp(plan.Boss.x - side * 6f, left, right);
+                NavigateTowards(new Vector2(x, me.y), new Vector2(x, me.y), 1.3f, dt, CompanionFollowState.Shelter);
+                SetState(CompanionFollowState.Shelter);
+                LastDecision = "boss: back off";
+                return;
+            }
+            if (plan.Opening && plan.MayStrike && plan.StrikeReachable && bossCutsThisOpening < Style.BossCutsPerOpening)
+            {
+                float sx = side;
+                Vector2 spot = plan.StrikeUp ? new Vector2(plan.StrikePoint.x + sx * .25f, me.y) : new Vector2(plan.StrikePoint.x + sx * 1.05f, me.y);
+                spot.x = Mathf.Clamp(spot.x, left - .6f, right + .6f);
+                if (Mathf.Abs(spot.x - me.x) > .35f)
+                {
+                    NavigateTowards(spot, spot, 1.3f, dt, CompanionFollowState.Assist);
+                    LastDecision = "boss: to the opening";
+                }
                 else
                 {
                     Idle(CompanionFollowState.Assist);
-                    motor.FaceDirection(boss.x > me.x ? 1 : -1);
-                    if (assistCooldown <= 0f && Context.TrySwing(gameObject)) assistCooldown = 1f;
+                    motor.FaceDirection(plan.StrikePoint.x > me.x ? 1 : -1);
+                    if (assistCooldown <= 0f && motor.IsGrounded && Context.TrySwing(gameObject, plan.StrikeUp))
+                    {
+                        assistCooldown = Style.BossCooldown;
+                        bossCutsThisOpening++;
+                        BossCuts++;
+                        LastDecision = plan.StrikeUp ? "boss: cut up" : "boss: cut";
+                    }
                 }
                 SetState(CompanionFollowState.Assist);
                 return;
             }
-            float left = arenaMin + 1.4f, right = arenaMax - 1.4f;
-            float safeX = Mathf.Abs(boss.x - left) > Mathf.Abs(boss.x - right) ? left : right;
-            if (Mathf.Abs(safeX - me.x) > .5f) NavigateTowards(new Vector2(safeX, me.y), new Vector2(safeX, me.y), 1.25f, dt, CompanionFollowState.Shelter);
+            float readyX = Mathf.Clamp(plan.Boss.x + side * Style.BossReadyDistance, left, right);
+            if (Mathf.Abs(readyX - plan.Boss.x) < 2.5f) readyX = Mathf.Clamp(plan.Boss.x - side * Style.BossReadyDistance, left, right);
+            if (Mathf.Abs(readyX - me.x) > .6f) NavigateTowards(new Vector2(readyX, me.y), new Vector2(readyX, me.y), 1.1f, dt, CompanionFollowState.Shelter);
             else
             {
                 Idle(CompanionFollowState.Shelter);
-                motor.FaceDirection(boss.x > me.x ? 1 : -1);
+                motor.FaceDirection(plan.Boss.x > me.x ? 1 : -1);
             }
             SetState(CompanionFollowState.Shelter);
+            LastDecision = "boss: ready";
         }
 
         /// <summary>
-        /// Steps back out of a telegraphed enemy attack (windup) instead of standing in it, then resumes.
-        /// Only on the ground, only toward safe floor.
+        /// Reacts to a tell it can see: a common enemy winding up next to it, a spore flying at it, a boss attack under way
+        /// close by. After a short perception delay, Kael usually raises its guard facing the threat (and sometimes presses
+        /// early enough to parry a common enemy); Cero usually dash-steps away. Not always: a miss leaves only the plain
+        /// step back (or nothing). Reactions have a cooldown; no input of the player is read.
         /// </summary>
-        private bool UpdateEvade(float dt)
+        private bool UpdateDefence(float dt, bool bossFight, CompanionBossPlan2D plan)
         {
+            reactionCooldown = Mathf.Max(0f, reactionCooldown - dt);
+            var d = Defence;
+            if (guardRemaining > 0f)
+            {
+                guardRemaining -= dt;
+                if (d != null) d.SimulatedGuard = guardRemaining > 0f;
+                Idle(CompanionFollowState.Defend);
+                motor.FaceDirection(threatSide);
+                SetState(CompanionFollowState.Defend);
+                return true;
+            }
             if (evadeTimer > 0f)
             {
                 evadeTimer -= dt;
@@ -874,12 +1027,58 @@ namespace InnerAbyss2D.Characters
                 }
                 evadeTimer = 0f;
             }
-            if (Context == null || !motor.IsGrounded || !Context.ThreatNear(body.position, 1.9f, out var threat)) return false;
-            evadeDir = body.position.x >= threat.x ? 1 : -1;
+            if (Context == null || !motor.IsGrounded) { perceiveTimer = 0f; return false; }
+            Vector2 me = body.position;
+            Vector2 threat = default;
+            bool projectile = false;
+            bool seen = Context.ThreatNear(me, 2.3f, out threat);
+            if (!seen && Context.ProjectileIncoming(me, .55f, out threat)) { seen = true; projectile = true; }
+            if (!seen && bossFight && plan.Danger && Mathf.Abs(plan.Boss.x - me.x) < 3.6f) { seen = true; threat = plan.Boss; }
+            if (!seen) { perceiveTimer = 0f; return false; }
+            if (reactionCooldown > 0f) return false;
+            perceiveTimer += dt;
+            if (perceiveTimer < Style.ReactionDelay) return false;   // it needs to see the tell first
+            perceiveTimer = 0f;
+            reactionCooldown = 1.1f;
+            int toward = threat.x >= me.x ? 1 : -1;
+            float roll = UnityEngine.Random.value;
+            if (d != null && d.IsKael && roll < Style.GuardChance)
+            {
+                threatSide = toward;
+                guardRemaining = projectile ? .5f : .8f;
+                motor.FaceDirection(toward);
+                d.SimulatedGuard = true;
+                Guards++;
+                // a parry only against common enemies: a companion never staggers a boss out of its pattern
+                if (!bossFight && !projectile && UnityEngine.Random.value < Style.ParryChance) { d.PressDefendNow(); ParryAttempts++; }
+                Idle(CompanionFollowState.Defend);
+                SetState(CompanionFollowState.Defend);
+                LastDecision = projectile ? "defend: guard (projectile)" : "defend: guard";
+                return true;
+            }
+            if (d != null && !d.IsKael && roll < Style.EvadeChance)
+            {
+                int away = -toward;
+                if (HasGroundAhead(away, 1.2f) && !HasObstacleAhead(away) && !HazardAhead(away, out _) && d.TryAutomatedEvade(away))
+                {
+                    Evades++;
+                    evadeDir = away;            // and keeps moving out of the lunge after the dash-step
+                    evadeTimer = .4f;
+                    SetState(CompanionFollowState.Defend);
+                    LastDecision = "defend: evade";
+                    return true;
+                }
+                if (projectile && jumpCooldownRemaining <= 0f && HasHeadroom()) { Jump(away, .6f); Evades++; LastDecision = "defend: hop"; return true; }
+            }
+            DefenceMisses++;
+            // no clean reaction this time: at most a plain step back out of a melee tell
+            if (projectile) return false;
+            evadeDir = me.x >= threat.x ? 1 : -1;
             if (!HasGroundAhead(evadeDir, ledgeProbeDistance) || HasObstacleAhead(evadeDir)) return false;
             evadeTimer = .38f;
             motor.FaceDirection(-evadeDir);
-            return UpdateEvade(0f);
+            LastDecision = "defend: step back";
+            return true;
         }
 
         /// <summary>
@@ -908,7 +1107,7 @@ namespace InnerAbyss2D.Characters
             if (idleTime < nextGestureAt) return;
             nextGestureAt = idleTime + UnityEngine.Random.Range(2.5f, 5f);
             float roll = UnityEngine.Random.value;
-            if (roll < .35f && motor.IsGrounded && Context?.FindAssistTarget(body.position, target, out _) == null)
+            if (roll < .35f && motor.IsGrounded && Context?.FindAssistTarget(body.position, target, Style.Protector, out _, out _) == null)
             {
                 // shift its weight: a step or two to the other side of its spot beside the protagonist
                 float dx = me.x - target.x;
@@ -925,23 +1124,55 @@ namespace InnerAbyss2D.Characters
             }
         }
 
+        private bool airCutPending;
+        private float offensiveJumpCooldown;
+        /// <summary>Diagnostics: jumps taken to cut a flyer above the reach of a cut from the floor.</summary>
+        public int OffensiveJumps { get; private set; }
+
+        private float NextAssistCooldown => Style.AssistCooldown + UnityEngine.Random.Range(-.12f, .12f);   // never in lockstep with the player
+
         private bool TryAssist(float dt)
         {
+            offensiveJumpCooldown = Mathf.Max(0f, offensiveJumpCooldown - dt);
+            if (airCutPending)
+            {
+                // the offensive jump: cut upward near the apex, then land (no second cut in the air)
+                if (motor.IsGrounded && body.linearVelocity.y <= .01f && stateTimer > .2f) airCutPending = false;
+                else if (!motor.IsGrounded && body.linearVelocity.y < 2f)
+                {
+                    airCutPending = false;
+                    if (Context != null && Context.TrySwing(gameObject, true)) { assistCooldown = NextAssistCooldown; LastDecision = "assist: air cut"; }
+                }
+                if (airCutPending || !motor.IsGrounded) { SetState(CompanionFollowState.Assist); return true; }
+            }
             if (Context == null || !motor.IsGrounded && state != CompanionFollowState.Assist) return false;
-            var enemy = Context.FindAssistTarget(body.position, followTarget.position, out bool canStrike);
+            var enemy = Context.FindAssistTarget(body.position, followTarget.position, Style.Protector, out bool canStrike, out bool strikeUp);
             if (enemy == null) return false;
             Vector2 me = body.position;
             Vector2 e = enemy.position;
-            if (Mathf.Abs(e.y - me.y) > 1.6f || Vector2.Distance(followTarget.position, me) > 8f) return false;
+            // a flyer above the reach of a cut from the floor, right overhead: a limited offensive jump with an upward cut
+            if (!canStrike && motor.IsGrounded && assistCooldown <= 0f && offensiveJumpCooldown <= 0f && Mathf.Abs(e.x - me.x) < .9f
+                && e.y - me.y > 2.4f && e.y - me.y < 4f && HasHeadroom())
+            {
+                offensiveJumpCooldown = 2.5f;
+                airCutPending = true;
+                OffensiveJumps++;
+                Jump(e.x >= me.x ? 1 : -1, .15f);
+                SetState(CompanionFollowState.Assist);
+                LastDecision = "assist: offensive jump";
+                return true;
+            }
+            if (Vector2.Distance(followTarget.position, me) > 8f) return false;
             float side = me.x >= e.x ? 1f : -1f;
-            Vector2 spot = new Vector2(e.x + side * 1.05f, me.y);
-            // already within reach, level and grounded: strike now (a hopping enemy never lets it settle on the exact spot)
-            if (canStrike && motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && assistCooldown <= 0f)
+            bool high = e.y - me.y > .9f;   // a flyer above: get under it and cut upward
+            if (!high && Mathf.Abs(e.y - me.y) > 1.6f) return false;
+            Vector2 spot = high ? new Vector2(e.x + side * .25f, me.y) : new Vector2(e.x + side * 1.05f, me.y);
+            if (canStrike && motor.IsGrounded && assistCooldown <= 0f && (strikeUp || Mathf.Abs(e.y - me.y) < .6f))
             {
                 Idle(CompanionFollowState.Assist);
-                motor.FaceDirection(e.x > me.x ? 1 : -1);
-                if (Context.TrySwing(gameObject)) assistCooldown = 1.15f;
-                LastDecision = "assist: strike";
+                if (!strikeUp) motor.FaceDirection(e.x > me.x ? 1 : -1);
+                if (Context.TrySwing(gameObject, strikeUp)) assistCooldown = NextAssistCooldown;
+                LastDecision = strikeUp ? "assist: strike up" : "assist: strike";
                 return true;
             }
             if (Mathf.Abs(spot.x - me.x) > .35f)
@@ -964,8 +1195,9 @@ namespace InnerAbyss2D.Characters
             Idle(CompanionFollowState.Assist);
             motor.FaceDirection(e.x > me.x ? 1 : -1);
             LastDecision = $"assist: in place (dy {e.y - me.y:0.00}, strike {canStrike}, cd {assistCooldown:0.0})";
-            // swing only from the ground and level with the enemy, so the blade can actually connect
-            if (canStrike && motor.IsGrounded && Mathf.Abs(e.y - me.y) < .6f && assistCooldown <= 0f && Context.TrySwing(gameObject)) assistCooldown = 1.15f;
+            // swing only from the ground and where the blade can actually connect
+            if (canStrike && motor.IsGrounded && (strikeUp || Mathf.Abs(e.y - me.y) < .6f) && assistCooldown <= 0f && Context.TrySwing(gameObject, strikeUp))
+                assistCooldown = NextAssistCooldown;
             return true;
         }
 
