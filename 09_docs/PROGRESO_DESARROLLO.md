@@ -2,10 +2,10 @@
 
 **Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
 
-**Última actualización:** 2026-11-28
+**Última actualización:** 2026-12-09 (último commit `1e6c35f`)
 **Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
 **Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
-**Entrega:** 3 de diciembre de 2026
+**Entrega:** prevista el 3 de diciembre de 2026; desde entonces se sigue puliendo (rigs, IA, menú y guía). Build vigente en la tabla de abajo.
 
 Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana en Play Mode · 🟡 en curso · ⬜ pendiente · 🔴 bloqueado
 
@@ -15,12 +15,17 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 
 | Acto | Estado | Notas |
 |---|---|---|
-| **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela. Falta partida humana completa y medir 40–50 min. |
+| **I — Mar Carmesí** | ✅ contenido completo · 🧪 | 22 salas, prólogo P0–P8 con diálogos del GDD, aldea ilustrada, Sincronía, Centinela (articulado desde el 05/12). Falta partida humana completa y medir 40–50 min. |
 | **II — Bosque Respirante** | ✅ contenido completo · 🧪 | 19 de 19 salas: zonas A, B, C y D jugables, con la Madre de las Esporas, la decisión Regenerar/Contener y el bestiario regional. Pendiente de pulido: arte en alta resolución. |
 | **III — Ciudad de Carne** | ✅ contenido completo · 🧪 | 25 de 25 salas (C01–C25): Puertas, Distritos, Laboratorios, Umbral de los Registros y Distrito del Silencio; escenas 01–24; enemigos E31–E33; tres habilidades nuevas; **Guardián del Umbral**; la revelación del origen de Cero; el intento de cura y el desastre; cierre del acto (`Act3Completed`) ante la puerta del Acto IV. Enemigos E31–E35 (con el Nexo Infeccioso y el Autómata de Contención). Pendiente: partida humana completa, arte por piezas. |
 | **IV — Santuario del Pulso** | ✅ implementado (8 de 8) · 🧪 | Completo de principio a fin: 22 espacios, inyección, decisión D2, dos rutas con persecución, el duelo en dos fases y los dos finales («La creación» / «El ciclo continúa») con «Revive la decisión». Suite completa 55/55 y build de Windows. Falta la prueba humana. |
+| Enemigos, jefes y NPC | ✅ articulados · 🧪 | Rigs por piezas (arte de Codex) para los enemigos comunes de los cuatro actos, la Raíz Enferma, los jefes (Centinela, Madre de las Esporas, Guardián del Umbral) y los NPC de la aldea y la Ciudad de Carne (03–08/12). Finales con ilustraciones de tinta (06/12). |
+| IA | ✅ mejorada · 🧪 | Enemigos comunes (vista, memoria, esporas), los cuatro jefes (con métricas de combates por bot) y el compañero Cero/Kael (reagrupación segura, energía propia, arrodillarse, estilos) (08–09/12). Abierto: el Guardián aún repite demasiado un ataque. |
+| Menú y ayuda | ✅ implementado · 🧪 | Menú principal «Ante la cavidad» (maqueta 05 de Codex). Flecha guía corregida para toda la historia, flecha cian hacia las marcas del mapa, «GUÍA» en la pausa (10 temas) y 9 consejos de primera vez (09/12). Falta probar con teclado y mando físicos. |
 | Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Desde el 30/11 el menú usa «Cryptic Sorrow» (reutilizada). Falta la escucha humana de la mezcla. |
-| Build Windows | ✅ build de entrega (2026-12-01) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-07\InnerAbyss2D.exe` (fuera del repo), desde `ecf3bad` (2026-12-07): Success, arranca sin errores. Es la única build conservada. Se conservan las anteriores (`Entrega_2026-11-30\` y `Windows\`). Falta la navegación comprobada en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
+| Build Windows | ✅ build vigente (2026-12-09) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-09_guia\InnerAbyss2D.exe` (fuera del repo), desde `1e6c35f`: Success, arranca 25 s sin errores. Es la única build conservada (las anteriores se borraron a petición del usuario). No incluir `InnerAbyss2D_BurstDebugInformation_DoNotShip` al repartir. Falta jugarla en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
+| Tests automáticos | ✅ 115/120 · ⚠️ | Última regresión completa el 08/12 (IA del compañero): fallan Sincronía (fallo previo) y pruebas inestables que pasan aisladas. Después, las pruebas nuevas del menú (2) y la guía (4) y la regresión de sus áreas pasaron (46/46). El test del mapa falla si se ejecuta sin gráficos. |
+| Pendiente general | 🧪 | Partida humana completa con teclado y mando; escucha de la mezcla de sonido; duración de los actos. Arte provisional: fondos en alta resolución y la pareja del menú (arte conceptual en una capa). |
 
 ## 2. Puntos de recuperación (commits y etiquetas)
 
@@ -33,6 +38,8 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | `05637ad` | `recovery/act2-zone-d` | Acto II, zona D (Madre de las Esporas, Membrana de la Elección) + muro invisible de x 90 retirado |
 | `27ce77d` | `recovery/act3-districts` | Acto III, salas C01–C11 (incrementos 1 y 2) |
 | `0298f1f` | `recovery/act2-bugfix` | Bestiario del Acto II, director de música, arreglos de bugs reportados (puertas, límites del mundo, control al morir, jefes que persiguen) |
+
+Esta tabla recoge solo los primeros puntos. La lista completa (50 etiquetas; la última, `recovery/pre-guide-help`, del 09/12) se obtiene con `git tag -l "recovery/*" --sort=creatordate`; cada entrada de la bitácora nombra la suya.
 
 Siempre fuera de los commits (a propósito): `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`, los paquetes de Editor del usuario (Aura / MCP for Unity / Autopilot: `Packages/manifest.json`, `packages-lock.json`, `Packages/Aura/`, `.Aura/`) y el borrado sin confirmar de los atlas antiguos de piezas de Cero y Kael. Nunca push sin permiso.
 
@@ -380,8 +387,8 @@ Encargo «Pulido final, integración selectiva y build de entrega». Punto de re
 
 - **Tests (Unity cerrado):** `python .claude/skills/unity-validate/tools/run_unity_tests.py <carpeta> InnerAbyss2D 1` con el venv `C:/Users/jf745/.innerabyss_tools/venv`. Quita temporalmente Aura/MCP/Autopilot del manifest y lo restaura byte a byte. Capturas en `<carpeta>/captures`.
 - **Con el Editor abierto:** crear `Library/InnerAbyss_RunTests.request`; resultados en `Logs/InnerAbyss_TestResults.txt` (con los paquetes de Editor activos, el test de enemigos puede fallar por tiempos).
-- **Build Windows:** batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\Windows`.
-- Suite actual: **46 tests** (`InnerAbyssAct3Tests` con cinco casos; `InnerAbyssAct3PolishTests` con tres; `InnerAbyssCompanionTests` con dos: rutas reales y combate; `InnerAbyssPlaytestFixesTests` con cuatro: AudioListener, retratos, mapa y reinicio de enemigos).
+- **Build Windows:** `build_windows.py <carpeta de logs> <exe>` en batchmode con el mismo cuidado del manifest → `A:\Unity_Projects\InnerAbyss2D_Builds\<Entrega_fecha>\InnerAbyss2D.exe`.
+- Suite actual: unos **126 tests** (120 en la última regresión completa del 08/12, más 2 del menú y 4 de la guía del 09/12).
 - Con capturas activadas (`… 1`) algunos tests de movimiento fallan por tiempo (cada captura ralentiza el fotograma); la referencia es la ejecución sin capturas (`… 0`).
 - Ojo en los tests de Play Mode del Editor: `WaitForSeconds` no espera de verdad; usar esperas en tiempo real (`Wait`).
 
