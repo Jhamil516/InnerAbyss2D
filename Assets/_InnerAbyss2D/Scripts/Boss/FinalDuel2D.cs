@@ -313,6 +313,24 @@ namespace InnerAbyss2D.Gameplay
         private float lockedX, ringRadius;
         private DuelAttack2D last, beforeLast;
         private readonly List<(DuelAttack2D attack, float weight)> options = new List<(DuelAttack2D, float)>();
+        // 2026-12-08 boss AI: a short memory and a cooldown per technique, a reading of what the player has been doing
+        // (positions and the blows it took — never buttons), bounded answers to relentless pressure, and phase II pairs
+        private readonly Dictionary<DuelAttack2D, float> readyAt = new Dictionary<DuelAttack2D, float>();
+        private readonly List<DuelAttack2D> memory = new List<DuelAttack2D>();
+        private float highTime, farTime, outsideTimer, answerReadyAt, comboReadyAt;
+        private int outsideHits, recoverHits;
+        private DuelAttack2D answerNext = DuelAttack2D.None;
+        private TelegraphMarker2D skyMark;
+        private bool skyLocked;
+        /// <summary>Damage it takes outside its openings (within 3 s) before it answers (guard for Kael, a slip away for Cero).</summary>
+        public const int FreeDamage = 3;
+        /// <summary>Blows taken in one recovery before it cuts the recovery short.</summary>
+        public const int RecoverBlows = 3;
+        /// <summary>Tests and metrics.</summary>
+        public int Answers { get; private set; }
+        public int Combos { get; private set; }
+        public float SkyDashMarkX => lockedX;
+        public bool SkyDashMarkLocked => skyLocked;
         private Light2D aura;
         private SpriteRenderer shimmer;
         private int dashDir;
@@ -379,6 +397,14 @@ namespace InnerAbyss2D.Gameplay
             IsPhaseTwo = false;
             FinalClashActive = false;
             Attack = DuelAttack2D.None;
+            last = beforeLast = answerNext = DuelAttack2D.None;
+            readyAt.Clear();
+            memory.Clear();
+            highTime = farTime = outsideTimer = answerReadyAt = comboReadyAt = 0f;
+            outsideHits = recoverHits = 0;
+            resonanceSecond = hitDone = secondDone = skyLocked = false;
+            nextFinalAt = 0f;
+            skyMark = null;
             motor.SetAutomatedInput(0f);
             motor.TryWarpTo(origin + Vector2.up * .1f);
             anim?.Release(.1f);
@@ -428,6 +454,23 @@ namespace InnerAbyss2D.Gameplay
                 return 0;
             }
             if (State == DuelState2D.Stunned || State == DuelState2D.GuardOpen) amount = Mathf.CeilToInt(amount * 1.5f);
+            if (amount > 0 && !FinalClashActive)
+            {
+                bool opening = State == DuelState2D.Recover || State == DuelState2D.GuardOpen || State == DuelState2D.Stunned;
+                if (!opening)
+                {
+                    outsideTimer = 3f;
+                    outsideHits += amount;
+                    if (outsideHits >= FreeDamage && Time.time >= answerReadyAt) { outsideHits = 0; QueueAnswer(); }
+                }
+                else if (State == DuelState2D.Recover && ++recoverHits >= RecoverBlows && Time.time >= answerReadyAt)
+                {
+                    // three clean blows in one recovery: it does not wait for a fourth
+                    recoverHits = 0;
+                    QueueAnswer();
+                    stateDuration = Mathf.Min(stateDuration, stateTime + .1f);
+                }
+            }
             if (health.CurrentHealth - amount <= FinalThreshold)
             {
                 amount = Mathf.Max(0, health.CurrentHealth - FinalThreshold);
@@ -495,6 +538,7 @@ namespace InnerAbyss2D.Gameplay
             stateTime += dt;
             var target = Target;
             KeepInside();
+            ReadPlayer(target, dt);
             switch (State)
             {
                 case DuelState2D.Intro:
@@ -514,7 +558,14 @@ namespace InnerAbyss2D.Gameplay
                         motor.SetAutomatedInput(want * (IsKael ? .55f : .7f));
                         if (want < 0f) FaceTo(dx);
                     }
-                    if (stateTime >= stateDuration && AutoAttacks && target != null) StartAttack(NextAttack());
+                    if (stateTime >= stateDuration && AutoAttacks && answerNext != DuelAttack2D.None && target != null && !FinalClashActive)
+                    {
+                        var answer = answerNext;
+                        answerNext = DuelAttack2D.None;
+                        Answers++;
+                        StartAttack(answer);
+                    }
+                    else if (stateTime >= stateDuration && AutoAttacks && target != null) StartAttack(NextAttack());
                     break;
                 case DuelState2D.Telegraph:
                     motor.SetAutomatedInput(0f);
@@ -589,9 +640,32 @@ namespace InnerAbyss2D.Gameplay
                 else { options.Add((DuelAttack2D.InfectPulse, 2.6f)); options.Add((DuelAttack2D.PogoFall, 2f)); options.Add((DuelAttack2D.DashCut, 1.2f)); }
                 if (IsPhaseTwo) { options.Add((DuelAttack2D.RuptureLane, 2.2f)); options.Add((DuelAttack2D.Resonance, 1.8f)); options.Add((DuelAttack2D.SkyDash, 2.0f)); }
             }
+            // what the player has been doing (where it stands, never which buttons): up in the air, or keeping away
+            bool airborne = highTime > 1.2f, distant = farTime > 2.2f;
+            for (int i = 0; i < options.Count; i++)
+            {
+                var (a, w) = options[i];
+                if (IsKael)
+                {
+                    if (airborne && (a == DuelAttack2D.GroundSlam || a == DuelAttack2D.ImpactRing || a == DuelAttack2D.ShieldCharge)) w *= .45f;
+                    if (airborne && a == DuelAttack2D.ProtectiveCut) w *= 1.5f;   // its second beat is high
+                    if (distant && a == DuelAttack2D.ShieldCharge) w *= 1.8f;
+                }
+                else
+                {
+                    if (airborne && (a == DuelAttack2D.PogoFall || a == DuelAttack2D.SkyDash || a == DuelAttack2D.InfectPulse)) w *= 1.5f;
+                    if (airborne && (a == DuelAttack2D.DashCut || a == DuelAttack2D.RuptureLane)) w *= .5f;
+                    if (distant && (a == DuelAttack2D.DashCut || a == DuelAttack2D.Infiltrate || a == DuelAttack2D.SkyDash)) w *= 1.5f;
+                }
+                // a technique on its cooldown is not chosen; one of the last three weighs less (no loop to learn)
+                if (readyAt.TryGetValue(a, out float until) && Time.time < until) w = 0f;
+                else if (memory.Contains(a)) w *= .45f;
+                options[i] = (a, w);
+            }
             float Weight((DuelAttack2D attack, float weight) o) => o.attack == last && o.attack == beforeLast ? 0f : o.attack == last ? o.weight * .35f : o.weight;
             float total = 0f;
             foreach (var o in options) total += Weight(o);
+            if (total <= 0f) return IsKael ? DuelAttack2D.ProtectiveCut : DuelAttack2D.DashCut;   // everything resting: its basic cut
             float roll = UnityEngine.Random.value * total;
             foreach (var o in options)
             {
@@ -603,8 +677,51 @@ namespace InnerAbyss2D.Gameplay
             return options[0].attack;
         }
 
+        /// <summary>Seconds before a technique can be chosen again (phase II: shorter).</summary>
+        private float CooldownOf(DuelAttack2D a)
+        {
+            float s = a switch
+            {
+                DuelAttack2D.ProtectiveCut => 1.6f, DuelAttack2D.ShieldCharge => 3.5f, DuelAttack2D.Guard => 3.5f,
+                DuelAttack2D.GroundSlam => 4f, DuelAttack2D.ContainmentDome => 8f, DuelAttack2D.ImpactRing => 6f,
+                DuelAttack2D.DashCut => 1.8f, DuelAttack2D.PogoFall => 3.5f, DuelAttack2D.InfectPulse => 4f,
+                DuelAttack2D.Infiltrate => 6f, DuelAttack2D.RuptureLane => 5f, DuelAttack2D.Resonance => 7f, DuelAttack2D.SkyDash => 7f,
+                _ => 0f
+            };
+            return IsPhaseTwo ? s * .8f : s;
+        }
+
+        /// <summary>Time the player spent up in the air and far away (decays when it stops).</summary>
+        private void ReadPlayer(CharacterMotor2D target, float dt)
+        {
+            outsideTimer -= dt;
+            if (outsideTimer <= 0f) outsideHits = 0;
+            if (target == null) return;
+            bool up = target.transform.position.y > floorY + 1.6f;
+            bool far = Mathf.Abs(target.transform.position.x - transform.position.x) > 6f;
+            highTime = up ? Mathf.Min(4f, highTime + dt) : Mathf.Max(0f, highTime - dt * 1.5f);
+            farTime = far ? Mathf.Min(5f, farTime + dt) : Mathf.Max(0f, farTime - dt * 1.5f);
+        }
+
+        /// <summary>
+        /// Its answer to a player that keeps striking outside its openings (or lands three blows in one recovery):
+        /// Kael raises his guard (frontal — a step round it still finds him), Cero slips away by infiltration (both
+        /// points marked). Bounded: at most once every 5 s.
+        /// </summary>
+        private void QueueAnswer()
+        {
+            answerReadyAt = Time.time + 5f;
+            answerNext = IsKael ? DuelAttack2D.Guard : DuelAttack2D.Infiltrate;
+        }
+
         private void StartAttack(DuelAttack2D attack)
         {
+            if (attack != DuelAttack2D.FinalClash)
+            {
+                readyAt[attack] = Time.time + CooldownOf(attack);
+                memory.Add(attack);
+                if (memory.Count > 3) memory.RemoveAt(0);
+            }
             beforeLast = last;
             last = attack;
             Attack = attack;
@@ -699,8 +816,9 @@ namespace InnerAbyss2D.Gameplay
                     motor.ApplyImpulseVelocity(new Vector2(0f, 10f));
                     BossAudio2D.Play(BossCue2D.Swoosh);
                     lockedX = Mathf.Clamp(target != null ? target.transform.position.x : at.x, minX + 1.2f, maxX - 1.2f);
+                    skyLocked = false;
                     StartCoroutine(TripleHop());
-                    TelegraphMarker2D.Zone(new Vector2(lockedX, floorY), 2.6f, TelegraphSeconds + .35f, Green);
+                    skyMark = TelegraphMarker2D.Zone(new Vector2(lockedX, floorY), 2.6f, TelegraphSeconds + .35f, Green);
                     break;
                 case DuelAttack2D.Resonance:
                     resonanceSecond = false;
@@ -723,6 +841,22 @@ namespace InnerAbyss2D.Gameplay
 
         private void UpdateTelegraph(CharacterMotor2D target)
         {
+            if (Attack == DuelAttack2D.SkyDash && !skyLocked)
+            {
+                // the dive's mark follows the player during the hops (8 u/s at most), then locks with a flash: the last
+                // ~45 % of the tell is for getting out of it — the dive never homes after the lock
+                if (stateTime < TelegraphSeconds * .55f && target != null)
+                {
+                    lockedX = Mathf.MoveTowards(lockedX, Mathf.Clamp(target.transform.position.x, minX + 1.2f, maxX - 1.2f), 8f * Time.deltaTime);
+                    if (skyMark != null) skyMark.transform.position = new Vector3(lockedX, skyMark.transform.position.y, 0f);
+                }
+                else
+                {
+                    skyLocked = true;
+                    TelegraphMarker2D.Zone(new Vector2(lockedX, floorY), 2.0f, .6f, Green);
+                    BossAudio2D.Play(BossCue2D.BladeShing);
+                }
+            }
             if (Attack == DuelAttack2D.PogoFall)
             {
                 // the mark follows until the apex, then LOCKS — no homing after that
@@ -959,10 +1093,42 @@ namespace InnerAbyss2D.Gameplay
 
         private void EndAttack(float recover)
         {
+            recoverHits = 0;
+            if (TryCombo()) return;
             Attack = DuelAttack2D.None;
             motor.SetAutomatedInput(0f);
             anim?.Release(.12f);
             Enter(DuelState2D.Recover, recover);
+        }
+
+        /// <summary>
+        /// Phase II pairs, each with its full tell and at most one every 5 s: Kael's charge that stops at the player's side
+        /// turns into his protective cut, his dome into the ring; Cero's dash leapt over becomes a pogo, a pogo landed
+        /// beside the player becomes the pulse. The recovery after the second one is the usual opening.
+        /// </summary>
+        private bool TryCombo()
+        {
+            var target = Target;
+            if (!AutoAttacks || !IsPhaseTwo || target == null || Time.time < comboReadyAt || FinalClashActive || resonanceSecond) return false;
+            float dx = Mathf.Abs(target.transform.position.x - transform.position.x);
+            bool up = target.transform.position.y > floorY + 1.4f;
+            var next = DuelAttack2D.None;
+            if (IsKael)
+            {
+                if (Attack == DuelAttack2D.ShieldCharge && dx < 2.6f) next = DuelAttack2D.ProtectiveCut;
+                else if (Attack == DuelAttack2D.ContainmentDome && dx < 5.5f) next = DuelAttack2D.ImpactRing;
+            }
+            else
+            {
+                if (Attack == DuelAttack2D.DashCut && up) next = DuelAttack2D.PogoFall;
+                else if (Attack == DuelAttack2D.PogoFall && dx < 3.5f) next = DuelAttack2D.InfectPulse;
+            }
+            if (next == DuelAttack2D.None) return false;
+            comboReadyAt = Time.time + 5f;
+            Combos++;
+            anim?.Release(.06f);
+            StartAttack(next);
+            return true;
         }
 
         private void StartRiposte()
