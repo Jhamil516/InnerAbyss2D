@@ -884,7 +884,7 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Pruebas.**
   - `InnerAbyssCompanionAITests` (7).
   - Regresión completa: 115/120 (Sincronía preexistente; NPC inestables y dos pruebas propias corregidas que pasan aisladas).
-- **Commits:** `a385f47`, `4a1f704`, `46de683` y el de documentación.
+- **Commits:** `a385f47`, `4a1f704`, `46de683` y `0d812e2` (documentación).
 - **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_COMPANERO_2026-12-08.md`; capturas en `09_docs/review_captures/companion_ai_2026-12-08/`.
 - **Recuperación.** Tag `recovery/pre-companion-ai`.
 - **Pendiente.**

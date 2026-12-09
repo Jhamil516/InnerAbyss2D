@@ -429,7 +429,7 @@ Capturas reales de Game View, con el HUD, en `09_docs/review_captures/companion_
 | `a385f47` | Etapa A — punto de validación único del reagrupamiento, órdenes validadas, Tab durante un fundido |
 | `4a1f704` | Etapas B–C — vida confirmada independiente, energía por protagonista (guardado v2 y migración), primeras pruebas |
 | `46de683` | Etapas D–K — incapacitación y recuperación, regla de daño, defensa, objetivos y voladores, jefes, personalidades, órdenes y cambio; pruebas. D y E–H comparten `CompanionFollower2D` y `CompanionServices2D` y se validaron juntas: van en un solo commit. |
-| COMMIT_DOCS | Informe, entrada de PROGRESO, capturas y los últimos ajustes de pruebas |
+| `0d812e2` | Informe, entrada de PROGRESO, capturas y los últimos ajustes de pruebas |
 
 Recuperación: tag `recovery/pre-companion-ai`. Sin push.
 
