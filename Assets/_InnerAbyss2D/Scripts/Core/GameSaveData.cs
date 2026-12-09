@@ -61,6 +61,8 @@ namespace InnerAbyss2D.Core
         public List<string> visitedCells = new List<string>();
         public List<string> memoryCores = new List<string>();
         public List<MapMarkerData> markers = new List<MapMarkerData>();
+        /// <summary>First-time tips already shown (GuideTips2D). Not story flags; absent in older files (an empty list).</summary>
+        public List<string> tipsSeen = new List<string>();
 
         // Narrative decisions: -1 = not taken.
         /// <summary>Act II: 0 = treatment (Cero), 1 = containment (Kael).</summary>
@@ -89,6 +91,7 @@ namespace InnerAbyss2D.Core
             visitedCells ??= new List<string>();
             memoryCores ??= new List<string>();
             markers ??= new List<MapMarkerData>();
+            tipsSeen ??= new List<string>();
             endingsCompleted ??= new List<string>();
             sceneName ??= string.Empty;
             respawnId ??= string.Empty;

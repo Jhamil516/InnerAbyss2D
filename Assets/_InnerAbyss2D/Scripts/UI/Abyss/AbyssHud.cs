@@ -45,7 +45,7 @@ namespace InnerAbyss2D.UI
         private Image bossFill;
         private TextMeshProUGUI bossName;
         // misc
-        private TextMeshProUGUI mutagenCount, toastText, promptText, bannerText, objectiveText;
+        private TextMeshProUGUI mutagenCount, toastText, promptText, bannerText, objectiveText, markText;
         private Image linkRing;
         private float mutagenVisibleUntil, toastUntil, activityUntil;
         private int lastHealth = -1, lastEnergy = -1;
@@ -87,6 +87,8 @@ namespace InnerAbyss2D.UI
             healthRow = AbyssTheme.Rect("Health orbs", s, tl, new Vector2(0f, .5f), new Vector2(190, -86), new Vector2(660, 44));
             energyRow = AbyssTheme.Rect("Energy orbs", s, tl, new Vector2(0f, .5f), new Vector2(198, -124), new Vector2(560, 36));
             objectiveText = AbyssTheme.TextAt("Objective", s, string.Empty, 19, false, tl, new Vector2(0f, .5f), new Vector2(202, -158), new Vector2(560, 26), TextAlignmentOptions.Left, AbyssTheme.IvoryDim);
+            // the map mark the guide follows (its cyan arrow), under the story objective
+            markText = AbyssTheme.TextAt("Followed mark", s, string.Empty, 17, false, tl, new Vector2(0f, .5f), new Vector2(202, -182), new Vector2(560, 24), TextAlignmentOptions.Left, new Color(.6f, 1f, .94f, .95f));
 
             // ---- companion (top-right)
             var tr = new Vector2(1f, 1f);
@@ -282,10 +284,29 @@ namespace InnerAbyss2D.UI
                 objectiveHighlightUntil = Mathf.Max(objectiveHighlightUntil, Time.unscaledTime + 6f);
                 pendingObjectiveToast = null;
             }
+            if (markText != null)
+            {
+                var mark = director.Map != null ? director.Map.FollowedMarker : null;
+                var at = director.Active != null ? (Vector2)director.Active.transform.position : Vector2.zero;
+                markText.text = mark == null ? string.Empty : "Sigues tu marca del mapa (flecha cian)  ·  " + Heading(new Vector2(mark.x, mark.y) - at);
+            }
             objectiveText.color = Time.unscaledTime < objectiveHighlightUntil
                 ? Color.Lerp(AbyssTheme.IvoryDim, new Color(1f, .86f, .55f, 1f), .5f + .5f * Mathf.Sin(Time.unscaledTime * 3f))
                 : AbyssTheme.IvoryDim;
         }
+
+        /// <summary>Where a destination lies, in words: «al este», «arriba, al oeste»…</summary>
+        public static string Heading(Vector2 d)
+        {
+            if (d.magnitude < 4f) return "aquí cerca";
+            string h = d.x > 0f ? "al este" : "al oeste", v = d.y > 0f ? "arriba" : "abajo";
+            if (Mathf.Abs(d.y) < 3f || Mathf.Abs(d.y) < Mathf.Abs(d.x) * .35f) return h;
+            if (Mathf.Abs(d.x) < 3f || Mathf.Abs(d.x) < Mathf.Abs(d.y) * .35f) return v;
+            return v + ", " + h;
+        }
+
+        /// <summary>A message is on screen now (tips wait for it to end).</summary>
+        public bool ToastVisible => Time.unscaledTime < toastUntil;
 
         private bool ActiveIsKael => director.Active != null && director.Active == director.Kael;
 

@@ -253,6 +253,48 @@ namespace InnerAbyss2D.Gameplay
             return true;
         }
 
+        /// <summary>Marker type of the one destination the guide follows (the others are plain reminders, type 0).</summary>
+        public const int FollowedType = 1;
+
+        /// <summary>The marker the in-world guide leads to (at most one per map), or null.</summary>
+        public MapMarkerData FollowedMarker
+        {
+            get
+            {
+                foreach (var m in Markers()) if (m.type == FollowedType) return m;
+                return null;
+            }
+        }
+
+        /// <summary>Makes <paramref name="marker"/> the destination the guide follows (null: follow none).</summary>
+        public void Follow(MapMarkerData marker)
+        {
+            foreach (var m in Markers()) m.type = m == marker ? FollowedType : 0;
+            MapChanged?.Invoke();
+        }
+
+        /// <summary>Places a marker and makes it the followed destination; false when the map is full.</summary>
+        public bool AddFollowedMarker(Vector2 world)
+        {
+            if (!AddMarker(world, 0)) return false;
+            var list = GameSession.Data.markers;
+            Follow(list[list.Count - 1]);
+            return true;
+        }
+
+        /// <summary>The marker within <paramref name="radius"/> of a point, or null.</summary>
+        public MapMarkerData MarkerNear(Vector2 world, float radius)
+        {
+            MapMarkerData best = null;
+            float bestDistance = radius;
+            foreach (var m in Markers())
+            {
+                float d = Vector2.Distance(new Vector2(m.x, m.y), world);
+                if (d <= bestDistance) { bestDistance = d; best = m; }
+            }
+            return best;
+        }
+
         /// <summary>Removes every marker of this map at once; returns how many there were.</summary>
         public int ClearMarkers()
         {

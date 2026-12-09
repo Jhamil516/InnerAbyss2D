@@ -205,6 +205,7 @@ namespace InnerAbyss2D.Gameplay
             UpdateDrawOrder();
             DepthLighting2D.Install();
             ObjectiveGuide2D.Ensure();
+            GuideTips2D.Ensure(this);
             UiFactory?.Invoke(this);
             if (UiFactory == null) Debug.LogWarning("[GameplayDirector2D] No UI factory registered; themed UI unavailable.");
         }

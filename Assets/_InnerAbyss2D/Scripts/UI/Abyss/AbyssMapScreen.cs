@@ -15,7 +15,9 @@ namespace InnerAbyss2D.UI
     /// checkpoints, the main objective, the protagonists and custom markers. It never draws
     /// platforms or collision geometry.
     /// Wheel / +/- zoom (from the whole map to 4x), WASD / arrows or a left-button drag pan, a left click places a marker
-    /// (12 at most), right click removes one.
+    /// (12 at most) that the in-world guide follows with a cyan arrow (a click on a marker follows it or stops following
+    /// it; near a sanctuary or a known place the marker settles on it), right click removes one. Gamepad: stick pans,
+    /// triggers zoom, A marks / follows under the centre reticle, X removes, Y clears all.
     /// </summary>
     public sealed class AbyssMapScreen : AbyssScreen
     {
@@ -108,7 +110,12 @@ namespace InnerAbyss2D.UI
         private const float DragThreshold = 8f, EdgeMargin = 80f;
         private float legendFlash;
         private const string LegendText =
-            "Rueda / + −  zoom   ·   Arrastra / WASD  desplazar   ·   Clic  marca (clic derecho quita, Supr / Y borra todas)   ·   M / Esc  cerrar";
+            "Rueda / + −  zoom   ·   Arrastra / WASD  desplazar   ·   Clic  marcar y seguir (sobre una marca: seguirla o dejarla)   ·   Clic derecho  quitar   ·   Supr  borrar todas   ·   M / Esc  cerrar";
+        private const string PadLegendText =
+            "Stick  desplazar   ·   Gatillos  zoom   ·   A  marcar y seguir (sobre una marca: seguirla o dejarla)   ·   X  quitar   ·   Y  borrar todas   ·   B  cerrar";
+        private RectTransform reticle;
+        private TextMeshProUGUI followLabel;
+        private bool usingPad;
 
         private Rect AreaScreenRect(AreaLabel a)
         {
@@ -157,6 +164,15 @@ namespace InnerAbyss2D.UI
             legend = AbyssTheme.TextAt("Legend", frame,
                 LegendText,
                 19, false, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 44), new Vector2(1600, 28), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
+            legend.textWrappingMode = TextWrappingModes.NoWrap;
+            legend.enableAutoSizing = true; legend.fontSizeMin = 14f; legend.fontSizeMax = 19f;
+            followLabel = AbyssTheme.TextAt("Followed mark", frame, string.Empty, 21, true, new Vector2(.5f, 0f), new Vector2(.5f, .5f), new Vector2(0, 124), new Vector2(1500, 30), TextAlignmentOptions.Center, new Color(.6f, 1f, .94f, 1f));
+            followLabel.outlineWidth = .2f;
+            followLabel.outlineColor = new Color32(10, 2, 6, 230);
+            // the gamepad's pointer: a reticle at the centre of the view (A marks there)
+            reticle = AbyssTheme.Image("Reticle", frame, "orb_empty", new Vector2(.5f, .5f), Vector2.zero, new Vector2(40, 40), new Color(.6f, 1f, .94f, .85f)).rectTransform;
+            AbyssTheme.Image("Reticle dot", reticle, "orb_energy", new Vector2(.5f, .5f), Vector2.zero, new Vector2(9, 9), new Color(.8f, 1f, .97f, 1f));
+            reticle.gameObject.SetActive(false);
         }
 
         protected override void OnOpened()
@@ -389,7 +405,12 @@ namespace InnerAbyss2D.UI
                 if (zoomIn > .1f) targetZoom = Mathf.Clamp(targetZoom * (1f + dt * 1.8f * zoomIn), MinZoom, MaxZoom);
                 if (zoomOut > .1f) targetZoom = Mathf.Clamp(targetZoom / (1f + dt * 1.8f * zoomOut), MinZoom, MaxZoom);
                 if (pad.buttonNorth.wasPressedThisFrame) ClearAllMarkers();
+                if (pad.buttonSouth.wasPressedThisFrame) HandleClick(ViewCentreOnScreen(), true);
+                if (pad.buttonWest.wasPressedThisFrame) HandleClick(ViewCentreOnScreen(), false);
+                if (look.sqrMagnitude > .04f || zoomIn > .1f || zoomOut > .1f || pad.buttonSouth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame
+                    || pad.buttonNorth.wasPressedThisFrame) SetPadMode(true);
             }
+            if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 4f || mouse.leftButton.wasPressedThisFrame)) SetPadMode(false);
             // eased zoom that keeps the point under the cursor (or the centre) fixed
             if (Mathf.Abs(targetZoom - zoom) > .0005f)
             {
@@ -403,7 +424,7 @@ namespace InnerAbyss2D.UI
             if (mouse != null) HandlePointer(mouse);
             ClampPan();
             ApplyTransform();
-            if (legendFlash > 0f && (legendFlash -= dt) <= 0f) { legend.text = LegendText; legend.color = AbyssTheme.IvoryDim; }
+            if (legendFlash > 0f && (legendFlash -= dt) <= 0f) { legend.text = usingPad ? PadLegendText : LegendText; legend.color = AbyssTheme.IvoryDim; }
             iconTimer -= dt;
             if (iconTimer <= 0f) { iconTimer = .25f; RebuildIcons(); }
         }
@@ -504,6 +525,17 @@ namespace InnerAbyss2D.UI
             legendFlash = 3f;
         }
 
+        private void SetPadMode(bool pad)
+        {
+            if (usingPad == pad) return;
+            usingPad = pad;
+            if (reticle != null) reticle.gameObject.SetActive(pad);
+            if (legendFlash <= 0f) legend.text = pad ? PadLegendText : LegendText;
+        }
+
+        /// <summary>The centre of the view in screen pixels (where the gamepad reticle sits).</summary>
+        private Vector2 ViewCentreOnScreen() => RectTransformUtility.WorldToScreenPoint(null, viewport.TransformPoint(viewport.rect.center));
+
         private void HandleClick(Vector2 screen, bool place)
         {
             var map = Root.Director.Map;
@@ -512,13 +544,40 @@ namespace InnerAbyss2D.UI
             var size = content.rect.size;
             var n = new Vector2(local.x / size.x + .5f, local.y / size.y + .5f);
             if (n.x < 0f || n.x > 1f || n.y < 0f || n.y > 1f) return;   // outside the organism: no marker in the void
-            var world = map.NormalizedToWorld(n);
-            if (place && AccessibilitySettings.MapSignals != AccessibilitySettings.SignalsAll)
-                FlashLegend("Las señales del mapa están ocultas (Opciones · Guía)");
-            else if (place && !map.AddMarker(world, 0))
-                FlashLegend($"Ya hay {MapSystem2D.MaxMarkers} marcas: quita una con clic derecho o bórralas todas con Supr");
             // the pin under the pointer: a radius of ~22 px on screen (2.5 world units was a speck next to a 34 px pin)
-            else if (!place) map.RemoveMarkerNear(world, 22f / Mathf.Max(.2f, zoom) / Mathf.Max(1f, size.x) * map.WorldBounds.width);
+            float radius = 22f / Mathf.Max(.2f, zoom) / Mathf.Max(1f, size.x) * map.WorldBounds.width;
+            if (place) MarkOrFollowAt(map.NormalizedToWorld(n), radius);
+            else map.RemoveMarkerNear(map.NormalizedToWorld(n), radius);
+            RebuildIcons();
+        }
+
+        /// <summary>
+        /// A click (or A) on the map: on a marker, follow it or stop following it; elsewhere a new marker that the guide
+        /// follows at once, settled on a sanctuary or known place when one is under the pointer.
+        /// </summary>
+        public void MarkOrFollowAt(Vector2 world, float radius)
+        {
+            var map = Root.Director.Map;
+            if (AccessibilitySettings.MapSignals != AccessibilitySettings.SignalsAll)
+            {
+                FlashLegend("Las señales del mapa están ocultas (Opciones · Guía)");
+                return;
+            }
+            var existing = map.MarkerNear(world, radius);
+            if (existing != null)
+            {
+                bool stop = existing.type == MapSystem2D.FollowedType;
+                map.Follow(stop ? null : existing);
+                FlashLegend(stop ? "Ya no sigues esa marca" : "Sigues esta marca: la flecha cian te guía hasta ella");
+            }
+            else
+            {
+                foreach (var (position, _, _) in map.KnownPoints())
+                    if (Vector2.Distance(position, world) <= radius) { world = position; break; }
+                if (!map.AddFollowedMarker(world))
+                    FlashLegend($"Ya hay {MapSystem2D.MaxMarkers} marcas: quita una (clic derecho / X) o bórralas todas (Supr / Y)");
+                else FlashLegend("Marca puesta: la flecha cian te guía hasta ella");
+            }
             RebuildIcons();
         }
 
@@ -543,6 +602,17 @@ namespace InnerAbyss2D.UI
                 AddIcon(map, at, "map_marker", 44 * inv, new Color(1f, .86f, .5f, 1f));
                 // the objective's text lives in the footer only: an in-map label collided with region names
             }
+            // the mark the guide follows (cyan, like its arrow): shown unless every sign is hidden
+            var followed = map.FollowedMarker;
+            if (followed != null && signals != AccessibilitySettings.SignalsNone)
+            {
+                float pulse = 1f + .22f * Mathf.Sin(Time.unscaledTime * 4f);
+                var at = new Vector2(followed.x, followed.y);
+                AddIcon(map, at, "orb_empty", 62 * inv * pulse, new Color(.55f, 1f, .94f, .55f));
+                AddIcon(map, at, "map_marker", 40 * inv, new Color(.6f, 1f, .94f, 1f));
+            }
+            if (followLabel != null)
+                followLabel.text = followed != null ? "SIGUES TU MARCA  ·  LA FLECHA CIAN TE GUÍA" : string.Empty;
             if (director.Companion != null)
                 AddIcon(map, director.Companion.transform.position, "orb_empty", 22 * inv, director.Companion == director.Kael ? AbyssTheme.KaelAccent : AbyssTheme.CeroAccent);
             if (director.Active != null)
@@ -566,7 +636,8 @@ namespace InnerAbyss2D.UI
                 if (c.Room.secret && !c.Visited && SecretSuggested(c.Room))
                     AddIcon(map, c.Room.Rect.center, "map_blocked", 20 * inv, new Color(.7f, 1f, .85f, .45f));
             foreach (var marker in map.Markers())
-                AddIcon(map, new Vector2(marker.x, marker.y), "map_marker", 34 * inv, AbyssTheme.Ivory);
+                if (marker.type != MapSystem2D.FollowedType)
+                    AddIcon(map, new Vector2(marker.x, marker.y), "map_marker", 34 * inv, AbyssTheme.Ivory);
         }
 
         /// <summary>A secret chamber is hinted once a chamber next to it has been explored.</summary>

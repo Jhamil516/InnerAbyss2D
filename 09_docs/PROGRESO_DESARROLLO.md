@@ -920,3 +920,30 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Fondo a mayor resolución.
   - Pose final de la pareja desde el arte canónico.
   - Unificar el formato del tiempo de juego con el panel de ranuras.
+
+### 2026-12-09 — Señalización (flecha guía) corregida y ampliada; Guía del viaje y consejos
+
+- **Reproducido:** fuera de una cámara la flecha apuntaba al destino atravesando roca.
+  - Las «puertas» eran bordes de rectángulo, no aberturas.
+  - Las venas de teletransporte se ignoraban.
+  - Las cámaras solapadas del Derrumbe Cian mandaban de vuelta al principio.
+  - Las marcas del mapa no guiaban a ningún sitio, y con el mando no se podían poner.
+- **Ahora, la flecha:**
+  - cámara con memoria y regla de salas que engloban otras;
+  - puerta = vena o punto libre de roca del paso entre cámaras;
+  - las rutas cerradas por la historia cuestan caro, en vez de prohibirse.
+  - Medido sobre los 47 objetivos: 47 de 47 alcanzables y 0 puertas en roca. Apunta a roca 67 → 49 veces y en línea recta 29 → 12.
+- **Flecha cian:** sigue la marca del mapa elegida.
+  - Clic o A (retícula del mando) para marcar y seguir; X quita.
+  - La marca se coloca sobre un santuario cercano.
+  - Una línea en el HUD indica la dirección.
+- **Pausa · «GUÍA»:** 10 temas (qué hacer ahora, controles, movimiento, combate, Cero y Kael, poderes, sincronía y barreras, santuarios, mutágeno, mapa).
+  - Los poderes no despertados no se explican.
+  - Esc o B vuelven a la pausa.
+- **Consejos de primera vez:** 9 avisos, una vez por partida, guardados en `tipsSeen`, que es un campo nuevo compatible y no una bandera de la historia.
+- **Pruebas:** `InnerAbyssGuideHelpTests` (4) y regresión de las áreas tocadas: 46 de 46.
+- **Documentación:**
+  - Informe `09_docs/INFORME_GUIA_Y_AYUDA_2026-12-09.md`.
+  - Capturas en `09_docs/review_captures/guia_ayuda_2026-12-09/`.
+- **Recuperación:** tag `recovery/pre-guide-help`.
+- **Pendiente:** partida humana, sobre todo en las persecuciones del Acto IV, y mando físico.
