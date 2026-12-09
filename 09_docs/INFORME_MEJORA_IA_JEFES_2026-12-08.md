@@ -315,6 +315,6 @@ Muestran los avisos, la ventana selectiva de la Madre, la guardia, la réplica y
 | `a1db85e` | Etapa C — Guardián del Umbral |
 | `11e7d5b` | Etapa D — Duelo final |
 | `0eb2a78` | Métricas reproducibles y sonda |
-| COMMIT_E | Etapa E — ajuste de la réplica del Guardián, informe y PROGRESO |
+| `c02a87b` | Etapa E — ajuste de la réplica del Guardián, informe y PROGRESO |
 
 Recuperación: tag `recovery/pre-boss-ai`. Sin push.

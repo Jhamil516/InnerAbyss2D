@@ -853,7 +853,7 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Pruebas.**
   - Métricas reproducibles de 15 escenarios y una sonda.
   - Regresión completa: 110/113. Fallos: Sincronía (previo) y dos inestables que pasan aislados (compañero y rig del Acto II).
-- **Commits:** `847dcb5`, `99a0246`, `a1db85e`, `11e7d5b`, `0eb2a78` y el de la etapa E.
+- **Commits:** `847dcb5`, `99a0246`, `a1db85e`, `11e7d5b`, `0eb2a78` y `c02a87b` (etapa E).
 - **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_JEFES_2026-12-08.md`.
 - **Recuperación.** Tag `recovery/pre-boss-ai`.
 - **Pendiente.**
