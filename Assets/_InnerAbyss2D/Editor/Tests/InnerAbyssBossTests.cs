@@ -347,7 +347,9 @@ namespace InnerAbyss2D.EditorTests
             // health component's hit i-frames. The AI companion may strike the boss in a safe window
             // just before this check, so wait for BOTH before each blade (the old version only waited
             // for the state and failed intermittently when Kael's assist hit had just landed).
-            System.Func<bool> canTakeHit = () => !boss.Invulnerable && !encounter.Health.IsInvulnerable;
+            // (2026-12-08) and a third: blows outside its openings harden its shell for a moment — the scripted blows
+            // below come one after another outside any opening, so each waits for the shell too
+            System.Func<bool> canTakeHit = () => !boss.Invulnerable && !encounter.Health.IsInvulnerable && !boss.ShellHardened;
             string Diagnose() => $"state={boss.State} healthIFrames={encounter.Health.IsInvulnerable} hp={encounter.Health.CurrentHealth} companion={follower.State}";
             // The companion's assist strikes during the 6 s fight leave the boss with an unpredictable amount
             // of health (sometimes 2): the blade checks below must not kill it before the finishing blow.

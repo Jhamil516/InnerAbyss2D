@@ -67,6 +67,21 @@ namespace InnerAbyss2D.Gameplay
         public int OrbCount => orbCount;
         private readonly Dictionary<SentinelAttack2D, float> cooldownUntil = new Dictionary<SentinelAttack2D, float>();
         private SentinelAttack2D last, beforeLast;
+        // 2026-12-08 boss AI: the shell hardens against blows that do not come in an opening, close attacks that keep
+        // missing make it step back (a lane for the charge and the jump), and phase II chains more pairs (each announced)
+        private float shellHardUntil, outsideHitsTimer, retreatReadyAt, wallLessonUntil;
+        private int outsideHits, missStreak;
+        private bool retreating, inCombo, attackLanded;
+        private SentinelAttack2D answerNext = SentinelAttack2D.None;
+        private readonly Dictionary<SentinelAttack2D, int> misses = new Dictionary<SentinelAttack2D, int>();
+        /// <summary>Damage it takes outside its recoveries and stuns (within 3 s) before the shell hardens.</summary>
+        public const int FreeDamage = 2;
+        public const float ShellSeconds = 2.5f;
+        /// <summary>Tests and metrics.</summary>
+        public int Combos { get; private set; }
+        public int ShellDeflections { get; private set; }
+        public int Retreats { get; private set; }
+        public bool ShellHardened => Time.time < shellHardUntil;
         private bool introFull;
         private bool introDone;
         private bool phaseTransitionDone;
@@ -242,6 +257,11 @@ namespace InnerAbyss2D.Gameplay
             Engaged = false;
             Attack = SentinelAttack2D.None;
             cooldownUntil.Clear();
+            last = beforeLast = comboNext = answerNext = SentinelAttack2D.None;
+            misses.Clear();
+            missStreak = outsideHits = 0;
+            shellHardUntil = outsideHitsTimer = retreatReadyAt = wallLessonUntil = 0f;
+            retreating = inCombo = attackLanded = false;
             ClearHazards();
             SetOrigin(origin);
             Enter(BossState2D.Idle, 0f);
@@ -272,6 +292,29 @@ namespace InnerAbyss2D.Gameplay
         {
             if (Invulnerable) return 0;
             if (State == BossState2D.Stunned) amount = Mathf.CeilToInt(amount * 1.5f);   // clear punish window
+            bool opening = State == BossState2D.Recovery || State == BossState2D.Stunned;
+            if (!opening && context.SourceTeam == CombatTeam2D.Protagonists && amount > 0)
+            {
+                // blows that come outside its openings: a couple land, then the shell hardens for a moment (sparks and a
+                // clang) and it answers the protagonist at its side — attacking without reading stops paying
+                if (Time.time < shellHardUntil)
+                {
+                    ShellDeflections++;
+                    BossVfx2D.Sparks((Vector2)transform.position + new Vector2(facing * .6f, 1.6f), new Color(1f, .85f, .6f), 8);
+                    BossAudio2D.Play(BossCue2D.Parry);
+                    AttackMoment?.Invoke(Attack, "shell");
+                    return 0;
+                }
+                outsideHitsTimer = 3f;
+                outsideHits += amount;
+                if (outsideHits >= FreeDamage)
+                {
+                    outsideHits = 0;
+                    shellHardUntil = Time.time + ShellSeconds;
+                    BossVfx2D.Ring((Vector2)transform.position + Vector2.up * 1.6f, new Color(1f, .7f, .5f, .8f), 3.2f, .3f, true);
+                    answerNext = Ready(SentinelAttack2D.Burst) ? SentinelAttack2D.Burst : SentinelAttack2D.Slam;
+                }
+            }
             // GDD v4.0 §11.2: the AI companion helps in safe windows but never wins the fight on its own —
             // damage from the inactive protagonist cannot take the Sentinel's last point of health.
             var attacker = context.Source != null ? context.Source.GetComponentInParent<CharacterMotor2D>() : null;
@@ -345,6 +388,8 @@ namespace InnerAbyss2D.Gameplay
             hurtFlash = Mathf.Max(0f, hurtFlash - dt);
             recentHitsTimer -= dt;
             if (recentHitsTimer <= 0f) recentHits = 0;
+            outsideHitsTimer -= dt;
+            if (outsideHitsTimer <= 0f) outsideHits = 0;
             var target = Target;
             float dx = target != null ? target.transform.position.x - transform.position.x : 0f;
             float dist = Mathf.Abs(dx);
@@ -390,6 +435,13 @@ namespace InnerAbyss2D.Gameplay
                     Face(dx);
                     approachTime += dt;
                     float speed = Enraged ? 3.3f : 2.6f;
+                    if (retreating)
+                    {
+                        // a heavy step back, still facing the protagonist: it makes room for the charge or the jump
+                        body.linearVelocity = new Vector2(-facing * speed, body.linearVelocity.y);
+                        if (approachTime > .75f || dist > 5.2f || OutsideArena(-facing)) { retreating = false; Enter(BossState2D.Evaluate, 0f); }
+                        break;
+                    }
                     body.linearVelocity = new Vector2(facing * speed, body.linearVelocity.y);
                     if (StepTimer(ref stepTimer, Enraged ? .4f : .55f, dt)) { BossAudio2D.Play(BossCue2D.Step); BossVfx2D.Dust((Vector2)transform.position + new Vector2(-facing * .3f, .05f), 3, .6f); BossCamera2D.Shake(.05f, .12f); }
                     if (dist < 2.6f || approachTime > 1.4f || OutsideArena(facing)) Enter(BossState2D.Evaluate, 0f);
@@ -445,7 +497,26 @@ namespace InnerAbyss2D.Gameplay
             {
                 var next = comboNext;
                 comboNext = SentinelAttack2D.None;
-                if (Ready(next)) { StartTelegraph(next); return; }
+                if (Ready(next) && !inCombo) { inCombo = true; Combos++; StartTelegraph(next); return; }
+            }
+            inCombo = false;
+            // the hardened shell answers the protagonist still at its side (announced like any attack)
+            if (answerNext != SentinelAttack2D.None)
+            {
+                var answer = answerNext;
+                answerNext = SentinelAttack2D.None;
+                if (Ready(answer) && dist < 3.4f) { StartTelegraph(answer); return; }
+            }
+            // two close attacks in a row found nothing: step back and open a lane (not more often than every 6 s)
+            if (missStreak >= 2 && dist < 3.1f && Time.time >= retreatReadyAt && !OutsideArena(-facing))
+            {
+                missStreak = 0;
+                retreatReadyAt = Time.time + 6f;
+                retreating = true;
+                Retreats++;
+                approachTime = 0f;
+                Enter(BossState2D.Approach, 0f);
+                return;
             }
             // reactive rule first: crowded or pressured → defensive burst (announced)
             if (Ready(SentinelAttack2D.Burst) && (crowdTimer > 1.3f || recentHits >= 4))
@@ -459,14 +530,21 @@ namespace InnerAbyss2D.Gameplay
                 if (!Ready(a) || s <= 0f) return;
                 if (a == last) s -= 1.4f;
                 if (a == last && a == beforeLast) s -= 3f;
+                if (misses.TryGetValue(a, out int m) && m >= 2) s *= .6f;   // it keeps missing: less of it
                 if (s > 0f) scores.Add((a, s));
             }
             Consider(SentinelAttack2D.Slam, dist < 3.1f ? 3.2f : 0f);
             float lane = LaneLength(facing);
-            Consider(SentinelAttack2D.Charge, dist >= 3.4f && dist <= 11.5f && Mathf.Abs(dy) < 1.3f && lane > 3.5f ? 2.4f + (dist > 6f ? 1f : 0f) : 0f);
+            // after crashing into a wall it only charges down a long lane for a while (the lesson is not repeated at once)
+            float laneNeeded = Time.time < wallLessonUntil ? 7f : 3.5f;
+            Consider(SentinelAttack2D.Charge, dist >= 3.4f && dist <= 11.5f && Mathf.Abs(dy) < 1.3f && lane > laneNeeded ? 2.4f + (dist > 6f ? 1f : 0f) : 0f);
             Consider(SentinelAttack2D.Jump, dist >= 2.4f || dy > 1f ? 2f + (dy > 1f ? 1.6f : 0f) : 0f);
             // orbs answer a protagonist out of reach on a ledge in any phase, and pressure at range in phase II
             Consider(SentinelAttack2D.Orbs, dy > 1.3f ? 3.4f : Enraged && dist >= 3f ? 2.3f : 0f);
+            // a protagonist up on a ledge right beside it: the burst reaches the ledge, the slam does not
+            Consider(SentinelAttack2D.Burst, dy > 1.3f && dist < 3f ? 3.2f : 0f);
+            // the slam keeps missing a protagonist at its side: the burst covers every side
+            Consider(SentinelAttack2D.Burst, dist < 2.6f && misses.TryGetValue(SentinelAttack2D.Slam, out int sm) && sm >= 2 ? 2.6f : 0f);
             if (scores.Count == 0)
             {
                 if (dist > 2.6f && !OutsideArena(facing)) { approachTime = 0f; Enter(BossState2D.Approach, 0f); }
@@ -511,6 +589,7 @@ namespace InnerAbyss2D.Gameplay
             Attack = a;
             AttackStage = "windup";
             hitDone = false;
+            attackLanded = false;
             float duration = TelegraphFor(a);
             var target = Target;
             float groundY = transform.position.y + .05f;
@@ -673,6 +752,14 @@ namespace InnerAbyss2D.Gameplay
                         hitDone = true;
                         Damage(target, 1, new Vector2(facing * 6f, 3.5f));
                     }
+                    // phase II: the protagonist already went over it and the wall is close — it digs in and skids instead
+                    if (Enraged && target != null && Mathf.Sign(target.transform.position.x - transform.position.x) != facing && LaneLength(facing) < 2.6f)
+                    {
+                        AttackStage = "end";
+                        AttackMoment?.Invoke(Attack, "brake");
+                        EndAttack(.9f);
+                        break;
+                    }
                     if (WallAhead(out Vector2 wall))
                     {
                         AttackStage = "wall";
@@ -682,6 +769,7 @@ namespace InnerAbyss2D.Gameplay
                         BossCamera2D.Shake(.35f, .35f);
                         BossAudio2D.Play(BossCue2D.WallImpact);
                         AttackMoment?.Invoke(Attack, "wall");
+                        wallLessonUntil = Time.time + 15f;
                         EnterStun(StunWall);
                     }
                     else if (attackTime >= ChargeMaxTime)
@@ -715,6 +803,21 @@ namespace InnerAbyss2D.Gameplay
 
         private void EndAttack(float recovery)
         {
+            if (Attack == SentinelAttack2D.Slam || Attack == SentinelAttack2D.Charge || Attack == SentinelAttack2D.Jump)
+            {
+                misses[Attack] = attackLanded ? 0 : (misses.TryGetValue(Attack, out int m) ? m + 1 : 1);
+                missStreak = attackLanded ? 0 : missStreak + 1;
+            }
+            // phase II pairs (each still announced, never longer than two): orbs that pinned a protagonist on a ledge
+            // are followed by the jump; a charge that slid past a protagonist close behind it turns into a slam
+            var target = Target;
+            if (Enraged && !inCombo && comboNext == SentinelAttack2D.None && target != null)
+            {
+                float tdx = Mathf.Abs(target.transform.position.x - transform.position.x);
+                float tdy = target.transform.position.y - transform.position.y;
+                if (Attack == SentinelAttack2D.Orbs && tdy > 1.3f && Ready(SentinelAttack2D.Jump)) { comboNext = SentinelAttack2D.Jump; recovery = Mathf.Min(recovery, .4f); }
+                else if (Attack == SentinelAttack2D.Charge && AttackStage == "end" && !attackLanded && tdx < 3.2f) { comboNext = SentinelAttack2D.Slam; recovery = Mathf.Min(recovery, .45f); }
+            }
             cooldownUntil[Attack] = Time.time + Attack switch
             {
                 SentinelAttack2D.Slam => 1.8f,
@@ -817,8 +920,8 @@ namespace InnerAbyss2D.Gameplay
 
         private void Damage(CharacterMotor2D target, int amount, Vector2 knockback)
         {
-            if (target != null && target.TryGetComponent(out CombatHealth2D h))
-                h.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this);
+            if (target != null && target.TryGetComponent(out CombatHealth2D h) && h.ApplyDamage(amount, CombatTeam2D.Hostile, knockback, this))
+                attackLanded = true;
         }
 
         private readonly RaycastHit2D[] wallHits = new RaycastHit2D[8];
