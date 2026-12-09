@@ -312,6 +312,18 @@ namespace InnerAbyss2D.Gameplay
                 FaceTo(side);
                 behindTime = 0f;
             }
+            if (State == GuardianState2D.Riposte && stateTime < .34f)
+            {
+                // mid-riposte its blades are still crossed in front: a blow traded against its counter is turned aside
+                // (no second riposte); the recovery after it is the opening
+                int rside = context.SideRelativeTo(transform.position);
+                if (rside == 0 || rside == Facing)
+                {
+                    BossVfx2D.Sparks((Vector2)transform.position + new Vector2(Facing * .8f, 1.6f), new Color(.7f, 1f, 1f, 1f), 6);
+                    BossAudio2D.Play(BossCue2D.Parry);
+                    return 0;
+                }
+            }
             bool opening = State == GuardianState2D.Recover || State == GuardianState2D.GuardOpen || State == GuardianState2D.Stunned;
             if (!opening && amount > 0)
             {

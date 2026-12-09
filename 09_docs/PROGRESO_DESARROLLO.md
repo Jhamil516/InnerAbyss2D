@@ -836,3 +836,27 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
 - **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_ENEMIGOS_2026-12-08.md`.
 - **Recuperación.** Tag `recovery/pre-enemy-ai`.
 - **Pendiente.** Partida humana para juzgar la dificultad, sobre todo los tiradores.
+
+### 2026-12-08 — IA de los cuatro jefes mejorada (sobre la auditoría de Codex)
+- **Medido antes del cambio** (`InnerAbyssBossAIMetricsTests`, bots con 3 semillas):
+  - La Madre abría casi todos sus nódulos en cada ventana y los golpes al cuerpo dañaban nódulos lejanos.
+  - Atacar sin parar vencía al Centinela antes de morir.
+  - La plataforma alta era un refugio frente al Guardián.
+  - La Ejecución desesperada del Guardián podía bloquear el combate al pararla.
+  - El duelo repetía ataques seguidos.
+- **Ahora:** una etapa y un commit por jefe.
+  - **Madre:** aperturas selectivas según el ataque, el capullo se cierra tras 3 cortes, se adapta a los nódulos rotos, combos tras la nube.
+  - **Centinela:** caparazón contra golpes fuera de ventana, retroceso y pares de fase II.
+  - **Guardián:** Ejecución desesperada acotada, guardia frontal y refleja, caída que perfora la columna, y la réplica guarda de frente sus primeros 0,34 s.
+  - **Duelo:** enfriamientos y memoria, lectura de la posición del jugador, respuestas acotadas, pares de fase II y marca de SkyDash que sigue al jugador y se fija.
+- **Sin cambios** en PV, daño, umbrales de fase ni tiempos de aviso.
+- **Pruebas.**
+  - Métricas reproducibles de 15 escenarios y una sonda.
+  - Regresión completa: 110/113. Fallos: Sincronía (previo) y dos inestables que pasan aislados (compañero y rig del Acto II).
+- **Commits:** `847dcb5`, `99a0246`, `a1db85e`, `11e7d5b`, `0eb2a78` y el de la etapa E.
+- **Documentación.** Informe `09_docs/INFORME_MEJORA_IA_JEFES_2026-12-08.md`.
+- **Recuperación.** Tag `recovery/pre-boss-ai`.
+- **Pendiente.**
+  - Partida humana con Cero y Kael.
+  - Atacar sin parar contra el Guardián casi no cambió.
+  - Un lector perfecto tarda lo mismo, aunque recibe algo más de daño.
