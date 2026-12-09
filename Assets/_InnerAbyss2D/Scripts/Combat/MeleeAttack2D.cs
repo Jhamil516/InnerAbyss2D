@@ -228,7 +228,9 @@ namespace InnerAbyss2D.Gameplay
                 bool landed = health.ApplyDamage(amount, CombatTeam2D.Protagonists, push, this);
                 if (landed && !automatedSwing)
                 {
-                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit);
+                    // the hit charges the reserve of whoever swung (a swing begun just before a Tab stays theirs)
+                    var who = GetComponent<CharacterIdentity2D>();
+                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerHit, who != null && who.Id == CharacterId.Kael ? GameSession.KaelId : GameSession.CeroId);
                     HitLanded?.Invoke(health);
                 }
                 if (landed && automatedSwing) HitLanded?.Invoke(health);

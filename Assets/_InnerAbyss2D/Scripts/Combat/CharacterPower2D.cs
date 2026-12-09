@@ -46,6 +46,8 @@ namespace InnerAbyss2D.Gameplay
         /// "ward.off", "purify", "rupture.charge", "rupture", "impact.fall", "impact". Gameplay never depends on it.
         /// </summary>
         public event System.Action<string, Vector2> PowerEvent;
+        private string Owner => identity != null && identity.Id == CharacterId.Kael ? GameSession.KaelId : GameSession.CeroId;
+
         public Color AbilityColor => identity != null && identity.Id == CharacterId.Kael ? new Color(1f, .48f, .58f) : new Color(.35f, 1f, .72f);
 
         private void Awake()
@@ -123,7 +125,7 @@ namespace InnerAbyss2D.Gameplay
                 return false;
             }
             if (cooldownRemaining > 0f) return false;
-            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.PowerEnergyCost))
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.PowerEnergyCost, Owner))
             {
                 ActivationRejected?.Invoke("Energía insuficiente.");
                 return false;
@@ -143,7 +145,7 @@ namespace InnerAbyss2D.Gameplay
         public bool TryPurifyingCut()
         {
             if (cooldownRemaining > 0f) return false;
-            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.PurifyingCutEnergyCost))
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.PurifyingCutEnergyCost, Owner))
             {
                 ActivationRejected?.Invoke("Energía insuficiente para el Corte purificador.");
                 return false;
@@ -182,7 +184,7 @@ namespace InnerAbyss2D.Gameplay
         public bool TryOrganicRupture()
         {
             if (cooldownRemaining > 0f || IsCasting) return false;
-            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.RuptureEnergyCost))
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.RuptureEnergyCost, Owner))
             {
                 ActivationRejected?.Invoke("Energía insuficiente para la Ruptura orgánica.");
                 return false;
@@ -244,7 +246,7 @@ namespace InnerAbyss2D.Gameplay
         public bool TryContainmentImpact()
         {
             if (cooldownRemaining > 0f || IsCasting) return false;
-            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.ContainmentImpactEnergyCost))
+            if (GameSession.HasSession && !GameSession.TrySpendEnergy(BalanceConfig.ContainmentImpactEnergyCost, Owner))
             {
                 ActivationRejected?.Invoke("Energía insuficiente para el Impacto de contención.");
                 return false;

@@ -20,7 +20,8 @@ namespace InnerAbyss2D.Core
     [Serializable]
     public sealed class GameSaveData
     {
-        public const int CurrentVersion = 1;
+        // 2: energy is kept per protagonist (ceroEnergy / kaelEnergy); version-1 files carry one shared reserve
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public string savedAtUtc = string.Empty;
@@ -35,13 +36,18 @@ namespace InnerAbyss2D.Core
         public float respawnY;
         public string activeCharacter = "Cero";
 
-        // Resources: maxima shared; current health independent per protagonist.
+        // Resources: maxima shared (the upgrades are found and bought for both); current health and energy are each
+        // protagonist's own. `energy` / `energyCharge` mirror the active protagonist's reserve (version-1 readers).
         public int maxHealth = BalanceConfig.StartingMaxHealth;
         public int maxEnergy = BalanceConfig.StartingMaxEnergy;
         public int energy = BalanceConfig.StartingMaxEnergy;
         public float energyCharge;
         public int ceroHealth = BalanceConfig.StartingMaxHealth;
         public int kaelHealth = BalanceConfig.StartingMaxHealth;
+        public int ceroEnergy = BalanceConfig.StartingMaxEnergy;
+        public int kaelEnergy = BalanceConfig.StartingMaxEnergy;
+        public float ceroEnergyCharge;
+        public float kaelEnergyCharge;
         public int mutagen;
         public int memoryFragments;
 
@@ -91,6 +97,17 @@ namespace InnerAbyss2D.Core
             maxEnergy = Mathf.Clamp(maxEnergy, 1, BalanceConfig.EnergyCap);
             energy = Mathf.Clamp(energy, 0, maxEnergy);
             energyCharge = Mathf.Clamp(energyCharge, 0f, .999f);
+            if (version < 2)
+            {
+                // the single shared reserve of a version-1 file becomes both protagonists' reserve: nobody loses or gains
+                ceroEnergy = kaelEnergy = energy;
+                ceroEnergyCharge = kaelEnergyCharge = energyCharge;
+                version = 2;
+            }
+            ceroEnergy = Mathf.Clamp(ceroEnergy, 0, maxEnergy);
+            kaelEnergy = Mathf.Clamp(kaelEnergy, 0, maxEnergy);
+            ceroEnergyCharge = Mathf.Clamp(ceroEnergyCharge, 0f, .999f);
+            kaelEnergyCharge = Mathf.Clamp(kaelEnergyCharge, 0f, .999f);
             ceroHealth = Mathf.Clamp(ceroHealth, 1, maxHealth);
             kaelHealth = Mathf.Clamp(kaelHealth, 1, maxHealth);
             mutagen = Mathf.Max(0, mutagen);

@@ -120,7 +120,8 @@ namespace InnerAbyss2D.EditorTests
         [Test]
         public void EnergyCharge_GrantsWholeSpheresAndRespectsMax()
         {
-            GameSession.Data.energy = 0;
+            // energy is each protagonist's own (save v2): empty the active protagonist's reserve
+            Assert.IsTrue(GameSession.TrySpendEnergy(GameSession.Energy));
             GameSession.AddEnergyCharge(1f / 3f);
             GameSession.AddEnergyCharge(1f / 3f);
             Assert.AreEqual(0, GameSession.Energy);

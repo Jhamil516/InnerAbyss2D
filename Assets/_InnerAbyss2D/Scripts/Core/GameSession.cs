@@ -91,50 +91,83 @@ namespace InnerAbyss2D.Core
         // ------------------------------------------------------------------ resources
         public static int MaxHealth => Data?.maxHealth ?? BalanceConfig.StartingMaxHealth;
         public static int MaxEnergy => Data?.maxEnergy ?? BalanceConfig.StartingMaxEnergy;
-        public static int Energy => Data?.energy ?? 0;
-        public static float EnergyCharge => Data?.energyCharge ?? 0f;
 
-        public static bool TrySpendEnergy(int amount)
+        // Energy belongs to each protagonist ("Cero" / "Kael"). The id-less calls act on the protagonist the player
+        // controls (Data.activeCharacter, kept current by the director on every switch).
+        public const string CeroId = "Cero", KaelId = "Kael";
+        public static string ActiveId => Data != null && Data.activeCharacter == KaelId ? KaelId : CeroId;
+        public static int Energy => EnergyOf(ActiveId);
+        public static float EnergyCharge => EnergyChargeOf(ActiveId);
+        public static int EnergyOf(string who) => Data == null ? 0 : who == KaelId ? Data.kaelEnergy : Data.ceroEnergy;
+        public static float EnergyChargeOf(string who) => Data == null ? 0f : who == KaelId ? Data.kaelEnergyCharge : Data.ceroEnergyCharge;
+
+        private static void SetEnergy(string who, int energy, float charge)
         {
-            if (Data == null || amount < 0 || Data.energy < amount) return false;
-            Data.energy -= amount;
+            if (who == KaelId) { Data.kaelEnergy = energy; Data.kaelEnergyCharge = charge; }
+            else { Data.ceroEnergy = energy; Data.ceroEnergyCharge = charge; }
+            MirrorActiveEnergy();
+        }
+
+        /// <summary>Keeps the version-1 fields equal to the active protagonist's reserve (call after a switch).</summary>
+        public static void MirrorActiveEnergy()
+        {
+            if (Data == null) return;
+            Data.energy = EnergyOf(ActiveId);
+            Data.energyCharge = EnergyChargeOf(ActiveId);
+        }
+
+        public static bool TrySpendEnergy(int amount) => TrySpendEnergy(amount, ActiveId);
+
+        /// <summary>Spends from one protagonist's own reserve only.</summary>
+        public static bool TrySpendEnergy(int amount, string who)
+        {
+            if (Data == null || amount < 0 || EnergyOf(who) < amount) return false;
+            SetEnergy(who, EnergyOf(who) - amount, EnergyChargeOf(who));
             ResourcesChanged?.Invoke();
             return true;
         }
 
-        public static void AddEnergy(int amount)
+        public static void AddEnergy(int amount) => AddEnergy(amount, ActiveId);
+
+        public static void AddEnergy(int amount, string who)
         {
             if (Data == null || amount <= 0) return;
-            int before = Data.energy;
-            Data.energy = Mathf.Min(Data.maxEnergy, Data.energy + amount);
-            if (Data.energy != before) ResourcesChanged?.Invoke();
+            int before = EnergyOf(who);
+            int after = Mathf.Min(Data.maxEnergy, before + amount);
+            SetEnergy(who, after, after >= Data.maxEnergy ? 0f : EnergyChargeOf(who));
+            if (after != before) ResourcesChanged?.Invoke();
         }
 
         /// <summary>Adds fractional energy (e.g. from hits). Whole spheres are granted as they fill.</summary>
-        public static void AddEnergyCharge(float spheres)
+        public static void AddEnergyCharge(float spheres) => AddEnergyCharge(spheres, ActiveId);
+
+        public static void AddEnergyCharge(float spheres, string who)
         {
             if (Data == null || spheres <= 0f) return;
-            if (Data.energy >= Data.maxEnergy)
+            int energy = EnergyOf(who);
+            float charge = EnergyChargeOf(who);
+            if (energy >= Data.maxEnergy)
             {
-                Data.energyCharge = 0f;
+                SetEnergy(who, energy, 0f);
                 return;
             }
-            Data.energyCharge += spheres;
-            while (Data.energyCharge >= .999f && Data.energy < Data.maxEnergy)
+            charge += spheres;
+            while (charge >= .999f && energy < Data.maxEnergy)
             {
-                Data.energyCharge -= 1f;
-                Data.energy++;
+                charge -= 1f;
+                energy++;
             }
-            if (Data.energy >= Data.maxEnergy) Data.energyCharge = 0f;
-            Data.energyCharge = Mathf.Max(0f, Data.energyCharge);
+            if (energy >= Data.maxEnergy) charge = 0f;
+            SetEnergy(who, energy, Mathf.Max(0f, charge));
             ResourcesChanged?.Invoke();
         }
 
+        /// <summary>Sanctuaries and retries: both protagonists' reserves are refilled.</summary>
         public static void RestoreEnergyFull()
         {
             if (Data == null) return;
-            Data.energy = Data.maxEnergy;
-            Data.energyCharge = 0f;
+            SetEnergy(CeroId, Data.maxEnergy, 0f);
+            SetEnergy(KaelId, Data.maxEnergy, 0f);
             ResourcesChanged?.Invoke();
         }
 
@@ -150,7 +183,9 @@ namespace InnerAbyss2D.Core
         {
             if (Data == null || Data.maxEnergy >= BalanceConfig.EnergyCap) return false;
             Data.maxEnergy = Mathf.Min(BalanceConfig.EnergyCap, Data.maxEnergy + amount);
-            Data.energy = Mathf.Min(Data.maxEnergy, Data.energy + amount);
+            // a new sphere is a shared upgrade: each protagonist's reserve grows by it (no duplicate, no loss)
+            SetEnergy(CeroId, Mathf.Min(Data.maxEnergy, Data.ceroEnergy + amount), Data.ceroEnergyCharge);
+            SetEnergy(KaelId, Mathf.Min(Data.maxEnergy, Data.kaelEnergy + amount), Data.kaelEnergyCharge);
             ResourcesChanged?.Invoke();
             return true;
         }

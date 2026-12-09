@@ -121,7 +121,7 @@ namespace InnerAbyss2D.Gameplay
                 {
                     var staggerable = context.Source != null ? context.Source.GetComponentInParent<IStaggerable2D>() : null;
                     staggerable?.Stagger(BalanceConfig.KaelParryStagger + ParryStaggerBonus);
-                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerParry);
+                    GameSession.AddEnergyCharge(BalanceConfig.EnergyPerParry, GameSession.KaelId);
                     WorldArt2D.Flash("ring_cyan", position + new Vector2(motor.FacingDirection * .6f, .7f), new Color(.7f, 1f, 1f, 1f), 2.2f, .3f);
                     DefenseEvent?.Invoke("parry", position);
                 }
@@ -140,7 +140,7 @@ namespace InnerAbyss2D.Gameplay
             if (precise && !preciseRewardedThisEvade)
             {
                 preciseRewardedThisEvade = true;
-                GameSession.AddEnergyCharge(BalanceConfig.EnergyPerPreciseEvade * PreciseEnergyMultiplier);
+                GameSession.AddEnergyCharge(BalanceConfig.EnergyPerPreciseEvade * PreciseEnergyMultiplier, GameSession.CeroId);
                 WorldArt2D.Flash("ring_green", position + Vector2.up * .7f, new Color(.75f, 1f, .8f, 1f), 2.4f, .35f);
                 StartCoroutine(SlowMotion());
                 DefenseEvent?.Invoke("precise", position);

@@ -277,7 +277,12 @@ namespace InnerAbyss2D.Gameplay
         private void OnActiveChanged(CharacterMotor2D active)
         {
             UpdateDrawOrder();
-            if (GameSession.HasSession) GameSession.Data.activeCharacter = active == Kael ? "Kael" : "Cero";
+            if (GameSession.HasSession)
+            {
+                GameSession.Data.activeCharacter = active == Kael ? "Kael" : "Cero";
+                GameSession.MirrorActiveEnergy();
+                GameSession.NotifyResourcesChanged();
+            }
             if (IsLocked && active != null) active.ControlLocked = true;
         }
 

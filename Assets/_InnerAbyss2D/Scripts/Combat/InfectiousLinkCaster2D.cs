@@ -63,7 +63,7 @@ namespace InnerAbyss2D.Gameplay
                     return;
                 }
             }
-            if (!GameSession.TrySpendEnergy(BalanceConfig.InfectiousLinkEnergyCost))
+            if (!GameSession.TrySpendEnergy(BalanceConfig.InfectiousLinkEnergyCost, GameSession.CeroId))
             {
                 director.ShowMessage("Se necesita 1 esfera de energía para crear un Vínculo infeccioso.", 2.5f);
                 return;
