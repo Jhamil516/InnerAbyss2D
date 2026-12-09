@@ -892,3 +892,31 @@ D01–D04: antesala, Cámara del Polen, **Madre de las Esporas** (jefa de 2 fase
   - Daño a voladores irregular en las pruebas.
   - Evasión de Cero irregular.
   - Cuánto castigan los jefes al compañero.
+
+### 2026-12-09 — Menú principal «Ante la cavidad» (maqueta 05 de Codex)
+
+- **Qué es:** el menú real (`AbyssMainMenu`) sigue ahora la maqueta `05_Ante_La_Cavidad`.
+  - Cero y Kael, de espaldas, pequeños ante una gran cavidad orgánica.
+  - El título arriba a la izquierda y la última partida arriba a la derecha.
+  - Seis acciones en columna a la derecha, con foco de membrana y punto bioluminiscente.
+  - Los finales vistos abajo a la derecha.
+- **Fondo sin deformar:** la escena es una lámina de 1920 × 1080 que se escala de forma uniforme hasta cubrir la pantalla, también en 16:10.
+- **Sin cambios:** acciones, nombres de botones, navegación de teclado, ratón y mando, lectura del guardado, paneles, música y `SC_MainMenu`.
+- **Datos reales:**
+  - La última partida muestra ranura, acto, tiempo (h:mm) y mutágeno.
+  - Los finales se muestran como «n / 2».
+- **Recursos:**
+  - `Resources/UI/Abyss/MenuCavern/`, generados con `09_docs/menu_cavidad_2026-12-09/build_menu_cavern_assets.py` a partir de las fuentes de Codex.
+  - La pareja es arte conceptual en una sola capa; queda provisional.
+- **Pruebas:** `InnerAbyssMainMenuCavernTests` (2) y 7 pruebas anteriores del menú: 9/9.
+  - Contraste de las acciones medido en el fotograma: entre 11:1 y 12,4:1.
+  - Ningún texto se corta a 1920 × 1080, 1280 × 720 ni 1920 × 1200.
+- **Documentación:**
+  - Informe `09_docs/INFORME_MENU_CAVIDAD_2026-12-09.md`.
+  - Capturas en `09_docs/review_captures/menu_cavidad_2026-12-09/`.
+- **Recuperación:** tag `recovery/pre-cavern-menu`.
+- **Pendiente:**
+  - Prueba humana con teclado y mando físicos.
+  - Fondo a mayor resolución.
+  - Pose final de la pareja desde el arte canónico.
+  - Unificar el formato del tiempo de juego con el panel de ranuras.

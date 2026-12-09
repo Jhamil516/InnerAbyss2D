@@ -11,24 +11,54 @@ using UnityEngine.UI;
 namespace InnerAbyss2D.UI
 {
     /// <summary>
-    /// Themed main menu composition: layered Mar Carmesí backdrop with gentle parallax, rising
-    /// motes, a pulsing heart-light behind Cero and Kael reaching for each other, the INNER ABYSS
-    /// logo and organic buttons with a sliding leaf selection marker. Continue loads the most
-    /// recent save; New Game / Load open the slot selector; Options and Credits are themed panels.
+    /// Main menu «Ante la cavidad» (2026-12-09, from the Codex concept 05_Ante_La_Cavidad): Cero and Kael seen
+    /// from behind, small on a ledge before a vast organic cavern; the INNER ABYSS title top left, the six
+    /// actions in a right-hand column whose focus is a membrane with a bioluminescent tip, the latest save top
+    /// right and the endings seen bottom right. The scene (backdrop + pair + light) is a fixed 1920x1080 plate
+    /// scaled to cover the screen, so the pair always stands on its ledge and nothing is stretched; the
+    /// interface is anchored to the screen corners. Continue loads the most recent save; New Game / Load open
+    /// the slot selector; Options and Credits are themed panels.
     /// </summary>
     public sealed class AbyssMainMenu : MonoBehaviour
     {
-        private RectTransform far, near, heroes, heart, marker;
-        private CanvasGroup mainGroup, fader;
+        private const float PlateW = 1920f, PlateH = 1080f, Overscan = 1.025f;
+        private static readonly Color Bone = new Color32(244, 228, 216, 255);
+        private static readonly Color BoneDim = new Color32(220, 207, 197, 255);
+        private static readonly Color Lumen = new Color32(120, 214, 204, 255);
+
+        private RectTransform scene, pair, cavityLight;
+        private Image cavityLightImage, titleDot;
+        private CanvasGroup mainGroup, chrome, fader;
         private Button continueButton;
-        private TextMeshProUGUI continueInfo, endingsLine;
+        private TextMeshProUGUI continueInfo, saveDetail, endingsLine, endingsNames;
         private Button actSelectButton;
         private bool actSelectRegenerate;
         public string EndingsLine => endingsLine != null ? endingsLine.text : string.Empty;
         private readonly List<Button> buttons = new List<Button>();
-        private readonly List<RectTransform> motes = new List<RectTransform>();
+        private readonly List<Row> rows = new List<Row>();
+        private readonly List<Mote> motes = new List<Mote>();
         private GameObject overlay;
         private GameObject lastSelected;
+
+        /// <summary>One action of the column: its focus membrane, lumen dot, underline and label.</summary>
+        private sealed class Row
+        {
+            public Button Button;
+            public RectTransform LabelRect;
+            public TextMeshProUGUI Label;
+            public Image Membrane, Dot, Line;
+            public float Focus;
+        }
+
+        /// <summary>A drifting spore or a falling drip of the cavern (plate coordinates).</summary>
+        private sealed class Mote
+        {
+            public RectTransform Rect;
+            public Image Image;
+            public Vector2 Start;
+            public float Speed, Travel, Phase, Alpha;
+            public bool Drip;
+        }
 
         /// <summary>«PROBAR UN ACTO» (testing aid): in the Editor, in development builds, or with -innerabyss-actselect.</summary>
         public static bool ActSelectAvailable =>
@@ -42,87 +72,218 @@ namespace InnerAbyss2D.UI
             return menu;
         }
 
-        private static RectTransform FullImage(string name, Transform parent, string sprite, Color tint, float extra = 0f)
+        /// <summary>Concept coordinates (1920x1080, origin top left) → position in the centred plate.</summary>
+        private static Vector2 P(float x, float y) => new Vector2(x - PlateW * .5f, PlateH * .5f - y);
+
+        private static Image Fill(string name, Transform parent, string sprite, Color tint)
         {
             var img = AbyssTheme.Image(name, parent, sprite, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, tint);
             img.preserveAspect = false;
-            var rt = img.rectTransform;
-            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-extra, -extra); rt.offsetMax = new Vector2(extra, extra);
-            return rt;
+            img.rectTransform.anchorMin = Vector2.zero; img.rectTransform.anchorMax = Vector2.one;
+            img.rectTransform.offsetMin = img.rectTransform.offsetMax = Vector2.zero;
+            return img;
+        }
+
+        private static Image Plate(string name, Transform parent, string sprite, Vector2 at, Vector2 size, Color tint)
+        {
+            var img = AbyssTheme.Image(name, parent, sprite, new Vector2(.5f, .5f), at, size, tint);
+            img.preserveAspect = false;
+            return img;
         }
 
         private void Build(Transform root)
         {
-            var black = AbyssTheme.Image("Base", root, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.07f, .02f, .03f, 1f));
-            black.rectTransform.anchorMin = Vector2.zero; black.rectTransform.anchorMax = Vector2.one; black.rectTransform.sizeDelta = Vector2.zero;
-            far = FullImage("Far layer", root, "menu_far", new Color(1f, 1f, 1f, .5f), 60f);
-            near = FullImage("Near layer", root, "menu_bg", new Color(1f, 1f, 1f, .82f), 40f);
-            heart = AbyssTheme.Image("Heart light", root, "orb_health", new Vector2(1f, 0f), new Vector2(-560, 420), new Vector2(760, 760), new Color(1f, .45f, .45f, .22f)).rectTransform;
-            for (int i = 0; i < 34; i++)
-            {
-                var m = AbyssTheme.Image("Mote", root, "orb_energy", new Vector2(UnityEngine.Random.value, UnityEngine.Random.value), Vector2.zero,
-                    Vector2.one * UnityEngine.Random.Range(5f, 13f), new Color(1f, .8f, .8f, UnityEngine.Random.Range(.15f, .45f))).rectTransform;
-                motes.Add(m);
-            }
-            FullImage("Vignette", root, "vignette", Color.white);
-            heroes = AbyssTheme.Image("Cero and Kael", root, "menu_heroes", new Vector2(1f, 0f), new Vector2(-600, 410), new Vector2(1120, 821)).rectTransform;
-            AbyssTheme.Image("Logo", root, "menu_logo", new Vector2(0f, 1f), new Vector2(560, -165), new Vector2(900, 231));
+            Fill("Base", root, null, new Color(.05f, .015f, .03f, 1f));
 
-            var column = AbyssTheme.Rect("Main column", root, new Vector2(0f, .5f), new Vector2(.5f, .5f), new Vector2(330, -110), new Vector2(460, 540));
+            // ── the scene: one 1920x1080 plate (cavern, light, pair) scaled to cover any aspect ──
+            scene = AbyssTheme.Rect("Cavern scene", root, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(PlateW, PlateH));
+            Plate("Cavern", scene, "MenuCavern/cavern_bg", Vector2.zero, new Vector2(PlateW, PlateH), Color.white);
+            cavityLightImage = Plate("Cavity light", scene, "MenuCavern/soft_glow", P(1000, 430), new Vector2(980, 760), new Color(.47f, .95f, .9f, .1f));
+            cavityLight = cavityLightImage.rectTransform;
+            for (int i = 0; i < 16; i++) motes.Add(NewMote(true, i));
+            // the pair stands on the ledge of the backdrop (line of support y = 923 in the concept)
+            Plate("Pair back light", scene, "MenuCavern/soft_glow", P(770, 760), new Vector2(560, 560), new Color(.3f, .66f, .64f, .16f));
+            Plate("Pair contact shadow", scene, "MenuCavern/soft_glow", P(781, 915), new Vector2(350, 62), new Color(.015f, 0f, .02f, .85f));
+            var pairImage = AbyssTheme.Image("Cero and Kael", scene, "MenuCavern/cavern_pair", new Vector2(.5f, .5f), Vector2.zero, new Vector2(313, 320), new Color(.8f, .82f, .84f, 1f));
+            pair = pairImage.rectTransform;
+            pair.pivot = new Vector2(.5f, 0f);
+            pair.anchoredPosition = P(775.5f, 923f);
+            for (int i = 0; i < 22; i++) motes.Add(NewMote(false, i));
+
+            // ── grading over the plate: a deeper veil under the menu column, the shared vignette ──
+            var veil = AbyssTheme.Image("Menu veil", root, "MenuCavern/shade_h", new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, new Color(.03f, .008f, .02f, .62f));
+            veil.preserveAspect = false;
+            veil.rectTransform.anchorMin = new Vector2(.58f, 0f); veil.rectTransform.anchorMax = Vector2.one;
+            veil.rectTransform.offsetMin = veil.rectTransform.offsetMax = Vector2.zero;
+            Fill("Vignette", root, "vignette", new Color(1f, 1f, 1f, .85f));
+
+            // the corner texts fade away under an open panel (their lines would cross the panel's title)
+            var chromeRoot = AbyssTheme.Stretch("Interface", root);
+            chrome = chromeRoot.gameObject.AddComponent<CanvasGroup>();
+            chrome.blocksRaycasts = false;
+
+            // ── title, top left ──
+            var title = AbyssTheme.TextAt("Title", chromeRoot, "INNER ABYSS", 88, true, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(128, -72),
+                new Vector2(820, 130), TextAlignmentOptions.TopLeft, Bone);
+            title.characterSpacing = 3f;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            AbyssTheme.Image("Title line", chromeRoot, "MenuCavern/title_line", new Vector2(0f, 1f), new Vector2(424, -199), new Vector2(580, 14));
+            titleDot = AbyssTheme.Image("Title lumen", chromeRoot, "MenuCavern/glow_dot", new Vector2(0f, 1f), new Vector2(508, -199), new Vector2(40, 40), Lumen);
+
+            // ── latest save, top right ──
+            AbyssTheme.Image("Save rule", chromeRoot, null, new Vector2(1f, 1f), new Vector2(-411, -146), new Vector2(2, 68), new Color32(198, 149, 135, 220));
+            continueInfo = InfoText("Continue info", chromeRoot, new Vector2(1f, 1f), new Vector2(-380, -108), 25f);
+            saveDetail = InfoText("Save detail", chromeRoot, new Vector2(1f, 1f), new Vector2(-380, -147), 25f);
+
+            // ── the six actions, right column ──
+            var column = AbyssTheme.Rect("Main column", root, new Vector2(1f, .5f), new Vector2(.5f, .5f), new Vector2(-289, 0), new Vector2(438, 540));
             mainGroup = column.gameObject.AddComponent<CanvasGroup>();
             string[] labels = { "CONTINUAR", "NUEVA PARTIDA", "CARGAR PARTIDA", "OPCIONES", "CRÉDITOS", "SALIR" };
             Action[] actions = { Continue, () => OpenSlots(AbyssSlotMenu.SlotMode.NewGame), () => OpenSlots(AbyssSlotMenu.SlotMode.Load), OpenOptions, OpenCredits, Quit };
             for (int i = 0; i < labels.Length; i++)
             {
                 int index = i;
-                var b = AbyssTheme.Button(labels[i], column, labels[i], new Vector2(420, 66), () => actions[index]());
-                b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 220 - i * 84);
+                var b = AbyssTheme.Button(labels[i], column, labels[i], new Vector2(438, 58), () => actions[index]());
+                b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, 225 - i * 82);
                 b.gameObject.AddComponent<MenuSelectionReporter>().Selected = OnButtonSelected;
+                rows.Add(Dress(b));
                 buttons.Add(b);
             }
             continueButton = buttons[0];
-            continueInfo = AbyssTheme.TextAt("Continue info", column, string.Empty, 19, false, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 180), new Vector2(460, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
-            continueInfo.rectTransform.anchoredPosition = new Vector2(0, 260);
-            // Acto IV: the endings seen on this machine (global profile, independent of the slots)
-            endingsLine = AbyssTheme.TextAt("Endings seen", column, EndingsProfile.Summary(), 18, true, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-                new Vector2(0, -266), new Vector2(520, 26), TextAlignmentOptions.Center, AbyssTheme.IvoryDim);
-            marker = AbyssTheme.Image("Selection leaf", column, "icon_leaf", new Vector2(.5f, .5f), new Vector2(-250, 220), new Vector2(46, 46)).rectTransform;
+
+            // ── endings seen on this machine (global profile, independent of the slots), bottom right ──
+            AbyssTheme.Image("Endings rule", chromeRoot, null, new Vector2(1f, 0f), new Vector2(-236, 118), new Vector2(348, 2), new Color32(171, 111, 100, 150));
+            endingsLine = InfoText("Endings seen", chromeRoot, new Vector2(1f, 0f), new Vector2(-380, 104), 25f);
+            endingsNames = AbyssTheme.TextAt("Endings names", chromeRoot, string.Empty, 18, false, new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(-380, 66),
+                new Vector2(370, 26), TextAlignmentOptions.TopLeft, new Color32(196, 182, 170, 255));
+            endingsNames.textWrappingMode = TextWrappingModes.NoWrap;
+            endingsNames.enableAutoSizing = true; endingsNames.fontSizeMin = 13f; endingsNames.fontSizeMax = 18f;
+
             // testing aid: start at any act (test slot only). Kept for the Editor, development builds and the
             // -innerabyss-actselect switch; the delivery build does not show it
             if (ActSelectAvailable)
             {
-                actSelectButton = AbyssTheme.Button("Act select (test)", root, "PROBAR UN ACTO", new Vector2(360, 56), OpenActSelect);
+                actSelectButton = AbyssTheme.Button("Act select (test)", root, "PROBAR UN ACTO", new Vector2(300, 48), OpenActSelect);
                 var asRt = actSelectButton.GetComponent<RectTransform>();
-                asRt.anchorMin = asRt.anchorMax = new Vector2(1f, 0f);
-                asRt.anchoredPosition = new Vector2(-220, 52);
-                AbyssTheme.TextAt("Act select note", root, "modo de pruebas · usa la ranura de pruebas", 15, false, new Vector2(1f, 0f), new Vector2(.5f, .5f),
-                    new Vector2(-220, 16), new Vector2(380, 22), TextAlignmentOptions.Center, new Color(1f, 1f, 1f, .4f));
+                asRt.anchorMin = asRt.anchorMax = new Vector2(0f, 0f);
+                asRt.anchoredPosition = new Vector2(190, 58);
+                actSelectButton.GetComponentInChildren<TextMeshProUGUI>().fontSize = 21f;
+                AbyssTheme.TextAt("Act select note", asRt, "modo de pruebas · usa la ranura de pruebas", 15, false, new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                    new Vector2(0, -36), new Vector2(380, 22), TextAlignmentOptions.Center, new Color(1f, 1f, 1f, .4f));
             }
-            AbyssTheme.TextAt("Footer", root, "INNER ABYSS · Unity 6 · Arte de interfaz provisional", 16, false, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30, 20), new Vector2(700, 24), TextAlignmentOptions.Left, new Color(1f, 1f, 1f, .35f));
 
-            var fade = AbyssTheme.Image("Fader", root, null, new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, Color.black);
-            fade.rectTransform.anchorMin = Vector2.zero; fade.rectTransform.anchorMax = Vector2.one; fade.rectTransform.sizeDelta = Vector2.zero;
+            var fade = Fill("Fader", root, null, Color.black);
             fader = fade.gameObject.AddComponent<CanvasGroup>();
             fader.blocksRaycasts = false;
             fader.alpha = 1f;
             fader.DOFade(0f, 1.1f).SetUpdate(true).SetLink(gameObject);
 
             RefreshContinue();
-            heroes.localScale = Vector3.one * .97f;
-            heroes.DOScale(1f, 1.6f).SetEase(Ease.OutSine).SetUpdate(true).SetLink(gameObject);
+            FitScene();
             Select(continueButton.interactable ? continueButton.gameObject : buttons[1].gameObject);
+        }
+
+        private static TextMeshProUGUI InfoText(string name, Transform root, Vector2 anchor, Vector2 position, float size)
+        {
+            var t = AbyssTheme.TextAt(name, root, string.Empty, size, true, anchor, new Vector2(0f, 1f), position, new Vector2(372, 34),
+                TextAlignmentOptions.TopLeft, BoneDim);
+            t.characterSpacing = 1.5f;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true; t.fontSizeMin = 15f; t.fontSizeMax = size;
+            return t;
+        }
+
+        /// <summary>Turns a themed button into a row of the column: no box, a membrane that grows on focus.</summary>
+        private static Row Dress(Button b)
+        {
+            var image = b.GetComponent<Image>();
+            image.sprite = null;
+            image.color = new Color(0f, 0f, 0f, 0f);     // still the raycast target of the row
+            b.transition = Selectable.Transition.None;
+            var row = new Row { Button = b };
+            row.Membrane = AbyssTheme.Image("Focus membrane", b.transform, "MenuCavern/focus_membrane", new Vector2(.5f, .5f), new Vector2(-10.5f, 6f), new Vector2(479, 64));
+            row.Membrane.preserveAspect = false;
+            row.Membrane.transform.SetAsFirstSibling();
+            row.Line = AbyssTheme.Image("Row line", b.transform, "MenuCavern/row_line", new Vector2(.5f, .5f), new Vector2(6.5f, -29f), new Vector2(440, 8));
+            row.Line.preserveAspect = false;
+            row.Dot = AbyssTheme.Image("Lumen", b.transform, "MenuCavern/glow_dot", new Vector2(.5f, .5f), new Vector2(-247f, 7f), new Vector2(44, 44), Lumen);
+            row.Label = b.GetComponentInChildren<TextMeshProUGUI>();
+            row.Label.alignment = TextAlignmentOptions.MidlineLeft;
+            row.Label.fontSize = 33f;
+            row.Label.characterSpacing = 2f;
+            row.Label.textWrappingMode = TextWrappingModes.NoWrap;
+            row.LabelRect = row.Label.rectTransform;
+            row.LabelRect.offsetMin = new Vector2(24, 2);
+            row.LabelRect.offsetMax = new Vector2(-8, 2);
+            row.Label.transform.SetAsLastSibling();
+            Paint(row, 0f, true, 0f);
+            return row;
+        }
+
+        private static void Paint(Row row, float f, bool interactable, float t)
+        {
+            row.Membrane.color = new Color(1f, 1f, 1f, f);
+            row.Dot.color = new Color(Lumen.r, Lumen.g, Lumen.b, f * (.78f + .22f * Mathf.Sin(t * 2.2f)));
+            row.Line.color = new Color(1f, 1f, 1f, (1f - f) * (interactable ? 1f : .5f));
+            var label = interactable ? Color.Lerp(BoneDim, Bone, f) : new Color(BoneDim.r, BoneDim.g, BoneDim.b, .32f);
+            row.Label.color = label;
+            row.Label.fontSize = Mathf.Lerp(33f, 35f, f);
+            row.LabelRect.offsetMin = new Vector2(24 + 4f * f, 2);
+        }
+
+        private Mote NewMote(bool drip, int i)
+        {
+            var m = new Mote { Drip = drip };
+            m.Image = Plate(drip ? "Drip" : "Spore", scene, drip ? "MenuCavern/glow_dot" : "orb_energy", Vector2.zero,
+                drip ? new Vector2(7, 16) : Vector2.one * UnityEngine.Random.Range(5f, 11f), Color.clear);
+            m.Rect = m.Image.rectTransform;
+            Respawn(m, true);
+            return m;
+        }
+
+        private static void Respawn(Mote m, bool anywhere)
+        {
+            if (m.Drip)
+            {
+                // drips fall from the ceiling of the cavern, between the title and the menu
+                m.Start = P(UnityEngine.Random.Range(560f, 1330f), UnityEngine.Random.Range(150f, 360f));
+                m.Speed = UnityEngine.Random.Range(18f, 34f);
+                m.Travel = UnityEngine.Random.Range(90f, 190f);
+                m.Alpha = UnityEngine.Random.Range(.25f, .55f);
+            }
+            else
+            {
+                m.Start = P(UnityEngine.Random.Range(260f, 1500f), UnityEngine.Random.Range(560f, 1060f));
+                m.Speed = UnityEngine.Random.Range(9f, 20f);
+                m.Travel = UnityEngine.Random.Range(220f, 520f);
+                m.Alpha = UnityEngine.Random.Range(.12f, .34f);
+            }
+            m.Phase = anywhere ? UnityEngine.Random.value : 0f;
         }
 
         private void RefreshContinue()
         {
             int slot = LatestSlot(out var summary);
             continueButton.interactable = slot >= 0;
-            continueButton.GetComponentInChildren<TextMeshProUGUI>().color = slot >= 0 ? AbyssTheme.Ivory : new Color(1f, 1f, 1f, .3f);
-            continueInfo.text = slot >= 0
-                ? $"Ranura {slot + 1} · Acto {summary.act} · {Mathf.FloorToInt(summary.playTimeSeconds / 60f)} min · Mutágeno {summary.mutagen}"
-                : "Aún no hay partidas guardadas.";
+            if (slot >= 0)
+            {
+                int minutes = Mathf.FloorToInt(summary.playTimeSeconds / 60f);
+                continueInfo.text = $"RANURA {slot + 1:00}  ·  ACTO {Roman(summary.act)}  ·  {minutes / 60:00}:{minutes % 60:00}";
+                saveDetail.text = $"MUTÁGENO {summary.mutagen:00}";
+            }
+            else
+            {
+                continueInfo.text = "SIN PARTIDA GUARDADA";
+                saveDetail.text = "COMIENZA UNA NUEVA PARTIDA";
+            }
+            int seen = (EndingsProfile.Has(EndingsProfile.Cero) ? 1 : 0) + (EndingsProfile.Has(EndingsProfile.Kael) ? 1 : 0);
+            endingsLine.text = $"FINALES VISTOS  {seen} / 2";
+            string names = EndingsProfile.Summary();
+            endingsNames.text = names.StartsWith("FINALES VISTOS · ") ? names.Substring("FINALES VISTOS · ".Length) : names;
+            for (int i = 0; i < rows.Count; i++) Paint(rows[i], rows[i].Focus, rows[i].Button.interactable, Time.unscaledTime);
         }
+
+        private static string Roman(int act) => act switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", _ => act.ToString() };
 
         public static int LatestSlot(out SaveSlotSummary latest)
         {
@@ -139,43 +300,69 @@ namespace InnerAbyss2D.UI
             return best;
         }
 
+        /// <summary>Scales the 1920x1080 plate to cover the canvas (16:10, 21:9...) without stretching it.</summary>
+        private void FitScene()
+        {
+            var size = ((RectTransform)transform).rect.size;
+            if (size.x <= 0f || size.y <= 0f) return;
+            scene.localScale = Vector3.one * (Mathf.Max(size.x / PlateW, size.y / PlateH) * Overscan);
+        }
+
         private void Update()
         {
-            float t = Time.unscaledTime;
+            float t = Time.unscaledTime, dt = Time.unscaledDeltaTime;
             Vector2 mouse = Vector2.zero;
             var m = UnityEngine.InputSystem.Mouse.current;
             if (m != null) mouse = new Vector2(m.position.ReadValue().x / Mathf.Max(1, Screen.width) - .5f, m.position.ReadValue().y / Mathf.Max(1, Screen.height) - .5f);
-            far.anchoredPosition = new Vector2(Mathf.Sin(t * .05f) * 30f - mouse.x * 18f, Mathf.Sin(t * .07f) * 8f - mouse.y * 10f);
-            near.anchoredPosition = new Vector2(Mathf.Sin(t * .04f + 1f) * 20f - mouse.x * 36f, -mouse.y * 18f);
-            heroes.anchoredPosition = new Vector2(-600 - mouse.x * 14f, 410 + Mathf.Sin(t * .9f) * 4f);
-            float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.4f)), 8f) + .6f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 2.4f - .5f)), 8f);
-            heart.localScale = Vector3.one * (1f + .05f * beat);
-            var hi = heart.GetComponent<Image>();
-            hi.color = new Color(1f, .45f, .45f, .18f + .12f * beat);
+            FitScene();
+            // a slow, shallow parallax of the whole plate: the pair stays on its ledge
+            scene.anchoredPosition = new Vector2(Mathf.Sin(t * .05f) * 5f - mouse.x * 12f, Mathf.Sin(t * .07f) * 3f - mouse.y * 6f);
+            float breath = .5f + .5f * Mathf.Sin(t * .55f);
+            cavityLightImage.color = new Color(.47f, .95f, .9f, .07f + .06f * breath);
+            cavityLight.localScale = Vector3.one * (1f + .03f * breath);
+            pair.localScale = new Vector3(1f, 1f + .004f * Mathf.Sin(t * 1.25f), 1f);
+            titleDot.color = new Color(Lumen.r, Lumen.g, Lumen.b, .72f + .28f * Mathf.Sin(t * 1.6f));
             for (int i = 0; i < motes.Count; i++)
             {
-                var a = motes[i].anchorMin;
-                a.y += Time.unscaledDeltaTime * (.012f + (i % 5) * .004f);
-                a.x += Mathf.Sin(t * .5f + i) * .0003f;
-                if (a.y > 1.05f) a = new Vector2(UnityEngine.Random.value, -.05f);
-                motes[i].anchorMin = motes[i].anchorMax = a;
+                var mote = motes[i];
+                mote.Phase += dt * mote.Speed / mote.Travel;
+                if (mote.Phase >= 1f) { Respawn(mote, false); }
+                float p = mote.Phase;
+                float fade = Mathf.Clamp01(p / .15f) * Mathf.Clamp01((1f - p) / .25f);
+                var offset = mote.Drip
+                    ? new Vector2(0f, -p * p * mote.Travel)
+                    : new Vector2(Mathf.Sin(t * .5f + i) * 14f, p * mote.Travel);
+                mote.Rect.anchoredPosition = mote.Start + offset;
+                mote.Image.color = mote.Drip
+                    ? new Color(.62f, 1f, .94f, mote.Alpha * fade)
+                    : (i % 3 == 0 ? new Color(1f, .78f, .76f, mote.Alpha * fade) : new Color(.6f, 1f, .92f, mote.Alpha * fade));
             }
+
             // back: Esc on the keyboard or B / circle on a gamepad closes the open panel (its own «VOLVER»)
             if (overlay != null && AbyssTheme.BackPressed() && AbyssTheme.InvokeBack(overlay)) return;
+            GameObject focused = lastSelected;
             if (overlay == null && EventSystem.current != null)
             {
                 var selected = EventSystem.current.currentSelectedGameObject;
                 if (selected == null && lastSelected != null) Select(lastSelected);
+                // the pointer may rest on «CONTINUAR» without a save: the focus stays on a live action
+                else if (selected != null && selected.TryGetComponent(out Button b) && buttons.Contains(b) && !b.interactable)
+                    Select(lastSelected != null ? lastSelected : buttons[1].gameObject);
+                else if (selected != null) focused = selected;
+            }
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                bool on = row.Button.interactable && row.Button.gameObject == focused;
+                row.Focus = Mathf.MoveTowards(row.Focus, on ? 1f : 0f, dt * 7f);
+                Paint(row, row.Focus, row.Button.interactable, t);
             }
         }
 
         private void OnButtonSelected(GameObject button)
         {
+            if (button.TryGetComponent(out Button b) && !b.interactable) return;
             lastSelected = button;
-            var rt = button.GetComponent<RectTransform>();
-            marker.DOKill();
-            marker.DOAnchorPos(new Vector2(-250, rt.anchoredPosition.y), .18f).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
-            marker.DOPunchRotation(new Vector3(0, 0, 18f), .25f).SetUpdate(true).SetLink(gameObject);
         }
 
         private static void Select(GameObject go) => AbyssTheme.Select(go);
@@ -184,7 +371,8 @@ namespace InnerAbyss2D.UI
         {
             mainGroup.interactable = on;
             mainGroup.blocksRaycasts = on;
-            mainGroup.DOFade(on ? 1f : .25f, .2f).SetUpdate(true).SetLink(gameObject);
+            mainGroup.DOFade(on ? 1f : .12f, .2f).SetUpdate(true).SetLink(gameObject);
+            chrome.DOFade(on ? 1f : 0f, .2f).SetUpdate(true).SetLink(gameObject);
         }
 
         private void CloseOverlay()
