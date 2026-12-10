@@ -2826,7 +2826,7 @@
    "id": "act4.esc.b/04",
    "x0": 992.0,
    "x1": 995.5,
-   "y": 98.0,
+   "y": 96.2,
    "style": "act4/pad_a",
    "h": 0.06,
    "final": false,
@@ -8021,13 +8021,6 @@
     "_src": "act4e"
    },
    {
-    "x0": 982.0,
-    "x1": 996.0,
-    "top": 106.0,
-    "bottom": 105.2,
-    "_src": "act4e"
-   },
-   {
     "x0": 980.0,
     "x1": 1106.0,
     "top": 116.0,
@@ -9596,6 +9589,13 @@
     "_src": "act3d"
    },
    {
+    "x0": 491.6,
+    "x1": 494.4,
+    "top": 49.3,
+    "kind": "nodule",
+    "_src": "act3d"
+   },
+   {
     "x0": 521.4,
     "x1": 524.4,
     "top": 42.8,
@@ -10141,7 +10141,7 @@
    {
     "x0": 999.5,
     "x1": 1003.0,
-    "top": 94.0,
+    "top": 92.2,
     "kind": "nodule",
     "art": "act4/pad_d",
     "artTop": 0.06,
@@ -10150,10 +10150,28 @@
    {
     "x0": 984.0,
     "x1": 987.5,
-    "top": 102.0,
+    "top": 100.2,
     "kind": "nodule",
     "art": "act4/pad_e",
     "artTop": 0.06,
+    "_src": "act4e"
+   },
+   {
+    "x0": 989.0,
+    "x1": 992.0,
+    "top": 103.2,
+    "kind": "nodule",
+    "art": "act4/pad_b",
+    "artTop": 0.06,
+    "_src": "act4e"
+   },
+   {
+    "x0": 982.0,
+    "x1": 996.0,
+    "top": 106.0,
+    "kind": "nodule",
+    "art": "act4/plat_long",
+    "artTop": 0.12,
     "_src": "act4e"
    },
    {
@@ -23484,13 +23502,6 @@
   }
  ],
  "objectives": [
-  {
-   "id": "act1.obj.rise",
-   "text": "Explora las cavidades y asciende por el Pozo",
-   "x": -49.2,
-   "y": 8.6,
-   "doneFlag": "act1.reveal.heart"
-  },
   {
    "id": "act1.obj.fold",
    "text": "Sigue el pulso hacia el Pliegue del Encuentro",

@@ -594,9 +594,10 @@ namespace InnerAbyss2D.EditorTests
 
             // the reach of every mandatory step (Cero: double ≤ reach(1), triple ≤ reach(2))
             foreach (var (from, to) in new[] { (51.8f, 55.8f), (55.8f, 57.8f), (57.8f, 61.4f), (61.4f, 65.0f), (67.4f, 71.4f), (71.4f, 75.4f), (80.2f, 84.2f),
-                                               (84.2f, 88.2f), (94.0f, 98.0f), (98.0f, 102.0f), (102.0f, 106.0f) })
+                                               (84.2f, 88.2f), (88.2f, 92.2f), (92.2f, 96.2f), (96.2f, 100.2f), (100.2f, 103.2f), (103.2f, 106.0f) })
                 Assert.LessOrEqual(to - from, reach(1), $"ascent step {from}→{to} (double jump)");
-            foreach (var (from, to) in new[] { (75.4f, 80.2f), (88.2f, 94.0f), (61.0f, 67.0f), (40.0f, 46.0f) })
+            // (playtest 2026-12-10: the 88.2→94.0 triple-jump step of B was too hard to hit and is now +4 steps)
+            foreach (var (from, to) in new[] { (75.4f, 80.2f), (61.0f, 67.0f), (40.0f, 46.0f) })
             {
                 Assert.LessOrEqual(to - from, reach(2), $"triple-jump step {from}→{to}");
                 Assert.Greater(to - from, reach(1) - .3f, $"{from}→{to} asks for the triple jump");
@@ -1293,6 +1294,157 @@ namespace InnerAbyss2D.EditorTests
         }
 
         /// <summary>
+        /// Playtest 2026-12-10, Cero's route: the escape must start as soon as she walks into the first section (not only
+        /// deeper in the chamber). Cero walks in from C04 with a virtual gamepad; the first front wakes within a few metres.
+        /// </summary>
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Act4_CeroEscape_StartsWhenWalkingIn()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4cs_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadSanctuary(AfterChoiceCero);
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            var a = CollapseChase2D.Find("act4.esc.a");
+            Assert.NotNull(a);
+            Assert.AreEqual(CollapseChase2D.Phase.Dormant, a.Current);
+            var pad = InputSystem.AddDevice<Gamepad>();
+            float startedAt = float.NaN;
+            try
+            {
+                cero.TryWarpTo(new Vector2(921.0f, 53.9f));
+                yield return Wait(.5f);
+                for (float end = Time.realtimeSinceStartup + 12f; Time.realtimeSinceStartup < end && cero.transform.position.x < 980f;)
+                {
+                    if (a.Current != CollapseChase2D.Phase.Dormant) { startedAt = cero.transform.position.x; break; }
+                    InputSystem.QueueStateEvent(pad, new GamepadState { leftStick = new Vector2(director.IsLocked ? 0f : 1f, 0f) });
+                    yield return new WaitForFixedUpdate();
+                }
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            Debug.Log($"[QA] Cero escape A started at x {startedAt} (phase {a.Current}); she walked from 921 at {(Vector2)cero.transform.position}");
+            Capture("act4_cesc_start_walk");
+            Assert.IsFalse(float.IsNaN(startedAt), $"walking in wakes the escape (reached {(Vector2)cero.transform.position})");
+            Assert.Less(startedAt, 934f, "within a few metres of the entrance");
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>
+        /// Playtest 2026-12-10: «hay un error en la pelea final si controlamos a Cero». A minute of the real duel on Cero's
+        /// route (Kael attacks on his own; the player approaches, strikes with X, guards with LT and jumps), watching for any
+        /// error or exception in the log (they fail the test), the rival leaving the arena, and an early end.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act4_Duel_CeroRoute_PlayedForAMinute()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4dp_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceCero) { "act4.chase.green", "A4C_AnteroomSeen" };
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            yield return EnterDuel(cero, "act4_duel_probe_intro");
+            var duel = FinalDuel2D.Instance;
+            var rival = duel.Rival;
+            Assert.NotNull(rival);
+            var rh = rival.GetComponent<CombatHealth2D>();
+            var ph = cero.GetComponent<CombatHealth2D>();
+            var states = new System.Collections.Generic.Dictionary<string, int>();
+            int playerHits = 0, lastPlayerHp = ph.CurrentHealth, shots = 0;
+            float minRx = 9999f, maxRx = -9999f, minRy = 9999f;
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                float next = 0f, nextShot = Time.realtimeSinceStartup + 4f;
+                for (float end = Time.realtimeSinceStartup + 60f; Time.realtimeSinceStartup < end && rival.State != DuelState2D.Defeated;)
+                {
+                    string key = rival.State + (rival.Attack != DuelAttack2D.None ? ":" + rival.Attack : "");
+                    states[key] = states.TryGetValue(key, out int n) ? n + 1 : 1;
+                    Vector2 rp = rival.transform.position, cp = cero.transform.position;
+                    minRx = Mathf.Min(minRx, rp.x); maxRx = Mathf.Max(maxRx, rp.x); minRy = Mathf.Min(minRy, rp.y);
+                    if (ph.CurrentHealth < lastPlayerHp) playerHits++;
+                    if (ph.CurrentHealth <= 2) ph.RestoreFull(.3f);
+                    lastPlayerHp = ph.CurrentHealth;
+                    float dx = rp.x - cp.x;
+                    var st = new GamepadState { leftStick = new Vector2(Mathf.Abs(dx) > 1.6f ? Mathf.Sign(dx) : 0f, 0f) };
+                    if (rival.State == DuelState2D.Telegraph) st.leftTrigger = 1f;   // LT: guard
+                    else if (Mathf.Abs(dx) < 2.4f && Time.realtimeSinceStartup >= next) { st = st.WithButton(GamepadButton.West); next = Time.realtimeSinceStartup + .45f; }
+                    else if (Random.value < .01f) st = st.WithButton(GamepadButton.South);
+                    InputSystem.QueueStateEvent(pad, st);
+                    if (Time.realtimeSinceStartup >= nextShot && shots < 6) { nextShot += 8f; Capture($"act4_duel_probe_{shots++}"); }
+                    yield return new WaitForFixedUpdate();
+                }
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in states) sb.Append($" {kv.Key}={kv.Value}");
+            Debug.Log($"[QA] duel probe (Cero route): rival {rh.CurrentHealth}/{rh.MaximumHealth} state {rival.State} phase2={rival.IsPhaseTwo} clash={rival.FinalClashActive} " +
+                      $"x [{minRx:0.0}, {maxRx:0.0}] minY {minRy:0.0} (arena [{duel.MinX:0.0}, {duel.MaxX:0.0}] floor {duel.FloorY:0.0}) player hit {playerHits}× | states{sb}");
+            Capture("act4_duel_probe_end");
+            Assert.GreaterOrEqual(minRx, duel.MinX - 1f, "the rival stays in the arena (west)");
+            Assert.LessOrEqual(maxRx, duel.MaxX + 1f, "the rival stays in the arena (east)");
+            Assert.Greater(minRy, duel.FloorY - 2f, "the rival never falls through the floor");
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>
+        /// Playtest 2026-12-10, Cero's route: «no se puede subir arriba» in B · Ascenso vascular (stuck at y≈98: a +5.8 step
+        /// for a perfect triple jump, then a solid top slab right over the last pad). Cero climbs the whole shaft with a
+        /// virtual gamepad, ledge by ledge, up to the top ledge where section C begins.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act4_CeroEscape_ClimbsB_OnFoot()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4cb_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadSanctuary(AfterChoiceCero);
+            yield return Wait(.6f);
+            var cero = director.Cero;
+            Assert.AreSame(cero, director.Active);
+            var health = director.HealthOf(cero);
+            const string group = "act4.chase.green";
+            GameSession.SetFlag(group);              // the fronts stay asleep while she climbs (the climb itself is tested)
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                cero.TryWarpTo(new Vector2(988.0f, 51.9f));
+                yield return Wait(.4f);
+                var ledges = new[] { (985.5f, 55.8f), (992.0f, 57.8f), (999.0f, 61.4f), (994.0f, 65.0f), (987.0f, 67.4f), (990.75f, 71.4f),
+                                     (1000.5f, 75.4f), (995.5f, 80.2f), (987.0f, 84.2f), (993.0f, 88.2f), (1000.5f, 92.2f), (994.0f, 96.2f),
+                                     (986.5f, 100.2f), (990.0f, 103.2f), (989.0f, 106.0f) };
+                MovingPlatform2D membrane = null;
+                foreach (var m in Object.FindObjectsByType<MovingPlatform2D>()) if (m.Id == "act4.esc.b.membrane") membrane = m;
+                Assert.NotNull(membrane, "the moving membrane of B");
+                var membraneBox = membrane.GetComponent<Collider2D>();
+                foreach (var (x, top) in ledges)
+                {
+                    health.GrantInvulnerability(10f);
+                    bool ok = false;
+                    if (top == 71.4f)
+                    {
+                        // a player waits on the branch for the membrane to stop above it, jumps on, and rides it east
+                        yield return WaitFor(() => membraneBox.bounds.center.x < 988.5f && membrane.Velocity.sqrMagnitude < .01f, 15f);
+                        yield return Climb(cero, pad, new Vector2(membraneBox.bounds.center.x, top), 3f, r => ok = r);
+                        Debug.Log($"[QA] Cero B onto the moving membrane: {ok} at {(Vector2)cero.transform.position}");
+                        Assert.IsTrue(ok, $"B: onto the moving membrane (stuck at {(Vector2)cero.transform.position})");
+                        yield return WaitFor(() => membraneBox.bounds.center.x > 996f && membrane.Velocity.sqrMagnitude < .01f, 15f);
+                        Assert.Greater(cero.transform.position.y, 71f, "riding the membrane east");
+                        continue;
+                    }
+                    yield return Climb(cero, pad, new Vector2(x, top), 8f, r => ok = r);
+                    Debug.Log($"[QA] Cero B climb to ({x}, {top}): {ok} at {(Vector2)cero.transform.position}");
+                    if (top == 96.2f || top == 106.0f) Capture($"act4_cesc_walk_b_{top:0}");
+                    Assert.IsTrue(ok, $"B: the ledge at y {top} is reachable on foot (stuck at {(Vector2)cero.transform.position})");
+                }
+                Capture("act4_cesc_walk_b_top");
+            }
+            finally { InputSystem.RemoveDevice(pad); }
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>
         /// Plays toward <paramref name="target"/> (x, floor top) with a virtual gamepad, like a player: the stick toward it,
         /// A held through the rise when the ledge is near, released at the apex and pressed again for the air jump while still below it.
         /// Done when he stands on it.
@@ -1358,7 +1510,8 @@ namespace InnerAbyss2D.EditorTests
 
             // IV-C07 / F01: the friend in front of me
             yield return EnterDuel(cero, "act4_b01_cero_intro");
-            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 4, "IV-C07 · close-ups of Kael (agotamiento, the memory, pérdida de control, dolor)");
+            // the painted faces and illustrated close-ups were removed at the user's request (2026-12-10, another art style)
+            Assert.AreEqual(0, Ui.Cinema.CloseUpsShown, "IV-C07 plays without the painted faces of Kael");
             Assert.IsFalse(Ui.Cinema.Letterboxed, "the bars leave when the fight begins");
             var duel = FinalDuel2D.Instance;
             var rival = duel.Rival;
@@ -1480,7 +1633,8 @@ namespace InnerAbyss2D.EditorTests
 
             // IV-K07: the threat has a face
             yield return EnterDuel(kael, "act4_b01_kael_intro");
-            Assert.GreaterOrEqual(Ui.Cinema.CloseUpsShown, 6, "IV-K07 as a scene: the arena, Kael, Cero, the faces, the sword he fights, the mandate");
+            // the painted faces and illustrated close-ups were removed at the user's request (2026-12-10, another art style)
+            Assert.AreEqual(0, Ui.Cinema.CloseUpsShown, "IV-K07 plays without the painted faces and illustrated shots");
             Assert.GreaterOrEqual(kael.GetComponent<KaelInjection2D>().Seizures, 2, "the injection takes his arm before the duel");
             Assert.IsFalse(kael.GetComponent<KaelInjection2D>().Seized, "and he plays with full control");
             var duel = FinalDuel2D.Instance;

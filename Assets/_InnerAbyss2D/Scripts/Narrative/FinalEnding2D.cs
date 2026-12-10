@@ -209,7 +209,8 @@ namespace InnerAbyss2D.Gameplay
         private const string Plates = "Cinematics/LaCreacion/";
         private static Sprite Plate(string name) => CinematicScript2D.Illustration(Plates + name);
         private static Sprite Pose(string name) => CinematicScript2D.Illustration("Cinematics/Kael/" + name);
-        private static Sprite Face(string mood) => CinematicScript2D.KaelExpression(mood);
+        // the painted expression sheet of Kael is of another style (removed 2026-12-10): no face where no ink keyframe crop exists
+        private static Sprite Face(string mood) => null;
         private AbyssCinemaOverlay cinema;
 
         private IEnumerator SayMood(params (string speaker, string text, string mood)[] lines)

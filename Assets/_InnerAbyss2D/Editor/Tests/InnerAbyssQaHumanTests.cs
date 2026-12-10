@@ -510,6 +510,34 @@ namespace InnerAbyss2D.Tests
             yield return new ExitPlayMode();
         }
 
+        // ================================================================== D. the arrow at the very start (playtest 2026-12-10)
+        /// <summary>
+        /// «Al inicio la flecha solo se va hacia arriba»: the first objective was the optional climb of the Pozo de Ascenso
+        /// (GDD P2: an optional secret), so the arrow pointed straight up from the capsule. The first step is now the way to
+        /// the Pliegue del Encuentro, through the Cueva Inferior to the east.
+        /// </summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Qa_StartArrow_PointsAlongTheCaveToTheMeeting()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaS_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay();
+            var director = GameplayDirector2D.Instance;
+            yield return WaitFor(() => !director.IsLocked, 20f);
+            var objective = StoryObjectives2D.Current(director.Layout);
+            Assert.NotNull(objective, "a new game has an objective");
+            Vector2 at = BodyPos(director.Cero);
+            Vector2 wp = StoryObjectives2D.Waypoint(director.Layout, at, objective);
+            Vector2 dir = wp - at;
+            Log($"S start at {at}: objective {objective.id} '{objective.text}', waypoint {wp} (dir {dir.normalized})");
+            yield return Wait(1.5f);
+            yield return Capture("qa_flecha_inicio");
+            Assert.AreEqual("act1.obj.fold", objective.id, "the first step is the way to the meeting, not the optional Pozo");
+            Assert.Greater(dir.x, 0f, "the arrow points east, toward the Cueva Inferior");
+            Assert.Less(dir.y, Mathf.Abs(dir.x), "and not straight up");
+            yield return new ExitPlayMode();
+        }
+
         // ================================================================== onboarding: who Kael is (lines approved 2026-12-10)
         /// <summary>
         /// The meeting scene (P3–P5) plays every line in order, and the three lines approved by the user on 2026-12-10 —
@@ -743,7 +771,8 @@ namespace InnerAbyss2D.Tests
         /// surface, then towards <paramref name="tx"/>; air jumps (double / triple) only once the rise is spent. Succeeds
         /// when the body stands on the surface at <paramref name="top"/> near tx. Returns through <paramref name="result"/>.
         /// </summary>
-        private static IEnumerator Hop(Gamepad pad, CharacterMotor2D m, float approachX, float tx, float top, bool[] result, float timeout = 5f, float sag = .4f)
+        private static IEnumerator Hop(Gamepad pad, CharacterMotor2D m, float approachX, float tx, float top, bool[] result, float timeout = 5f, float sag = .4f,
+                                       int maxPresses = 3)
         {
             result[0] = false;
             float end = Time.realtimeSinceStartup + timeout;
@@ -767,7 +796,7 @@ namespace InnerAbyss2D.Tests
                 float stick = Mathf.Abs(dx) > .15f ? Mathf.Clamp(dx * 1.5f, -1f, 1f) : 0f;
                 bool wantJump;
                 if (grounded) wantJump = !left || p.y < top - sag;   // first jump, or landed short: jump again
-                else wantJump = m.Velocity.y < .6f && p.y < top + .4f && presses < 3;
+                else wantJump = m.Velocity.y < .6f && p.y < top + .4f && presses < maxPresses;
                 if (pressed)
                 {
                     // held like a player for the full height (releasing early cuts the jump), released at the top
@@ -841,19 +870,16 @@ namespace InnerAbyss2D.Tests
                     yield return Wait(.25f);
                 }
                 yield return Capture("qa_act3_2_below_ledge");
-                // the last step, as a player tries it first: straight up from the nodule under the ledge
-                yield return Hop(pad, cero, 488.6f, 487.6f, 52.6f, ok, 4f);
-                Log($"C straight up to the seal ledge: ok={ok[0]} at {BodyPos(cero)}");
-                bool straight = ok[0];
-                if (!straight)
-                {
-                    // back on the nodule, then around the ledge's open edge
-                    yield return Hop(pad, cero, 488.6f, 488.6f, 46.0f, ok);
-                    yield return Hop(pad, cero, 491.0f, 487.6f, 52.6f, ok, 5f);
-                    Log($"C around the edge to the seal ledge: ok={ok[0]} at {BodyPos(cero)}");
-                }
+                // playtest 2026-12-10: the one 6.6 u climb needed three perfectly held jumps and players fell short. A step at
+                // 49.3 halves it: each climb now takes at most a jump and one air jump (the bot is limited to two presses)
+                yield return Hop(pad, cero, 490.6f, 493.0f, 49.3f, ok, 5f, .4f, 2);
+                Log($"C hop to the step 49.3 (two presses at most): ok={ok[0]} at {BodyPos(cero)}");
+                Assert.IsTrue(ok[0], "the step halfway up is reached with a double jump | at " + BodyPos(cero));
+                yield return Wait(.25f);
+                yield return Hop(pad, cero, 491.2f, 487.6f, 52.6f, ok, 5f, .4f, 2);
+                Log($"C hop from the step to the seal ledge (two presses at most): ok={ok[0]} at {BodyPos(cero)}");
                 yield return Capture("qa_act3_3_seal_ledge");
-                Assert.IsTrue(straight, "the high seal is reached with a triple jump from the platform below it | at " + BodyPos(cero));
+                Assert.IsTrue(ok[0], "the high seal's ledge is reached from the step with a double jump | at " + BodyPos(cero));
                 yield return Wait(.6f);
                 Assert.IsTrue(cero.IsGrounded && BodyPos(cero).y > 52.2f, "standing on the seal's ledge | at " + BodyPos(cero));
 

@@ -109,6 +109,9 @@ for x0, x1, top, kind in ((497.0, 500.0, 13.8, 'nodule'), (493.0, 496.0, 15.8, '
                           (496.0, 499.0, 33.8, 'membrane'), (499.4, 502.4, 35.8, 'nodule'), (498.0, 501.0, 41.8, 'nodule'),
                           (493.0, 496.0, 43.8, 'membrane'), (487.0, 490.0, 46.0, 'nodule')):
     P(x0, x1, top, kind)
+# a step halfway up to the seal ledge (playtest 2026-12-10: the single 6.6 u climb from 46.0 needed three perfectly held
+# jumps; players fell short). Two short climbs now: 46.0 -> 49.3 -> 52.6. The triple jump is already needed to get here.
+P(491.6, 494.4, 49.3, 'nodule')
 G = g['gates'].append
 G(t({'id': 'act3.seal.anchor', 'kind': 'anchor', 'x': 492.6, 'y': F18, 'h': 1.2, 'w': 0.8}))
 G(t({'id': 'act3.seal.fragile', 'kind': 'fragile', 'x': 483.2, 'y': 31.8, 'h': 2.0, 'w': 1.0}))

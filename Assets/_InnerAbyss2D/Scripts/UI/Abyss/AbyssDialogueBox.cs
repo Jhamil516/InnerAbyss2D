@@ -66,7 +66,8 @@ namespace InnerAbyss2D.UI
             bool cero = who.StartsWith("Cero", StringComparison.OrdinalIgnoreCase);
             // protagonists use their UI portraits; NPCs a head-and-shoulders cut of their illustrated art
             // (Resources/Npcs/<Name>/portrait.png). A speaker without a portrait shows no empty frame.
-            Sprite face = kael ? (MoodPortrait("Kael", line.mood) ?? AbyssTheme.Sprite("portrait_kael")) : cero ? AbyssTheme.Sprite("portrait_cero") : NpcFace(who, npcMood);
+            // Kael keeps his usual portrait: the painted expression sheet is of another style (removed 2026-12-10)
+            Sprite face = kael ? AbyssTheme.Sprite("portrait_kael") : cero ? AbyssTheme.Sprite("portrait_cero") : NpcFace(who, npcMood);
             portrait.gameObject.SetActive(face != null);
             frame.gameObject.SetActive(face != null);
             if (face != null)

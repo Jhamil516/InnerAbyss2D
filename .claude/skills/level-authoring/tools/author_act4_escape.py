@@ -157,10 +157,13 @@ S(1000.5, 1004.0, 80.2, 79.4)
 cp('act4.cp.esc_b_mid', 989.0, 80.2)
 crumble('act4.esc.b', 3, 985.0, 988.5, 84.2, 'pad_c')
 P(992.0, 996.0, 88.2, 'pad_b')
-P(999.5, 1003.0, 94.0, 'pad_d')                  # +5.8: only the triple jump
-crumble('act4.esc.b', 4, 992.0, 995.5, 98.0, 'pad_a')
-P(984.0, 987.5, 102.0, 'pad_e')
-S(982.0, 996.0, 106.0, 105.2)                    # the top ledge
+# playtest 2026-12-10 («no se puede subir arriba»): the +5.8 step needed a perfect triple jump and the top ledge was a solid
+# slab right over the last pad (every jump hit it from below). Now +4 steps and a one-way top ledge.
+P(999.5, 1003.0, 92.2, 'pad_d')                  # +4
+crumble('act4.esc.b', 4, 992.0, 995.5, 96.2, 'pad_a')
+P(984.0, 987.5, 100.2, 'pad_e')
+P(989.0, 992.0, 103.2, 'pad_b')                  # +3, under the top ledge
+P(982.0, 996.0, 106.0, 'plat_long', art_top=.12)  # the top ledge (one-way: it is reached from below)
 
 # ================================================================== C · Descenso de las membranas (→ bridge, ↓ conduit)
 S(980.0, 1106.0, 116.0, 114.0)                   # the vault over the bridge

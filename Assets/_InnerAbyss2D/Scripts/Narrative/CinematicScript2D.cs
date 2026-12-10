@@ -72,15 +72,10 @@ namespace InnerAbyss2D.Gameplay
             if (director == null || lines == null) yield break;
             cinema?.Letterbox(true, SkipHint);
             var segment = new List<DialogueLine2D>();
-            System.Action<DialogueLine2D> onLine = line =>
-            {
-                if (cinema == null || line == null || string.IsNullOrEmpty(line.mood)) return;
-                if (line.speaker != null && line.speaker.StartsWith("Kael"))
-                {
-                    var face = KaelExpression(line.mood);
-                    if (face != null) cinema.CloseUp(face, AbyssCinemaOverlay.Side.Right, 760f, false, 5f);
-                }
-            };
+            // 2026-12-10 (the user, after playing both routes): the painted faces and illustrated close-ups of the Act IV
+            // scenes are of another style and are removed — Kael's expression sheet on his lines, #closeup and #shot.
+            // The scenes keep their letterbox, pauses, camera, injection seizures and dialogue.
+            System.Action<DialogueLine2D> onLine = null;
             if (ui != null) ui.Dialogue.LineShown += onLine;
             try
             {
@@ -108,16 +103,12 @@ namespace InnerAbyss2D.Gameplay
                             float.TryParse(l.text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float sec);
                             yield return Wait(Mathf.Max(.2f, sec) / Mathf.Max(.1f, speed));
                             break;
-                        case "#closeup":
-                            var art = l.text != null && l.text.StartsWith("expr:") ? KaelExpression(l.text.Substring(5)) : Illustration(l.text);
-                            var side = l.mood == "left" ? AbyssCinemaOverlay.Side.Left : l.mood == "right" ? AbyssCinemaOverlay.Side.Right : AbyssCinemaOverlay.Side.Center;
-                            cinema?.CloseUp(art, side, l.mood == "memory" ? 620f : 760f, l.mood == "memory", 6f);
+                        case "#closeup":   // removed with the painted faces (2026-12-10)
                             break;
                         case "#clear":
                             cinema?.Clear();
                             break;
-                        case "#shot":
-                            cinema?.CloseUp(Illustration(l.text), AbyssCinemaOverlay.Side.Center, 1120f, false, 7f);
+                        case "#shot":      // removed with the painted faces (2026-12-10)
                             break;
                         case "#seize":
                             if (director.Kael != null)

@@ -209,6 +209,8 @@ namespace InnerAbyss2D.Gameplay
         /// <summary>A brief close-up of Kael (his expression) over the fight; it never stops the game.</summary>
         public void CutIn(string mood, float seconds = 1.4f)
         {
+            // 2026-12-10: the painted faces of Kael are of another style and were removed at the user's request
+            if (!PaintedFaces) return;
             var face = CinematicScript2D.KaelExpression(mood);
             var cinema = FindAnyObjectByType<InnerAbyss2D.UI.AbyssUiRoot>()?.Cinema;
             if (face == null || cinema == null) return;
@@ -218,6 +220,9 @@ namespace InnerAbyss2D.Gameplay
         }
 
         public int CutIns { get; private set; }
+
+        /// <summary>Kael's painted expression sheet over the fight (off since 2026-12-10: another art style).</summary>
+        public static bool PaintedFaces => false;
 
         private IEnumerator CutInRoutine(InnerAbyss2D.UI.AbyssCinemaOverlay cinema, Sprite face, float seconds, bool left)
         {
