@@ -282,3 +282,27 @@ Petición del usuario: «revisa las huidas y la pelea, sobre todo en la pelea co
 ### Commit
 
 `9f5eaee`. Etiqueta de recuperación `recovery/pre-duel-health-fix`. Sin push.
+
+
+## Adenda 2026-12-10 — Encuentro de Cero y Kael (líneas aprobadas por el usuario)
+
+El usuario aprobó el 10/12 la propuesta de la revisión del inicio (§9): explicar quién es Kael y por qué entrega la espada.
+
+- **Cambios en `act1.dialogue.awakening`:**
+  - Después de «Yo soy Kael. Entonces será mejor que no sigas solo.» se añaden tres líneas:
+    - **Kael:** «Defiendo este organismo. Recorro sus conductos para que nada lo dañe.»
+    - **Cero:** «¿Y si yo fuera una de esas cosas?»
+    - **Kael:** «Te juzgaré por lo que hagas, no por lo que seas.»
+  - «Y porque confío en lo que acabas de hacer» pasa a ser «Porque quizá la necesites. Es la hermana de la mía: juntas se protegen.»
+- **Escena:** `SisterSwordCeremony2D` reparte las líneas por bloques. Las nuevas se dicen de pie, después de que Cero se levante y antes de sacar la espada.
+- **Prueba:** `Qa_Meeting_KaelSaysWhoHeIsBeforeTheSword`. Avanza cada línea con el botón A del mando virtual y comprueba:
+  - las 12 líneas en su orden;
+  - que Cero solo tiene la espada a partir de «No quiero fallarte».
+  - Capturas `qa_encuentro_06/07/08/10`.
+- **Otros tests que siguen pasando:** `Act1_SmokeSuite`, `Capture_SisterSwordCeremony` y los 18 de `InnerAbyssCoreTests`.
+- **GDD:** el GDD v4.0 es un archivo del usuario sin versionar y no se ha tocado; conviene copiar allí estas líneas en las escenas P4–P5.
+- **Build:** `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_encuentro\InnerAbyss2D.exe`, generada desde `0102263`.
+  - Resultado: Success; sigue abierta a los 30 s sin errores en el log.
+  - Partidas reales intactas (MD5).
+  - Es la build a usar. Se conservan las anteriores.
+- **Commit:** `0102263`. Etiqueta de recuperación `recovery/pre-meeting-lines`.
