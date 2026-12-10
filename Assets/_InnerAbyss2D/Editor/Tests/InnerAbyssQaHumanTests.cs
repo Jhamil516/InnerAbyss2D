@@ -510,6 +510,84 @@ namespace InnerAbyss2D.Tests
             yield return new ExitPlayMode();
         }
 
+        // ================================================================== onboarding: who Kael is (lines approved 2026-12-10)
+        /// <summary>
+        /// The meeting scene (P3–P5) plays every line in order, and the three lines approved by the user on 2026-12-10 —
+        /// who Kael is, Cero's doubt, Kael judging by actions — are spoken standing, before the sister sword changes hands.
+        /// </summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Qa_Meeting_KaelSaysWhoHeIsBeforeTheSword()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaM_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay();
+            var director = GameplayDirector2D.Instance;
+            var shown = new System.Collections.Generic.List<string>();
+            var armedAt = new System.Collections.Generic.List<bool>();
+            System.Action<DialogueLine2D> onLine = l => { shown.Add(l.speaker + ": " + l.text); armedAt.Add(GameSession.CeroHasSisterSword); };
+            yield return WaitFor(() => Ui != null && Ui.Dialogue != null, 5f);
+            Ui.Dialogue.LineShown += onLine;
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                // the solo awakening monologue first
+                for (float end = Time.realtimeSinceStartup + 20f; Time.realtimeSinceStartup < end && Ui.Dialogue.IsOpen;)
+                {
+                    yield return Wait(.2f);
+                    if (Ui.Dialogue.IsOpen) Ui.Dialogue.Skip();
+                }
+                shown.Clear(); armedAt.Clear();
+                director.Cero.TryWarpTo(new Vector2(-3.6f, -3.0f));
+                yield return WaitFor(() => SisterSwordCeremony2D.IsRunning, 8f);
+                Assert.IsTrue(SisterSwordCeremony2D.IsRunning, "the meeting begins");
+                int captured = 0;
+                for (float end = Time.realtimeSinceStartup + 90f; Time.realtimeSinceStartup < end && SisterSwordCeremony2D.IsRunning;)
+                {
+                    if (Ui.Dialogue.IsOpen)
+                    {
+                        // each line is read to the end (the typing lasts at most 2.5 s), then A advances it, as a player does
+                        // (a plain wait: the Wait helper of this class skips open dialogues)
+                        for (float read = Time.realtimeSinceStartup + 2.7f; Time.realtimeSinceStartup < read;) yield return null;
+                        string last = shown.Count > 0 ? shown[shown.Count - 1] : string.Empty;
+                        if (captured < shown.Count && (last.Contains("Defiendo") || last.Contains("una de esas cosas") || last.Contains("Te juzgaré") || last.Contains("hermana de la mía")))
+                        {
+                            captured = shown.Count;
+                            yield return Capture("qa_encuentro_" + shown.Count.ToString("00"));
+                        }
+                        if (Ui.Dialogue.IsOpen) yield return Press(pad, GamepadButton.South);
+                    }
+                    yield return null;
+                }
+            }
+            finally
+            {
+                if (Ui != null && Ui.Dialogue != null) Ui.Dialogue.LineShown -= onLine;
+                InputSystem.RemoveDevice(pad);
+            }
+            for (int i = 0; i < shown.Count; i++) Log($"M line {i}: {shown[i]} (armed {armedAt[i]})");
+            var expected = new[]
+            {
+                "Cero: ¿Quién eres?",
+                "Kael: Primero dime tú qué haces aquí.",
+                "Kael: Tranquilo. Ya pasó.",
+                "Cero: No sé cómo llegué aquí. Creo que me llamo Cero… no recuerdo nada más.",
+                "Kael: Yo soy Kael. Entonces será mejor que no sigas solo.",
+                "Kael: Defiendo este organismo. Recorro sus conductos para que nada lo dañe.",
+                "Cero: ¿Y si yo fuera una de esas cosas?",
+                "Kael: Te juzgaré por lo que hagas, no por lo que seas.",
+                "Cero: ¿Por qué me la das?",
+                "Kael: Porque quizá la necesites. Es la hermana de la mía: juntas se protegen.",
+                "Cero: No quiero fallarte.",
+                "Kael: Entonces aprende a usarla. Yo estaré aquí."
+            };
+            Assert.AreEqual(expected.Length, shown.Count, "every line of the meeting is shown once | " + string.Join(" / ", shown));
+            for (int i = 0; i < expected.Length; i++) Assert.AreEqual(expected[i], shown[i], "line " + i);
+            for (int i = 0; i <= 9; i++) Assert.IsFalse(armedAt[i], "who Kael is, and why the sword, come before the hand-over | line " + i);
+            Assert.IsTrue(armedAt[10], "«No quiero fallarte» is said with the sword in hand");
+            Assert.IsTrue(GameSession.CeroHasSisterSword, "Cero is armed at the end");
+            yield return new ExitPlayMode();
+        }
+
         // ================================================================== E/F. Tab and the incapacitation rule
         [UnityTest, Timeout(300000)]
         public IEnumerator Qa_Switch_FeedbackAndKneelingOnlyInBossFights()

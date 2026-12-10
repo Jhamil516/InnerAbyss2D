@@ -122,14 +122,16 @@ namespace InnerAbyss2D.Gameplay
             kaelAnim?.Release(.35f);
             yield return new WaitForSeconds(.25f);
             ceroAnim?.Release(.3f);
-            yield return Say(director, Slice(3, 2));
+            // standing: who Cero is, who Kael is, and the question Kael answers with the sword (lines 3–7; three of them
+            // were added after the human playtest of 2026-12-09 so the player learns who Kael is and why he helps)
+            yield return Say(director, Slice(3, 5));
 
             // 3. Kael draws the second sister sword with his free hand.
             var handoff = CreateHandoffSword(kaelRig);
             kaelAnim?.Hold("offer_sword", .35f);
             if (handoff != null) WorldArt2D.Flash("ring_green", handoff.position, new Color(.55f, 1f, .7f, .8f), 1.2f, .35f);
             if (handoff != null) { Sfx2D.PlayAt("sword.draw", handoff.position); Fx2D.Play("fx_glow", handoff.position, .9f, new Color(.6f, 1f, .75f, 1f), order: 62); }
-            yield return Say(director, Slice(5, 2));
+            yield return Say(director, Slice(8, 2));
 
             // 4. Cero reaches out; the sword travels from Kael's palm into Cero's grip.
             ceroAnim?.Hold("receive_sword", .12f);
@@ -156,7 +158,7 @@ namespace InnerAbyss2D.Gameplay
             ceroAnim?.Release(.25f);
 
             // 5. With the sword in hand (the controls go to the HUD, not into their mouths).
-            yield return Say(director, Slice(7, 8));
+            yield return Say(director, Slice(10, 8));
             GameSession.SetFlag(HandoffFlag);
             GameSession.SetFlag(MeetingFlag);
             if (cam != null) cam.FocusPoint = null;
