@@ -229,3 +229,56 @@ Carpeta `09_docs/review_captures/qa_humano_2026-12-09/`. Imágenes reales de la 
 | (este) | Documentación: este informe, la bitácora `PROGRESO_DESARROLLO.md`, las 38 capturas y el test `Bugfix` adaptado a la regla F |
 
 Recuperación: etiqueta `recovery/pre-qa-humano`. Sin push.
+
+---
+
+## Adenda 2026-12-10 — Duelo final y huidas (Acto IV)
+
+Petición del usuario: «revisa las huidas y la pelea, sobre todo en la pelea con dos golpes te mostraba el final en cualquier ruta».
+
+### Duelo: el final aparecía tras dos golpes (reproducido y corregido)
+
+- **Causa:** en el duelo de B01 el rival es el cuerpo del otro protagonista, con 48 de vida de jefe. `GameplayDirector2D.OnResourcesChanged` devolvía a los dos protagonistas la vida máxima de personaje cada vez que cambiaban los recursos. Eso ocurre con cada golpe de espada que acierta (carga energía) y al gastar energía en un poder.
+  - El rival bajaba a 3–5 de vida.
+  - El umbral del choque final es 4, así que el segundo golpe (o ninguno) lo disparaba y el golpe siguiente mostraba el final.
+  - Pasaba en las dos rutas.
+  - Muy probablemente era también la causa real del «duelo que acaba en pocos golpes» del 01/12, cuando solo se subió la vida de 28 a 48.
+- **Arreglo:**
+  - `OnResourcesChanged` ya no toca un cuerpo que no esté en el equipo de los protagonistas (la misma regla que ya usaba el guardado de vida).
+  - `CompanionGrit2D` tampoco actúa sobre el rival.
+- **Pruebas nuevas:** `Act4_Duel_RealSwordHitsKeepTheRivalsHealth_CeroRoute` y `_KaelRoute`. El jugador golpea con la espada real (botón X del mando virtual) partiendo con la energía vacía.
+  - **Con el código anterior fallan:** el rival queda en **3/3** y en el choque final sin haber recibido un golpe.
+  - **Con el arreglo pasan:** tras 5 golpes reales el rival tiene 38/48 (ruta de Cero) y 33/48 (ruta de Kael), sin choque final ni final.
+  - Los tests anteriores del duelo no lo veían porque aplicaban el daño directamente, sin pasar por la energía.
+
+### Huidas: objetivo equivocado en la ruta de Cero (reproducido y corregido)
+
+- **Causa:** el objetivo de la huida de Cero estaba en la lista **después** del del duelo.
+  - Durante la huida, el HUD mostraba «La Cámara de las Espadas Hermanas» en vez de «Escapa del derrumbe hasta la Antesala de la Espada».
+  - Al llegar al duelo mostraba «Encuentra la muestra biológica», un texto del primer prototipo.
+- **Arreglo:**
+  - El objetivo de la huida va antes que el del duelo (JSON del nivel y `author_act4_escape.py`).
+  - Un nivel con objetivos de historia ya no recurre a los objetivos del prototipo: si no hay objetivo, la línea queda vacía.
+- **Prueba:** los tests nuevos comprueban que el objetivo del duelo es el correcto en las dos rutas. Las capturas `antes_qa_huida_cero_objetivo` y `qa_huida_cero_objetivo_corregido` muestran el cambio.
+- **Ruta de Kael:** su objetivo ya estaba bien.
+
+### Revisión de las huidas
+
+- **Clase completa del Acto IV: 15 de 15** (antes del arreglo del objetivo). Después, 11 de 11 tests afectados por los objetivos y la guía. Cubre:
+  - las dos huidas por secciones;
+  - la subida a pie de Kael por B y F1 con mando virtual;
+  - el duelo en ambas rutas;
+  - los finales, la inyección y la elección.
+- **Lógica revisada:** el frente avanza a velocidad fija y al doble si el jugador se aleja más de 13 u. Al tocarlo quitas 1 de vida y vuelves al último pulso firme; al morir solo se repite la sección y la energía se restaura. No hay un fallo del mismo tipo.
+- **Límite:** la huida de Cero a pie no la recorre ningún bot. Su test se teletransporta a cada disparador, así que solo está comprobada su geometría. Si encontraste un punto concreto en una huida (un salto, un tramo demasiado rápido), dime dónde y lo reproduzco.
+
+### Build
+
+- **Ruta:** `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_duelo\InnerAbyss2D.exe`, generada desde `9f5eaee`. Es la build a usar.
+- **Resultado:** Success. Lanzada en ventana, sigue abierta a los 30 s sin excepciones en el log.
+- **Partidas reales:** las sumas MD5 de `Saves` son idénticas antes y después.
+- **Builds anteriores:** se conservan `Entrega_2026-12-09_qa` y `Entrega_2026-12-09_guia`.
+
+### Commit
+
+`9f5eaee`. Etiqueta de recuperación `recovery/pre-duel-health-fix`. Sin push.

@@ -2,7 +2,7 @@
 
 **Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
 
-**Última actualización:** 2026-12-10 (correcciones de la prueba humana: commits `6137dc5`, `088aa69` y el de documentación)
+**Última actualización:** 2026-12-10 (correcciones de la prueba humana `6137dc5`, `088aa69`, `05a1360`; duelo `9f5eaee`)
 **Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
 **Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
 **Entrega:** prevista el 3 de diciembre de 2026; desde entonces se sigue puliendo (rigs, IA, menú y guía). Build vigente en la tabla de abajo.
@@ -23,7 +23,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | IA | ✅ mejorada · 🧪 | Enemigos comunes (vista, memoria, esporas), los cuatro jefes (con métricas de combates por bot) y el compañero Cero/Kael (reagrupación segura, energía propia, arrodillarse, estilos) (08–09/12). Abierto: el Guardián aún repite demasiado un ataque. |
 | Menú y ayuda | ✅ implementado · 🧪 | Menú principal «Ante la cavidad» (maqueta 05 de Codex). Flecha guía corregida para toda la historia, flecha cian hacia las marcas del mapa, «GUÍA» en la pausa (10 temas) y 9 consejos de primera vez (09/12). Falta probar con teclado y mando físicos. |
 | Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Desde el 30/11 el menú usa «Cryptic Sorrow» (reutilizada). Falta la escucha humana de la mezcla. |
-| Build Windows | ✅ build vigente (2026-12-10) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-09_qa\InnerAbyss2D.exe` (fuera del repo), desde `088aa69`: Success, arranca 30 s sin errores. Se conserva la anterior, `Entrega_2026-12-09_guia`, como recuperación. No incluir `InnerAbyss2D_BurstDebugInformation_DoNotShip` al repartir. Falta jugarla en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
+| Build Windows | ✅ build vigente (2026-12-10) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_duelo\InnerAbyss2D.exe` (fuera del repo), desde `9f5eaee` (duelo corregido): Success, arranca 30 s sin errores. Se conservan las anteriores, `Entrega_2026-12-09_qa` y `Entrega_2026-12-09_guia`, como recuperación. No incluir `InnerAbyss2D_BurstDebugInformation_DoNotShip` al repartir. Falta jugarla en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
 | Tests automáticos | ✅ 129/133 · ⚠️ | Regresión amplia del 09–10/12 (todo salvo las métricas de IA): falla Sincronía (fallo previo); `Bugfix` adaptado a la regla del compañero y dos tests de rigs por tiempo de fotograma pasan al repetirlos. 7 tests QA nuevos. El test del mapa falla si se ejecuta sin gráficos. |
 | Pendiente general | 🧪 | Partida humana completa con teclado y mando; escucha de la mezcla de sonido; duración de los actos. Arte provisional: fondos en alta resolución y la pareja del menú (arte conceptual en una capa). |
 
@@ -970,3 +970,12 @@ Informe completo: `09_docs/INFORME_QA_HUMANO_CORRECCIONES_2026-12-09.md`. Captur
 - **Build:** `Entrega_2026-12-09_qa` (Success; arranca 30 s sin errores; partidas reales intactas por MD5). Se conserva `Entrega_2026-12-09_guia`.
 - **Commits:** `6137dc5` (A–C), `088aa69` (D–G) y el de documentación y capturas. Tag `recovery/pre-qa-humano`.
 - **Pendiente:** partida humana con estas correcciones; caso concreto de la flecha si se repite; dos o tres líneas del encuentro entre Cero y Kael (cambio de diálogo, necesita aprobación).
+
+### 2026-12-10 — Duelo final: el final aparecía tras dos golpes (corregido); objetivo de la huida de Cero
+
+- **Duelo (reproducido):** cada cambio de recursos (un golpe que carga energía, un poder) devolvía al rival, que es el cuerpo del otro protagonista, la vida máxima de personaje. Pasaba de 48 a 3–5 y el choque final llegaba al segundo golpe, en las dos rutas. `OnResourcesChanged` ya no toca cuerpos fuera del equipo protagonista.
+- **Huida de Cero:** el objetivo de la huida estaba después del del duelo. El HUD mostraba el duelo durante la huida y «Encuentra la muestra biológica» (prototipo) en el duelo. Ahora el orden es el correcto y ya no se recurre a los objetivos del prototipo.
+- **Pruebas:** `Act4_Duel_RealSwordHitsKeepTheRivalsHealth_{Cero,Kael}Route`, con espada real y mando virtual. Con el código anterior el rival queda en 3/3; con el arreglo, en 38/48 y 33/48 tras 5 golpes. Clase del Acto IV 15/15 y tests de objetivos y guía 11/11.
+- **Build:** `Entrega_2026-12-10_duelo` (Success; arranca 30 s sin errores; partidas reales intactas por MD5).
+- **Commit:** `9f5eaee`, etiqueta `recovery/pre-duel-health-fix`.
+- **Pendiente:** recorrer la huida de Cero a pie con un bot o en persona; ahora solo está comprobada su geometría.
