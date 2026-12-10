@@ -165,7 +165,10 @@ namespace InnerAbyss2D.EditorTests
             cero.TryWarpTo(new Vector2(100f, -3.1f));
             kael.TryWarpTo(new Vector2(98.8f, -3.1f));
             yield return Wait(.6f);
-            // downed companion: no switching to its body, even after a dialogue lock re-allows switching
+            // downed companion: no switching to its body, even after a dialogue lock re-allows switching.
+            // Since the 2026-12-09 QA pass a companion can only be incapacitated in a boss fight (CompanionGrit2D);
+            // outside one a lethal blow leaves it at 1 HP, so this step stands in for a boss fight.
+            CompanionGrit2D.TreatAsBossFight = true;
             kaelHealth.ClearInvulnerability();
             kaelHealth.ApplyDamage(99, CombatTeam2D.Hostile);
             yield return Wait(.2f);
@@ -176,6 +179,7 @@ namespace InnerAbyss2D.EditorTests
             Assert.IsFalse(switcher.TrySwitchCharacter(), "control is never handed to a downed body");
             Assert.AreSame(cero, switcher.ActiveCharacter);
             kaelHealth.Revive(2, 0f);
+            CompanionGrit2D.TreatAsBossFight = false;
             yield return Wait(.2f);
             Assert.IsFalse(kael.ControlLocked, "a revived companion can be controlled again");
             // downed active protagonist: the death sequence starts and nothing moves it
