@@ -112,8 +112,12 @@ namespace InnerAbyss2D.UI
             sb.AppendLine(string.IsNullOrEmpty(objective) ? "No hay un objetivo de la historia ahora mismo: explora libremente." : objective);
             if (director != null && director.Active != null && !string.IsNullOrEmpty(objective))
             {
+                // progressive help, level 3 (QA 2026-12-09): where, which way, the ability, what keeps the way closed and
+                // the chambers of the route (unvisited ones unnamed)
                 var o = StoryObjectives2D.Current(director.Layout);
-                if (o != null) sb.AppendLine(C(Dim, "Se encuentra " + AbyssHud.Heading(new Vector2(o.x, o.y) - (Vector2)director.Active.transform.position) + "."));
+                if (o != null)
+                    sb.AppendLine(C(Dim, StoryObjectives2D.Explain(director.Layout, director.Active.transform.position, o, true,
+                        director.Map != null ? director.Map.IsRoomVisited : (System.Func<LayoutRoom2D, bool>)null)));
             }
             sb.AppendLine();
             var mark = director != null && director.Map != null ? director.Map.FollowedMarker : null;

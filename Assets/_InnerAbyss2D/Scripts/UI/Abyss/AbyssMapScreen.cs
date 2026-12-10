@@ -85,7 +85,8 @@ namespace InnerAbyss2D.UI
                 float fit = known.x > 1f && known.y > 1f ? Mathf.Min(view.x / known.x, view.y / known.y) : whole;
                 // the map always spans the whole width of the view: no dark band beside the organism (the report)
                 float cover = view.x / contentSize.x;
-                return Mathf.Clamp(Mathf.Max(fit, cover), whole, MaxZoom * .75f);
+                // (capped at 3x as when the closest zoom was 4x: early on the explored caves fill the view, not a corner)
+                return Mathf.Clamp(Mathf.Max(fit, cover), whole, 3f);
             }
         }
 
@@ -98,7 +99,9 @@ namespace InnerAbyss2D.UI
         public int TextureBuilds { get; private set; }
         public long LastPaintMs { get; private set; }
 
-        public const float MaxZoom = 4f;
+        // QA 2026-12-09: 4x was not close enough to read a dense district; chamber names and icons keep a constant
+        // size on screen at any zoom, so a closer look only spreads them apart
+        public const float MaxZoom = 7f;
         public Vector2 Pan => pan;
         /// <summary>Size of the view and of the map at zoom 1 (tests).</summary>
         public Vector2 ViewSize => viewport != null ? viewport.rect.size : Vector2.zero;
@@ -110,9 +113,9 @@ namespace InnerAbyss2D.UI
         private const float DragThreshold = 8f, EdgeMargin = 80f;
         private float legendFlash;
         private const string LegendText =
-            "Rueda / + −  zoom   ·   Arrastra / WASD  desplazar   ·   Clic  marcar y seguir (sobre una marca: seguirla o dejarla)   ·   Clic derecho  quitar   ·   Supr  borrar todas   ·   M / Esc  cerrar";
+            "Rueda / + −  zoom   ·   Arrastra / WASD  desplazar   ·   C  centrar en ti   ·   O  centrar en el objetivo   ·   Clic  marcar y seguir   ·   Clic derecho  quitar   ·   Supr  borrar todas   ·   M / Esc  cerrar";
         private const string PadLegendText =
-            "Stick  desplazar   ·   Gatillos  zoom   ·   A  marcar y seguir (sobre una marca: seguirla o dejarla)   ·   X  quitar   ·   Y  borrar todas   ·   B  cerrar";
+            "Stick  desplazar   ·   Gatillos  zoom   ·   L3 / R3  centrar en ti / en el objetivo   ·   A  marcar y seguir   ·   X  quitar   ·   Y  borrar todas   ·   B  cerrar";
         private RectTransform reticle;
         private TextMeshProUGUI followLabel;
         private bool usingPad;
@@ -310,6 +313,35 @@ namespace InnerAbyss2D.UI
 
         protected override void OnClosed() => ObjectiveGuide2D.Ensure().Pulse(4f);
 
+        /// <summary>Puts a world point at the centre of the view (at the current zoom; clamped to the map).</summary>
+        public void CenterOnWorld(Vector2 world)
+        {
+            var director = Root != null ? Root.Director : null;
+            if (director?.Map == null) return;
+            var n = director.Map.WorldToNormalized(world);
+            pan = -(n - new Vector2(.5f, .5f)) * contentSize * zoom;
+            ClampPan();
+            ApplyTransform();
+        }
+
+        /// <summary>C / L3: back to where the protagonist stands.</summary>
+        public void CenterOnPlayer()
+        {
+            var director = Root != null ? Root.Director : null;
+            if (director?.Active != null) CenterOnWorld(director.Active.transform.position);
+        }
+
+        /// <summary>O / R3: the current story objective (or the followed mark when there is none).</summary>
+        public void CenterOnObjective()
+        {
+            var director = Root != null ? Root.Director : null;
+            if (director == null) return;
+            var o = StoryObjectives2D.Current(director.Layout);
+            if (o != null) { CenterOnWorld(new Vector2(o.x, o.y)); return; }
+            var mark = director.Map != null ? director.Map.FollowedMarker : null;
+            if (mark != null) CenterOnWorld(new Vector2(mark.x, mark.y));
+        }
+
         private void ApplyTransform()
         {
             content.localScale = Vector3.one * zoom;
@@ -394,6 +426,8 @@ namespace InnerAbyss2D.UI
                 if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) move.y += 1;
                 pan += move * 700f * dt;
                 if (keyboard.deleteKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame) ClearAllMarkers();
+                if (keyboard.cKey.wasPressedThisFrame) CenterOnPlayer();
+                if (keyboard.oKey.wasPressedThisFrame) CenterOnObjective();
             }
             var pad = Gamepad.current;
             if (pad != null)
@@ -407,6 +441,8 @@ namespace InnerAbyss2D.UI
                 if (pad.buttonNorth.wasPressedThisFrame) ClearAllMarkers();
                 if (pad.buttonSouth.wasPressedThisFrame) HandleClick(ViewCentreOnScreen(), true);
                 if (pad.buttonWest.wasPressedThisFrame) HandleClick(ViewCentreOnScreen(), false);
+                if (pad.leftStickButton.wasPressedThisFrame) { CenterOnPlayer(); SetPadMode(true); }
+                if (pad.rightStickButton.wasPressedThisFrame) { CenterOnObjective(); SetPadMode(true); }
                 if (look.sqrMagnitude > .04f || zoomIn > .1f || zoomOut > .1f || pad.buttonSouth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame
                     || pad.buttonNorth.wasPressedThisFrame) SetPadMode(true);
             }

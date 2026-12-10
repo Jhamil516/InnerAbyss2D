@@ -162,17 +162,29 @@ namespace InnerAbyss2D.EditorTests
             // 3. Companion downed never causes defeat --------------------------------------
             Debug.Log("[Smoke] step 3");
             var companion = director.HealthOf(director.Companion);
+            // (QA 2026-12-09, the user's rule) outside a boss fight a lethal blow leaves the companion standing at 1
             companion.ApplyDamage(99, CombatTeam2D.Hostile);
             yield return WaitRealtime(.3f);
+            Assert.IsFalse(companion.IsDead, "no kneeling outside a boss fight");
+            Assert.AreEqual(1, companion.CurrentHealth);
+            companion.RestoreFull(0f);
+            companion.ClearInvulnerability();
+            // in a boss fight it can be knocked to its knees
+            CompanionGrit2D.TreatAsBossFight = true;
+            companion.ApplyDamage(99, CombatTeam2D.Hostile);
+            yield return WaitRealtime(.3f);
+            CompanionGrit2D.TreatAsBossFight = false;
             Assert.IsTrue(companion.IsDead);
             Assert.IsFalse(director.IsDeathSequence, "companion must not trigger Game Over");
             Assert.IsFalse(Ui.Death.IsOpen);
-            Assert.IsFalse(director.Switcher.SwitchingAllowed, "cannot switch to a downed companion");
+            var activeBefore = director.Active;
+            Assert.IsFalse(director.Switcher.TrySwitchCharacter(), "cannot switch to a downed companion");
+            Assert.AreSame(activeBefore, director.Active);
             // 2026-12-08: the incapacitated companion kneels (its own rig) instead of the death fall
             Assert.AreEqual("kneel_pain", director.Companion.GetComponent<CutoutAnimator2D>().CurrentClipName, "downed pose");
             yield return WaitRealtime(BalanceConfig.CompanionRecoverySeconds + .6f);
             Assert.IsFalse(companion.IsDead, "companion recovers");
-            Assert.IsTrue(director.Switcher.SwitchingAllowed);
+            Assert.IsTrue(director.Switcher.SwitchingAllowed, "Tab was never disabled for good");
 
             // 4. Active death → respawn in place --------------------------------------------
             Debug.Log("[Smoke] step 4");

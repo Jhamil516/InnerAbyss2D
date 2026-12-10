@@ -151,6 +151,136 @@ namespace InnerAbyss2D.Gameplay
             return cost;
         }
 
+        // ------------------------------------------------------------------ orientation help (QA 2026-12-09)
+        /// <summary>
+        /// The chambers of the shortest route from the chamber of <paramref name="from"/> to the chamber of
+        /// <paramref name="goal"/> (the current chamber excluded, the goal's included), open passages first; when only a
+        /// passage still closed by the story leads on, <paramref name="firstLocked"/> is the first such passage on it.
+        /// </summary>
+        public static List<LayoutRoom2D> RouteRooms(LevelLayout2D layout, Vector2 from, Vector2 goal, out LayoutLink2D firstLocked)
+        {
+            firstLocked = null;
+            var rooms = new List<LayoutRoom2D>();
+            var there = RoomNear(layout, goal);
+            var here = RoomOnTheWay(layout, from, there);
+            if (here == null || there == null || here == there) return rooms;
+            BuildGraph(layout);
+            for (int pass = 0; pass < 2 && rooms.Count == 0; pass++)
+            {
+                bool ignoreLocks = pass == 1;
+                var dist = new Dictionary<LayoutRoom2D, float> { [here] = 0f };
+                var prev = new Dictionary<LayoutRoom2D, (LayoutRoom2D room, LayoutLink2D link)>();
+                var open = new List<LayoutRoom2D> { here };
+                var closed = new HashSet<LayoutRoom2D>();
+                while (open.Count > 0)
+                {
+                    int bi = 0;
+                    for (int i = 1; i < open.Count; i++) if (dist[open[i]] < dist[open[bi]]) bi = i;
+                    var cur = open[bi];
+                    open.RemoveAt(bi);
+                    if (!closed.Add(cur)) continue;
+                    if (cur == there) break;
+                    if (!graph.TryGetValue(cur.id, out var edges)) continue;
+                    foreach (var (room, link) in edges)
+                    {
+                        if (closed.Contains(room) || link.kind == "secret") continue;
+                        bool locked = !string.IsNullOrEmpty(link.requiresFlag) && !GameSession.HasFlag(link.requiresFlag);
+                        if (locked && !ignoreLocks) continue;
+                        float d = dist[cur] + Vector2.Distance(cur.Rect.center, room.Rect.center) + (locked ? LockedPassageCost : 0f);
+                        if (dist.TryGetValue(room, out var known) && known <= d) continue;
+                        dist[room] = d;
+                        prev[room] = (cur, link);
+                        open.Add(room);
+                    }
+                }
+                if (!prev.ContainsKey(there)) continue;
+                for (var step = there; step != here && prev.TryGetValue(step, out var back); step = back.room)
+                {
+                    rooms.Insert(0, step);
+                    bool locked = !string.IsNullOrEmpty(back.link.requiresFlag) && !GameSession.HasFlag(back.link.requiresFlag);
+                    if (locked) firstLocked = back.link;   // walking back: the last one kept is the first on the way
+                }
+            }
+            return rooms;
+        }
+
+        /// <summary>A chamber's name without its code («C18 — Conducto…» → «Conducto…»).</summary>
+        public static string RoomTitle(LayoutRoom2D room)
+        {
+            if (room == null || string.IsNullOrEmpty(room.name)) return "una cámara";
+            int dash = room.name.IndexOf('—');
+            return dash >= 0 && dash + 1 < room.name.Length ? room.name.Substring(dash + 1).Trim() : room.name.Trim();
+        }
+
+        /// <summary>What still keeps a passage closed, in the words of its own door or gate when the level has them.</summary>
+        public static string LockReason(LevelLayout2D layout, LayoutLink2D link)
+        {
+            string flag = link?.requiresFlag;
+            if (string.IsNullOrEmpty(flag)) return null;
+            var geo = layout?.geometry;
+            if (geo?.doors != null)
+                foreach (var d in geo.doors)
+                    if (d?.flags != null && Array.IndexOf(d.flags, flag) >= 0 && !string.IsNullOrEmpty(d.label)) return d.label;
+            if (geo?.gates != null)
+                foreach (var g in geo.gates)
+                    if (g != null && (g.id == flag || (!string.IsNullOrEmpty(g.requires) && g.requires.Contains(flag))) && !string.IsNullOrEmpty(g.hint))
+                        return g.hint;
+            if (flag.Contains("boss")) return "un guardián cierra el paso: hay que vencerlo.";
+            return "la historia aún no lo ha abierto: completa antes el objetivo en curso.";
+        }
+
+        /// <summary>The ability an objective names in brackets («… (Infiltración · 2)»), or null.</summary>
+        public static string AbilityOf(LayoutObjective2D objective)
+        {
+            string t = objective?.text;
+            if (string.IsNullOrEmpty(t)) return null;
+            int a = t.LastIndexOf('('), b = t.LastIndexOf(')');
+            if (a < 0 || b <= a + 1) return null;
+            string inner = t.Substring(a + 1, b - a - 1).Trim();
+            int dot = inner.IndexOf('·');
+            return dot > 0 ? inner.Substring(0, dot).Trim() + " (tecla " + inner.Substring(dot + 1).Trim() + ")" : inner;
+        }
+
+        /// <summary>
+        /// Orientation help for an objective, from what the level already knows (QA 2026-12-09): where (region and chamber),
+        /// which way and how far, the ability it asks for, what keeps the way closed if anything, and — only when
+        /// <paramref name="detailed"/> — the chambers of the route. Chambers the player has not visited yet are never named
+        /// (no spoilers, no hidden rooms): they read «una cámara sin explorar».
+        /// </summary>
+        public static string Explain(LevelLayout2D layout, Vector2 at, LayoutObjective2D objective, bool detailed, Func<LayoutRoom2D, bool> visited)
+        {
+            if (layout == null || objective == null)
+                return "No hay ningún paso de la historia pendiente aquí: explora libremente, o marca un punto en el mapa para seguirlo.";
+            var goal = new Vector2(objective.x, objective.y);
+            var there = RoomNear(layout, goal);
+            var here = RoomOnTheWay(layout, at, there);
+            string Name(LayoutRoom2D r) => r != null && !r.secret && (visited == null || visited(r)) ? RoomTitle(r) : "una cámara sin explorar";
+            var sb = new System.Text.StringBuilder();
+            string area = layout.AreaNameAt(goal.x);
+            sb.Append("Dónde: ");
+            if (here != null && here == there) sb.Append("en esta misma cámara");
+            else
+            {
+                if (!string.IsNullOrEmpty(area)) sb.Append(area).Append(" · ");
+                sb.Append(Name(there));
+            }
+            float metres = Vector2.Distance(at, goal);
+            sb.Append("\nHacia dónde: ").Append(AbyssHud.Heading(goal - at));
+            if (metres >= 4f) sb.Append($", a unos {Mathf.RoundToInt(metres)} m en línea recta");
+            string ability = AbilityOf(objective);
+            if (!string.IsNullOrEmpty(ability)) sb.Append("\nNecesitas: ").Append(ability);
+            var rooms = RouteRooms(layout, at, goal, out var locked);
+            if (locked != null) sb.Append("\nCamino cerrado: ").Append(LockReason(layout, locked));
+            if (detailed && rooms.Count > 0)
+            {
+                sb.Append("\nRuta: ");
+                int shown = Mathf.Min(4, rooms.Count);
+                for (int i = 0; i < shown; i++) sb.Append(i == 0 ? string.Empty : " → ").Append(Name(rooms[i]));
+                if (rooms.Count > shown) sb.Append(" → …");
+            }
+            return sb.ToString();
+        }
+
         /// <summary>
         /// Where the guide points to reach <paramref name="objective"/>: see <see cref="Waypoint(LevelLayout2D, Vector2, Vector2)"/>.
         /// </summary>

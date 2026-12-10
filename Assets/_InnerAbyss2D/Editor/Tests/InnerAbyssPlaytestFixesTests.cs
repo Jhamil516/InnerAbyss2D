@@ -221,8 +221,11 @@ namespace InnerAbyss2D.EditorTests
             Assert.AreEqual(AbyssMapScreen.MaxZoom, map.Zoom, 1e-4f);
 
             // a drag moves the paper with the pointer, and never past its edges
-            map.Zoom = 3f;
+            // (QA 2026-12-09) dragged at the closest zoom: early in Act I the explored caves fit the view whole at 3x, so
+            // there was nothing to drag and the old check only saw a stale pan being clamped. From the western side.
+            map.Zoom = AbyssMapScreen.MaxZoom;
             yield return null;
+            for (int i = 0; i < 40; i++) map.DragBy(new Vector2(400f, 0f));
             Vector2 before = map.Pan;
             map.DragBy(new Vector2(-240f, 0f));
             Assert.Less(map.Pan.x, before.x - 50f, "dragging left moves the map left");

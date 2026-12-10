@@ -30,6 +30,14 @@ namespace InnerAbyss2D.Characters
         public bool SwitchingAllowed => switchingAllowed;
         public event Action<CharacterMotor2D> ActiveCharacterChanged;
 
+        /// <summary>Why the last switch was refused (QA 2026-12-09: a refused Tab must never look like a dead key).</summary>
+        public enum Refusal { None, Disabled, CompanionDowned, ActiveDowned }
+        public Refusal LastRefusal { get; private set; }
+        /// <summary>The player pressed Tab / RB and the switch was refused (the HUD explains why).</summary>
+        public event Action<Refusal> SwitchRefused;
+        /// <summary>The player pressed Tab / RB and control changed hands (not scripted changes).</summary>
+        public event Action<CharacterMotor2D> SwitchedByPlayer;
+
         private void OnEnable()
         {
             if (gameplayActions == null) return;
@@ -64,11 +72,14 @@ namespace InnerAbyss2D.Characters
         public bool TrySwitchCharacter()
         {
             Initialize();
+            LastRefusal = Refusal.Disabled;
             if (!switchingAllowed || cero == null || kael == null) return false;
 
             CharacterMotor2D next = activeCharacter == cero ? kael : cero;
             // never hand control to a downed body, and a downed active character waits for the death sequence
-            if (next.IsDowned || (activeCharacter != null && activeCharacter.IsDowned)) return false;
+            if (activeCharacter != null && activeCharacter.IsDowned) { LastRefusal = Refusal.ActiveDowned; return false; }
+            if (next.IsDowned) { LastRefusal = Refusal.CompanionDowned; return false; }
+            LastRefusal = Refusal.None;
             SetActiveCharacter(next);
             return true;
         }
@@ -122,7 +133,8 @@ namespace InnerAbyss2D.Characters
 
         private void OnSwitchPerformed(InputAction.CallbackContext context)
         {
-            TrySwitchCharacter();
+            if (TrySwitchCharacter()) SwitchedByPlayer?.Invoke(activeCharacter);
+            else SwitchRefused?.Invoke(LastRefusal);
         }
     }
 }

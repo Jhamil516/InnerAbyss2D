@@ -554,11 +554,19 @@ namespace InnerAbyss2D.EditorTests
             Log($"D · golpe dirigido al jugador que alcanza al compañero en su trayectoria ({enemy.Kind}): golpes a Kael {kaelHits}");
             Assert.Greater(kaelHits, 0, "a real blow reaching the companion's body hurts it");
 
-            // 2) incapacitated: kneels, stops, no further damage, no Tab, no Game Over
+            // 2) (QA 2026-12-09, the user's rule) in a common fight a lethal blow leaves the companion standing at 1 …
             follower.enabled = true;
             kael.TryWarpTo((Vector2)enemy.transform.position + new Vector2(-2.2f, .1f));
             cero.TryWarpTo((Vector2)enemy.transform.position + new Vector2(2.2f, .1f));
             yield return Wait(.4f);
+            kh.ClearInvulnerability();
+            kh.ApplyDamage(kh.CurrentHealth, CombatTeam2D.Hostile, Vector2.zero, enemy);
+            yield return Wait(.3f);
+            Log($"D · combate común: vida {kh.CurrentHealth} · muerto {kh.IsDead}");
+            Assert.IsFalse(kh.IsDead, "no kneeling in a common fight");
+            Assert.AreEqual(1, kh.CurrentHealth);
+            // … and the rest of this test runs as in a boss fight, where it can be knocked to its knees
+            CompanionGrit2D.TreatAsBossFight = true;
             kh.ClearInvulnerability();
             kh.ApplyDamage(kh.CurrentHealth, CombatTeam2D.Hostile, Vector2.zero, enemy);
             yield return Wait(.8f);
@@ -1068,10 +1076,12 @@ namespace InnerAbyss2D.EditorTests
             director.HealthOf(director.Companion).RestoreTo(1, 0f);
             yield return SwitchAndCheck("con el compañero herido");
             yield return Wait(.6f);
-            // companion incapacitated: refused
+            // companion incapacitated (only possible in a boss fight since QA 2026-12-09): refused
             var downed = director.HealthOf(director.Companion);
             downed.ClearInvulnerability();
+            CompanionGrit2D.TreatAsBossFight = true;
             downed.ApplyDamage(downed.CurrentHealth, CombatTeam2D.Hostile, Vector2.zero, null);
+            CompanionGrit2D.TreatAsBossFight = false;
             yield return Wait(.4f);
             bool refused = !director.Switcher.TrySwitchCharacter();
             int receivingDown = (cero.ReceivesInput ? 1 : 0) + (kael.ReceivesInput ? 1 : 0);

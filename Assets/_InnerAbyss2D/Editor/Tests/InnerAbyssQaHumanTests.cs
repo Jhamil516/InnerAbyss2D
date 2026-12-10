@@ -409,6 +409,254 @@ namespace InnerAbyss2D.Tests
         private static float BodyX(Component motor) =>
             motor.TryGetComponent(out Rigidbody2D rb) ? rb.position.x : motor.transform.position.x;
 
+        private static void VisitRooms(GameplayDirector2D director, float x0, float x1)
+        {
+            foreach (var r in director.Layout.rooms)
+                if (r != null && !r.secret && r.Rect.center.x >= x0 && r.Rect.center.x <= x1)
+                    GameSession.MarkCellVisited($"room|{director.SceneName}|{r.id}");
+        }
+
+        // ================================================================== D/E. orientation help
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Qa_Orientation_ExplainHintsAndGuide()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaD_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay(CityFlags);
+            foreach (var f in new[] { "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead",
+                                      "ability.triple_jump", "CeroTripleJumpUnlocked", "act3.gate.threshold", "A3_ThreeSealsOpen", "A3_PreBossTalkSeen" })
+                GameSession.SetFlag(f);
+            var director = GameplayDirector2D.Instance;
+            director.ApplyWeaponState();
+            var cero = director.Cero;
+            cero.TryWarpTo(new Vector2(510.0f, 39.9f));
+            director.Kael.TryWarpTo(new Vector2(509.0f, 39.9f));
+            yield return Wait(1f);
+            var layout = director.Layout;
+            // the first tutorial tip (controls) shows by itself in the first seconds of play, without stopping it
+            var firstTips = Object.FindAnyObjectByType<GuideTips2D>();
+            yield return WaitFor(() => firstTips != null && firstTips.LastShown != null, 15f);
+            Log("D first tip: " + firstTips?.LastShown);
+            Assert.IsNotNull(firstTips.LastShown, "a first tip shows by itself");
+            Assert.IsFalse(director.IsLocked);
+            yield return Capture("qa_tutorial_1_first_tip");
+
+            // level 1: the objective of the moment, and what the guide says about it
+            var current = StoryObjectives2D.Current(layout);
+            Assert.NotNull(current);
+            Assert.AreEqual("act3.obj.guardian", current.id);
+            string text = StoryObjectives2D.Explain(layout, cero.transform.position, current, false, director.Map.IsRoomVisited);
+            Log("D explain guardian:\n" + text);
+            StringAssert.Contains("Dónde:", text);
+            StringAssert.Contains("Hacia dónde: al este", text);
+
+            // a destination behind a passage still closed by the story: say what is missing, never pretend it is open
+            var behind = new LayoutObjective2D { id = "qa.behind", text = "Lee los Registros del Origen", x = 566.4f, y = 31.8f };
+            string closed = StoryObjectives2D.Explain(layout, cero.transform.position, behind, true, director.Map.IsRoomVisited);
+            Log("D explain behind the Guardian:\n" + closed);
+            StringAssert.Contains("Camino cerrado:", closed);
+            StringAssert.Contains("una cámara sin explorar", closed, "unvisited chambers are not named");
+            var rooms = StoryObjectives2D.RouteRooms(layout, cero.transform.position, new Vector2(566.4f, 31.8f), out var locked);
+            Assert.NotNull(locked, "the first closed passage on the way is known");
+            Assert.IsTrue(locked.requiresFlag == "act3.boss.threshold_guardian" || locked.requiresFlag == "act3.valve.records",
+                "the closed passage is the Guardian's door or the tunnel's gate | " + locked.requiresFlag);
+            // the ability an objective asks for
+            Assert.AreEqual("Ruptura (tecla 3)", StoryObjectives2D.AbilityOf(new LayoutObjective2D { text = "Con Cero, revienta la membrana frágil (Ruptura · 3)" }));
+
+            // after the objective is done the guide moves on to the next one (no completed marker kept)
+            GameSession.SetFlag("A3_GuardianDefeated");
+            GameSession.SetFlag("act3.boss.threshold_guardian");
+            var next = StoryObjectives2D.Current(layout);
+            Assert.AreEqual("act3.obj.records", next.id, "the next step after the Guardian");
+            var rooms2 = StoryObjectives2D.RouteRooms(layout, cero.transform.position, new Vector2(next.x, next.y), out var locked2);
+            Assert.IsNull(locked2, "with the Guardian beaten the way to the Registros is open");
+            Assert.Greater(rooms2.Count, 0);
+
+            // level 2: stuck on the same objective for a while → one passing clue
+            yield return Wait(1f);   // the tips notice the new objective first (its clock starts from zero)
+            var tips = Object.FindAnyObjectByType<GuideTips2D>();
+            Assert.NotNull(tips);
+            tips.AddStuckSeconds(GuideTips2D.HintAfter + 1f);
+            yield return WaitFor(() => tips.HintsShown > 0, 30f);
+            Log("D hint: " + tips.LastHint);
+            Assert.Greater(tips.HintsShown, 0, "a clue after a long time on the same objective");
+            StringAssert.StartsWith("PISTA", tips.LastHint);
+            Assert.IsFalse(director.IsLocked, "the clue never stops the game");
+            yield return Capture("qa_orientation_1_hint");
+
+            // level 3: the pause «GUÍA» gives the detailed route
+            string page = AbyssGuidePanel.Page(0);
+            Log("D guide page 0:\n" + page);
+            StringAssert.Contains("Dónde:", page);
+            StringAssert.Contains("Ruta:", page);
+            yield return new ExitPlayMode();
+        }
+
+        // ================================================================== E. tutorial at the start of a new game
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Qa_Tutorial_NewGameExplainsControlsFirst()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaT_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay();
+            var director = GameplayDirector2D.Instance;
+            var tips = Object.FindAnyObjectByType<GuideTips2D>();
+            Assert.NotNull(tips);
+            yield return WaitFor(() => tips.LastShown != null, 15f);
+            Log("T first tip of a new game: " + tips.LastShown);
+            Assert.AreEqual("move", tips.LastShown, "a new game explains moving and jumping first");
+            Assert.IsFalse(director.IsLocked, "without stopping the game");
+            yield return Capture("qa_tutorial_1_controls");
+            yield return new ExitPlayMode();
+        }
+
+        // ================================================================== E/F. Tab and the incapacitation rule
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Qa_Switch_FeedbackAndKneelingOnlyInBossFights()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaE_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                yield return LoadGameplay(Act2DFlags);
+                GameSession.UnlockPower(PowerIds.CeroInfiltration);
+                GameSession.UnlockPower(PowerIds.KaelPurifyingCut);
+                var director = GameplayDirector2D.Instance;
+                director.ApplyWeaponState();
+                var cero = director.Cero;
+                var kael = director.Kael;
+                var hud = Object.FindAnyObjectByType<AbyssHud>();
+                Assert.NotNull(hud);
+                const float F = 27.2f;
+                cero.TryWarpTo(new Vector2(240.0f, F + .1f));
+                kael.TryWarpTo(new Vector2(239.0f, F + .1f));
+                yield return Wait(1f);
+
+                // outside a boss fight: the companion takes the blow on its own health but stays standing (1 point)
+                var kh = kael.GetComponent<CombatHealth2D>();
+                kh.ClearInvulnerability();
+                int before = kh.CurrentHealth;
+                kh.ApplyDamage(2, CombatTeam2D.Hostile);
+                Assert.AreEqual(before - 2, kh.CurrentHealth, "the companion is hurt like anyone");
+                kh.ClearInvulnerability();
+                kh.ApplyDamage(99, CombatTeam2D.Hostile);
+                Log($"E common encounter: kael hp {before} -> {kh.CurrentHealth} dead={kh.IsDead}");
+                Assert.AreEqual(1, kh.CurrentHealth, "outside a boss fight a lethal blow leaves the companion at 1");
+                Assert.IsFalse(kh.IsDead, "no kneeling in common encounters");
+                Assert.AreEqual(1, kael.GetComponent<CompanionGrit2D>().HeldOn);
+                // the active protagonist keeps its own rule: a lethal blow is a defeat (checked in Qa_Mother_*), and Cero
+                // here is not protected by the companion rule
+                Assert.IsFalse(cero.GetComponent<CompanionGrit2D>().Applies, "the active body never gets the companion rule");
+
+                // Tab with the gamepad's RB: it switches, and says so
+                yield return Press(pad, GamepadButton.RightShoulder);
+                yield return Wait(.3f);
+                Assert.AreSame(kael, director.Active, "RB switches to Kael");
+                yield return Capture("qa_tab_1_switched");
+                yield return Press(pad, GamepadButton.RightShoulder);
+                yield return Wait(.3f);
+                Assert.AreSame(cero, director.Active);
+                kh.RestoreFull(0f);
+
+                // in a boss fight the companion can kneel, and a refused Tab explains why
+                var boss = SporeMotherBoss2D.Instance;
+                cero.GetComponent<CombatHealth2D>().GrantInvulnerability(40f);
+                yield return Walk(pad, 1f, () => boss.State != MotherState2D.Dormant, 20f);
+                Assert.AreNotEqual(MotherState2D.Dormant, boss.State);
+                yield return Wait(1f);
+                Assert.IsTrue(director.ActiveBoss != null);
+                kh.ClearInvulnerability();
+                kh.ApplyDamage(99, CombatTeam2D.Hostile);
+                yield return Wait(.6f);
+                Assert.IsTrue(kh.IsDead, "against a boss the companion can be knocked to its knees");
+                yield return Press(pad, GamepadButton.RightShoulder);
+                yield return Wait(.3f);
+                Log($"E refused: active={director.Active.name} message='{hud.LastSwitchRefusal}'");
+                Assert.AreSame(cero, director.Active, "Tab refuses the kneeling body");
+                StringAssert.Contains("incapacitado", hud.LastSwitchRefusal);
+                StringAssert.Contains("jefe", hud.LastSwitchRefusal);
+                yield return Capture("qa_tab_2_refused_downed");
+
+                // the retry ends the incapacitation; Tab works again
+                yield return DieAndRetry(pad, director, "switch");
+                Assert.IsFalse(kh.IsDead, "the retry stands the companion up");
+                yield return Press(pad, GamepadButton.RightShoulder);
+                yield return Wait(.3f);
+                Assert.AreSame(kael, director.Active, "Tab works after the retry");
+
+                // saving and loading keep each one's health
+                kh.ClearInvulnerability();
+                cero.GetComponent<CombatHealth2D>().ClearInvulnerability();
+                cero.GetComponent<CombatHealth2D>().ApplyDamage(1, CombatTeam2D.Hostile);
+                director.SnapshotHealthToSave();
+                Assert.IsTrue(GameSession.Save("qa.switch"));
+                var read = SaveSystem.Read(SaveSystem.DebugSlot);
+                Assert.AreEqual(cero.GetComponent<CombatHealth2D>().CurrentHealth, read.ceroHealth, "Cero's own health is saved");
+                Assert.AreEqual(kh.CurrentHealth, read.kaelHealth, "Kael's own health is saved");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+            yield return new ExitPlayMode();
+        }
+
+        // ================================================================== G. map zoom and labels
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Qa_Map_ZoomLabelsAndCentering()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssQaG_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            yield return LoadGameplay(CityFlags);
+            foreach (var f in new[] { "A3_ClinicVisited", "A3_LabEntranceOpen", "act3.gate.sample_sphincter", "A3_ArchiveFragmentsRead" })
+                GameSession.SetFlag(f);
+            var director = GameplayDirector2D.Instance;
+            VisitRooms(director, -80f, 560f);   // Acts I–III explored, as in a late game
+            foreach (var (place, label) in new[] { (new Vector2(240.0f, 27.3f), "act2"), (new Vector2(485.0f, 39.9f), "act3") })
+            {
+                director.Cero.TryWarpTo(place);
+                director.Kael.TryWarpTo(place + Vector2.left);
+                yield return Wait(1.2f);
+                var map = Ui.Map;
+                map.Open();
+                yield return Wait(.8f);
+                foreach (var (z, name) in new[] { (0f, "min"), (2.5f, "mid"), (4f, "max_anterior_4x"), (AbyssMapScreen.MaxZoom, "max") })
+                {
+                    map.Zoom = z <= 0f ? map.MinZoom : z;
+                    map.CenterOnPlayer();
+                    yield return Wait(.3f);
+                    var names = map.VisibleChamberLabels();
+                    var areas = map.VisibleAreaLabels();
+                    int overlaps = 0;
+                    var all = new System.Collections.Generic.List<Rect>();
+                    foreach (var n in names) all.Add(n.screen);
+                    foreach (var a in areas) all.Add(a.screen);
+                    for (int i = 0; i < all.Count; i++) for (int j = i + 1; j < all.Count; j++) if (all[i].Overlaps(all[j])) overlaps++;
+                    Log($"G {label} zoom {name}={map.Zoom:0.00}: chamber names {names.Count}, region names {areas.Count}, overlaps {overlaps}");
+                    Assert.AreEqual(0, overlaps, "no name over another at zoom " + name);
+                    yield return Capture($"qa_map_{label}_{name}");
+                }
+                Assert.AreEqual(AbyssMapScreen.MaxZoom, map.Zoom, 1e-3f);
+                Assert.GreaterOrEqual(AbyssMapScreen.MaxZoom, 7f, "closer than the former 4x");
+                // centring on the objective moves the view to it (and back on the protagonist)
+                Vector2 onPlayer = map.Pan;
+                map.CenterOnObjective();
+                yield return Wait(.3f);
+                Log($"G {label} centre on objective: pan {onPlayer} -> {map.Pan}");
+                yield return Capture($"qa_map_{label}_objective");
+                Vector2 onObjective = map.Pan;
+                map.CenterOnPlayer();
+                yield return null;
+                Log($"G {label} back on the protagonist: pan {map.Pan} (first centring {onPlayer}; the body may have shifted meanwhile)");
+                Assert.Greater((map.Pan - onObjective).magnitude, 30f, "C / L3 leaves the objective and returns to the protagonist");
+                Assert.Less((map.Pan - onPlayer).magnitude, 60f, "… near where the view was centred on the protagonist");
+                map.Close();
+                yield return Wait(.3f);
+            }
+            yield return new ExitPlayMode();
+        }
+
         private static Vector2 BodyPos(Component motor) =>
             motor.TryGetComponent(out Rigidbody2D rb) ? rb.position : (Vector2)motor.transform.position;
 

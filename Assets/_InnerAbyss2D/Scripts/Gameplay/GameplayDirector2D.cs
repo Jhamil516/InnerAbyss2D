@@ -219,6 +219,7 @@ namespace InnerAbyss2D.Gameplay
             var loadout = UnityObjectExtensions2D.GetOrAdd<PowerLoadout2D>(motor.gameObject);
             loadout.Initialize(actions);
             UnityObjectExtensions2D.GetOrAdd<CompanionCommand2D>(motor.gameObject);
+            UnityObjectExtensions2D.GetOrAdd<CompanionGrit2D>(motor.gameObject);   // kneels only in boss fights
             if (motor == Cero)
             {
                 var caster = UnityObjectExtensions2D.GetOrAdd<InfectiousLinkCaster2D>(motor.gameObject);

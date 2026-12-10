@@ -180,6 +180,11 @@ namespace InnerAbyss2D.UI
             director.InteractionPromptChanged += OnPrompt;
             director.LinkChannelProgress += OnLinkChannel;
             director.PlayerRespawned += Ping;
+            if (director.Switcher != null)
+            {
+                director.Switcher.SwitchRefused += OnSwitchRefused;
+                director.Switcher.SwitchedByPlayer += OnSwitched;
+            }
             if (Synchrony2D.Instance != null) Synchrony2D.Instance.Rejected += OnSyncRejected;
             GameSession.MutagenChanged += OnMutagenChanged;
             GameSession.ResourcesChanged += Ping;
@@ -200,6 +205,11 @@ namespace InnerAbyss2D.UI
                 director.InteractionPromptChanged -= OnPrompt;
                 director.LinkChannelProgress -= OnLinkChannel;
                 director.PlayerRespawned -= Ping;
+                if (director.Switcher != null)
+                {
+                    director.Switcher.SwitchRefused -= OnSwitchRefused;
+                    director.Switcher.SwitchedByPlayer -= OnSwitched;
+                }
             }
             if (Synchrony2D.Instance != null) Synchrony2D.Instance.Rejected -= OnSyncRejected;
             GameSession.MutagenChanged -= OnMutagenChanged;
@@ -209,6 +219,47 @@ namespace InnerAbyss2D.UI
         private void Ping() => activityUntil = Time.unscaledTime + 6f;
 
         private void OnSyncRejected(string text) => ShowToast(text, 2f);
+
+        /// <summary>The last explanation shown for a refused Tab (tests and diagnostics).</summary>
+        public string LastSwitchRefusal { get; private set; }
+
+        /// <summary>Tab / RB refused: say why, and shake the Tab badge, so the key never looks dead (QA 2026-12-09).</summary>
+        private void OnSwitchRefused(CharacterSwitcher2D.Refusal reason)
+        {
+            var companion = director.Companion;
+            string name = companion == director.Kael ? "Kael" : "Cero";
+            string text = null;
+            switch (reason)
+            {
+                case CharacterSwitcher2D.Refusal.CompanionDowned:
+                    text = director.ActiveBoss != null
+                        ? $"{name} está incapacitado: se levantará cuando termine el combate contra el jefe."
+                        : $"{name} está incapacitado: se levantará cuando pase el peligro.";
+                    break;
+                case CharacterSwitcher2D.Refusal.Disabled:
+                    if (director.IsDeathSequence) break;
+                    if (director.CompanionAbsent) text = "Tras la decisión, cada uno sigue su propio camino: ya no se cambia de personaje.";
+                    else if (director.IsLocked) text = null;   // a cutscene or a dialogue: the key is quiet on purpose
+                    else text = "Ahora no se puede cambiar de personaje.";
+                    break;
+            }
+            if (string.IsNullOrEmpty(text)) return;
+            LastSwitchRefusal = text;
+            ShowToast(text, 2.6f);
+            if (tabBadge != null && tabBadge.gameObject.activeInHierarchy)
+            {
+                tabBadge.transform.DOKill(true);
+                tabBadge.transform.DOShakePosition(.35f, new Vector3(9f, 0f, 0f), 18, 0f).SetUpdate(true).SetLink(gameObject);
+            }
+            Ping();
+        }
+
+        private void OnSwitched(CharacterMotor2D now)
+        {
+            bool kael = now == director.Kael;
+            ShowToast(kael ? "Controlas a KAEL · Cero te sigue y lucha a tu lado." : "Controlas a CERO · Kael te sigue y lucha a tu lado.", 1.8f);
+            Ping();
+        }
 
         private void RefreshSynchrony()
         {
@@ -393,7 +444,7 @@ namespace InnerAbyss2D.UI
             var health = director.HealthOf(companion);
             bool downed = health != null && health.IsDead;
             bool canSwitch = director.Switcher != null && director.Switcher.SwitchingAllowed && !downed;
-            companionState.text = downed ? "<i>ATURDIDO</i>" : "<i>INACTIVO</i>";
+            companionState.text = downed ? "<i>INCAPACITADO</i>" : "<i>COMPAÑERO</i>";
             companionState.color = downed ? AbyssTheme.Health : AbyssTheme.IvoryDim;
             var tint = downed ? new Color(.45f, .4f, .4f, 1f) : Color.white;
             companionPortrait.color = tint;

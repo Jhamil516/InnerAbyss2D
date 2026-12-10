@@ -31,7 +31,6 @@ namespace InnerAbyss2D.Gameplay
         private bool resultsShown;
         private Act1Hud2D hud;
         private CombatHealth2D downedCompanion;
-        private bool switchingAllowedBeforeDowned = true;
 
         private void Awake()
         {
@@ -140,8 +139,8 @@ namespace InnerAbyss2D.Gameplay
         private IEnumerator RecoverCompanion(CombatHealth2D health)
         {
             downedCompanion = health;
-            switchingAllowedBeforeDowned = switcher.SwitchingAllowed;
-            switcher.SetSwitchingAllowed(false);
+            // (QA 2026-12-09) the switch is not toggled here any more: Tab already refuses a downed body, and restoring a
+            // flag saved at the moment of the fall could leave Tab disabled for good when a cutscene lock overlapped it
             var motor = health.GetComponent<CharacterMotor2D>();
             var follower = health.GetComponent<CompanionFollower2D>();
             var anim = health.GetComponent<CutoutAnimator2D>();
@@ -149,7 +148,7 @@ namespace InnerAbyss2D.Gameplay
             if (motor != null) motor.SetAutomatedInput(0f);
             var identity = health.GetComponent<CharacterIdentity2D>();
             string displayName = identity != null ? identity.Id.ToString() : health.name.Replace("PF_", string.Empty);
-            if (hud != null) hud.ShowMessage($"{displayName} ha caído. Se levantará cuando pase el peligro.", 2.5f);
+            if (hud != null) hud.ShowMessage($"{displayName} está incapacitado: no puede luchar ni ser elegido con Tab hasta que termine el combate.", 3.5f);
 
             float downTime = 0f, calm = 0f;
             while (!ended && health != null && health.IsDead && (motor == null || motor != switcher.ActiveCharacter))
@@ -163,9 +162,8 @@ namespace InnerAbyss2D.Gameplay
                 {
                     health.Revive(Core.BalanceConfig.CompanionRiseHealth, 1.5f);
                     CompanionRecoveries++;
-                    switcher.SetSwitchingAllowed(switchingAllowedBeforeDowned);   // standing again: selectable
                     if (anim != null) anim.Play("rise_slow", .15f);
-                    if (hud != null) hud.ShowMessage($"{displayName} se levanta.", 2f);
+                    if (hud != null) hud.ShowMessage($"{displayName} se levanta: ya puedes volver a elegirlo con Tab.", 2.5f);
                     float until = Time.time + 1.6f;
                     while (Time.time < until && !ended)
                     {
@@ -178,7 +176,6 @@ namespace InnerAbyss2D.Gameplay
             }
             if (ended) yield break;
             if (anim != null) anim.DownedClip = "death";
-            switcher.SetSwitchingAllowed(switchingAllowedBeforeDowned);
             var director = GameplayDirector2D.Instance;
             bool absent = director != null && director.CompanionAbsent;
             if (follower != null && motor != null && switcher.Companion == motor && !absent && health != null && !health.IsDead)
