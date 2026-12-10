@@ -271,7 +271,11 @@ namespace InnerAbyss2D.Gameplay
             {
                 if (motor == null) continue;
                 var health = motor.GetComponent<CombatHealth2D>();
-                if (health != null && health.MaximumHealth != GameSession.MaxHealth)
+                // the rival of B01 is not a protagonist while it fights: its boss health (DuelRival2D.MaxHealth) must not be
+                // cut to a protagonist's maximum each time the resources change (every sword hit charges energy) — that
+                // brought the duel to its last clash in two blows (QA 2026-12-10)
+                if (health == null || health.Team != CombatTeam2D.Protagonists) continue;
+                if (health.MaximumHealth != GameSession.MaxHealth)
                     health.SetMaximumHealth(GameSession.MaxHealth, false);
             }
         }
@@ -778,6 +782,9 @@ namespace InnerAbyss2D.Gameplay
                 // story route from the level data first (where to go now), legacy controller otherwise
                 var story = StoryObjectives2D.Current(Layout);
                 if (story != null) return story.text;
+                // a level with a story route never shows the first prototype's objectives («Encuentra la muestra
+                // biológica»): between two steps, or after the last one, there is simply no objective line
+                if (Layout?.objectives != null && Layout.objectives.Length > 0) return null;
                 var objectives = FindAnyObjectByType<Act1ObjectiveController2D>();
                 return objectives != null ? objectives.CurrentObjective : null;
             }

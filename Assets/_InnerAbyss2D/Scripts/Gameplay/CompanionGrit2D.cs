@@ -41,6 +41,7 @@ namespace InnerAbyss2D.Gameplay
         {
             if (amount <= 0 || !Applies) return amount;
             if (health == null && !TryGetComponent(out health)) return amount;
+            if (health.Team != CombatTeam2D.Protagonists) return amount;   // the rival of the final duel is not a companion
             if (amount < health.CurrentHealth) return amount;
             HeldOn++;
             return Mathf.Max(0, health.CurrentHealth - 1);

@@ -23875,15 +23875,6 @@
    "_src": "act4k"
   },
   {
-   "id": "act4.obj.duel",
-   "text": "La Cámara de las Espadas Hermanas",
-   "x": 1023.0,
-   "y": 37.8,
-   "doneFlag": "FinalDuelWon",
-   "requires": "FinalChoiceCommitted",
-   "_src": "act4d"
-  },
-  {
    "id": "act4.obj.cero_route",
    "text": "Escapa del derrumbe hasta la Antesala de la Espada",
    "x": 1068.0,
@@ -23891,6 +23882,15 @@
    "doneFlag": "act4.chase.green",
    "requires": "FinalRouteCero",
    "_src": "act4e"
+  },
+  {
+   "id": "act4.obj.duel",
+   "text": "La Cámara de las Espadas Hermanas",
+   "x": 1023.0,
+   "y": 37.8,
+   "doneFlag": "FinalDuelWon",
+   "requires": "FinalChoiceCommitted",
+   "_src": "act4d"
   }
  ]
 }

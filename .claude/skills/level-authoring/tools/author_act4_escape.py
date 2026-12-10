@@ -281,8 +281,13 @@ E(t({'type': 'sanctuary', 'id': 'act4.sanctuary.anteroom_cero', 'label': 'Antesa
 d['dialogues'].append(t({'id': 'A4C_AnteroomSeen', 'sequence': 'reveal', 'x': 1050.0, 'y': 40.5, 'w': 1.6, 'h': 5.0, 'focusX': 1049.0,
                          'focusY': 39.6, 'zoom': 4.6, 'requiresFlag': GROUP, 'autosave': True, 'lines': [
     L('Cero', 'Me la diste para que pudiera defenderme.'), L('Cero', 'Nunca pensé que tendría que levantarla contra ti.')]}))
-d['objectives'].append(t({'id': 'act4.obj.cero_route', 'text': 'Escapa del derrumbe hasta la Antesala de la Espada', 'x': 1068.0, 'y': F,
-                          'doneFlag': GROUP, 'requires': 'FinalRouteCero'}))
+# before the duel's objective (QA 2026-12-10): the HUD takes the first step after the last one done, so an escape listed
+# after the duel left no objective — and the HUD fell back to the first prototype's «Encuentra la muestra biológica»
+_cero_route = t({'id': 'act4.obj.cero_route', 'text': 'Escapa del derrumbe hasta la Antesala de la Espada', 'x': 1068.0, 'y': F,
+                 'doneFlag': GROUP, 'requires': 'FinalRouteCero'})
+_duel_at = next((i for i, o in enumerate(d['objectives']) if o.get('id') == 'act4.obj.duel'), None)
+if _duel_at is None: d['objectives'].append(_cero_route)
+else: d['objectives'].insert(_duel_at, _cero_route)
 for x0, x1, y0, y1, rnd in ((920.0, 982.2, 45.0, 64.0, 2.0), (982.0, 1004.2, 52.0, 114.0, 1.5), (982.0, 1104.2, 100.0, 114.0, 1.8),
                             (1066.0, 1104.2, 61.0, 104.0, 1.2), (1104.0, 1168.2, 57.0, 78.0, 1.5), (1166.0, 1194.2, 55.0, 132.0, 1.5),
                             (1104.0, 1196.2, 122.0, 132.0, 1.5), (1106.0, 1132.2, 80.0, 122.0, 1.2), (1110.0, 1126.2, 40.0, 61.0, .8),

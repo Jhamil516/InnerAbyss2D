@@ -1637,6 +1637,100 @@ namespace InnerAbyss2D.EditorTests
             return slash >= 0 ? n.Substring(slash + 1) : (s.texture != null ? s.texture.name : n);
         }
 
+        /// <summary>
+        /// QA 2026-12-10 (human playtest): «con dos golpes te mostraba el final en cualquier ruta». Every sword hit that lands
+        /// charges energy, and a change of resources used to set both protagonists' maximum health back to a protagonist's —
+        /// the rival included —, so its 48 points dropped to ~5 and the second blow already started the last clash. The
+        /// Strike helper of the duel tests applies damage directly (no energy), which is why they never saw it. Here the
+        /// player swings the real sword with a virtual gamepad (X / West) with an energy reserve that is not full.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act4_Duel_RealSwordHitsKeepTheRivalsHealth_CeroRoute()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyssAct4h_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceCero) { "act4.chase.green", "A4C_AnteroomSeen", FinalDuel2D.IntroSeenFlag };
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.6f);
+            yield return RealSwordHits(director.Cero, "cero");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Act4_Duel_RealSwordHitsKeepTheRivalsHealth_KaelRoute()
+        {
+            SaveSystem.RootOverride = Path.Combine(Path.GetTempPath(), "InnerAbyss4hk_" + System.Guid.NewGuid().ToString("N"));
+            yield return new EnterPlayMode();
+            var flags = new System.Collections.Generic.List<string>(AfterChoiceKael) { "act4.chase.cyan", "A4K_LastBreathSeen", FinalDuel2D.IntroSeenFlag };
+            yield return LoadSanctuary(flags.ToArray());
+            yield return Wait(.6f);
+            yield return RealSwordHits(director.Kael, "kael");
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator RealSwordHits(CharacterMotor2D player, string route)
+        {
+            Assert.AreSame(player, director.Active, "the protagonist of the route plays the duel");
+            yield return EnterDuel(player, null);
+            var duel = FinalDuel2D.Instance;
+            Assert.IsTrue(duel != null && duel.Running, "the duel begins");
+            // after either escape the objective line names the duel (on Cero's route it used to fall back to the first
+            // prototype's «Encuentra la muestra biológica», because the escape was listed after the duel)
+            Assert.AreEqual("La Cámara de las Espadas Hermanas", director.CurrentObjective, "the objective of the duel");
+            var rival = duel.Rival;
+            rival.AutoAttacks = false;
+            var rivalHealth = rival.GetComponent<CombatHealth2D>();
+            var playerHealth = player.GetComponent<CombatHealth2D>();
+            yield return WaitState(rival, DuelState2D.Stalk, 4f);
+            Assert.AreEqual(DuelRival2D.MaxHealth, rivalHealth.MaximumHealth);
+            string who = route == "kael" ? GameSession.KaelId : GameSession.CeroId;
+            Assert.IsTrue(GameSession.TrySpendEnergy(GameSession.EnergyOf(who), who) || GameSession.EnergyOf(who) == 0, "the reserve is emptied");
+            var pad = InputSystem.AddDevice<Gamepad>();
+            int hits = 0, last = rivalHealth.CurrentHealth, swings = 0;
+            try
+            {
+                InputSystem.QueueStateEvent(pad, new GamepadState());
+                yield return null;
+                for (float end = Time.realtimeSinceStartup + 25f; Time.realtimeSinceStartup < end && hits < 5 && swings < 40;)
+                {
+                    playerHealth.RestoreFull(.5f);
+                    bool open = rival.State == DuelState2D.Stalk || rival.State == DuelState2D.Recover || rival.State == DuelState2D.GuardOpen
+                                || rival.State == DuelState2D.Stunned;
+                    if (!open || director.IsLocked) { yield return null; continue; }
+                    // the player stands at sword reach, facing the rival, and presses the attack button
+                    float side = Mathf.Sign(player.transform.position.x - rival.transform.position.x);
+                    if (side == 0f) side = -1f;
+                    player.TryWarpTo(new Vector2(rival.transform.position.x + side * 1.2f, F + .1f));
+                    player.FaceDirection(-(int)side);
+                    yield return RawFrames(.05f);
+                    InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.West));
+                    yield return RawFrames(.08f);
+                    InputSystem.QueueStateEvent(pad, new GamepadState());
+                    swings++;
+                    yield return RawFrames(.45f);
+                    if (rivalHealth.CurrentHealth < last) { hits++; last = rivalHealth.CurrentHealth; }
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(pad);
+            }
+            Debug.Log($"[QA] duel {route}: {hits} real hits in {swings} swings -> rival {rivalHealth.CurrentHealth}/{rivalHealth.MaximumHealth} " +
+                      $"state={rival.State} clash={rival.FinalClashActive} energy={GameSession.EnergyOf(who)}+{GameSession.EnergyChargeOf(who):F2}");
+            Capture($"qa_duel_{route}_after_real_hits");
+            Assert.GreaterOrEqual(hits, 3, "real sword hits land on the rival");
+            Assert.Greater(GameSession.EnergyOf(who) + GameSession.EnergyChargeOf(who), 0f, "and charge the player's energy (the trigger of the bug)");
+            Assert.AreEqual(DuelRival2D.MaxHealth, rivalHealth.MaximumHealth, "a change of resources never cuts the rival's boss health");
+            Assert.Greater(rivalHealth.CurrentHealth, DuelRival2D.MaxHealth / 2, "a few blows leave the rival far from its last clash");
+            Assert.IsFalse(rival.FinalClashActive, "no last clash after a few blows");
+            Assert.AreNotEqual(DuelState2D.Defeated, rival.State, "and no ending");
+            Assert.IsFalse(GameSession.HasFlag(FinalDuel2D.WonFlag));
+            // any other change of resources (a sanctuary upgrade, a sphere) leaves it alone too
+            GameSession.NotifyResourcesChanged();
+            Assert.AreEqual(DuelRival2D.MaxHealth, rivalHealth.MaximumHealth);
+            Assert.AreEqual(GameSession.MaxHealth, playerHealth.MaximumHealth, "the player keeps a protagonist's health");
+        }
+
         private static readonly string[] AfterDuelCero = { "act4.chase.green", "A4C_AnteroomSeen", "FinalDuelIntroSeen", "FinalDuelPhaseTwoSeen", "FinalDuelWon" };
         private static readonly string[] AfterDuelKael = { "act4.chase.cyan", "A4K_LastBreathSeen", "FinalDuelIntroSeen", "FinalDuelPhaseTwoSeen", "FinalDuelWon" };
 
