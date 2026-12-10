@@ -100,7 +100,9 @@ S(494.0, 504.0, FT, 39.0)          # threshold ledge (east, in front of the twin
 P(489.0, 493.0, FT, 'membrane')    # between the two ledges
 S(482.0, 490.0, 31.8, 31.0)        # fragile-seal ledge
 S(482.0, 484.6, 34.2, 33.8)        # roof of the fragile niche (the membrane seals only the niche)
-S(484.0, 490.0, 52.6, 51.8)        # the high seal ledge: only a triple jump from 46.0 reaches it
+# the high seal ledge: only a triple jump from 46.0 reaches it. One-way (QA 2026-12-09): as a solid slab right over the
+# nodule at 46.0 it stopped every jump from below with the protagonist's head — the seal could not be reached
+P(484.0, 490.0, 52.6, 'nodule')
 for x0, x1, top, kind in ((497.0, 500.0, 13.8, 'nodule'), (493.0, 496.0, 15.8, 'membrane'), (488.0, 491.0, 17.8, 'nodule'),
                           (483.6, 486.4, 19.8, 'membrane'), (489.0, 492.0, 23.8, 'nodule'), (494.0, 497.0, 25.8, 'membrane'),
                           (499.0, 502.0, 27.8, 'nodule'), (495.0, 498.0, 29.8, 'membrane'), (491.0, 494.0, 31.8, 'nodule'),

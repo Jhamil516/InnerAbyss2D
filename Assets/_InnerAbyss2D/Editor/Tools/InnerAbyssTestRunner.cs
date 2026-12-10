@@ -31,16 +31,18 @@ namespace InnerAbyss2D.EditorTools
         {
             if (running || !File.Exists(Marker)) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            // the marker may carry a test-name regex (one line); empty = the whole INNER ABYSS suite
+            string pattern = File.ReadAllText(Marker).Trim();
             File.Delete(Marker);
-            Run();
+            Run(string.IsNullOrEmpty(pattern) ? null : pattern);
         }
 
-        private static void Run()
+        private static void Run(string pattern = null)
         {
             running = true;
             var api = ScriptableObject.CreateInstance<TestRunnerApi>();
             api.RegisterCallbacks(new Callbacks(api));
-            var filter = new Filter { testMode = TestMode.EditMode, groupNames = new[] { "^InnerAbyss2D\\." } };
+            var filter = new Filter { testMode = TestMode.EditMode, groupNames = new[] { pattern ?? "^InnerAbyss2D\\." } };
             api.Execute(new ExecutionSettings(filter));
         }
 
