@@ -2,7 +2,7 @@
 
 **Documento vivo de seguimiento.** Se actualiza al cerrar cada fase o sesión. Resume qué está hecho, qué está probado, qué decidió el usuario y qué falta. Para el diseño manda `09_docs/GDD_INNER_ABYSS_2D_v4_0.md`; para el Acto II, `09_docs/Acto_2/INNER_ABYSS_Acto_II_Guion_y_Diseno_Produccion.md`.
 
-**Última actualización:** 2026-12-10 (correcciones de la prueba humana `6137dc5`, `088aa69`, `05a1360`; duelo `9f5eaee`; encuentro `0102263`)
+**Última actualización:** 2026-12-10 (correcciones de la prueba humana `6137dc5`, `088aa69`, `05a1360`; duelo `9f5eaee`; encuentro `0102263`; segunda prueba `9b3d40b`)
 **Rama:** `Feature_MasterPlan2D` · **Unity:** 6000.5.5f1 · URP 17.6.0 · PC Windows
 **Copia canónica:** `A:\Unity_Projects\InnerAbyss2D` (los worktrees de `.claude/worktrees/` pueden estar desfasados)
 **Entrega:** prevista el 3 de diciembre de 2026; desde entonces se sigue puliendo (rigs, IA, menú y guía). Build vigente en la tabla de abajo.
@@ -23,7 +23,7 @@ Leyenda: ✅ hecho y probado por tests automáticos · 🧪 falta prueba humana 
 | IA | ✅ mejorada · 🧪 | Enemigos comunes (vista, memoria, esporas), los cuatro jefes (con métricas de combates por bot) y el compañero Cero/Kael (reagrupación segura, energía propia, arrodillarse, estilos) (08–09/12). Abierto: el Guardián aún repite demasiado un ataque. |
 | Menú y ayuda | ✅ implementado · 🧪 | Menú principal «Ante la cavidad» (maqueta 05 de Codex). Flecha guía corregida para toda la historia, flecha cian hacia las marcas del mapa, «GUÍA» en la pausa (10 temas) y 9 consejos de primera vez (09/12). Falta probar con teclado y mando físicos. |
 | Música | ✅ integrada · 🎧 | 15 pistas de Kevin MacLeod (CC BY 4.0) por contexto: cuatro actos, tres jefes, duelo en dos fases, dos huidas y ambos finales. Baja en diálogo, cinemática, combate, pausa y muerte, y reanuda sin reiniciar. Créditos en el juego y en `09_docs/CREDITOS_MUSICA.md`. Desde el 30/11 el menú usa «Cryptic Sorrow» (reutilizada). Falta la escucha humana de la mezcla. |
-| Build Windows | ✅ build vigente (2026-12-10) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_encuentro\InnerAbyss2D.exe` (fuera del repo), desde `0102263` (duelo corregido y nuevas líneas del encuentro): Success, arranca 30 s sin errores. Se conserva la anterior, `Entrega_2026-12-10_duelo`, como recuperación (las del 09/12 se borraron a petición del usuario el 10/12). No incluir `InnerAbyss2D_BurstDebugInformation_DoNotShip` al repartir. Falta jugarla en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
+| Build Windows | ✅ build vigente (2026-12-10) · 🧪 | `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_prueba2\InnerAbyss2D.exe` (fuera del repo), desde `9b3d40b` (segunda prueba humana): Success, arranca 30 s sin errores. Se conservan `Entrega_2026-12-10_encuentro` y `Entrega_2026-12-10_duelo` como recuperación. No incluir `InnerAbyss2D_BurstDebugInformation_DoNotShip` al repartir. Falta jugarla en persona. Script: `.claude/skills/unity-validate/tools/build_windows.py`. |
 | Tests automáticos | ✅ 129/133 · ⚠️ | Regresión amplia del 09–10/12 (todo salvo las métricas de IA): falla Sincronía (fallo previo); `Bugfix` adaptado a la regla del compañero y dos tests de rigs por tiempo de fotograma pasan al repetirlos. 7 tests QA nuevos. El test del mapa falla si se ejecuta sin gráficos. |
 | Pendiente general | 🧪 | Partida humana completa con teclado y mando; escucha de la mezcla de sonido; duración de los actos. Arte provisional: fondos en alta resolución y la pareja del menú (arte conceptual en una capa). |
 
@@ -993,3 +993,16 @@ Informe completo: `09_docs/INFORME_QA_HUMANO_CORRECCIONES_2026-12-09.md`. Captur
 - **Build:** `Entrega_2026-12-10_encuentro`.
 - **Commit:** `0102263`, etiqueta `recovery/pre-meeting-lines`.
 - **Pendiente:** copiar las líneas al GDD v4.0 (archivo del usuario) y escucharlas en la partida humana.
+
+### 2026-12-10 (tarde) — Segunda prueba humana: flecha inicial, sello C18, subida B de Cero, caras retiradas
+
+- **Flecha del inicio:** el Pozo deja de ser un paso de la historia (es opcional). La flecha va hacia la Cueva Inferior.
+- **C18:** escalón de un solo sentido a 49,3; el sello se alcanza con dos dobles saltos.
+- **Huida de Cero, tramo B:** escalones de +4 y cornisa superior de un solo sentido. Antes, un escalón de +5,8 y una losa sólida sobre el último apoyo impedían subir.
+- **Acto IV:** se quitan las caras pintadas de Kael y las ilustraciones de primer plano en las escenas, el duelo y el diálogo (otro estilo). Se mantienen los planos en tinta de los finales.
+- **Sin reproducir (falta más detalle del usuario):**
+  - «la huida no se activa si no voy al fondo»: la A se activa a 8 m de la entrada;
+  - «error en la pelea final con Cero»: un minuto de duelo real sin errores.
+- **Pruebas:** 5 tests nuevos o actualizados; clase del Acto IV 19/19 (Kael, intermitente una vez); áreas tocadas 52/52.
+- **Build:** `Entrega_2026-12-10_prueba2`.
+- **Commit:** `9b3d40b`, etiqueta `recovery/pre-playtest-1210`.

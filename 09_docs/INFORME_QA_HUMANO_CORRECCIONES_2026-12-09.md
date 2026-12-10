@@ -306,3 +306,23 @@ El usuario aprobó el 10/12 la propuesta de la revisión del inicio (§9): expli
   - Partidas reales intactas (MD5).
   - Es la build a usar. Se conservan las anteriores.
 - **Commit:** `0102263`. Etiqueta de recuperación `recovery/pre-meeting-lines`.
+
+
+## Adenda 2026-12-10 (tarde) — Segunda prueba humana
+
+Informe del usuario, con 8 capturas tomadas en el Editor.
+
+| # | Problema | Estado | Prueba |
+|---|---|---|---|
+| 1 | Al inicio, la flecha solo apuntaba hacia arriba | **Corregido.** El primer objetivo era la subida opcional del Pozo (GDD P2). Deja de ser un paso de la historia y el primero pasa a ser el Pliegue del Encuentro, por la Cueva Inferior. | `Qa_StartArrow_PointsAlongTheCaveToTheMeeting`: la flecha apunta al este. Captura `qa_flecha_inicio`. |
+| 2 | Acto III (C18): no había forma de llegar al sello alto | **Corregido.** Escalón de un solo sentido a 49,3, entre el nódulo de 46,0 y la cornisa de 52,6: dos subidas cortas en vez de una de 6,6 u con triple salto perfecto. | `Qa_Act3_HighSealReachableByJumping`: cada salto con 2 pulsaciones como máximo; libera el sello con B. |
+| 3 | Caras de otro estilo en las rutas de Kael y Cero | **Quitadas:** la hoja de expresiones de Kael en sus líneas, las ilustraciones `#closeup` y `#shot` (los ojos, entre otras), los recuadros del duelo y el retrato de expresión del cuadro de diálogo, que vuelve al retrato normal. Se mantienen los planos en tinta de los finales. | Los tests de la escena del duelo comprueban 0 primeros planos. Capturas `act4_b01_kael_intro`, `_phase2`. |
+| 4 | Huida de Cero: no se podía subir | **Corregido.** En B había un escalón de +5,8 (triple salto perfecto) y una losa sólida justo encima del último apoyo (se chocaba con la cabeza, a la altura y≈98). Ahora son escalones de +4 y una cornisa superior de un solo sentido. | `Act4_CeroEscape_ClimbsB_OnFoot`: Cero sube los 16 apoyos con mando virtual, incluida la membrana móvil. |
+| 5 | «Si no voy al fondo la huida no se activa» | **No reproducido.** Entrando caminando desde C04, la huida A se activa en x 929, a 8 m de la entrada. | `Act4_CeroEscape_StartsWhenWalkingIn`. Hace falta saber en qué tramo ocurrió. |
+| 6 | Error en el duelo final controlando a Cero | **No reproducido.** Un minuto de duelo real (Kael ataca solo; el bot se acerca, golpea, se protege y salta) termina sin errores ni excepciones en el log, con Kael dentro de la arena y una victoria normal. Antes, en esta misma sesión, ya se corrigió el final que salía con dos golpes. | `Act4_Duel_CeroRoute_PlayedForAMinute`. Hace falta saber qué se vio. |
+
+- **Regresión:**
+  - clase del Acto IV completa (19 tests, incluidos los nuevos): todos pasan. El de la ruta de Kael falló una vez por tiempos y pasó al repetirlo.
+  - guía, QA, Acto I, Acto III, mapa y núcleo: **52 de 52**.
+- **Commit:** `9b3d40b`. Etiqueta de recuperación `recovery/pre-playtest-1210`.
+- **Build:** `A:\Unity_Projects\InnerAbyss2D_Builds\Entrega_2026-12-10_prueba2\InnerAbyss2D.exe`. Success; sigue abierta a los 30 s sin errores en el log. Se conservan las anteriores.
